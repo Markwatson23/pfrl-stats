@@ -255,10 +255,12 @@ return '<div class="panel"><h2>Career Highlights</h2><div class="metricgrid">'+
 function raceCentre(f){
 const all=getRaces({...f,d:'all'}).slice().sort((a,b)=>b.season-a.season||b.round-a.round);
 const latest=DB.races.filter(x=>x.round!==0).slice().sort((a,b)=>b.season-a.season||b.round-a.round)[0];
+const previews=availableRaceArticles(f).filter(item=>!item.hasResults);
 const opts=all.map(x=>'<option value="'+x.season+'-'+x.round+'">S'+x.season+' R'+x.round+' · '+esc(x.event)+'</option>').join('');
-return '<div class="panel"><h2>Race Centre</h2><p>Browse race results by season or circuit.</p><div class="archive-links"><a href="#section/circuit">By circuit →</a><a href="./season9.html">Season 9 archive →</a></div>'+
+return latestRaceCoverage()+'<div class="panel"><h2>Race Centre</h2><p>Browse race results by season or circuit.</p><div class="archive-links"><a href="#section/circuit">By circuit →</a><a href="./season9.html">Season 9 archive →</a></div>'+
 (latest?'<div class="notice"><strong>Latest race · '+navLink(raceUrl(latest),'Season '+latest.season+' · '+latest.event+(latest.provisional?' · Provisional results →':' · Final results →'))+'</strong></div>':'')+
 '<div class="filters"><div><label for="archiveSeason">Browse a season</label><select id="archiveSeason"><option value="all"'+(f.s==='all'?' selected':'')+'>All Seasons</option>'+[12,11,10,9].map(n=>'<option value="'+n+'"'+(f.s===String(n)?' selected':'')+'>Season '+n+(n===9?' · Archive':'')+'</option>').join('')+'</select></div></div>'+
+(previews.length?'<h3>Race previews</h3><div class="archive-links">'+previews.map(item=>'<a href="'+raceUrl(item)+'">S'+item.season+' · R'+item.round+' · '+esc(item.event)+' preview →</a>').join('')+'</div>':'')+
 '<div class="archive-links">'+all.map(x=>'<a href="'+raceUrl(x)+'">S'+x.season+' · R'+x.round+' · '+esc(x.event)+'</a>').join('')+'</div>'+
 (all.length?'<label for="raceChoice">Quick race classification</label><select id="raceChoice">'+opts+'</select><div id="raceDetail"></div>':'<p>No races match the selected filters.</p>')+'</div>';
 }
@@ -281,6 +283,27 @@ const raceArticles={
 '12-4':{preview:'https://wirehaired-titanium-b19.notion.site/S12-R04-Qatar-Grand-Prix-Preview-3fe7259fb42180b7bd2fdd64e159e7c1',review:'https://wirehaired-titanium-b19.notion.site/S12-R04-Qatar-Grand-Prix-Race-Review-4007259fb42181c09b36d94fe0d82cc4'},
 '12-5':{preview:'https://wirehaired-titanium-b19.notion.site/S12-R05-Madring-Grand-Prix-Preview-4027259fb421811fa37fdb89e47123b1',review:'https://wirehaired-titanium-b19.notion.site/S12-R05-Madring-Grand-Prix-Race-Review-4067259fb42181b48f47ed070a5292bc',replay:'https://www.youtube.com/watch?v=pzeKlY2mQo0'}
 };
+const articleRaceNames = {'12-10':'Melbourne'};
+
+function availableRaceArticles(filters={}){
+  return Object.entries(raceArticles).map(([key,articles])=>{
+    const [season,round]=key.split('-').map(Number);
+    const race=DB.races.find(item=>item.season===season&&item.round===round);
+    return {season,round,event:race?.event||articleRaceNames[key]||'Grand Prix',articles,hasResults:Boolean(race)};
+  }).filter(item=>(!filters.s||filters.s==='all'||String(item.season)===String(filters.s))&&
+    (!filters.c||filters.c==='all'||item.event===filters.c))
+    .sort((a,b)=>b.season-a.season||b.round-a.round);
+}
+
+function latestRaceCoverage(){
+  const articles=availableRaceArticles();
+  const preview=articles.find(item=>item.articles.preview);
+  const review=articles.find(item=>item.articles.review);
+  if(!preview&&!review)return '';
+  const link=(item,type)=>item?'<a href="'+esc(item.articles[type])+'" target="_blank" rel="noopener noreferrer">'+esc(item.event)+' '+type+' ↗</a>':'';
+  return '<section class="panel"><h2>Latest race coverage</h2><div class="archive-links">'+link(preview,'preview')+link(review,'review')+'</div></section>';
+}
+
 const raceKey=r=>r.season+'-'+r.round;
 const raceUrl=r=>'#race/'+r.season+'/'+r.round;
 const driverUrl=d=>'#driver/'+encodeURIComponent(d);
@@ -289,7 +312,7 @@ const navLink=(url,label)=>'<a class="archive-link" href="'+url+'">'+esc(label)+
 function archiveTable(headers,rows){return '<div class="tablewrap"><table><thead><tr>'+headers.map((h,i)=>'<th'+(i?' class="num"':'')+'>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((v,i)=>'<td data-label="'+esc(headers[i])+'"'+(i?' class="num"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function racePage(season,round){
 const r=DB.races.find(x=>x.season===season&&x.round===round);
-if(!r){const upcoming=raceArticles[season+'-'+round];if(upcoming)return '<div class="archive-heading"><button class="archive-back" data-back>← Race Centre</button></div><div class="archive-hero"><h2>'+esc(({6:'Japanese Grand Prix',8:'Barcelona Grand Prix',9:'Miami Grand Prix',10:'Melbourne Grand Prix'})[round]||'Grand Prix')+'</h2><div class="archive-links">'+Object.entries(upcoming).map(([k,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(k==='preview'?'Race preview':k==='review'?'Race review':'Race replay')+' ↗</a>').join('')+'</div></div><div class="panel"><div class="sectionlabel">Race information</div><p>Season '+esc(season)+' · Round '+esc(round)+'</p><p>Qualifying and race results will be added when available.</p></div>';return '<div class="panel"><h2>Race not found</h2></div>'};
+if(!r){const upcoming=raceArticles[season+'-'+round];if(upcoming)return '<div class="archive-heading"><button class="archive-back" data-back>← Race Centre</button></div><div class="archive-hero"><h2>'+esc(articleRaceNames[season+'-'+round]||({6:'Japanese',8:'Barcelona',9:'Miami'})[round]||'Upcoming')+' Grand Prix'+'</h2><div class="archive-links">'+Object.entries(upcoming).map(([k,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(k==='preview'?'Race preview':k==='review'?'Race review':'Race replay')+' ↗</a>').join('')+'</div></div><div class="panel"><div class="sectionlabel">Race information</div><p>Season '+esc(season)+' · Round '+esc(round)+'</p><p>Qualifying and race results will be added when available.</p></div>';return '<div class="panel"><h2>Race not found</h2></div>'};
 const rows=DB.results.filter(x=>x.season===season&&x.round===round),articles=raceArticles[raceKey(r)]||{};
 const podium=[1,2,3].map(p=>rows.find(x=>x.status==='Finished'&&x.position===p));
 const fastest=rows.filter(x=>typeof x.bestlap==='number'&&Number.isFinite(x.bestlap)&&x.bestlap>0).sort((a,b)=>a.bestlap-b.bestlap)[0];
@@ -837,7 +860,7 @@ function myPaddock(){
     ? '<details class="panel paddock-driver-picker"><summary>Change driver</summary>'+select+'</details>'
     : '<section class="panel paddock-driver-picker"><h2>Find your driver</h2>'+select+'</section>';
   const explore = explorePaddock(name,latestRace.season);
-  return name?career+nextPanel+progress+driverPicker+explore:driverPicker+nextPanel+explore;
+  return name?career+nextPanel+latestRaceCoverage()+progress+driverPicker+explore:driverPicker+nextPanel+latestRaceCoverage()+explore;
 }
 
 function archiveRoute(){

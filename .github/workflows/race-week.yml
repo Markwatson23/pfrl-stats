@@ -1,0 +1,40 @@
+name: Race-week checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Validate race data
+        run: node tools/validate.mjs
+      - name: Build next-race fact sheet
+        run: node tools/factsheet.mjs
+      - name: List figures changed by this push
+        if: github.event_name == 'push'
+        run: node tools/diff-results.mjs --from ${{ github.event.before }} || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fact-sheet
+          path: factsheets/
+
+  live-site:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Wait for GitHub Pages to deploy
+        run: sleep 120
+      - name: Check deployed site and article links
+        run: node tools/check-live.mjs

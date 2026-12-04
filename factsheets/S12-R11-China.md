@@ -1,7 +1,7 @@
 # Verified fact sheet — Season 12 Round 11: China Grand Prix
 
 - **Race:** China · Shanghai · Tue, 08 Dec 2026 20:15 UK · 50% race
-- **Data:** Stats Centre data at commit `00c73b6`, results through Round 10 (Melbourne). Generated 2026-12-04 by tools/factsheet.mjs.
+- **Data:** Stats Centre data at commit `25044eb`, results through Round 10 (Melbourne). Generated 2026-12-04 by tools/factsheet.mjs.
 - **Status:** PROVISIONAL rounds included: R10 Melbourne. Any change to these results changes the figures below; regenerate.
 - **Rounds left:** 2 (this race and Baku) · 52 points still available per driver (26 per race), 94 per team.
 - **Scoring:** P1–P15: 26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1. No fastest-lap bonus. Round 0 (Spa) is a non-points race and is excluded from all championship figures here.
@@ -205,7 +205,7 @@ Lap times from earlier seasons were set in a different game version; do not comp
 
 ## Last race: Round 10 Melbourne (provisional)
 
-Winner DerQuotenPole · pole DerQuotenPole · fastest lap DerQuotenPole 1:19.829 · Driver of the Day Schumi (in-game award) · most overtakes WOO13Y.
+Winner DerQuotenPole · pole DerQuotenPole · fastest lap DerQuotenPole 1:19.829 · Driver of the Day Schumi · most overtakes WOO13Y.
 
 P1 DerQuotenPole · P2 AngryGuns · P3 Schumi (from P13) · P4 Imadd (from P6) · P5 Frobby (from P4) · P6 SamanthaSays (from P7) · P7 WildCat (from P8) · P8 Watson (from P5) · P9 WOO13Y · P10 DeanSherman7 · P11 ksmthh · P12 MagicNinja · DNF Links
 

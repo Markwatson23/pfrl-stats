@@ -215,7 +215,7 @@ p(...lines.map(l => '- ' + l), '');
 const lr = races.find(r => r.round === last);
 const lrows = rows.filter(r => r.round === last).sort((a, b) => sortPos(a) - sortPos(b));
 p(`## Last race: Round ${last} ${lr.event}${lr.provisional ? ' (provisional)' : ''}`, '');
-p(`Winner ${N(lr.winner)} · pole ${N(lr.pole)} · fastest lap ${lr.fastestLapDriver ? N(lr.fastestLapDriver) + ' ' + fmtLap(lr.fastestLap) : '—'} · Driver of the Day ${lr.dotd ? N(lr.dotd) + (lr.gameDotd && lr.gameDotd !== lr.dotd ? ' (community vote; in-game ' + N(lr.gameDotd) + ')' : '') : lr.gameDotd ? N(lr.gameDotd) + ' (in-game award)' : 'not recorded'}${lr.mostOvertakes ? ' · most overtakes ' + N(lr.mostOvertakes) : ''}.`, '');
+p(`Winner ${N(lr.winner)} · pole ${N(lr.pole)} · fastest lap ${lr.fastestLapDriver ? N(lr.fastestLapDriver) + ' ' + fmtLap(lr.fastestLap) : '—'} · Driver of the Day ${lr.dotd ? N(lr.dotd) : lr.gameDotd && !lr.gameDotdExcluded ? N(lr.gameDotd) : 'not recorded'}${lr.mostOvertakes ? ' · most overtakes ' + N(lr.mostOvertakes) : ''}.`, '');
 p(lrows.map(r => `${resultLabel(r)} ${N(r.driver)}${Number.isFinite(r.grid) && classified(r) && r.grid !== r.position ? ` (from P${r.grid})` : ''}`).join(' · '), '');
 
 // ---------- Not established ----------

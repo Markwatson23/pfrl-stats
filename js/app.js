@@ -26,14 +26,13 @@ function effectivePoints(row,context){
   // are added to season totals only (see pointsTotal and seasonAdjustmentFor).
   return Number(row.points)||0;
 }
+function dotdWinner(r){
+  // League rule (4 Dec 2026): one Driver of the Day per race. A recorded community vote wins; otherwise the in-game award.
+  return r.dotd||(!r.gameDotdExcluded&&r.gameDotd)||null;
+}
 function dotdCells(r,link){
-  // League rule (4 Dec 2026): Driver of the Day is the in-game award unless a community vote is recorded.
-  const show=n=>link?navLink(driverUrl(n),n):esc(n);
-  const cells=[];
-  if(r.dotd)cells.push(['Driver of the Day',show(r.dotd)+(r.gameDotd&&r.gameDotd!==r.dotd?' <small class="muted">(community vote)</small>':'')]);
-  if(r.gameDotd&&(!r.dotd||r.gameDotd!==r.dotd))cells.push([r.dotd?'In-game Driver of the Day':'Driver of the Day',show(r.gameDotd)+(r.gameDotdExcluded?' <small class="muted">(excluded from career awards)</small>':r.dotd?'':' <small class="muted">(in-game award)</small>')]);
-  if(!cells.length)cells.push(['Driver of the Day','Not recorded']);
-  return cells;
+  const n=dotdWinner(r);
+  return [['Driver of the Day',n?(link?navLink(driverUrl(n),n):esc(n)):'Not recorded']];
 }
 function seasonAdjustmentFor(name,rows,teamName){
   return applicablePointsAdjustments(rows).filter(item=>teamName?normTeam(item.team)===teamName:item.driver===name).reduce((total,item)=>total+item.points,0);
@@ -47,7 +46,7 @@ function pointsAdjustmentDetails(rows){
   archiveTable(['Driver','Adjustment','Explanation'],adjustments.map(item=>[esc(item.driver),(item.points>0?'+':'')+item.points,esc(item.notes)]))+'</details>';
 }
 
-function awardCount(r,name){return Number(!!r.dotd&&(name==='all'||r.dotd===name))+Number(!!r.gameDotd&&!r.gameDotdExcluded&&(name==='all'||r.gameDotd===name))}
+function awardCount(r,name){const w=dotdWinner(r);return Number(!!w&&(name==='all'||w===name))}
 function metrics(rows,races,name){let r=rows.filter(x=>name==='all'||x.driver===name),rr=races.filter(x=>name==='all'||x.winner===name),poles=races.filter(x=>name==='all'||x.pole===name),dotd=races.filter(x=>name==='all'||x.dotd===name);return {starts:r.length,wins:rr.length,podiums:r.filter(x=>x.status==='Finished'&&x.position>=1&&x.position<=3).length,poles:poles.length,dotd:races.reduce((n,r)=>n+awardCount(r,name),0),points:pointsTotal(r),dnf:r.filter(x=>x.status==='DNF').length,finish:r.filter(x=>x.status==='Finished'&&Number.isFinite(x.position)),qual:r.filter(x=>Number.isFinite(x.qual))}}
 const lapTime=v=>typeof v==='number'&&Number.isFinite(v)&&v>0?Math.floor(v/60)+':'+(v%60).toFixed(3).padStart(6,'0'):'—';
 const avg=(arr,key)=>arr.length?(arr.reduce((a,x)=>a+Number(x[key]),0)/arr.length).toFixed(2):'—';
@@ -106,10 +105,10 @@ if(!byDriver.has(r.driver))byDriver.set(r.driver,{name:r.driver,points:0,starts:
 let d=byDriver.get(r.driver);d.points+=p;d.starts++;if(r.status==='Finished'&&Number.isFinite(r.position))d.finishes[r.position]=(d.finishes[r.position]||0)+1;if(r.pointsProvisional&&p)d.prov=true;d.wins+=r.status==='Finished'&&r.position===1?1:0;d.podiums+=r.status==='Finished'&&r.position<=3&&r.position>=1?1:0;
 if(r.constructorEligible!==false){if(!byTeam.has(team))byTeam.set(team,{name:team,points:0,starts:0,wins:0,finishes:{},prov:false});let t=byTeam.get(team);t.points+=p;t.starts++;t.wins+=r.status==='Finished'&&r.position===1?1:0;if(r.status==='Finished'&&Number.isFinite(r.position))t.finishes[r.position]=(t.finishes[r.position]||0)+1;if(r.pointsProvisional&&p)t.prov=true}}
 for(const d of byDriver.values())d.points+=seasonAdjustmentFor(d.name,rows);for(const t of byTeam.values())t.points+=seasonAdjustmentFor(null,rows,t.name);
-const rankPoints=(a,b)=>b.points-a.points||countback(a,b)||a.name.localeCompare(b.name);const provMark=x=>x.prov?' <span class="prov-mark" title="Includes provisional points">P</span>':'';const drivers=[...byDriver.values()].sort(rankPoints),teams=[...byTeam.values()].sort(rankPoints),top=drivers[0]?.points||1;
+const rankPoints=(a,b)=>b.points-a.points||countback(a,b)||a.name.localeCompare(b.name);const provMark=()=>'';const drivers=[...byDriver.values()].sort(rankPoints),teams=[...byTeam.values()].sort(rankPoints),top=drivers[0]?.points||1;
 return '<div class="notice">'+(f.s==='12'?'Standings after Round '+Math.max(...DB.races.filter(r=>r.season===12).map(r=>r.round))+' · '+(DB.races.filter(r=>r.season===12).sort((a,b)=>b.round-a.round)[0].provisional?'Provisional results':'Final results')+'. Ties are decided on countback: most wins, then second places, then thirds. Wins and podiums count championship rounds only (non-points Round 0 races are excluded).':f.s==='all'?'All-season points totals across recorded races. Select a season for its championship standings.':'Recorded Season '+esc(f.s)+' results.')+'</div>'+(/^\d+$/.test(f.s)&&window.pfrlChampionshipLinks?pfrlChampionshipLinks(f.s):'')+
 '<div class="panel"><h2>'+(f.s==='all'?'All-season Driver Points':'Driver Standings')+'</h2>'+table(['#','Driver','Points','Gap','Starts','Wins','Podiums'],drivers.map((d,i)=>[i+1,esc(d.name),fmt(d.points)+provMark(d),i===0?'Leader':'−'+fmt(top-d.points),d.starts,d.wins,d.podiums]))+'</div>'+
-'<div class="panel"><h2>'+(f.s==='all'?'All-season Team Points':'Constructor Standings')+'</h2>'+table(['#','Team','Recorded points','Entries'],teams.map((t,i)=>[i+1,(/^\d+$/.test(f.s)?'<a class="teamchip" href="#team/'+encodeURIComponent(t.name)+'/'+f.s+'">'+esc(t.name)+'</a>':'<span class="teamchip">'+esc(t.name)+'</span>'),fmt(t.points)+provMark(t),t.starts]))+'</div>'+(drivers.some(d=>d.prov)?'<p class="muted prov-note"><span class="prov-mark">P</span> Includes points from a provisional result that may still change.</p>':'')+pointsAdjustmentDetails(rows)+officialStandingsReference(f.s);
+'<div class="panel"><h2>'+(f.s==='all'?'All-season Team Points':'Constructor Standings')+'</h2>'+table(['#','Team','Recorded points','Entries'],teams.map((t,i)=>[i+1,(/^\d+$/.test(f.s)?'<a class="teamchip" href="#team/'+encodeURIComponent(t.name)+'/'+f.s+'">'+esc(t.name)+'</a>':'<span class="teamchip">'+esc(t.name)+'</span>'),fmt(t.points)+provMark(t),t.starts]))+'</div>'+pointsAdjustmentDetails(rows)+officialStandingsReference(f.s);
 }
 function driverExtras(rows,m){
 const clean=rows.filter(x=>x.status==='Finished'&&Number.isFinite(x.position));

@@ -204,7 +204,7 @@ for (const d of st.drivers.slice(0, 6)) {
   const seq = races.map(r => rows.find(x => x.round === r.round && x.driver === d.name)).filter(Boolean);
   let pod = 0; for (let i = seq.length - 1; i >= 0 && classified(seq[i]) && seq[i].position <= 3; i--) pod++;
   let pts = 0; for (let i = seq.length - 1; i >= 0 && seq[i].points > 0; i--) pts++;
-  const run = (n, what) => (n ? `${what} in each of the last ${n} start${n === 1 ? '' : 's'}` : `no ${what === 'on the podium' ? 'podium' : 'points'} last time out`);
+  const run = (n, what) => (n === 1 ? `${what} last time out` : n ? `${what} in each of the last ${n} starts` : `no ${what === 'on the podium' ? 'podium' : 'points'} last time out`);
   lines.push(`${N(d.name)}: podiums ${d.podiums} from ${d.starts} starts; ${run(pod, 'on the podium')}; ${run(pts, 'points')}.`);
 }
 const zeroRound = DB.races.find(r => r.season === season && r.round === 0);

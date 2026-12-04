@@ -1,8 +1,8 @@
 # Verified fact sheet — Season 12 Round 11: China Grand Prix
 
 - **Race:** China · Shanghai · Tue, 08 Dec 2026 20:15 UK · 50% race
-- **Data:** Stats Centre data at commit `25044eb`, results through Round 10 (Melbourne). Generated 2026-12-04 by tools/factsheet.mjs.
-- **Status:** PROVISIONAL rounds included: R10 Melbourne. Any change to these results changes the figures below; regenerate.
+- **Data:** Stats Centre data at commit `8d1f4c3`, results through Round 10 (Melbourne). Generated 2026-12-04 by tools/factsheet.mjs.
+- **Status:** All rounds final.
 - **Rounds left:** 2 (this race and Baku) · 52 points still available per driver (26 per race), 94 per team.
 - **Scoring:** P1–P15: 26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1. No fastest-lap bonus. Round 0 (Spa) is a non-points race and is excluded from all championship figures here.
 - **Ties (drivers and constructors):** countback — most wins, then most second places, then thirds, and so on.
@@ -19,14 +19,14 @@ Use the driver names in the "Name to use" column. Do not invent quotes, incident
 | 1 | DerQuotenPole | Mercedes | 203 | — | 7 | 8 | 9 | P1 |
 | 2 | Links | Cadillac | 174 | −29 | 2 | 6 | 10 | P1 |
 | 3 | AngryGuns | Alpine | 165 | −38 | 1 | 8 | 9 | P1 |
-| 4 | Frobby | Racing Bulls | 133 | −70 | 0 | 3 | 10 | P2 |
-| 5 | Imadd | Cadillac | 108 | −95 | 0 | 1 | 10 | P3 |
+| 4 | Frobby | Racing Bulls | 135 | −68 | 0 | 3 | 10 | P2 |
+| 5 | Imadd | Cadillac | 111 | −92 | 0 | 2 | 10 | P3 |
 | 6 | Ash | Racing Bulls | 90 | −113 | 0 | 0 | 9 | P5 |
 | 7 | Watson | Mercedes | 75 | −128 | 0 | 1 | 10 | P3 |
 | 8 | FreshOJ | Red Bull | 47 | −156 | 0 | 1 | 5 | P2 |
 | 9 | WildCat | Aston Martin | 47 | −156 | 0 | 0 | 10 | P7 |
 | 10 | SamanthaSays | Ferrari | 45 | −158 | 0 | 1 | 4 | P3 |
-| 11 | Schumi | Williams | 43 | −160 | 0 | 1 | 7 | P3 |
+| 11 | Schumi | Williams | 38 | −165 | 0 | 0 | 7 | P4 |
 | 12 | Simons | Red Bull | 38 | −165 | 0 | 0 | 5 | P7 |
 | 13 | Lukasz | Williams | 34 | −169 | 0 | 0 | 5 | P8 |
 | 14 | Phwew | Ferrari | 31 | −172 | 0 | 0 | 7 | P4 |
@@ -48,21 +48,21 @@ Totals include Ash −1, Lukasz +1: adjustments that reconcile with the official
 
 | Pos | Team | Points | Gap to leader | Gap to team ahead | Wins |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Cadillac | 282 | — | — | 2 |
-| 2 | Mercedes | 278 | −4 | −4 | 7 |
-| 3 | Racing Bulls | 223 | −59 | −55 | 0 |
-| 4 | Alpine | 189 | −93 | −34 | 1 |
-| 5 | Red Bull | 85 | −197 | −104 | 0 |
-| 6 | Williams | 77 | −205 | −8 | 0 |
-| 7 | Ferrari | 76 | −206 | −1 | 0 |
-| 8 | Aston Martin | 61 | −221 | −15 | 0 |
-| 9 | Audi | 50 | −232 | −11 | 0 |
-| 10 | McLaren | 41 | −241 | −9 | 0 |
-| 11 | Haas | 6 | −276 | −35 | 0 |
+| 1 | Cadillac | 285 | — | — | 2 |
+| 2 | Mercedes | 278 | −7 | −7 | 7 |
+| 3 | Racing Bulls | 225 | −60 | −53 | 0 |
+| 4 | Alpine | 189 | −96 | −36 | 1 |
+| 5 | Red Bull | 85 | −200 | −104 | 0 |
+| 6 | Ferrari | 76 | −209 | −9 | 0 |
+| 7 | Williams | 72 | −213 | −4 | 0 |
+| 8 | Aston Martin | 61 | −224 | −11 | 0 |
+| 9 | Audi | 50 | −235 | −11 | 0 |
+| 10 | McLaren | 41 | −244 | −9 | 0 |
+| 11 | Haas | 6 | −279 | −35 | 0 |
 
 ## Drivers' title: mathematical position
 
-Still in contention: **DerQuotenPole** 203, **Links** 174, **AngryGuns** 165. Frobby (−70) and Imadd (−95) and everyone below are out (gap larger than 52).
+Still in contention: **DerQuotenPole** 203, **Links** 174, **AngryGuns** 165. Frobby (−68) and Imadd (−92) and everyone below are out (gap larger than 52).
 
 DerQuotenPole is champion after this race if he leaves it more than 26 points clear of every rival (exactly 26 also suffices when he would still win the countback). The table shows, for each finishing position of DerQuotenPole, the rival positions that would **keep the title open**. Any one rival keeping it open sends it to the next round.
 
@@ -89,28 +89,25 @@ Headline facts: a win for DerQuotenPole settles the title. P2 settles it unless 
 
 ## Constructors' title: mathematical position
 
-In contention (gap ≤ 94): Cadillac 282, Mercedes 278, Racing Bulls 223, Alpine 189.
-- **Cadillac** clinch this round only by outscoring Mercedes by 44 or more (at best 47 v 3: a 1-2 with Mercedes scoring 3 or fewer), while finishing more than 47 clear of every other team.
+In contention (gap ≤ 94): Cadillac 285, Mercedes 278, Racing Bulls 225.
+- **Cadillac** clinch this round only by outscoring Mercedes by 41 or more (at best 47 v 6: a 1-2 with Mercedes scoring 6 or fewer), while finishing more than 47 clear of every other team.
 - **Mercedes** cannot clinch this round.
 - **Racing Bulls** cannot clinch this round.
-- **Alpine** cannot clinch this round.
-- **Mercedes** (−4) remain in contention whatever happens this round.
-- **Racing Bulls** (−59) stay mathematically alive after this race only by outscoring Cadillac by 12 or more.
-- **Alpine** (−93) stay mathematically alive after this race only by outscoring Cadillac by 46 or more (requires a 1-2 with Cadillac scoring 1 or fewer).
+- **Mercedes** (−7) remain in contention whatever happens this round.
+- **Racing Bulls** (−60) stay mathematically alive after this race only by outscoring Cadillac by 13 or more.
 
 ## Close battles
 
 Drivers within 4 points of the car ahead, constructors within 10, and top-six driver gaps of 20 or less.
 
-- Drivers P8–P11: FreshOJ 47, WildCat 47, SamanthaSays 45, Schumi 43 (4 pts)
-- Drivers P12–P14: Simons 38, Lukasz 34, Phwew 31 (7 pts)
+- Drivers P8–P10: FreshOJ 47, WildCat 47, SamanthaSays 45 (2 pts)
+- Drivers P11–P14: Schumi 38, Simons 38, Lukasz 34, Phwew 31 (7 pts)
 - Drivers P15–P21: Insejnikk 24, MagicNinja 24, DeanSherman7 20, WOO13Y 18, CJ-Drama 14, Big Wootz 13, Thorrie 12 (12 pts)
 - Drivers P22=: ksmthh 5, NastyHulk 5 (0 pts)
-- Constructors P1–P2: Cadillac 282, Mercedes 278 (4 pts)
-- Constructors P5–P7: Red Bull 85, Williams 77, Ferrari 76 (9 pts)
+- Constructors P1–P2: Cadillac 285, Mercedes 278 (7 pts)
+- Constructors P5–P7: Red Bull 85, Ferrari 76, Williams 72 (13 pts)
 - Constructors P9–P10: Audi 50, McLaren 41 (9 pts)
 - Drivers P2 v P3: Links 174, AngryGuns 165 (9 pts)
-- Drivers P5 v P6: Imadd 108, Ash 90 (18 pts)
 
 ## Every Season 12 driver: form and key facts
 
@@ -120,16 +117,16 @@ Last five rounds: R6 Japan, R7 Singapore, R8 Barcelona, R9 Miami, R10 Melbourne.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | DerQuotenPole | Mercedes | P1 · 203 | P1 | DNF | P1 | P2 | P1 | 99 | — | Links (29) | S10 P1 from P1 |
 | Links | Cadillac | P2 · 174 | P6 | P1 | P4 | P4 | DNF | 64 | DerQuotenPole (29) | AngryGuns (9) | none |
-| AngryGuns | Alpine | P3 · 165 | P2 | P8 | P2 | P1 | P2 | 97 | Links (9) | Frobby (32) | S10 P6 from P2 |
-| Frobby | Racing Bulls | P4 · 133 | P3 | P7 | P3 | P6 | P5 | 65 | AngryGuns (32) | Imadd (25) | S10 P3 from P7 |
-| Imadd | Cadillac | P5 · 108 | P9 | P4 | P7 | P7 | P4 | 53 | Frobby (25) | Ash (18) | none |
-| Ash | Racing Bulls | P6 · 90 | P10 | P6 | P8 | P5 | — | 36 | Imadd (18) | Watson (15) | S10 P9 from P8 |
+| AngryGuns | Alpine | P3 · 165 | P2 | P8 | P2 | P1 | P2 | 97 | Links (9) | Frobby (30) | S10 P6 from P2 |
+| Frobby | Racing Bulls | P4 · 135 | P3 | P7 | P3 | P6 | P4 | 67 | AngryGuns (30) | Imadd (24) | S10 P3 from P7 |
+| Imadd | Cadillac | P5 · 111 | P9 | P4 | P7 | P7 | P3 | 56 | Frobby (24) | Ash (21) | none |
+| Ash | Racing Bulls | P6 · 90 | P10 | P6 | P8 | P5 | — | 36 | Imadd (21) | Watson (15) | S10 P9 from P8 |
 | Watson | Mercedes | P7 · 75 | P7 | P3 | P9 | DNF | P8 | 41 | Ash (15) | FreshOJ (28) | S10 P7 from P10 |
 | FreshOJ | Red Bull | P8 · 47 | P8 | P2 | P6 | — | — | 39 | Watson (28) | WildCat (0) | none |
 | WildCat | Aston Martin | P9 · 47 | P12 | P13 | P11 | P12 | P7 | 25 | FreshOJ (0) | SamanthaSays (2) | none |
-| SamanthaSays | Ferrari | P10 · 45 | — | P5 | P10 | P3 | P6 | 45 | WildCat (2) | Schumi (2) | none |
-| Schumi | Williams | P11 · 43 | P5 | DNF | P15 | DSQ | P3 | 29 | SamanthaSays (2) | Simons (5) | none |
-| Simons | Red Bull | P12 · 38 | — | — | — | P8 | — | 8 | Schumi (5) | Lukasz (4) | none |
+| SamanthaSays | Ferrari | P10 · 45 | — | P5 | P10 | P3 | P6 | 45 | WildCat (2) | Schumi (7) | none |
+| Schumi | Williams | P11 · 38 | P5 | DNF | P15 | DSQ | P5 | 24 | SamanthaSays (7) | Simons (0) | none |
+| Simons | Red Bull | P12 · 38 | — | — | — | P8 | — | 8 | Schumi (0) | Lukasz (4) | none |
 | Lukasz | Williams | P13 · 34 | P11 | P10 | — | P10 | — | 17 | Simons (4) | Phwew (3) | none |
 | Phwew | Ferrari | P14 · 31 | — | P9 | DNF | — | — | 7 | Lukasz (3) | Insejnikk (7) | S10 P5 from P9 |
 | Insejnikk | McLaren | P15 · 24 | P4 | — | — | — | — | 14 | Phwew (7) | MagicNinja (0) | none |
@@ -199,19 +196,18 @@ Lap times from earlier seasons were set in a different game version; do not comp
 - Links: podiums 6 from 10 starts; no podium last time out; no points last time out.
 - AngryGuns: podiums 8 from 9 starts; on the podium in each of the last 3 starts; points in each of the last 9 starts.
 - Frobby: podiums 3 from 10 starts; no podium last time out; points in each of the last 10 starts.
-- Imadd: podiums 1 from 10 starts; no podium last time out; points in each of the last 10 starts.
+- Imadd: podiums 2 from 10 starts; on the podium last time out; points in each of the last 10 starts.
 - Ash: podiums 0 from 9 starts; no podium last time out; points in each of the last 9 starts.
 - Round 0 (Spa-Francorchamps, non-points) was won by DerQuotenPole from pole. Championship win counts above exclude it; career totals on driver pages include it. Say "7 wins this season" or "8 including the Round 0 Spa-Francorchamps race", never a bare total.
 
-## Last race: Round 10 Melbourne (provisional)
+## Last race: Round 10 Melbourne
 
 Winner DerQuotenPole · pole DerQuotenPole · fastest lap DerQuotenPole 1:19.829 · Driver of the Day Schumi · most overtakes WOO13Y.
 
-P1 DerQuotenPole · P2 AngryGuns · P3 Schumi (from P13) · P4 Imadd (from P6) · P5 Frobby (from P4) · P6 SamanthaSays (from P7) · P7 WildCat (from P8) · P8 Watson (from P5) · P9 WOO13Y · P10 DeanSherman7 · P11 ksmthh · P12 MagicNinja · DNF Links
+P1 DerQuotenPole · P2 AngryGuns · P3 Imadd (from P6) · P4 Frobby · P5 Schumi (from P13) · P6 SamanthaSays (from P7) · P7 WildCat (from P8) · P8 Watson (from P5) · P9 WOO13Y · P10 DeanSherman7 · P11 ksmthh · P12 MagicNinja · DNF Links
 
 ## Do not state as fact
 
-- R10 Melbourne results are provisional; describe them as provisional.
 - The source round of the one-point adjustments is unconfirmed; do not attribute those points to a race.
 - Penalties, incidents and reasons for retirements unless they appear in the race data or a driver said them (then attribute them: "he reported…").
 - Any driver's participation in the next race. Availability is not in this sheet.

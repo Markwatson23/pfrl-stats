@@ -30,7 +30,9 @@ for (const [k, links] of Object.entries(local.raceArticles)) {
   for (const [type, url] of Object.entries(links)) {
     try {
       const r = await fetch(url, { redirect: 'follow' });
-      if (!r.ok) problems.push(`${k} ${type}: HTTP ${r.status} ${url}`);
+      // 429/403 are rate limits or bot blocks (YouTube does this to CI runners), not a broken link.
+      if (r.status === 429 || r.status === 403) console.log(`Note: ${k} ${type} not checked (HTTP ${r.status}, rate-limited) ${url}`);
+      else if (!r.ok) problems.push(`${k} ${type}: HTTP ${r.status} ${url}`);
     } catch (e) { problems.push(`${k} ${type}: ${e.message} ${url}`); }
   }
 }

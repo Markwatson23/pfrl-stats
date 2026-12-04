@@ -19,7 +19,7 @@ for (const race of DB.races.filter(r => !only || r.season === only).sort((a, b) 
   list(r => r.bestlap == null && r.status !== 'DNS', 'Best race lap missing');
   list(r => !r.laps && classified(r), 'Completed laps missing (recorded as 0 or blank)');
   list(r => !KNOWN_TEAMS.has(normTeam(r.team)), 'Team not a current constructor name');
-  if (race.round >= 1 && race.dotd == null) items.push(race.provisional ? 'Community Driver of the Day not confirmed yet' : 'Community Driver of the Day not recorded');
+  if (race.round >= 1 && race.dotd == null && race.gameDotd == null) items.push('Driver of the Day not recorded (in-game award, or community vote if one was held)');
   if (race.round >= 1 && race.season >= 12 && race.provisional === undefined) items.push('No provisional/final status');
   if (items.length) { total += items.length; out.push(`## Season ${race.season} Round ${race.round} — ${race.event}${race.provisional ? ' (provisional)' : ''}`, '', ...items.map(i => '- ' + i), ''); }
 }

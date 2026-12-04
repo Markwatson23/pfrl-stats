@@ -1,0 +1,196 @@
+{
+  "season": 10,
+  "rounds": 6,
+  "frozenOn": "2026-12-04",
+  "fingerprint": "68a7443fa56d7d76",
+  "drivers": [
+    {
+      "pos": 1,
+      "driver": "DerQuotenPole",
+      "points": 130,
+      "wins": 5
+    },
+    {
+      "pos": 2,
+      "driver": "AngryGuns",
+      "points": 96,
+      "wins": 0
+    },
+    {
+      "pos": 3,
+      "driver": "Frobby",
+      "points": 88,
+      "wins": 0
+    },
+    {
+      "pos": 4,
+      "driver": "Watson",
+      "points": 53,
+      "wins": 0
+    },
+    {
+      "pos": 5,
+      "driver": "Smokin Ash",
+      "points": 50,
+      "wins": 0
+    },
+    {
+      "pos": 6,
+      "driver": "MystiCarl",
+      "points": 45,
+      "wins": 0
+    },
+    {
+      "pos": 7,
+      "driver": "GavBoi",
+      "points": 42,
+      "wins": 0
+    },
+    {
+      "pos": 8,
+      "driver": "Thorrie",
+      "points": 36,
+      "wins": 1
+    },
+    {
+      "pos": 9,
+      "driver": "Percival",
+      "points": 35,
+      "wins": 0
+    },
+    {
+      "pos": 10,
+      "driver": "Imadd",
+      "points": 31,
+      "wins": 0
+    },
+    {
+      "pos": 11,
+      "driver": "CJ-Drama",
+      "points": 28,
+      "wins": 0
+    },
+    {
+      "pos": 12,
+      "driver": "Anxst",
+      "points": 21,
+      "wins": 0
+    },
+    {
+      "pos": 12,
+      "driver": "Jam",
+      "points": 21,
+      "wins": 0
+    },
+    {
+      "pos": 12,
+      "driver": "Jordan",
+      "points": 21,
+      "wins": 0
+    },
+    {
+      "pos": 15,
+      "driver": "NastyHulk",
+      "points": 21,
+      "wins": 0
+    },
+    {
+      "pos": 16,
+      "driver": "Lukasz",
+      "points": 17,
+      "wins": 0
+    },
+    {
+      "pos": 17,
+      "driver": "Reaper",
+      "points": 15,
+      "wins": 0
+    },
+    {
+      "pos": 18,
+      "driver": "Lil Majin",
+      "points": 14,
+      "wins": 0
+    },
+    {
+      "pos": 19,
+      "driver": "Phwew",
+      "points": 12,
+      "wins": 0
+    },
+    {
+      "pos": 20,
+      "driver": "Lewis95",
+      "points": 10,
+      "wins": 0
+    }
+  ],
+  "constructors": [
+    {
+      "pos": 1,
+      "team": "Red Bull",
+      "points": 176,
+      "wins": 5
+    },
+    {
+      "pos": 2,
+      "team": "Racing Bulls",
+      "points": 138,
+      "wins": 0
+    },
+    {
+      "pos": 3,
+      "team": "Alpine",
+      "points": 131,
+      "wins": 0
+    },
+    {
+      "pos": 4,
+      "team": "Aston Martin",
+      "points": 70,
+      "wins": 0
+    },
+    {
+      "pos": 5,
+      "team": "Ferrari",
+      "points": 58,
+      "wins": 1
+    },
+    {
+      "pos": 6,
+      "team": "Williams",
+      "points": 52,
+      "wins": 0
+    },
+    {
+      "pos": 7,
+      "team": "Mercedes",
+      "points": 49,
+      "wins": 0
+    },
+    {
+      "pos": 8,
+      "team": "Kick Sauber",
+      "points": 45,
+      "wins": 0
+    },
+    {
+      "pos": 9,
+      "team": "Haas",
+      "points": 32,
+      "wins": 0
+    },
+    {
+      "pos": 10,
+      "team": "McLaren",
+      "points": 29,
+      "wins": 0
+    },
+    {
+      "pos": 11,
+      "team": "Reserve",
+      "points": 6,
+      "wins": 0
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # Verified fact sheet — Season 12 Round 11: China Grand Prix
 
 - **Race:** China · Shanghai · Tue, 08 Dec 2026 20:15 UK · 50% race
-- **Data:** Stats Centre data at commit `a9b4fb3`, results through Round 10 (Melbourne). Generated 2026-12-04 by tools/factsheet.mjs.
+- **Data:** Stats Centre data at commit `c495f02`, results through Round 10 (Melbourne). Generated 2026-12-04 by tools/factsheet.mjs.
 - **Status:** All rounds final.
 - **Rounds left:** 2 (this race and Baku) · 52 points still available per driver (26 per race), 94 per team.
 - **Scoring:** P1–P15: 26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1. No fastest-lap bonus. Round 0 (Spa) is a non-points race and is excluded from all championship figures here.
@@ -93,7 +93,7 @@ In contention (gap ≤ 94): Cadillac 285, Mercedes 278, Racing Bulls 225.
 - **Cadillac** clinch this round only by outscoring Mercedes by 41 or more (at best 47 v 6: a 1-2 with Mercedes scoring 6 or fewer), while finishing more than 47 clear of every other team.
 - **Mercedes** cannot clinch this round.
 - **Racing Bulls** cannot clinch this round.
-- **Mercedes** (−7) remain in contention whatever happens this round.
+- **Mercedes** (−7) stay in contention unless Cadillac outscore them by 41 or more.
 - **Racing Bulls** (−60) stay mathematically alive after this race only by outscoring Cadillac by 14 or more and Mercedes by 7 or more. Finishing level on points would be decided on countback, so the figures include one extra point.
 
 ## Close battles

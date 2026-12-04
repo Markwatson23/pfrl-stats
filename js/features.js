@@ -41,7 +41,7 @@
   const links = season => '<div class="archive-links champ-links"><a href="#stakes/' + season + '">What\'s at stake →</a><a href="#progress/' + season + '">Points progression →</a><a href="#section/championship">Standings →</a></div>';
   const provNote = season => {
     const p = DB.races.filter(r => r.season === season && r.provisional).map(r => 'Round ' + r.round + ' ' + r.event);
-    return p.length ? '<p class="muted"><span class="prov-mark">P</span> Includes provisional results (' + esc(p.join(', ')) + '). Figures may change when confirmed.</p>' : '';
+    return p.length ? '<p class="muted">Includes provisional results (' + esc(p.join(', ')) + '). Figures may change when confirmed.</p>' : '';
   };
 
   // ---------- What's at stake ----------

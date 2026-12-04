@@ -123,8 +123,17 @@ if (after >= 1 && tcont.length > 1) {
   // which is exact whenever the team ahead has at least as many wins as the chaser could reach.
   for (const t of tcont.slice(1)) {
     const ahead = tcont.filter(x => x.points > t.points || (x.points === t.points && tcont.indexOf(x) < tcont.indexOf(t)));
-    const reqs = ahead.map(x => ({ x, must: x.points - t.points - need + 1 })).filter(r => r.must > 0);
-    if (!reqs.length) { p(`- **${t.name}** (−${tl.points - t.points}) remain in contention whatever happens this round.`); continue; }
+    // Tie after the final round goes to countback. The chaser surely wins it only if it already has more
+    // wins than the team ahead could reach; otherwise assume it loses (exact for this check's cases).
+    const chaserWinsTie = x => t.wins > x.wins + remainingRaces;
+    const all = ahead.map(x => ({ x, must: x.points - t.points - need + (chaserWinsTie(x) ? 0 : 1) }));
+    const reqs = all.filter(r => r.must > 0);
+    if (!reqs.length) {
+      // Still alive unless a team ahead outscores them by enough to clinch against them.
+      const threats = all.map(r => ({ x: r.x, by: (r.x.points - t.points >= 0 ? need - (r.x.points - t.points) + (chaserWinsTie(r.x) ? 1 : 0) : 0) })).filter(r => r.by <= MAX_TEAM_RACE);
+      p(`- **${t.name}** (−${tl.points - t.points}) ${threats.length ? `stay in contention unless ${threats.map(r => `${r.x.name} outscore them by ${r.by} or more`).join(' or ')}` : 'remain in contention whatever happens this round'}.`);
+      continue;
+    }
     const txt = reqs.map(r => `${r.x.name} by ${r.must} or more`).join(' and ');
     const impossible = reqs.some(r => r.must > MAX_TEAM_RACE);
     p(`- **${t.name}** (−${tl.points - t.points}) stay mathematically alive after this race only by outscoring ${txt}${impossible ? ' (impossible)' : ''}. Finishing level on points would be decided on countback, so the figures include one extra point.`);

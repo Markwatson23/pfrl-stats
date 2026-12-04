@@ -13,9 +13,16 @@ const problems = [];
 const res = await fetch(base + 'index.html?nocache=' + Date.now(), { cache: 'no-store' });
 if (!res.ok) problems.push(`Live site returned HTTP ${res.status}.`);
 else {
-  const tmp = path.join(os.tmpdir(), 'pfrl-live-index.html');
-  fs.writeFileSync(tmp, await res.text());
-  const live = loadSite(tmp);
+  // Mirror the live site's files into a temp folder so loadSite reads them exactly as it reads the repo.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pfrl-live-'));
+  fs.writeFileSync(path.join(dir, 'index.html'), await res.text());
+  for (const f of ['data/pfrl-db.js', 'data/drivers.js', 'data/articles.js', 'data/schedule.js', 'js/app.js', 'js/display-names.js', 'js/features.js']) {
+    const r = await fetch(base + f + '?nocache=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) { problems.push(`Live ${f} returned HTTP ${r.status}.`); continue; }
+    fs.mkdirSync(path.join(dir, path.dirname(f)), { recursive: true });
+    fs.writeFileSync(path.join(dir, f), await r.text());
+  }
+  const live = loadSite(path.join(dir, 'index.html'));
   if (JSON.stringify(live.DB) !== JSON.stringify(local.DB)) problems.push('Live race data differs from this commit (deploy pending or failed).');
   if (JSON.stringify(live.raceArticles) !== JSON.stringify(local.raceArticles)) problems.push('Live article links differ from this commit.');
 }

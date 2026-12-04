@@ -118,9 +118,16 @@ if (after >= 1 && tcont.length > 1) {
     if (binding.m > MAX_TEAM_RACE) { p(`- **${t.name}** cannot clinch this round.`); continue; }
     p(`- **${t.name}** clinch this round only by outscoring ${binding.x.name} by ${binding.m} or more${binding.m > 0 ? ` (at best ${MAX_TEAM_RACE} v ${MAX_TEAM_RACE - binding.m}: a 1-2 with ${binding.x.name} scoring ${MAX_TEAM_RACE - binding.m} or fewer)` : ''}, while finishing more than ${need} clear of every other team.`);
   }
+  // A chasing team must stay within reach of EVERY team ahead of it, not just the leader.
+  // A points tie after the final round goes to countback; the chaser is assumed to lose it (strict +1),
+  // which is exact whenever the team ahead has at least as many wins as the chaser could reach.
   for (const t of tcont.slice(1)) {
-    const must = tl.points - t.points - need;
-    p(`- **${t.name}** (−${tl.points - t.points}) ${must > 0 ? `stay mathematically alive after this race only by outscoring ${tl.name} by ${must} or more${must > MAX_TEAM_RACE - 0 ? ' (impossible)' : must >= 40 ? ' (requires a 1-2 with ' + tl.name + ' scoring ' + (MAX_TEAM_RACE - must) + ' or fewer)' : ''}` : 'remain in contention whatever happens this round'}.`);
+    const ahead = tcont.filter(x => x.points > t.points || (x.points === t.points && tcont.indexOf(x) < tcont.indexOf(t)));
+    const reqs = ahead.map(x => ({ x, must: x.points - t.points - need + 1 })).filter(r => r.must > 0);
+    if (!reqs.length) { p(`- **${t.name}** (−${tl.points - t.points}) remain in contention whatever happens this round.`); continue; }
+    const txt = reqs.map(r => `${r.x.name} by ${r.must} or more`).join(' and ');
+    const impossible = reqs.some(r => r.must > MAX_TEAM_RACE);
+    p(`- **${t.name}** (−${tl.points - t.points}) stay mathematically alive after this race only by outscoring ${txt}${impossible ? ' (impossible)' : ''}. Finishing level on points would be decided on countback, so the figures include one extra point.`);
   }
 }
 p('');
@@ -164,6 +171,19 @@ const h2h = (a, b) => {
   }
   return { wa, wb, list };
 };
+// ---------- Team form ----------
+p('## Constructors: form over the last five rounds', '');
+p('Race points per round (championship adjustments are not tied to a round, so they are left out here).', '');
+{
+  const tf = st.teams.map(t => {
+    const per = recent.map(rd => rows.filter(r => r.round === rd && r.team === t.name && r.constructorEligible !== false).reduce((a, r) => a + (r.points || 0), 0));
+    return { t, per, sum: per.reduce((a, b) => a + b, 0) };
+  });
+  table(['Pos · Team', ...recent.map(rd => 'R' + rd), 'Last 5'], tf.map(x => [`P${x.t.pos} · ${x.t.name}`, ...x.per.map(String), String(x.sum)]));
+  const best = [...tf].sort((a, b) => b.sum - a.sum)[0];
+  p(`Top scorer over the last five rounds: ${best.t.name} (${best.sum}).`, '');
+}
+
 p('## Head-to-head this season', '');
 p('Counts races both started; the higher classified driver scores; races where both retired are ignored.', '');
 const pairs = [];

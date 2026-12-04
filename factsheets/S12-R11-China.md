@@ -1,7 +1,7 @@
 # Verified fact sheet — Season 12 Round 11: China Grand Prix
 
 - **Race:** China · Shanghai · Tue, 08 Dec 2026 20:15 UK · 50% race
-- **Data:** Stats Centre data at commit `8d1f4c3`, results through Round 10 (Melbourne). Generated 2026-12-04 by tools/factsheet.mjs.
+- **Data:** Stats Centre data at commit `a9b4fb3`, results through Round 10 (Melbourne). Generated 2026-12-04 by tools/factsheet.mjs.
 - **Status:** All rounds final.
 - **Rounds left:** 2 (this race and Baku) · 52 points still available per driver (26 per race), 94 per team.
 - **Scoring:** P1–P15: 26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1. No fastest-lap bonus. Round 0 (Spa) is a non-points race and is excluded from all championship figures here.
@@ -94,7 +94,7 @@ In contention (gap ≤ 94): Cadillac 285, Mercedes 278, Racing Bulls 225.
 - **Mercedes** cannot clinch this round.
 - **Racing Bulls** cannot clinch this round.
 - **Mercedes** (−7) remain in contention whatever happens this round.
-- **Racing Bulls** (−60) stay mathematically alive after this race only by outscoring Cadillac by 13 or more.
+- **Racing Bulls** (−60) stay mathematically alive after this race only by outscoring Cadillac by 14 or more and Mercedes by 7 or more. Finishing level on points would be decided on countback, so the figures include one extra point.
 
 ## Close battles
 
@@ -142,6 +142,26 @@ Last five rounds: R6 Japan, R7 Singapore, R8 Barcelona, R9 Miami, R10 Melbourne.
 | Percival | Haas | P24 · 0 | — | DSQ | — | — | — | 0 | N3XT (0) | — | S10 P11 from P13 |
 
 Not started in the last five rounds: KingExodus (0 pts, last raced R4 Qatar, DNF); N3XT (0 pts, last raced R4 Qatar, DNF).
+
+## Constructors: form over the last five rounds
+
+Race points per round (championship adjustments are not tied to a round, so they are left out here).
+
+| Pos · Team | R6 | R7 | R8 | R9 | R10 | Last 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| P1 · Cadillac | 17 | 40 | 23 | 23 | 17 | 120 |
+| P2 · Mercedes | 35 | 17 | 33 | 21 | 34 | 140 |
+| P3 · Racing Bulls | 23 | 19 | 25 | 22 | 14 | 103 |
+| P4 · Alpine | 24 | 8 | 23 | 29 | 25 | 109 |
+| P5 · Red Bull | 8 | 21 | 10 | 8 | 0 | 47 |
+| P6 · Ferrari | 0 | 19 | 6 | 17 | 10 | 52 |
+| P7 · Williams | 17 | 6 | 0 | 6 | 12 | 41 |
+| P8 · Aston Martin | 6 | 3 | 5 | 4 | 9 | 27 |
+| P9 · Audi | 0 | 6 | 7 | 12 | 13 | 38 |
+| P10 · McLaren | 14 | 5 | 12 | 0 | 0 | 31 |
+| P11 · Haas | 1 | 0 | 0 | 0 | 5 | 6 |
+
+Top scorer over the last five rounds: Mercedes (140).
 
 ## Head-to-head this season
 

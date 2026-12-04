@@ -26,6 +26,15 @@ function effectivePoints(row,context){
   // are added to season totals only (see pointsTotal and seasonAdjustmentFor).
   return Number(row.points)||0;
 }
+function dotdCells(r,link){
+  // League rule (4 Dec 2026): Driver of the Day is the in-game award unless a community vote is recorded.
+  const show=n=>link?navLink(driverUrl(n),n):esc(n);
+  const cells=[];
+  if(r.dotd)cells.push(['Driver of the Day',show(r.dotd)+(r.gameDotd&&r.gameDotd!==r.dotd?' <small class="muted">(community vote)</small>':'')]);
+  if(r.gameDotd&&(!r.dotd||r.gameDotd!==r.dotd))cells.push([r.dotd?'In-game Driver of the Day':'Driver of the Day',show(r.gameDotd)+(r.gameDotdExcluded?' <small class="muted">(excluded from career awards)</small>':r.dotd?'':' <small class="muted">(in-game award)</small>')]);
+  if(!cells.length)cells.push(['Driver of the Day','Not recorded']);
+  return cells;
+}
 function seasonAdjustmentFor(name,rows,teamName){
   return applicablePointsAdjustments(rows).filter(item=>teamName?normTeam(item.team)===teamName:item.driver===name).reduce((total,item)=>total+item.points,0);
 }
@@ -129,7 +138,7 @@ function renderRaceDetail(){
 const el=$('raceChoice');if(!el)return;
 const [s,round]=el.value.split('-').map(Number),r=DB.races.find(x=>x.season===s&&x.round===round),rows=DB.results.filter(x=>x.season===s&&x.round===round);
 $('raceDetail').innerHTML='<div class="sectionlabel">'+esc(r.event)+' · Season '+s+' · Round '+round+'</div>'+
-'<div class="metricgrid">'+[['Winner',r.winner],['Pole sitter',r.pole],['Community DOTD',r.dotd||'Not recorded'],['Game DOTD',r.gameDotd?(r.gameDotd+(r.gameDotdExcluded?' (excluded from career awards)':'')):'Not recorded'],['Entries',r.entries]].map(([k,v])=>'<div class="metricbox"><small class="muted">'+k+'</small><b>'+esc(String(v))+'</b></div>').join('')+'</div>'+
+'<div class="metricgrid">'+[['Winner',r.winner],['Pole sitter',r.pole],...dotdCells(r,false).map(([k,v])=>[k,v.replace(/<[^>]+>/g,'')]),['Entries',r.entries]].map(([k,v])=>'<div class="metricbox"><small class="muted">'+k+'</small><b>'+esc(String(v))+'</b></div>').join('')+'</div>'+
 '<div class="panel"><h2>Race Classification</h2><p>'+navLink(raceUrl(r),'Open the full '+r.event+' Grand Prix page')+'</p>'+raceHistory(rows)+'</div>';
 }
 
@@ -171,7 +180,7 @@ const fastest=rows.filter(x=>typeof x.bestlap==='number'&&Number.isFinite(x.best
 const links=Object.entries(articles).map(([k,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(k==='preview'?'Race preview':k==='review'?'Race review':'Race replay')+' ↗</a>').join('');
 return '<div class="archive-heading"><button class="archive-back" data-back>← Race Centre</button><span class="muted">Season '+season+' / Round '+round+'</span></div>'+
 '<div class="archive-hero"><div class="sectionlabel">Grand Prix archive'+(r.provisional?' · PROVISIONAL':r.final||r.season===12&&r.round===6?' · FINAL':'')+'</div><h2>'+esc(r.event)+' Grand Prix'+(r.provisional?' (Provisional)':r.final||r.season===12&&r.round===6?' (Final)':'')+'</h2><p>Season '+season+' · Round '+round+' · '+r.entries+' race entries'+''+'</p><div class="archive-links">'+(links||'<span class="muted">Previews and reviews will appear here when their links are added.</span>')+'</div></div>'+
-'<div class="panel"><h2>Previous races at '+esc(r.event)+'</h2><div class="archive-links">'+DB.races.filter(x=>x.event===r.event&&raceId(x)!==raceId(r)&&x.round!==0).map(x=>'<a href="'+raceUrl(x)+'">Season '+x.season+' · Round '+x.round+' · '+esc(x.winner)+'</a>').join('')+'</div></div><div class="archive-cards">'+[['Winner',navLink(driverUrl(r.winner),r.winner)],['Pole position',navLink(driverUrl(r.pole),r.pole)],['Fastest recorded lap',fastest?navLink(driverUrl(fastest.driver),fastest.driver)+' · '+lapTime(fastest.bestlap):'Not recorded'],['Community DOTD',r.dotd?navLink(driverUrl(r.dotd),r.dotd):'Not recorded'],['Game DOTD',esc(r.gameDotd?(r.gameDotd+(r.gameDotdExcluded?' (excluded)':'')):'Not recorded')],['Confirmed finishers',r.finished],['DNFs',r.dnf]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'+
+'<div class="panel"><h2>Previous races at '+esc(r.event)+'</h2><div class="archive-links">'+DB.races.filter(x=>x.event===r.event&&raceId(x)!==raceId(r)&&x.round!==0).map(x=>'<a href="'+raceUrl(x)+'">Season '+x.season+' · Round '+x.round+' · '+esc(x.winner)+'</a>').join('')+'</div></div><div class="archive-cards">'+[['Winner',navLink(driverUrl(r.winner),r.winner)],['Pole position',navLink(driverUrl(r.pole),r.pole)],['Fastest recorded lap',fastest?navLink(driverUrl(fastest.driver),fastest.driver)+' · '+lapTime(fastest.bestlap):'Not recorded'],...dotdCells(r,true),['Confirmed finishers',r.finished],['DNFs',r.dnf]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'+
 (season===12&&round===8?'<section class="panel"><h2>Barcelona result notes</h2><p>Barcelona race and qualifying classification are final. All 16 times are recorded on soft tyres.</p><p>DerQuotenPole set the fastest lap: 1:15.199. AngryGuns finished +12.622s; Frobby +16.760s. Available race lap times, gaps, stops and penalties are recorded below. AngryGuns’ race best lap, the top two pit-stop counts, completed laps and lower-order gaps covered by penalty indicators remain unrecorded.</p><p>FreshOJ is Driver of the Day, reported most overtakes and the biggest classified gain: P12 to P6 (+6). No overtake count was supplied.</p><p>Phwew is labelled DNF. Schumi is classified P15 without a DNF label and receives 1 PFRL point. Thorsten #67 is identified as thorrie2000, recorded under the existing Thorrie profile for McLaren.</p></section>':'')+
 (season===12&&(round===8||round===10)?'<details class="panel"><summary>'+esc(r.event)+' race timing and penalties</summary>'+archiveTable(['Driver','Gap / status','Pit stops','Penalty'],rows.slice().sort((a,b)=>a.position-b.position).map(x=>[navLink(driverUrl(x.driver),x.driver),x.status==='DNF'?'DNF':typeof x.gap==='number'?'+'+x.gap.toFixed(3)+'s':esc(x.gap||'Not recorded'),x.pitStops??'Not recorded',x.penaltySeconds===undefined?'Not recorded':x.penaltySeconds?x.penaltySeconds+'s':'None shown']))+'</details>':'')+
 (season===12&&round===9?'<section class="panel"><h2>Miami classification notes</h2><p>Final official result. Schumi is disqualified; Watson and Thorrie are DNF. AngryGuns is Driver of the Day and Links set the fastest lap, 1:33.836.</p><p>Grid positions are reconstructed from the graphic where possible. Schumi’s grid position, full qualifying results, qualifying times, gaps, stops and completed laps remain unrecorded.</p></section>':'')+

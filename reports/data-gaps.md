@@ -5,7 +5,7 @@ Generated 2026-12-04 by tools/data-gaps.mjs. Fill these from the original qualif
 ## Season 10 Round 1 — China
 
 - Completed laps missing (recorded as 0 or blank): DerQuotenPole, Jordan, Frobby, Lil Majin, Phwew, AngryGuns, Watson, GavBoi, Smokin Ash, MystiCarl, Percival, NastyHulk
-- Community Driver of the Day not recorded
+- Driver of the Day not recorded (in-game award, or community vote if one was held)
 
 ## Season 10 Round 2 — Bahrain
 
@@ -26,7 +26,7 @@ Generated 2026-12-04 by tools/data-gaps.mjs. Fill these from the original qualif
 
 - Best race lap missing: Frobby, GavBoi
 - Completed laps missing (recorded as 0 or blank): DerQuotenPole, AngryGuns, Imadd, Watson, Smokin Ash, Percival, MystiCarl, Reaper, NastyHulk
-- Community Driver of the Day not recorded
+- Driver of the Day not recorded (in-game award, or community vote if one was held)
 
 ## Season 10 Round 6 — Hungary
 
@@ -104,11 +104,10 @@ Generated 2026-12-04 by tools/data-gaps.mjs. Fill these from the original qualif
 
 - Qualifying lap time missing: Schumi
 - Completed laps missing (recorded as 0 or blank): DerQuotenPole, AngryGuns, Schumi, Imadd, Frobby, SamanthaSays, WildCat, Watson, Wooley, DeanSherman, ksmthh, MagicNinja
-- Community Driver of the Day not confirmed yet
 
 ## Unexplained standings adjustments
 
 - Smokin Ash -1 (Season 12): Official total 90. Recorded race awards sum to 91; source round of the one-point difference is unconfirmed.
 - Lukasz +1 (Season 12): Official total 34. Recorded race awards sum to 33; source round of the one-point difference is unconfirmed.
 
-43 gaps listed.
+42 gaps listed.

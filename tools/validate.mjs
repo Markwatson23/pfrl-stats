@@ -23,6 +23,18 @@ for (const name of [...new Set(DB.races.flatMap(r => [r.winner, r.pole, r.dotd, 
   if (!register.drivers[name]) add('ERROR', 'races', `Award or result name "${name}" is not a registered driver.`);
 }
 
+// 1b. Permanent IDs (Season 13 plan): every driver and team has a unique, never-changing ID.
+const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+for (const [kind, group] of [['driver', register.drivers], ['team', register.teams || {}]]) {
+  const seen = new Map();
+  for (const [key, entry] of Object.entries(group)) {
+    if (!entry.id) { add('ERROR', kind + 's', `${kind} "${key}" has no permanent id.`); continue; }
+    if (!ID_RE.test(entry.id)) add('ERROR', kind + 's', `${kind} "${key}" id "${entry.id}" must be lowercase letters, digits and hyphens.`);
+    if (seen.has(entry.id)) add('ERROR', kind + 's', `${kind} id "${entry.id}" is used by both "${seen.get(entry.id)}" and "${key}".`);
+    seen.set(entry.id, key);
+  }
+}
+
 // 2. Per-race checks.
 for (const race of DB.races) {
   const id = `S${race.season} R${race.round} ${race.event}`;

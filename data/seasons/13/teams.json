@@ -2,7 +2,7 @@
   "schema": "pfrl-teams/1",
   "season": 13,
   "status": "draft",
-  "notes": "Chart colours approved by Mark 7 Dec 2026. Livery colours taken from the Driver Studio Stage 1 prototype, to be confirmed. Logos to be supplied by an administrator.",
+  "notes": "Chart colours approved by Mark 7 Dec 2026 (they follow the game's team colours). Livery colours follow the same game colours: no gold Cadillac, silver Audi or pink Alpine. The accent is the team's chart colour, or close to it, so every helmet shows its team's identifying colour. Livery still to be confirmed by Mark. Logos to be supplied by an administrator.",
   "teams": [
     {
       "id": "cadillac",
@@ -10,9 +10,9 @@
       "badge": "CAD",
       "chart": "#E6E9EE",
       "livery": {
-        "primary": "#14161B",
-        "secondary": "#D5B989",
-        "accent": "#E5CCA7"
+        "primary": "#E6E9EE",
+        "secondary": "#14161B",
+        "accent": "#E6E9EE"
       },
       "logo": null
     },
@@ -24,7 +24,7 @@
       "livery": {
         "primary": "#101217",
         "secondary": "#BCC6CF",
-        "accent": "#00E0C6"
+        "accent": "#00E0A0"
       },
       "logo": null
     },
@@ -36,7 +36,7 @@
       "livery": {
         "primary": "#EAF2FA",
         "secondary": "#2343C3",
-        "accent": "#FA2450"
+        "accent": "#B48AFF"
       },
       "logo": null
     },
@@ -46,9 +46,9 @@
       "badge": "ALP",
       "chart": "#28D0FF",
       "livery": {
-        "primary": "#2295E8",
-        "secondary": "#F7A2D5",
-        "accent": "#161D36"
+        "primary": "#1A5FD6",
+        "secondary": "#161D36",
+        "accent": "#28D0FF"
       },
       "logo": null
     },
@@ -60,7 +60,7 @@
       "livery": {
         "primary": "#121F47",
         "secondary": "#FFCD13",
-        "accent": "#EF193D"
+        "accent": "#3256E8"
       },
       "logo": null
     },
@@ -70,7 +70,7 @@
       "badge": "FER",
       "chart": "#CF0D2D",
       "livery": {
-        "primary": "#CC1426",
+        "primary": "#CF0D2D",
         "secondary": "#16171A",
         "accent": "#FFD451"
       },
@@ -83,8 +83,8 @@
       "chart": "#1F95FF",
       "livery": {
         "primary": "#093469",
-        "secondary": "#23A9F1",
-        "accent": "#EEEEFA"
+        "secondary": "#EEEEFA",
+        "accent": "#1F95FF"
       },
       "logo": null
     },
@@ -96,7 +96,7 @@
       "livery": {
         "primary": "#00594F",
         "secondary": "#B9D947",
-        "accent": "#BBC7C4"
+        "accent": "#1C8A55"
       },
       "logo": null
     },
@@ -106,9 +106,9 @@
       "badge": "AUD",
       "chart": "#FF6D24",
       "livery": {
-        "primary": "#BEC5CC",
-        "secondary": "#181B1F",
-        "accent": "#EF233B"
+        "primary": "#FF6D24",
+        "secondary": "#1B1D22",
+        "accent": "#C9CED6"
       },
       "logo": null
     },
@@ -118,9 +118,9 @@
       "badge": "MCL",
       "chart": "#FFB81C",
       "livery": {
-        "primary": "#FF8000",
+        "primary": "#FF8A1A",
         "secondary": "#25272D",
-        "accent": "#E3E9EE"
+        "accent": "#FFB81C"
       },
       "logo": null
     },
@@ -132,7 +132,7 @@
       "livery": {
         "primary": "#E7E9EB",
         "secondary": "#181A20",
-        "accent": "#DF1228"
+        "accent": "#B2A8A0"
       },
       "logo": null
     }

@@ -5,7 +5,9 @@
 (function () {
   const POINTS = [26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
   const MAX = POINTS[0], MAX_TEAM = POINTS[0] + POINTS[1];
-  const SERIES = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
+  // Approved PFRL team colours (Mark, 7 Dec 2026). Keep in step with careerTeams in js/app.js and PFRL/TEAM-COLOURS.md.
+  const TEAM_COLOURS = { 'Cadillac': '#e6e9ee', 'Mercedes': '#00e0a0', 'Racing Bulls': '#b48aff', 'Ferrari': '#cf0d2d', 'Williams': '#1f95ff', 'Red Bull': '#3256e8', 'Alpine': '#28d0ff', 'Aston Martin': '#1c8a55', 'Audi': '#ff6d24', 'McLaren': '#ffb81c', 'Haas': '#b2a8a0', 'Kick Sauber': '#c6f53c', 'Sauber': '#c6f53c', 'Reserve': '#b2a8a0' };
+  const teamColour = t => TEAM_COLOURS[t] || '#b2a8a0';
   const dn = n => (window.displayName ? displayName(n) : n);
   const classified = r => r.status === 'Finished' && Number.isFinite(r.position);
   const latestSeason = () => Math.max(...DB.races.map(r => r.season));
@@ -130,7 +132,8 @@
     const rounds = DB.races.filter(r => r.season === season && r.round >= 1).sort((a, b) => a.round - b.round);
     const final = table(season, last);
     const list = (mode === 'teams' ? final.teams : final.drivers).slice(0, 8);
-    const series = list.map((x, i) => ({ name: x.name, label: mode === 'teams' ? x.name : dn(x.name), color: SERIES[i], values: rounds.map(r => { const t = table(season, r.round); const e = (mode === 'teams' ? t.teams : t.drivers).find(y => y.name === x.name); return e ? e.points : 0; }) }));
+    const seenTeam = new Set();
+    const series = list.map((x, i) => { const team = mode === 'teams' ? x.name : x.team; const dashed = mode === 'drivers' && (seenTeam.has(team) || team === 'Reserve'); seenTeam.add(team); return { name: x.name, label: mode === 'teams' ? x.name : dn(x.name), color: teamColour(team), dashed, values: rounds.map(r => { const t = table(season, r.round); const e = (mode === 'teams' ? t.teams : t.drivers).find(y => y.name === x.name); return e ? e.points : 0; }) }; });
     const narrow = window.innerWidth < 600;
     const W = narrow ? 400 : 900, H = narrow ? 300 : 420, m = { l: narrow ? 34 : 48, r: narrow ? 10 : 150, t: 16, b: narrow ? 30 : 40 };
     const maxY = Math.max(10, ...series.flatMap(s => s.values));
@@ -143,8 +146,8 @@
     rounds.forEach((r, i) => { if (narrow && i % 2 && i !== rounds.length - 1) return; svg += '<text x="' + x(i) + '" y="' + (H - m.b + 18) + '" class="prog-axis" text-anchor="middle">R' + r.round + '</text>'; });
     for (const s of series.slice().reverse()) {
       const d = s.values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
-      svg += '<path d="' + d + '" fill="none" stroke="#181a1f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-      s.values.forEach((v, i) => { svg += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="3" fill="' + s.color + '" stroke="#181a1f" stroke-width="2"/>'; });
+      svg += '<path d="' + d + '" fill="none" stroke="#181a1f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"' + (s.dashed ? ' stroke-dasharray="7 5"' : '') + '/>';
+      s.values.forEach((v, i) => { svg += s.dashed ? '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="3" fill="#181a1f" stroke="' + s.color + '" stroke-width="1.5"/>' : '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="3" fill="' + s.color + '" stroke="#181a1f" stroke-width="2"/>'; });
     }
     // direct labels at line ends, nudged apart
     const ends = series.map(s => ({ s, y: y(s.values[s.values.length - 1]) })).sort((a, b) => a.y - b.y);
@@ -152,7 +155,7 @@
     if (!narrow) for (const e of ends) svg += '<text x="' + (W - m.r + 10) + '" y="' + (e.y + 4) + '" class="prog-label"><tspan fill="' + e.s.color + '">●</tspan> ' + esc(e.s.label) + ' ' + e.s.values[e.s.values.length - 1] + '</text>';
     svg += '<line class="prog-cross" x1="0" x2="0" y1="' + m.t + '" y2="' + (H - m.b) + '" style="display:none"/><rect class="prog-hit" x="' + m.l + '" y="' + m.t + '" width="' + (W - m.l - m.r) + '" height="' + (H - m.t - m.b) + '" fill="transparent"/></svg>';
     const toggle = '<div class="archive-links prog-toggle"><a href="#progress/' + season + '"' + (mode === 'drivers' ? ' aria-current="page"' : '') + '>Drivers</a><a href="#progress/' + season + '/teams"' + (mode === 'teams' ? ' aria-current="page"' : '') + '>Constructors</a></div>';
-    const legend = '<div class="prog-legend">' + series.map(s => '<span><i style="background:' + s.color + '"></i>' + esc(s.label) + '</span>').join('') + '</div>';
+    const legend = '<div class="prog-legend">' + series.map(s => '<span><i style="' + (s.dashed ? 'background:transparent;border-top:2px dashed ' + s.color + ';height:0;align-self:center' : 'background:' + s.color) + '"></i>' + esc(s.label) + '</span>').join('') + '</div>';
     const tbl = '<details class="prog-table"><summary>Show as a table</summary>' + archiveTable([mode === 'teams' ? 'Team' : 'Driver', ...rounds.map(r => 'R' + r.round)], series.map(s => [esc(s.label), ...s.values])) + '</details>';
     const data = JSON.stringify({ rounds: rounds.map(r => 'R' + r.round + ' ' + r.event), series: series.map(s => ({ label: s.label, color: s.color, values: s.values })), x: rounds.map((r, i) => x(i)), W });
     return head('Season ' + season + ' · Championship', 'Points progression', 'Cumulative ' + (mode === 'teams' ? 'constructor' : 'driver') + ' points after each round, top eight. Hover or tap the chart for each round.') + links(season)

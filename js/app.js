@@ -554,10 +554,12 @@ const myDriverKey = 'pfrl.my-driver';
 // upcomingRaces lives in data/schedule.js
 
 const careerTeams = {
-  'Mercedes':['MER','#55e6ce'], 'Ferrari':['FER','#ff6269'], 'Red Bull':['RB','#779aff'],
-  'Racing Bulls':['VCARB','#86b4ff'], 'McLaren':['MCL','#ffa546'], 'Aston Martin':['AM','#61d9b3'],
-  'Alpine':['ALP','#ff91ca'], 'Williams':['WIL','#79adff'], 'Audi':['AUD','#ff7469'],
-  'Haas':['HAA','#f58e96'], 'Cadillac':['CAD','#f1ce7a'], 'Sauber':['SAU','#83ef59']
+  // Approved PFRL team colours (Mark, 7 Dec 2026). Same codes in js/features.js and PFRL/TEAM-COLOURS.md.
+  'Cadillac':['CAD','#e6e9ee'], 'Mercedes':['MER','#00e0a0'], 'Racing Bulls':['VCARB','#b48aff'],
+  'Ferrari':['FER','#cf0d2d'], 'Williams':['WIL','#1f95ff'], 'Red Bull':['RB','#3256e8'],
+  'Alpine':['ALP','#28d0ff'], 'Aston Martin':['AM','#1c8a55'], 'Audi':['AUD','#ff6d24'],
+  'McLaren':['MCL','#ffb81c'], 'Haas':['HAA','#b2a8a0'], 'Kick Sauber':['SAU','#c6f53c'], 'Sauber':['SAU','#c6f53c'],
+  'Reserve':['RES','#b2a8a0']
 };
 
 const careerLogoSlugs = {

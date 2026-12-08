@@ -257,7 +257,7 @@ const DRIVERS = {
   },
   "events": {
     "China": {
-      "grandPrix": "China Grand Prix",
+      "grandPrix": "Shanghai Grand Prix",
       "circuit": "Shanghai International Circuit",
       "circuitId": "shanghai"
     },

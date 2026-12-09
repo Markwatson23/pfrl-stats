@@ -6,7 +6,7 @@
   const POINTS = [26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
   const MAX = POINTS[0], MAX_TEAM = POINTS[0] + POINTS[1];
   // Approved PFRL team colours (Mark, 7 Dec 2026). Keep in step with careerTeams in js/app.js and PFRL/TEAM-COLOURS.md.
-  const TEAM_COLOURS = { 'Cadillac': '#e6e9ee', 'Mercedes': '#00e0a0', 'Racing Bulls': '#4b50ff', 'Ferrari': '#cf0d2d', 'Williams': '#1f95ff', 'Red Bull': '#3256e8', 'Alpine': '#28d0ff', 'Aston Martin': '#1c8a55', 'Audi': '#ff6d24', 'McLaren': '#ffb81c', 'Haas': '#b2a8a0', 'Kick Sauber': '#c6f53c', 'Sauber': '#c6f53c', 'Reserve': '#b2a8a0' };
+  const TEAM_COLOURS = { 'Cadillac': '#e6e9ee', 'Mercedes': '#00e0a0', 'Racing Bulls': '#4b50ff', 'Ferrari': '#cf0d2d', 'Williams': '#1f95ff', 'Red Bull': '#3256e8', 'Alpine': '#28d0ff', 'Aston Martin': '#1c8a55', 'Audi': '#ff2d00', 'McLaren': '#ffb81c', 'Haas': '#b2a8a0', 'Kick Sauber': '#c6f53c', 'Sauber': '#c6f53c', 'Reserve': '#b2a8a0' };
   const teamColour = t => TEAM_COLOURS[t] || '#b2a8a0';
   const dn = n => (window.displayName ? displayName(n) : n);
   const classified = r => r.status === 'Finished' && Number.isFinite(r.position);

@@ -312,3 +312,4 @@ body.d2 .d2-hero{display:flex;flex-direction:column}
   .d2-main>.d2-side:first-child>.hub-card:nth-child(2){order:4}
 }
 body.d2 .d2-mine{margin-top:16px}.d2-top{margin-top:10px}
+@media(max-width:760px){.hub-mine strong{width:auto;flex:1 1 auto;margin:0 0 4px}.hub-mine .d2-teamlogo{margin:0 0 4px}.hub-mine .d2-tab{flex-basis:100%;max-width:max-content;margin-bottom:4px}}

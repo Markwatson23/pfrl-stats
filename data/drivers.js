@@ -156,11 +156,6 @@ const DRIVERS = {
       "number": null,
       "aliases": []
     },
-    "Jacksii": {
-      "display": "Jacksii",
-      "number": null,
-      "aliases": []
-    },
     "Percival": {
       "display": "Percival",
       "number": null,

@@ -2,7 +2,7 @@
   "season": 12,
   "round": 12,
   "event": "Baku",
-  "commit": "892ee73",
+  "commit": "3dfd6aa",
   "throughRound": 11,
   "provisional": [
     "R11 China"
@@ -284,18 +284,6 @@
       "starts": 1,
       "teams": [
         "McLaren"
-      ]
-    },
-    {
-      "name": "Jacksii",
-      "display": "Jacksii",
-      "pos": 24,
-      "points": 0,
-      "wins": 0,
-      "podiums": 0,
-      "starts": 1,
-      "teams": [
-        "Haas"
       ]
     },
     {

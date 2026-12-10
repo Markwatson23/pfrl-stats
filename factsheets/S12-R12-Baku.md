@@ -1,7 +1,7 @@
 # Verified fact sheet — Season 12 Round 12: Baku Grand Prix
 
 - **Race:** Azerbaijan · Baku · Tue, 15 Dec 2026 20:15 UK · 50% race
-- **Data:** Stats Centre data at commit `892ee73`, results through Round 11 (China). Generated 2026-12-09 by tools/factsheet.mjs.
+- **Data:** Stats Centre data at commit `3dfd6aa`, results through Round 11 (China). Generated 2026-12-10 by tools/factsheet.mjs.
 - **Status:** PROVISIONAL rounds included: R11 China. Any change to these results changes the figures below; regenerate.
 - **Rounds left:** 1 (this race) · 26 points still available per driver (26 per race), 47 per team.
 - **Scoring:** P1–P15: 26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1. No fastest-lap bonus. Round 0 (Spa) is a non-points race and is excluded from all championship figures here.
@@ -40,7 +40,7 @@ Use the driver names in the "Name to use" column. Do not invent quotes, incident
 | 22 | ksmthh | Haas | 7 | −217 | 0 | 0 | 2 | P11 |
 | 23 | NastyHulk | McLaren | 5 | −219 | 0 | 0 | 1 | P11 |
 
-No points yet: Jacksii, KingExodus, N3XT, Percival.
+No points yet: KingExodus, N3XT, Percival.
 
 Totals include Ash −1, Lukasz +1: adjustments that reconcile with the official standings graphic; their source round is unconfirmed. Do not mention them in articles.
 
@@ -107,8 +107,7 @@ Last five rounds: R7 Singapore, R8 Barcelona, R9 Miami, R10 Melbourne, R11 China
 | WOO13Y | Audi | P18 · 21 | P14 | P12 | P11 | P9 | P13 | 21 | Insejnikk (3) | CJ-Drama (7) | none |
 | Thorrie | McLaren | P21 · 12 | — | P5 | DNF | — | — | 12 | Big Wootz (1) | ksmthh (5) | S10 P6 from P11 |
 | ksmthh | Haas | P22 · 7 | — | — | — | P11 | P14 | 7 | Thorrie (5) | NastyHulk (2) | none |
-| NastyHulk | McLaren | P23 · 5 | P11 | — | — | — | — | 5 | ksmthh (2) | Jacksii (5) | S10 DNF from P13 |
-| Jacksii | Haas | P24 · 0 | DNF | — | — | — | — | 0 | NastyHulk (5) | KingExodus (0) | none |
+| NastyHulk | McLaren | P23 · 5 | P11 | — | — | — | — | 5 | ksmthh (2) | KingExodus (5) | S10 DNF from P13 |
 | Percival | Haas | P24 · 0 | DSQ | — | — | — | — | 0 | N3XT (0) | — | S10 P9 from P12; S11 P7 from P10 |
 
 Not started in the last five rounds: Insejnikk (24 pts, last raced R6 Japan, P4); CJ-Drama (14 pts, last raced R6 Japan, P14); Big Wootz (13 pts, last raced R6 Japan, P15); KingExodus (0 pts, last raced R4 Qatar, DNF); N3XT (0 pts, last raced R4 Qatar, DNF).
@@ -188,7 +187,7 @@ Counts races both started; the higher classified driver scores; races where both
 | DNF | CJ-Drama | Ferrari | P8 |
 | DNF | Imadd | Racing Bulls | P4 |
 
-Season 12 drivers with no previous PFRL start here: SamanthaSays, FreshOJ, Phwew, DeanSherman7, MagicNinja, Insejnikk, WOO13Y, Big Wootz, ksmthh, Jacksii, KingExodus, N3XT.
+Season 12 drivers with no previous PFRL start here: SamanthaSays, FreshOJ, Phwew, DeanSherman7, MagicNinja, Insejnikk, WOO13Y, Big Wootz, ksmthh, KingExodus, N3XT.
 
 Lap times from earlier seasons were set in a different game version; do not compare them with this season's times.
 

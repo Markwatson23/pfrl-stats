@@ -1,6 +1,6 @@
 # Verified fact sheet — Season 12 review (through Round 10)
 
-- **Data:** Stats Centre data at commit `bed5112`. Championship Rounds 1–10 of 12. Generated 2026-12-07 by tools/season-review.mjs; rerun after each confirmed round.
+- **Data:** Stats Centre data at commit `3dfd6aa`. Championship Rounds 1–10 of 12. Generated 2026-12-10 by tools/season-review.mjs; rerun after each confirmed round.
 - **Status:** All included rounds are final. Rounds 11–12 still to be added.
 - **Round 0 (Spa-Francorchamps)** was a non-points event. It is excluded from every championship figure in this sheet and covered separately at the end.
 - **Names:** use the names shown here (display names from the Stats Centre, e.g. Ash, WOO13Y, DeanSherman7).
@@ -9,7 +9,7 @@
 ## Season at a glance
 
 - Rounds completed: 10 of 12. Different winners: 3 (DerQuotenPole, Links, AngryGuns). Different pole sitters: 3 (DerQuotenPole, Schumi, Links).
-- Drivers who started at least one championship round: 27. Starts: 143. Retirements: 21 DNF, 2 DSQ (16% of starts).
+- Drivers who started at least one championship round: 26. Starts: 142. Retirements: 20 DNF, 2 DSQ (15% of starts).
 - Leader after Round 10: DerQuotenPole 203, 29 clear of Links. Constructors: Cadillac 285, 7 clear of Mercedes.
 - Wins from pole: 6 of 10. Driver of the Day awards: 10 of 10 rounds.
 
@@ -25,7 +25,7 @@ Grid shown in brackets where recorded. Fastest lap was only recorded from Round 
 | 4 | Qatar | DerQuotenPole (P1) | Links (P2) | AngryGuns (P3) | DerQuotenPole | not recorded | AngryGuns | 13 | Phwew DNF, N3XT DNF, KingExodus DNF |
 | 5 | Madring | DerQuotenPole (P1) | Links (P2) | AngryGuns (P3) | DerQuotenPole | not recorded | Watson | 13 | WildCat DNF, Phwew DNF, Insejnikk DNF, FreshOJ DNF |
 | 6 | Japan | DerQuotenPole (P3) | AngryGuns (P4) | Frobby (P10) | Links | not recorded | Frobby | 16 | Thorrie DNF |
-| 7 | Singapore | Links (P4) | FreshOJ (P12) | Watson (P9) | Schumi | not recorded | FreshOJ | 19 | Schumi DNF, Jacksii DNF, DerQuotenPole DNF, MagicNinja DNF, Percival DSQ |
+| 7 | Singapore | Links (P4) | FreshOJ (P12) | Watson (P9) | Schumi | not recorded | FreshOJ | 18 | Schumi DNF, DerQuotenPole DNF, MagicNinja DNF, Percival DSQ |
 | 8 | Barcelona | DerQuotenPole (P1) | AngryGuns (P2) | Frobby (P6) | DerQuotenPole | DerQuotenPole 1:15.199 | FreshOJ | 16 | Phwew DNF |
 | 9 | Miami | AngryGuns (P2) | DerQuotenPole (P1) | SamanthaSays (P6) | DerQuotenPole | Links 1:33.836 | AngryGuns | 16 | Watson DNF, Thorrie DNF, Schumi DSQ |
 | 10 | Melbourne | DerQuotenPole (P1) | AngryGuns (P2) | Imadd (P6) | DerQuotenPole | DerQuotenPole 1:19.829 | Schumi | 13 | Links DNF |
@@ -119,7 +119,6 @@ Largest drivers' lead at any point: 29 points (DerQuotenPole, after R10 Melbourn
 | 21 | Thorrie | Audi / McLaren | 12 | 3 | 0 | 0 | 0 | 1 (33%) | 2/0 | P5 | 5.0 | 8.0 | 0 | 0 |
 | 22= | ksmthh | Haas | 5 | 1 | 0 | 0 | 0 | 1 (100%) | 0/0 | P11 | 11.0 | 11.0 | 0 | 0 |
 | 22= | NastyHulk | McLaren | 5 | 1 | 0 | 0 | 0 | 1 (100%) | 0/0 | P11 | 11.0 | 18.0 | +7 | 0 |
-| 24= | Jacksii | Haas | 0 | 1 | 0 | 0 | 0 | 0 (0%) | 1/0 | — | — | 15.0 | 0 | 0 |
 | 24= | KingExodus | McLaren | 0 | 1 | 0 | 0 | 0 | 0 (0%) | 1/0 | — | — | 13.0 | 0 | 0 |
 | 24= | N3XT | Haas | 0 | 1 | 0 | 0 | 0 | 0 (0%) | 1/0 | — | — | 4.0 | 0 | 0 |
 | 24= | Percival | Haas | 0 | 1 | 0 | 0 | 0 | 0 (0%) | 0/1 | — | — | — | 0 | 0 |
@@ -153,7 +152,6 @@ Net places = grid minus finish, summed over classified finishes with a recorded 
 | Thorrie | — | — | — | — | — | DNF | — | P5 | DNF | — | 12 |
 | ksmthh | — | — | — | — | — | — | — | — | — | P11 | 5 |
 | NastyHulk | — | — | — | — | — | — | P11 | — | — | — | 5 |
-| Jacksii | — | — | — | — | — | — | DNF | — | — | — | 0 |
 | KingExodus | — | — | — | DNF | — | — | — | — | — | — | 0 |
 | N3XT | — | — | — | DNF | — | — | — | — | — | — | 0 |
 | Percival | — | — | — | — | — | — | DSQ | — | — | — | 0 |
@@ -183,7 +181,6 @@ Net places = grid minus finish, summed over classified finishes with a recorded 
 - **Thorrie:** P21 on 12 pts from 3 starts (Audi / McLaren; first start R6, latest R9); best result P5 at Barcelona from P5; 2 DNF.
 - **ksmthh:** P22 on 5 pts from 1 start (Haas; first start R10); best result P11 at Melbourne from P11.
 - **NastyHulk:** P22 on 5 pts from 1 start (McLaren; first start R7); best result P11 at Singapore from P18.
-- **Jacksii:** P24 on 0 pts from 1 start (Haas; first start R7); 1 DNF; no points yet.
 - **KingExodus:** P24 on 0 pts from 1 start (McLaren; first start R4); 1 DNF; no points yet.
 - **N3XT:** P24 on 0 pts from 1 start (Haas; first start R4); 1 DNF; no points yet.
 - **Percival:** P24 on 0 pts from 1 start (Haas; first start R7); 1 DSQ; no points yet.
@@ -200,7 +197,7 @@ Net places = grid minus finish, summed over classified finishes with a recorded 
 - **P8 Aston Martin — 61 pts** (0 wins, 0 podiums, 0 poles). WildCat 47 from 10 (77%), CJ-Drama 14 from 3 (23%).
 - **P9 Audi — 50 pts** (0 wins, 0 podiums, 0 poles). DeanSherman7 20 from 4 (40%), WOO13Y 18 from 4 (36%), Big Wootz 12 from 1 (24%), Thorrie 0 from 1 (0%).
 - **P10 McLaren — 41 pts** (0 wins, 0 podiums, 0 poles). Insejnikk 24 from 3 (59%), Thorrie 12 from 2 (29%), NastyHulk 5 from 1 (12%), KingExodus 0 from 1 (0%).
-- **P11 Haas — 6 pts** (0 wins, 0 podiums, 0 poles). ksmthh 5 from 1 (83%), Big Wootz 1 from 1 (17%), N3XT 0 from 1 (0%), Jacksii 0 from 1 (0%), Percival 0 from 1 (0%).
+- **P11 Haas — 6 pts** (0 wins, 0 podiums, 0 poles). ksmthh 5 from 1 (83%), Big Wootz 1 from 1 (17%), N3XT 0 from 1 (0%), Percival 0 from 1 (0%).
 
 ## Team-mate head-to-heads
 
@@ -218,7 +215,6 @@ Race: counts rounds both drove for the team; the higher classified driver scores
 | Aston Martin | CJ-Drama v WildCat | 3 | 1–2 | 2–1 |
 | Audi | DeanSherman7 v WOO13Y | 4 | 2–2 | 2–1 |
 | McLaren | Insejnikk v KingExodus | 1 | 1–0 | 1–0 |
-| Haas | Jacksii v Percival | 1 | 0–0 | 0–1 |
 
 ## Biggest single-race gains (grid to finish)
 

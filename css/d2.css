@@ -429,5 +429,5 @@ body.d2 .hub-circuits th:nth-child(2),body.d2 .hub-circuits td:nth-child(2){disp
 }
 @media(max-width:760px){
 body.d2 .hub-circuits td,body.d2 .hub-circuits th{padding-left:3px;padding-right:3px}
-body.d2 .audited-table-wrap{overflow-x:auto}
+body.d2 #content .audited-table-wrap{overflow-x:auto!important}
 }

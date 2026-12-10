@@ -683,6 +683,41 @@
       card('Spotter sheet · Season ' + s, '<div class="hub-table-wrap"><table class="hub-table booth-table"><thead><tr><th>#</th><th>No.</th><th>Driver</th><th>Team</th><th>Pts</th><th>Gap</th><th>Wins</th><th>Podiums</th><th>Last five (newest first)</th><th>Best here</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="d2-note">Gap is to the leader. Best here: best finish at ' + esc(ev || 'this track') + ' in PFRL.</p>');
   }
 
+  // Site information pages (Mark, 10 Dec: "do we need disclaimers… create all of that"): plain English, checked
+  // against what the site actually stores. Contact is through PFRL staff on Discord (no email address published).
+  const infoPage = (title, intro, cards) => '<div class="hub-page-head"><div class="hub-crumbs">About this site</div><h1>' + title + '</h1><p class="muted">' + intro + '</p>' +
+    '<div class="hub-chips d2-info-tabs">' + [['#privacy', 'Privacy'], ['#rules', 'Site rules'], ['#contact', 'Contact and removals']].map(([h, l]) => '<a href="' + h + '"' + (location.hash === h ? ' class="on"' : '') + '>' + l + '</a>').join('') + '</div></div>' +
+    cards.map(([h, body]) => card(h, '<div class="d2-info">' + body + '</div>')).join('');
+  function privacyPage() {
+    return infoPage('Privacy', 'What this site keeps about you, why, and how to have it removed. Last updated 10 December 2026.', [
+      ['Who runs this site', '<p>The PFRL Stats Centre and Driver Studio are run by the staff of PFRL (Pure F1 Racing League), an independent online racing league. If you have a question about your information, see <a href="#contact">Contact and removals</a>.</p>'],
+      ['If you just read the site', '<p>You can read the stats, races, standings and driver pages without signing in. We don\'t use advertising, tracking or analytics cookies, and we don\'t sell or share anything about visitors.</p><p>If you choose your driver or use the team draw, your choice is saved <b>in your own browser only</b>, so the site remembers it next time. Clearing your browser data removes it.</p>'],
+      ['If you sign in with Discord', '<p>Signing in is for PFRL members (helmets, your season, staff tools). When you sign in, Discord tells us your <b>Discord user ID</b>, your <b>name on the PFRL server</b> and your <b>roles on the server</b>. We use these to check you\'re a member, to show the right name and to give staff and commentators their pages. We never see your Discord password or email address.</p><p>A sign-in cookie keeps you signed in for up to 7 days. It is needed for sign-in to work, so there is no cookie banner. Signing out removes it.</p>'],
+      ['What members\' accounts keep', '<ul><li>The helmets you design and post, and any artwork you upload for them.</li><li>Your signature, if you add one.</li><li>Likes and votes on helmets.</li><li>Name change requests you make.</li><li>Your season entry, set by staff: race number, country flag, team and role (driver, reserve or commentator).</li></ul>'],
+      ['Race results and stats', '<p>Results, standings and records come from PFRL races and show each driver\'s league name, team, country flag and results. They are part of the league\'s public record.</p>'],
+      ['Race check-ins', '<p>When you sign up for a race in Discord, the check-in bot shows your server name in the check-in post. The website may show how many drivers have signed up and their server names for the next race. Names are kept for up to a day for this; Discord user IDs are never shown on the site.</p>'],
+      ['Who else is involved', '<ul><li><b>Discord</b> runs the sign-in.</li><li><b>Cloudflare</b> hosts the site and stores members\' helmets and season entries.</li><li>Race videos, and their preview pictures, come from <b>YouTube</b> (played in its privacy-enhanced mode). YouTube has its own privacy policy.</li></ul><p>Everything else, including fonts, flags and logos, is served by this site itself.</p>'],
+      ['Your choices', '<p>You can ask to see what we keep about you, to correct it, or to delete your helmets, signature and account information. Race results stay, because they are the league\'s record, but you can ask for a different name to be shown. See <a href="#contact">Contact and removals</a>.</p><p>If you live in the UK and are unhappy with how we handle your information, you can complain to the Information Commissioner\'s Office (ico.org.uk).</p>']
+    ]);
+  }
+  function rulesPage() {
+    return infoPage('Site rules', 'The rules for using the PFRL Stats Centre and Driver Studio. Last updated 10 December 2026.', [
+      ['Not official Formula 1', '<p>PFRL is an independent fan league. It is not connected with, or endorsed by, Formula 1, the FIA, any Formula 1 team, EA Sports or Codemasters. Team names, logos and other trademarks belong to their owners and are shown only to identify the teams our drivers race for in the game.</p>'],
+      ['Results', '<p>Results marked provisional can still change after the stewards have looked at the race. We check the figures carefully, but if something is wrong, tell us and we\'ll put it right.</p>'],
+      ['Helmets, photos and videos', '<p>Only post things you made or have permission to use. Nothing offensive, nothing that breaks Discord\'s rules or PFRL\'s server rules, and nothing about anyone outside the league. Staff can remove anything, at any time, without notice.</p><p>By posting, you let PFRL show your work on the site, in Discord and on PFRL graphics and social media. You still own it, and you can ask for it to be taken down.</p>'],
+      ['Staff pages', '<p>Admin and commentator pages are for the people PFRL gives those roles to. Please don\'t try to get into pages that aren\'t for you.</p>'],
+      ['The site itself', '<p>The site is run by volunteers and is provided as it is: it may change, or be unavailable at times. Site content, design and graphics are © PFRL unless marked otherwise. These rules may be updated; the date at the top shows when.</p>'],
+      ['Credits', '<p>PFRL Stats Centre by <b>PFRL Watson</b>. Team draw, My Race card and race tools by <b>Bradley White</b> (Lag Lobster). Race photos are credited on each photo.</p>']
+    ]);
+  }
+  function contactPage() {
+    return infoPage('Contact and removals', 'How to reach PFRL, correct something, or have something taken down.', [
+      ['Get in touch', '<p>Message PFRL staff on the PFRL Discord server, for example <b>PFRL Watson</b>. Tell us what it\'s about and, if it\'s about something on the site, which page.</p>'],
+      ['Ask for something to be removed or corrected', '<ul><li>A photo or video of you, or one you own.</li><li>Your helmets, signature or account information.</li><li>How your name is shown.</li><li>A mistake in a result or a stat.</li></ul><p>We\'ll take it down, or tell you why not, as soon as we can, usually within a few days.</p>'],
+      ['Trademarks and copyright', '<p>If you own a trademark, logo or image shown here and want it removed, message PFRL staff on Discord and we\'ll remove it.</p>']
+    ]);
+  }
+
   function morePage() {
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
     return '<div class="hub-page-head"><h1>More</h1></div>' +
@@ -715,6 +750,9 @@
     if (p[0] === 'teammate' && p[1]) { const y = Number(p[2]) || current, d = stable(y).drivers.find(x => x.name === p[1]); return go(d ? teamUrl(d.team, y) : '#driver/' + encodeURIComponent(p[1])); }
     if (h === 'explore') return morePage();
     if (h === 'booth') return boothPage();
+    if (h === 'privacy') return privacyPage();
+    if (h === 'rules') return rulesPage();
+    if (h === 'contact') return contactPage();
     if (h === 'practice' && !DEMO) return go('#explore');
     if (p[0] === 'records') return recordsPage(p[1] === 'gained' || p[1] === 'achievements' ? p[1] : 'career', p[2]);
     if (h === 'section/compare') return go('#compare');
@@ -802,7 +840,7 @@
     section.querySelectorAll('a[href^="#driver/"]').forEach(a => { if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.closest('.hub-chips') || a.children.length || a.previousElementSibling?.classList.contains('d2-flag') || a.closest('.d2-menu,.hub-actions,.archive-links,.hub-page-head,.d2-mine,.hub-mine')) return; const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0]; const f = flag(n); if (f) a.insertAdjacentHTML('afterbegin', f); });
     markMenu();
     // credit for Brad on every page (Mark, 10 Dec: "make sure Brad is credited everywhere")
-    if (!section.querySelector('.d2-footer')) section.insertAdjacentHTML('beforeend', '<footer class="d2-footer">PFRL Stats Centre by <b>PFRL Watson</b> · Team draw, My Race card and race tools by <b>Bradley White</b> (Lag Lobster)</footer>');
+    if (!section.querySelector('.d2-footer')) section.insertAdjacentHTML('beforeend', '<footer class="d2-footer"><p>PFRL is an independent fan league, not connected with Formula 1, the FIA, any Formula 1 team or EA Sports. Team names and logos belong to their owners.</p><p><a href="#privacy">Privacy</a> · <a href="#rules">Site rules</a> · <a href="#contact">Contact and removals</a></p><p>PFRL Stats Centre by <b>PFRL Watson</b> · Team draw, My Race card and race tools by <b>Bradley White</b> (Lag Lobster) · © PFRL</p></footer>');
     // a Back button on every page except Home (Mark, 10 Dec: "we need this throughout")
     if (!/^#?(home)?$/.test(location.hash) && !section.querySelector('.d2-backbtn')) section.insertAdjacentHTML('afterbegin', '<button type="button" class="d2-backbtn" onclick="history.length > 1 ? history.back() : (location.hash = \'#home\')">← Back</button>');
     if (/^#standings\/\d+\/(teams|drivers)$/.test(location.hash)) setTimeout(() => document.getElementById('progression')?.scrollIntoView(), 0);

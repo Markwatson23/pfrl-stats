@@ -678,3 +678,8 @@ body.d2 .d2-booth{color:var(--purple,#7A3CFF)!important}
 /* credit line on every page */
 .d2-footer{margin:28px 0 8px;padding-top:12px;border-top:1px solid #1d1d23;color:#6a6a74;font-size:12px;text-align:center}.d2-footer b{color:#cfcfd6;font-weight:700}
 @media print{.d2-footer{display:none}}
+/* site information pages and footer links */
+.d2-footer p{margin:4px 0}.d2-footer a{color:#cfcfd6;text-decoration:underline;text-underline-offset:3px}.d2-footer a:hover{color:#63FF00}
+.d2-info{max-width:760px;line-height:1.6;color:#d6d6dc}.d2-info p{margin:0 0 10px}.d2-info ul{margin:0 0 10px;padding-left:20px}.d2-info li{margin:4px 0}
+.d2-info a{color:#63FF00}.d2-info b{color:#fff}
+.d2-info-tabs{margin-top:10px}.d2-info-tabs a.on{background:#63FF00;color:#050506}

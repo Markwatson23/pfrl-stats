@@ -407,7 +407,7 @@
   function trackBests(name) {
     const by = {};
     for (const r of DB.results.filter(x => x.driver === name)) { const t = by[r.event] ||= { e: r.event, n: 0, best: null, pts: 0, race: null }; t.n++; t.pts += r.points || 0; if (!t.last || r.season > t.last.season || (r.season === t.last.season && r.round > t.last.round)) t.last = r; if (fin(r) && (t.best == null || r.position < t.best)) { t.best = r.position; t.race = r; } }
-    const list = Object.values(by).sort((a, b) => b.pts - a.pts || (a.best ?? 99) - (b.best ?? 99));
+    const list = Object.values(by).sort((a, b) => (a.best ?? 99) - (b.best ?? 99) || b.pts - a.pts); // best finish first (Mark, 10 Dec)
     if (!list.length) return '';
     return card('Best at each track', tbl('hub-tracks', ['Track', 'Races', 'Best', 'Pts'], list.map(t =>
       '<tr><td>' + tflag(t.e) + '<a href="' + circuitUrl(t.e) + '">' + esc(t.e) + '</a></td><td class="n">' + t.n + '</td><td class="n fin' + (t.best && t.best <= 3 ? ' p' + t.best : '') + '">' + (t.best ? '<a href="' + raceUrl(t.race) + '">P' + t.best + '</a>' : t.last ? '<a href="' + raceUrl(t.last) + '">' + esc(t.last.status || 'DNF') + '</a>' : '—') + '</td><td class="n b">' + t.pts + '</td></tr>')));
@@ -694,7 +694,8 @@
         // a race in the same row: the team the driver drove for in that race (Mark, 10 Dec: "derq wasnt in a merc")
         const rm = (row?.querySelector('a[href^="#race/"]')?.getAttribute('href') || '').match(/^#race\/(\d+)\/(\d+)/) || (location.hash.match(/^#race\/(\d+)\/(\d+)/));
         const raceTeam = rm && DB.results.find(x => x.driver === n && x.season === +rm[1] && x.round === +rm[2])?.team;
-        const t = rowTeam ? decodeURIComponent(rowTeam.getAttribute('href').split('/')[1]) : raceTeam ? normTeam(raceTeam) : teamOf(n);
+        if (rowTeam) return; // team shown in the row: name stays white (Mark, 10 Dec)
+        const t = raceTeam ? normTeam(raceTeam) : teamOf(n);
         if (t) a.style.setProperty('color', colour(t), 'important');
       });
     }

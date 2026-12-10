@@ -294,15 +294,20 @@
     const st = stable(s), i = st.drivers.findIndex(d => d.name === name), sd = st.drivers[i];
     const team = sd?.team || normTeam(all[0]?.team);
     const seasonRows = all.filter(r => r.season === s && r.round >= 1).sort((a, b) => a.round - b.round);
+    // results (Mark, 10 Dec): track flags, the team colour of that race, podium colours, and the race's awards won
+    const me = n => n && (n === name || n === dn(name) || name.replace(/\d+$/, '') === n);
     const res = seasonRows.map(r => { const race = DB.races.find(x => x.season === r.season && x.round === r.round) || r; const gain = fin(r) && Number.isFinite(r.grid) ? r.grid - r.position : null;
-      return '<tr><td class="pos">R' + r.round + '</td><td>' + rLink(race, esc(r.event)) + prov(race.provisional) + '</td><td class="n">' + (r.qual ?? '—') + '</td><td class="n">' + (fin(r) ? 'P' + r.position : esc(r.status)) + '</td><td class="n ' + (gain > 0 ? 'up' : gain < 0 ? 'down' : '') + '">' + (gain == null ? '' : gain > 0 ? '▲' + gain : gain < 0 ? '▼' + (-gain) : '–') + '</td><td class="n b">' + (r.points ?? 0) + '</td></tr>'; });
+      const rows = raceRows(race), fl = race.fastestLapDriver || rows.filter(x => Number.isFinite(x.bestlap) && x.bestlap > 0).sort((a, b) => a.bestlap - b.bestlap)[0]?.driver;
+      const won = [[me(race.pole), 'Pole'], [me(fl), 'Fastest lap'], [me(race.dotd || race.gameDotd), 'DOTD'], [me(race.cleanest), 'Cleanest'], [me(race.mostOvertakes), 'Most overtakes']].filter(x => x[0]).map(x => '<i class="d2-won">' + x[1] + '</i>').join('');
+      const pc = fin(r) && r.position <= 3 ? ' p' + r.position : '';
+      return '<tr style="--c:' + colour(r.team) + '"><td class="pos">R' + r.round + '</td><td>' + tflag(r.event) + rLink(race, esc(articleRaceNames?.[r.season + '-' + r.round] || r.event)) + prov(race.provisional) + (won ? '<span class="d2-wonrow">' + won + '</span>' : '') + '</td><td class="n">' + (r.qual ?? '—') + '</td><td class="n fin' + pc + '">' + (fin(r) ? 'P' + r.position : esc(r.status)) + '</td><td class="n ' + (gain > 0 ? 'up' : gain < 0 ? 'down' : '') + '">' + (gain == null ? '' : gain > 0 ? '▲' + gain : gain < 0 ? '▼' + (-gain) : '–') + '</td><td class="n b">' + (r.points ?? 0) + '</td></tr>'; });
     const career = mySeasons.map(y => { const t = stable(y), k = t.drivers.findIndex(d => d.name === name), d = t.drivers[k]; const rr = all.filter(r => r.season === y && r.round >= 1);
       return '<tr><td><a href="' + driverUrl(name) + '/' + y + '">Season ' + y + '</a></td><td>' + (d ? tLink(d.team, y) : '—') + '</td><td class="n">' + rr.length + '</td><td class="n">' + (d?.wins ?? 0) + '</td><td class="n">' + rr.filter(r => fin(r) && r.position <= 3).length + '</td><td class="n b">' + (d?.points ?? 0) + '</td><td class="n">' + (d ? 'P' + (k + 1) : '—') + '</td></tr>'; });
     const stat = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
-    return '<div class="hub-page-head hub-driver-head" style="--c:' + colour(team) + '"><div class="hub-crumbs"><a href="#drivers">Drivers</a></div><h1>' + esc(dn(name)) + (num(name) != null ? ' <span class="hub-num-big">#' + num(name) + '</span>' : '') + '</h1>' +
+    return '<div class="hub-page-head hub-driver-head" style="--c:' + colour(team) + '"><img class="d2-head-helmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(name)) + '?top" alt="" onerror="this.remove()"><div class="hub-crumbs"><a href="#drivers">Drivers</a></div><h1>' + flag(name) + esc(dn(name)) + (num(name) != null ? ' <span class="hub-num-big">#' + num(name) + '</span>' : '') + '</h1>' +
       '<p class="muted">' + (team ? tLink(team, s) + ' · ' : '') + (sd ? 'P' + (i + 1) + ' in Season ' + s + ' · ' + sd.points + ' pts' + prov(sd.prov) : 'Season ' + s) + '</p>' +
       '<div class="hub-actions"><a class="hub-btn" href="#achievements/' + encodeURIComponent(name) + '">Achievements</a>' + (team ? '<a class="hub-btn" href="' + teamUrl(team, s) + '">Team-mate battle</a>' : '') + '<a class="hub-btn" href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(name)) + '" target="_blank" rel="noopener">Helmet ↗</a></div></div>' +
-      '<div class="hub-statrow">' + stat('Starts', m.starts) + stat('Wins', m.wins) + stat('Podiums', m.podiums) + stat('Poles', m.poles) + stat('Driver of the Day', m.dotd) + stat('Career points', fmt(m.points)) + '</div>' +
+      '<div class="hub-statrow">' + stat('Starts', m.starts) + stat('Wins', m.wins) + stat('Podiums', m.podiums) + stat('Poles', m.poles) + stat('DOTD', m.dotd) + stat('Career points', fmt(m.points)) + '</div>' +
       '<div class="hub-grid wide"><div>' + card('Season ' + s + ' results', (mySeasons.length > 1 ? chips(mySeasons.map(y => [driverUrl(name) + '/' + y, 'Season ' + y]), 'Season ' + s) : '') + tbl('hub-dres', ['Rd', 'Grand Prix', 'Qual', 'Finish', '+/−', 'Pts'], res)) + '</div>' +
       '<div>' + card('Career by season', tbl('hub-career', ['Season', 'Team', 'Starts', 'Wins', 'Podiums', 'Pts', 'Pos'], career)) + '</div></div>' + careerExtras(name);
   }
@@ -358,6 +363,7 @@
     const box = legacy('#driver/' + encodeURIComponent(name));
     const strip = panelOf(box, 'Driver HQ')?.querySelector('.form-strip');
     const form = panelOf(box, 'Qualifying & race performance'), tracks = panelOf(box, 'Personal circuit records'), cardP = panelOf(box, 'Shareable career card');
+    strip?.querySelectorAll('.form-tile strong').forEach(b => { const m = /^P([123])$/.exec(b.textContent.trim()); if (m) b.classList.add('p' + m[1]); });
     return (strip ? card('Last five races', strip.outerHTML) : '') +
       (form ? card('Qualifying and race form', bodyOf(form)) : '') +
       '<div class="hub-grid two">' + (tracks ? card('Best at each track', bodyOf(tracks)) : '') + (cardP ? card('Career card', bodyOf(cardP)) : '') + '</div>';
@@ -459,7 +465,7 @@
       const y = Number((location.hash.match(/^#(?:race|races|standings|stakes|progress|rankings|overtaking|teammate|team\/[^/]+|driver\/[^/]+)\/(\d+)/) || [])[1]) || current;
       const teamOf = n => { const r = DB.results.filter(x => x.driver === n && x.season <= y).sort((a, b) => b.season - a.season || b.round - a.round)[0]; return r && normTeam(r.team); };
       section.querySelectorAll('a[href^="#driver/"]').forEach(a => {
-        if (a.style.color || a.closest('.d2-awards,.hub-page-head,.hub-mine,.d2-menu,.hub-actions,.archive-links,.d2-row')) return;
+        if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.style.color || a.closest('.d2-awards,.hub-page-head,.hub-mine,.d2-menu,.hub-actions,.archive-links,.d2-row,.hub-chips')) return;
         const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0];
         const rowTeam = a.closest('tr')?.querySelector('a[href^="#team/"]');
         const t = rowTeam ? decodeURIComponent(rowTeam.getAttribute('href').split('/')[1]) : teamOf(n);
@@ -467,7 +473,7 @@
       });
     }
     // flags beside driver names on every page, like Home
-    section.querySelectorAll('a[href^="#driver/"]').forEach(a => { if (a.children.length || a.previousElementSibling?.classList.contains('d2-flag') || a.closest('.d2-menu,.hub-actions,.archive-links,.hub-page-head,.d2-mine,.hub-mine')) return; const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0]; const f = flag(n); if (f) a.insertAdjacentHTML('afterbegin', f); });
+    section.querySelectorAll('a[href^="#driver/"]').forEach(a => { if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.closest('.hub-chips') || a.children.length || a.previousElementSibling?.classList.contains('d2-flag') || a.closest('.d2-menu,.hub-actions,.archive-links,.hub-page-head,.d2-mine,.hub-mine')) return; const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0]; const f = flag(n); if (f) a.insertAdjacentHTML('afterbegin', f); });
     markMenu();
     const pick = section.querySelector('#hubPick');
     pick?.addEventListener('submit', e => { e.preventDefault(); const v = pick.querySelector('select').value; if (!v) return; try { localStorage.setItem(myDriverKey, v); } catch { } render(); });

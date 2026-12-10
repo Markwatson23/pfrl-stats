@@ -471,3 +471,24 @@ body.d2 .hub-awards .d2-awards{flex-direction:row!important;grid-template-column
 body.d2 .hub-awards .d2-awards span{flex-wrap:nowrap}
 body.d2 .hub-awards .d2-awards span b{flex-basis:auto;margin-left:8px}
 }
+/* Driver page (Mark, 10 Dec): flag and helmet in the header, compact numbers, richer results */
+body.d2 .hub-driver-head{position:relative}
+.d2-head-helmet{position:absolute;right:0;top:0;height:92px;width:auto;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+body.d2 .hub-driver-head h1 .d2-flag{width:30px;height:22px;margin-right:10px;vertical-align:2px}
+body.d2 .hub-statrow{gap:4px}
+body.d2 .hub-statrow>div{padding:5px 9px 6px}
+body.d2 .hub-statrow small{font-size:10px}
+body.d2 .hub-statrow b{font-size:22px;line-height:1.1}
+@media(max-width:760px){.d2-head-helmet{height:64px;top:22px}body.d2 .hub-statrow b{font-size:19px}body.d2 .hub-statrow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+body.d2 .hub-dres tbody tr td:first-child{border-left:3px solid var(--c)}
+body.d2 .hub-dres .d2-flag{margin-right:7px;vertical-align:-1px}
+body.d2 .hub-dres td.fin{font-weight:800}
+body.d2 .hub-dres td.fin.p1{color:#F5C542}
+body.d2 .hub-dres td.fin.p2{color:#D4D7DD}
+body.d2 .hub-dres td.fin.p3{color:#D98A4B}
+.d2-wonrow{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.d2-won{font-style:italic;font-weight:800;font-size:9.5px;text-transform:uppercase;letter-spacing:.3px;background:rgba(122,60,255,.25);color:#CDB8FF;padding:1px 7px 1px 5px;clip-path:var(--slant)}
+body.d2 .form-tile{background:#121216!important;border:0!important;border-top:2px solid var(--d2-edge)!important;color:var(--d2-text)!important}
+body.d2 .form-tile strong{color:var(--d2-text)!important;font-style:italic;font-weight:900}
+body.d2 .form-tile strong.p1{color:#F5C542!important}body.d2 .form-tile strong.p2{color:#D4D7DD!important}body.d2 .form-tile strong.p3{color:#D98A4B!important}
+body.d2 .form-tile small{color:var(--d2-mut)!important}

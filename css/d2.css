@@ -221,3 +221,7 @@ body.d2 .hub-mine[style] .d2-tab{background:var(--tc);color:var(--tct)}
 .hub-mine[style] .d2-stat b.g{color:var(--tc)}
 @media(min-width:761px){.hub-mine .d2-stat{flex:1 1 0;min-width:0}.hub-mine .d2-stat em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.d2 .hub-mine .hub-more{margin-left:18px}}
 @media(min-width:761px){.hub-mine .d2-stat:nth-of-type(n){flex-grow:1}.hub-mine .d2-stat.fight{flex-grow:1.8}.hub-mine .d2-stat.sm{flex-grow:.7}}
+/* My driver: latest helmet and team logo */
+.d2-myhelmet{width:58px;height:58px;object-fit:contain;margin:-8px 0 -8px 12px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.d2-teamlogo{height:30px;width:auto;max-width:74px;object-fit:contain;margin-right:16px;opacity:.95}
+@media(max-width:760px){.d2-myhelmet{width:48px;height:48px;margin:0 0 0 8px}.d2-teamlogo{height:24px}}

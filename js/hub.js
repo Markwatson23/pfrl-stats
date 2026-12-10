@@ -91,6 +91,13 @@
     const list = ids.size ? driverNames.filter(n => ids.has(key(n)) || ids.has(key(dn(n)))) : driverNames;
     return list.sort((a, b) => dn(a).localeCompare(dn(b)));
   }
+  // Driver Studio id for a Stats Centre driver (for their helmet)
+  function studioId(n) {
+    const key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const ids = typeof currentDriverIds !== 'undefined' ? currentDriverIds : [];
+    return ids.find(id => key(id) === key(n) || key(id) === key(dn(n))) || dn(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+  const teamLogo = t => { const slug = normTeam(t).toLowerCase().replace(/[^a-z0-9]+/g, '-'); return '<img class="d2-teamlogo" src="assets/teams/' + slug + '.png" alt="' + esc(normTeam(t)) + '" title="' + esc(normTeam(t)) + '" onerror="this.remove()">'; };
   function myMoments(name, s) {
     const mine = DB.results.filter(r => r.driver === name && r.season === s && r.round >= 1);
     const best = mine.filter(fin).sort((a, b) => a.position - b.position)[0];
@@ -142,7 +149,7 @@
       const fight = !d ? '' : ga <= gb && ahead ? '<span class="d2-stat fight"><small>Closest fight</small><b>' + (ga || 'level') + '</b><em>' + (ga ? 'to ' : 'with ') + dLink(ahead.name) + ' · P' + i + '</em></span>'
         : behind ? '<span class="d2-stat fight"><small>Closest fight</small><b>' + (gb || 'level') + '</b><em>' + (gb ? 'clear of ' : 'with ') + dLink(behind.name) + ' · P' + (i + 2) + '</em></span>' : '';
       const tc = d ? colour(d.team) : '', hex = tc.replace('#', ''), lum = hex.length === 6 ? (0.299 * parseInt(hex.slice(0, 2), 16) + 0.587 * parseInt(hex.slice(2, 4), 16) + 0.114 * parseInt(hex.slice(4, 6), 16)) : 0;
-      return '<div class="hub-mine"' + (tc ? ' style="--tc:' + tc + ';--tct:' + (lum > 140 ? '#050506' : '#fff') + '"' : '') + '><span class="d2-tab o">My driver</span><strong>' + flag(myDriver) + dLink(myDriver) + '</strong>' + (d ? '<span class="d2-stat sm"><small>Season ' + s + '</small><b class="g">P' + (i + 1) + '</b></span><span class="d2-stat sm"><small>Points</small><b>' + d.points + '</b></span>' + fight : '<span>No Season ' + s + ' starts yet</span>') +
+      return '<div class="hub-mine"' + (tc ? ' style="--tc:' + tc + ';--tct:' + (lum > 140 ? '#050506' : '#fff') + '"' : '') + '><span class="d2-tab o">My driver</span><img class="d2-myhelmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(myDriver)) + '" alt="' + esc(dn(myDriver)) + '\'s latest helmet" onerror="this.remove()"><strong>' + flag(myDriver) + dLink(myDriver) + '</strong>' + (d ? teamLogo(d.team) : '') + (d ? '<span class="d2-stat sm"><small>Season ' + s + '</small><b class="g">P' + (i + 1) + '</b></span><span class="d2-stat sm"><small>Points</small><b>' + d.points + '</b></span>' + fight : '<span>No Season ' + s + ' starts yet</span>') +
         myMoments(myDriver, s) + '<a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></div>';
     })() : '<form class="hub-pick" id="hubPick"><span class="d2-tab o">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats">Sign in with Discord</a><label for="hubPickSel">or pick your driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '</select><button class="hub-btn small primary">Save</button></form>';
     const st = stable(s), scorers = st.drivers.filter(d => d.points > 0), lead = st.drivers[0]?.points || 0, tlead = st.teams[0]?.points || 0;

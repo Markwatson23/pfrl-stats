@@ -568,6 +568,17 @@
     }).join('') + '</div>')).join('');
   }
 
+  // Records (Mark, 10 Dec): one page, three tabs
+  function recordsPage(tab, y) {
+    const box = document.createElement('div');
+    box.innerHTML = tab === 'gained' ? gainedHub(y) : tab === 'achievements' ? (leaderboardHub() || '') : records();
+    const head = box.querySelector('.hub-page-head'), seasonsRow = tab === 'gained' ? head?.querySelector('.hub-chips')?.outerHTML || '' : '';
+    head?.remove();
+    box.querySelectorAll('.hub-chips a').forEach(a => { const m = /^#overtaking\/(\d+)/.exec(a.getAttribute('href') || ''); if (m) a.setAttribute('href', '#records/gained/' + m[1]); });
+    const tabs = [['#records', 'Career totals', 'career'], ['#records/gained', 'Positions gained', 'gained'], ['#records/achievements', 'Achievements', 'achievements']];
+    const sub = { career: 'Career totals for every PFRL driver, across every recorded season.', gained: 'Places gained from grid to finish, classified finishes only.', achievements: 'Medals collected across every recorded season. All 51 count equally.' }[tab];
+    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a></div><h1>Records</h1>' + chips(tabs.map(t => [t[0], t[1]]), (tabs.find(t => t[2] === tab) || tabs[0])[1]) + '<p class="muted">' + sub + '</p>' + seasonsRow.replace(/#overtaking\//g, '#records/gained/') + '</div>' + box.innerHTML;
+  }
   // All-time records: the same totals as each driver's page
   function records() {
     const races = DB.races.filter(x => x.round !== 0);
@@ -589,8 +600,8 @@
   function morePage() {
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
     return '<div class="hub-page-head"><h1>More</h1></div>' +
-      card('Championship', '<div class="d2-menu">' + item('#rankings/' + s, 'Power Rankings', 'Form across the season, not just points') + item('#overtaking/' + s, 'Positions Gained', 'Places gained from grid to flag') + '</div>') +
-      card('History', '<div class="d2-menu">' + item('#records', 'Records', 'Career totals for every driver') + item('#circuits', 'Circuits', 'Winners and records at every track') + item('#compare', 'Compare drivers', 'Any two drivers, head to head') + item('#leaderboard', 'Achievement leaderboard', 'Who has collected the most medals') + '</div>') +
+      card('Championship', '<div class="d2-menu">' + item('#rankings/' + s, 'Power Rankings', 'Form across the season, not just points') + '</div>') +
+      card('History', '<div class="d2-menu">' + item('#records', 'Records', 'Career totals, positions gained and achievements') + item('#circuits', 'Circuits', 'Winners and records at every track') + item('#compare', 'Compare drivers', 'Any two drivers, head to head') + '</div>') +
       card('League', '<div class="d2-menu">' + item('#teams', 'Teams', 'Every team and its drivers') + item('#articles', 'Articles', 'Every preview and review') + item('#practice', 'Practice tools', 'Log practice laps and share setups') + '</div>');
   }
   // Older pages: a small Provisional line instead of the big notice
@@ -616,7 +627,7 @@
     if (p[0] === 'profile' && p[1]) return go('#driver/' + encodeURIComponent(p[1]));
     if (p[0] === 'teammate' && p[1]) { const y = Number(p[2]) || current, d = stable(y).drivers.find(x => x.name === p[1]); return go(d ? teamUrl(d.team, y) : '#driver/' + encodeURIComponent(p[1])); }
     if (h === 'explore') return morePage();
-    if (h === 'records') return records();
+    if (p[0] === 'records') return recordsPage(p[1] === 'gained' || p[1] === 'achievements' ? p[1] : 'career', p[2]);
     if (h === 'section/compare') return go('#compare');
     if (p[0] === 'compare') { // one page now (Mark, 10 Dec): Compare opens the head-to-head with two drivers chosen
       const st = stable(current).drivers, mine = driverNames.includes(p[1]) ? p[1] : myD(), i = st.findIndex(d => d.name === mine);
@@ -624,10 +635,10 @@
       return go('#rivalry/' + encodeURIComponent(A) + '/' + encodeURIComponent(B) + '/all');
     }
     if (p[0] === 'circuit' && p[1]) { const out = circuitHub(p[1]); if (out) return out; }
-    if (p[0] === 'overtaking') return gainedHub(p[1]);
+    if (p[0] === 'overtaking') return go('#records/gained' + (p[1] ? '/' + p[1] : ''));
     if (p[0] === 'rivalry' && p.length >= 3) { const out = rivalryHub(p[1], p[2], p[3] || 'all'); if (out) return out; }
     if (p[0] === 'rankings') { const out = rankingsHub(p[1] || current); if (out) return out; }
-    if (h === 'leaderboard') { const out = leaderboardHub(); if (out) return out; }
+    if (h === 'leaderboard') return go('#records/achievements');
     if (p[0] === 'achievements' && p[1]) { const out = achievementsHub(p[1]); if (out) return out; }
     if (p[0] === 'progress') return go('#standings/' + (p[1] || current) + (p[2] === 'teams' ? '/teams' : ''));
     if (p[0] === 'team' && p[1]) { const out = teamHub(p[1], p[2]); if (out) return out; }

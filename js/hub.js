@@ -526,18 +526,13 @@
     const line = (k, va, vb, more) => '<div class="d2-vs"><b class="' + (va > vb ? 'w' : '') + '" style="--c:' + ca + '">' + va + '</b><span>' + k + '</span><b class="' + (vb > va ? 'w' : '') + '" style="--c:' + cb + '">' + vb + '</b></div>';
     const scopes = [['all', 'All seasons'], ...seasons.map(y => [String(y), 'Season ' + y])];
     const res = r => fin(r) ? '<b class="' + (r.position <= 3 ? 'p' + r.position : '') + '">P' + r.position + '</b>' : '<b class="d2-dnf">' + esc(r.status) + '</b>';
-    return pageHead('<a href="#compare">Compare drivers</a>', flag(a) + '<span style="color:' + ca + '">' + esc(dn(a)) + '</span> <small class="d2-vsx">vs</small> ' + flag(b) + '<span style="color:' + cb + '">' + esc(dn(b)) + '</span>', pairs.length + ' races together', chips(scopes.map(([k, l]) => ['#rivalry/' + encodeURIComponent(a) + '/' + encodeURIComponent(b) + '/' + k, l]), (scopes.find(x => x[0] === String(scope)) || scopes[0])[1])) +
+    const names = driverNames.slice().sort((x, y) => dn(x).localeCompare(dn(y))), opt = sel => names.map(n => '<option value="' + esc(n) + '"' + (n === sel ? ' selected' : '') + '>' + esc(dn(n)) + '</option>').join('');
+    const picker = '<form class="d2-compare" onsubmit="event.preventDefault();location.hash=\'#rivalry/\'+encodeURIComponent(this.a.value)+\'/\'+encodeURIComponent(this.b.value)+\'/' + esc(String(scope)) + '\'"><select name="a" aria-label="First driver" onchange="this.form.requestSubmit()">' + opt(a) + '</select><span>vs</span><select name="b" aria-label="Second driver" onchange="this.form.requestSubmit()">' + opt(b) + '</select></form>';
+    return pageHead('<a href="#explore">More</a>', 'Compare drivers', '', picker) + pageHead('', flag(a) + '<span style="color:' + ca + '">' + esc(dn(a)) + '</span> <small class="d2-vsx">vs</small> ' + flag(b) + '<span style="color:' + cb + '">' + esc(dn(b)) + '</span>', pairs.length + ' races together', chips(scopes.map(([k, l]) => ['#rivalry/' + encodeURIComponent(a) + '/' + encodeURIComponent(b) + '/' + k, l]), (scopes.find(x => x[0] === String(scope)) || scopes[0])[1])) +
       (pairs.length ? '<div class="hub-grid two"><div>' + card('Head to head', line('Ahead in qualifying', aq, bq) + line('Ahead at the finish', ar, br) + line('Points in these races', ap, bp)) + '</div>' +
       card('Race by race', '<div class="d2-rrs">' + pairs.map(([x, y]) => '<div class="d2-rr vs"><span class="d2-rd">S' + x.season + ' R' + x.round + '</span><a class="d2-rr-name" href="' + raceUrl(x) + '">' + tflag(x.event) + esc(articleRaceNames?.[x.season + '-' + x.round] || x.event) + '</a><span class="d2-rr-res"><span>' + esc(dn(a)) + ' ' + res(x) + '</span><span>' + esc(dn(b)) + ' ' + res(y) + '</span></span></div>').join('') + '</div>') + '</div>' : card('No races together', '<p class="muted">These two drivers have not raced each other' + (scope === 'all' ? '' : ' in this season') + '.</p>'));
   }
-  // Compare: pick any two drivers
-  function compareHub(first) {
-    const mine = driverNames.includes(first) ? first : myD(), names = driverNames.slice().sort((x, y) => dn(x).localeCompare(dn(y)));
-    const opt = sel => names.map(n => '<option value="' + esc(n) + '"' + (n === sel ? ' selected' : '') + '>' + esc(dn(n)) + '</option>').join('');
-    const a = driverNames.includes(mine) ? mine : names[0], b = names.find(n => n !== a);
-    return pageHead('<a href="#explore">More</a>', 'Compare drivers', 'Pick any two drivers to see how they compare, race by race.') +
-      card('Choose two drivers', '<form class="d2-compare" onsubmit="event.preventDefault();location.hash=\'#rivalry/\'+encodeURIComponent(this.a.value)+\'/\'+encodeURIComponent(this.b.value)+\'/all\'"><select name="a" aria-label="First driver">' + opt(a) + '</select><span>vs</span><select name="b" aria-label="Second driver">' + opt(b) + '</select><button class="hub-btn primary" type="submit">Compare</button></form>');
-  }
+
   // Pages whose numbers come from the older code: keep the numbers, show them in Home's rows
   function rankRows(list, cls) {
     const mine = myD();
@@ -623,7 +618,11 @@
     if (h === 'explore') return morePage();
     if (h === 'records') return records();
     if (h === 'section/compare') return go('#compare');
-    if (p[0] === 'compare') return compareHub(p[1]);
+    if (p[0] === 'compare') { // one page now (Mark, 10 Dec): Compare opens the head-to-head with two drivers chosen
+      const st = stable(current).drivers, mine = driverNames.includes(p[1]) ? p[1] : myD(), i = st.findIndex(d => d.name === mine);
+      const A = i >= 0 ? mine : st[0]?.name, B = i > 0 ? st[i - 1].name : st[1]?.name;
+      return go('#rivalry/' + encodeURIComponent(A) + '/' + encodeURIComponent(B) + '/all');
+    }
     if (p[0] === 'circuit' && p[1]) { const out = circuitHub(p[1]); if (out) return out; }
     if (p[0] === 'overtaking') return gainedHub(p[1]);
     if (p[0] === 'rivalry' && p.length >= 3) { const out = rivalryHub(p[1], p[2], p[3] || 'all'); if (out) return out; }
@@ -646,7 +645,7 @@
   };
 
   // ---------- one header and menu on every page ----------
-  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate|rivalry)\b/], ['#teams', 'Teams', /^#(teams|team)\b/], ['#articles', 'Articles', /^#articles/], ['#explore', 'More', /^#(explore|practice|leaderboard|rankings|overtaking|paddock|records|circuits|compare|section\/compare)\b/]];
+  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate)\b/], ['#teams', 'Teams', /^#(teams|team)\b/], ['#articles', 'Articles', /^#articles/], ['#explore', 'More', /^#(explore|practice|leaderboard|rankings|overtaking|paddock|records|circuits|compare|rivalry|section\/compare)\b/]];
   const TABS = [['#home', 'Home'], ['#races', 'Calendar'], ['#standings', 'Standings'], ['#drivers', 'Drivers'], ['#explore', 'More']];
   function shell() {
     if (document.getElementById('hubTop')) return;

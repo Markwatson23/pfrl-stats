@@ -630,3 +630,6 @@ details.d2-range{margin-top:10px}
 details.d2-range>summary{list-style:none;cursor:pointer;display:flex;align-items:center}
 details.d2-range>summary::-webkit-details-marker{display:none}
 details.d2-range[open] .d2-open{transform:rotate(-135deg)}
+.hub-page-head+.hub-page-head{margin-top:4px}
+.hub-page-head+.hub-page-head h1{font-size:22px!important}
+.d2-compare select{flex:1 1 140px}

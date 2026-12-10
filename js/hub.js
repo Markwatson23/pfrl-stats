@@ -687,7 +687,7 @@
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
     return '<div class="hub-page-head"><h1>More</h1></div>' +
       card('History', '<div class="d2-menu">' + item('#records', 'Records', 'Career totals, positions gained and achievements') + item('#circuits', 'Circuits', 'Winners and records at every track') + item('#compare', 'Compare drivers', 'Any two drivers, head to head') + '</div>') +
-      (DEMO ? card('Demo only', '<div class="d2-menu">' + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
+      (DEMO ? card('Demo only', '<div class="d2-menu">' + item('#booth', 'Commentary booth', 'For commentators and admins (on the live site only they see it)') + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
   }
   // Older pages: a small Provisional line instead of the big notice
   function provLine() {

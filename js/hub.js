@@ -240,13 +240,13 @@
 
   // Every award for a race, as on Home: winner, pole (time), Driver of the Day, cleanest driver, fastest lap (time)
   function raceAwards(r, withWinner) {
-    const rows = raceRows(r), row = n => rows.find(x => x.driver === n);
+    const rows = raceRows(r), row = n => n && rows.find(x => x.driver === n || dn(x.driver) === n || x.driver.replace(/\d+$/, '') === n);
     const fastest = r.fastestLapDriver ? { driver: r.fastestLapDriver, bestlap: r.fastestLap } : rows.filter(x => Number.isFinite(x.bestlap) && x.bestlap > 0).sort((a, b) => a.bestlap - b.bestlap)[0];
     const win = rows.find(x => x.position === 1 && fin(x));
     const poleRow = row(r.pole);
-    const aw = [withWinner && ['Winner', win?.driver], ['Pole', r.pole, poleRow && poleRow.qlap ? lapTime(poleRow.qlap) : ''], ['Driver of the Day', r.dotd || r.gameDotd], ['Cleanest driver', r.cleanest], ['Fastest lap', fastest?.driver, fastest?.bestlap ? lapTime(fastest.bestlap) : '']]
+    const aw = [withWinner && ['Winner', win?.driver], ['Pole', r.pole, poleRow && poleRow.qlap ? lapTime(poleRow.qlap) : ''], ['Driver of the Day', r.dotd || r.gameDotd], ['Cleanest driver', r.cleanest], ['Fastest lap', fastest?.driver, fastest?.bestlap ? lapTime(fastest.bestlap) : ''], ['Most overtakes', r.mostOvertakes]]
       .filter(x => x && x[1] && row(x[1]));
-    return aw.length ? '<ul class="d2-awards sm">' + aw.map(([k, n, t]) => '<li style="--c:' + colour(row(n).team) + '"' + (k === 'Winner' ? ' class="win"' : '') + '><small>' + k + '</small><span>' + flag(n) + dLink(n) + (t ? '<b>' + t + '</b>' : '') + '</span></li>').join('') + '</ul>' : '';
+    return aw.length ? '<ul class="d2-awards sm">' + aw.map(([k, n, t]) => '<li style="--c:' + colour(row(n).team) + '"' + (k === 'Winner' ? ' class="win"' : '') + '><small>' + k + '</small><span>' + flag(row(n).driver) + dLink(row(n).driver) + (t ? '<b>' + t + '</b>' : '') + '</span></li>').join('') + '</ul>' : '';
   }
   // Races (Mark, 10 Dec): first round at the top, every award on each race
   function races(s) {
@@ -277,10 +277,10 @@
     const qrows = quali.map(x => '<tr><td class="pos">' + x.qual + '</td><td>' + dLink(x.driver) + '</td><td>' + tLink(x.team, season) + '</td><td class="n">' + lapTime(x.qlap) + '</td><td class="n muted">' + (x.qlap && best && x.qlap !== best ? '+' + (x.qlap - best).toFixed(3) : '') + '</td></tr>');
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/' + season + '">Season ' + season + '</a> · Round ' + round + '</div><h1>' + tflag(r.event) + gp(r.event, r) + prov(r.provisional) + '</h1><p class="muted">' + [ukDate(r.date), r.distance ? esc(r.distance) + ' race' : '', r.entries + ' entries', r.provisional ? 'Provisional result, subject to stewarding' : ''].filter(Boolean).join(' · ') + '</p>' +
       '<div class="hub-actions">' + articleLinks(r) + '<a class="hub-btn" href="' + circuitUrl(r.event) + '">' + esc(r.event) + ' history</a><a class="hub-btn" href="#standings/' + season + '">Standings after this race</a></div></div>' +
-      '<div class="hub-awards">' + awards.map(([k, v, t]) => { const n = nameFor(v); return '<div><small>' + k + '</small>' + (driverNames.includes(n) ? dLink(n) : esc(v)) + (t ? '<span>' + t + '</span>' : '') + '</div>'; }).join('') + '</div>' +
-      mediaGrid(season + '-' + round) +
+      '<div class="hub-awards">' + raceAwards(r, true) + '</div>' +
       card('Race classification', tbl('hub-class', ['Pos', 'Driver', 'Team', 'Grid', '+/−', 'Best lap', 'Pts'], cls)) +
       card('Qualifying', tbl('hub-quali', ['Pos', 'Driver', 'Team', 'Time', 'Gap'], qrows)) +
+      mediaGrid(season + '-' + round) +
       '<nav class="hub-prevnext">' + (prev ? '<a href="' + raceUrl(prev) + '">← R' + prev.round + ' ' + esc(prev.event) + '</a>' : '<span></span>') + (next ? '<a href="' + raceUrl(next) + '">R' + next.round + ' ' + esc(next.event) + ' →</a>' : '') + '</nav>';
   }
 
@@ -454,6 +454,18 @@
     document.body.classList.toggle('hub-page', !!isHub);
     const notice = section.querySelector('.provisional-notice');
     if (notice) { if (isHub || /^#(explore|records|circuits)$/.test(location.hash)) notice.remove(); else notice.outerHTML = provLine(); }
+    // team colours on driver names (Mark, 10 Dec): the team in that row if there is one, else the driver's team that season
+    if (!document.body.classList.contains('d2-home')) {
+      const y = Number((location.hash.match(/^#(?:race|races|standings|stakes|progress|rankings|overtaking|teammate|team\/[^/]+|driver\/[^/]+)\/(\d+)/) || [])[1]) || current;
+      const teamOf = n => { const r = DB.results.filter(x => x.driver === n && x.season <= y).sort((a, b) => b.season - a.season || b.round - a.round)[0]; return r && normTeam(r.team); };
+      section.querySelectorAll('a[href^="#driver/"]').forEach(a => {
+        if (a.style.color || a.closest('.d2-awards,.hub-page-head,.hub-mine,.d2-menu,.hub-actions,.archive-links,.d2-row')) return;
+        const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0];
+        const rowTeam = a.closest('tr')?.querySelector('a[href^="#team/"]');
+        const t = rowTeam ? decodeURIComponent(rowTeam.getAttribute('href').split('/')[1]) : teamOf(n);
+        if (t) a.style.setProperty('color', colour(t), 'important');
+      });
+    }
     // flags beside driver names on every page, like Home
     section.querySelectorAll('a[href^="#driver/"]').forEach(a => { if (a.children.length || a.previousElementSibling?.classList.contains('d2-flag') || a.closest('.d2-menu,.hub-actions,.archive-links,.hub-page-head,.d2-mine,.hub-mine')) return; const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0]; const f = flag(n); if (f) a.insertAdjacentHTML('afterbegin', f); });
     markMenu();

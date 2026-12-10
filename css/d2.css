@@ -451,3 +451,23 @@ a.d2-race-name:hover{color:var(--lime)}
 .d2-race-up{margin-left:0}
 }
 @media(max-width:760px){.d2-race-top .hub-art{margin-left:0;flex-wrap:wrap}.d2-race-top .hub-art .hub-btn{white-space:nowrap}}
+/* phone: names carry the team colour, so the Team column stays on PC (race and qualifying tables) */
+@media(max-width:760px){body.d2 .hub-class th:nth-child(3),body.d2 .hub-class td:nth-child(3),body.d2 .hub-quali th:nth-child(3),body.d2 .hub-quali td:nth-child(3){display:none}}
+body.d2 .hub-awards .d2-awards{margin-top:0}
+/* race page (Mark, 10 Dec): awards on one line (swipe on phone), then classification, then qualifying */
+body.d2 .hub-awards{display:block!important;background:none!important;padding:0!important;margin:8px 0 2px!important;border:0!important}
+body.d2 .hub-awards .d2-awards{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0}
+body.d2 .hub-awards .d2-awards::-webkit-scrollbar{display:none}
+body.d2 .hub-awards .d2-awards li{flex:none}
+@media(max-width:760px){
+body.d2 .hub-awards .d2-awards{display:flex!important;margin-left:0}
+body.d2 .hub-page-head .hub-actions{gap:4px}
+body.d2 .hub-page-head .hub-actions .hub-btn{font-size:11px;padding:4px 12px 4px 8px!important}
+}
+body.d2 .hub-awards .d2-awards span{display:flex;align-items:center;font-size:13.5px;white-space:nowrap}
+body.d2 .hub-awards .d2-awards small{display:block;font-size:10px}
+@media(max-width:760px){
+body.d2 .hub-awards .d2-awards{flex-direction:row!important;grid-template-columns:none!important}
+body.d2 .hub-awards .d2-awards span{flex-wrap:nowrap}
+body.d2 .hub-awards .d2-awards span b{flex-basis:auto;margin-left:8px}
+}

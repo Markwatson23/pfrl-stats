@@ -538,13 +538,7 @@
     const mine = myD();
     return listRows([...list.querySelectorAll('.rank-row')].map(r => { const href = r.getAttribute('href') || '', n = decodeURIComponent(href.split('/')[1] || ''); return { pos: Number(r.querySelector('.rank-pos')?.textContent) || r.querySelector('.rank-pos')?.textContent, href, me: n === mine, c: colour(teamIn(n)), name: flag(n) + '<a class="hub-driver" href="' + driverUrl(n) + '">' + esc(dn(n)) + '</a>', sub: esc(r.querySelector('.rank-person small')?.textContent || ''), end: r.querySelector('.rank-score')?.innerHTML || '' }; }), cls);
   }
-  function rankingsHub(s) {
-    const box = legacy('#rankings/' + s); if (!box.querySelector('.rank-list')) return null;
-    const sub = box.querySelector('.archive-hero p')?.textContent || '';
-    const scopes = [['all', 'All seasons'], ...seasons.map(y => [String(y), 'Season ' + y])];
-    return pageHead('<a href="#explore">More</a>', 'Power Rankings', esc(sub), chips(scopes.map(([k, l]) => ['#rankings/' + k, l]), (scopes.find(x => x[0] === String(s)) || scopes[0])[1])) +
-      [...box.querySelectorAll('.panel')].map(p => { const h = p.querySelector('h2')?.textContent || '', note = p.querySelector(':scope > p.muted')?.textContent; return p.querySelector('.rank-list') ? card(h, (note ? '<p class="d2-note">' + esc(note) + '</p>' : '') + rankRows(p.querySelector('.rank-list'), 'rk')) : ''; }).join('');
-  }
+
   function leaderboardHub() {
     const box = legacy('#leaderboard'), list = box.querySelector('.rank-list'); if (!list) return null;
     return pageHead('<a href="#explore">More</a>', 'Achievement leaderboard', 'Medals collected across every recorded season. All 51 medals count equally.') + card('Every driver', rankRows(list, 'rk'));
@@ -600,7 +594,6 @@
   function morePage() {
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
     return '<div class="hub-page-head"><h1>More</h1></div>' +
-      card('Championship', '<div class="d2-menu">' + item('#rankings/' + s, 'Power Rankings', 'Form across the season, not just points') + '</div>') +
       card('History', '<div class="d2-menu">' + item('#records', 'Records', 'Career totals, positions gained and achievements') + item('#circuits', 'Circuits', 'Winners and records at every track') + item('#compare', 'Compare drivers', 'Any two drivers, head to head') + '</div>') +
       card('League', '<div class="d2-menu">' + item('#teams', 'Teams', 'Every team and its drivers') + item('#articles', 'Articles', 'Every preview and review') + item('#practice', 'Practice tools', 'Log practice laps and share setups') + '</div>');
   }
@@ -637,7 +630,7 @@
     if (p[0] === 'circuit' && p[1]) { const out = circuitHub(p[1]); if (out) return out; }
     if (p[0] === 'overtaking') return go('#records/gained' + (p[1] ? '/' + p[1] : ''));
     if (p[0] === 'rivalry' && p.length >= 3) { const out = rivalryHub(p[1], p[2], p[3] || 'all'); if (out) return out; }
-    if (p[0] === 'rankings') { const out = rankingsHub(p[1] || current); if (out) return out; }
+    if (p[0] === 'rankings') return go('#standings'); // Power Rankings removed (Mark, 10 Dec)
     if (h === 'leaderboard') return go('#records/achievements');
     if (p[0] === 'achievements' && p[1]) { const out = achievementsHub(p[1]); if (out) return out; }
     if (p[0] === 'progress') return go('#standings/' + (p[1] || current) + (p[2] === 'teams' ? '/teams' : ''));
@@ -656,7 +649,7 @@
   };
 
   // ---------- one header and menu on every page ----------
-  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate)\b/], ['#teams', 'Teams', /^#(teams|team)\b/], ['#articles', 'Articles', /^#articles/], ['#explore', 'More', /^#(explore|practice|leaderboard|rankings|overtaking|paddock|records|circuits|compare|rivalry|section\/compare)\b/]];
+  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate)\b/], ['#teams', 'Teams', /^#(teams|team)\b/], ['#articles', 'Articles', /^#articles/], ['#explore', 'More', /^#(explore|practice|leaderboard|overtaking|paddock|records|circuits|compare|rivalry|section\/compare)\b/]];
   const TABS = [['#home', 'Home'], ['#races', 'Calendar'], ['#standings', 'Standings'], ['#drivers', 'Drivers'], ['#explore', 'More']];
   function shell() {
     if (document.getElementById('hubTop')) return;

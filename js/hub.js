@@ -272,8 +272,8 @@
     const rrow = (x, pos, mid, end, cls) => '<div class="d2-row ' + cls + '" data-href="' + driverUrl(x.driver) + '"><span class="d2-pos' + (pos === 1 ? ' g' : '') + '">' + (typeof pos === 'number' ? pos : esc(pos)) + '</span><i style="--c:' + colour(x.team) + '"></i><span class="d2-name">' + flag(x.driver) + dLink(x.driver) + '<small><a class="d2-teamtxt" href="' + teamUrl(x.team, season) + '">' + esc(normTeam(x.team)) + '</a></small></span><span class="d2-gap">' + mid + '</span><b class="d2-pts">' + end + '</b></div>';
     const cls = rows.map(x => {
       const gain = fin(x) && Number.isFinite(x.grid) ? x.grid - x.position : null;
-      const arrow = gain == null ? '' : gain > 0 ? '<span class="up">▲' + gain + '</span>' : gain < 0 ? '<span class="down">▼' + (-gain) + '</span>' : '<span>–</span>';
-      return rrow(x, fin(x) ? x.position : x.status, '<em class="bl">' + lapTime(x.bestlap) + '</em>Grid ' + (x.grid ?? '—') + ' ' + arrow, x.points ?? 0, 'rc');
+      const arrow = gain == null ? '' : gain > 0 ? '<span class="up">▲' + gain + '</span>' : gain < 0 ? '<span class="down">▼' + (-gain) + '</span>' : '<span class="lvl">level</span>';
+      return rrow(x, fin(x) ? x.position : x.status, '<em class="bl">' + lapTime(x.bestlap) + '</em>' + arrow, x.points ?? 0, 'rc');
     });
     const quali = rows.filter(x => Number.isFinite(x.qual)).sort((a, b) => a.qual - b.qual);
     const best = quali.find(x => x.qlap)?.qlap;

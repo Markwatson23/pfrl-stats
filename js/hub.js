@@ -720,14 +720,14 @@
 
   // Join PFRL (Mark, 10 Dec: visitors need a "Join PFRL" link to the Discord sign-up form). JOIN_URL is set once Mark
   // sends the link; until then the button says the link is coming. Only facts the site already holds are stated.
-  const JOIN_URL = '';
+  const JOIN_URL = 'https://dyno.gg/form/7810f6b'; // Mark, 10 Dec: the Dyno sign-up form (asks people to log in with Discord first)
   const joinBtn = (cls = 'primary') => JOIN_URL ? '<a class="hub-btn ' + cls + ' d2-join" href="' + JOIN_URL + '" target="_blank" rel="noopener">Join PFRL ↗</a>' : '<span class="hub-btn d2-join off">Join link coming soon</span>';
   function joinPage() {
     const seats = typeof currentSeats !== 'undefined' ? currentSeats : 22, teams = Math.round(seats / 2);
     return '<div class="hub-page-head"><div class="hub-crumbs">About PFRL</div><h1>Join PFRL</h1><p class="muted">Pure F1 Racing League. Race fair, race clean, be respectful.</p><div class="hub-actions">' + joinBtn() + '</div></div>' +
       card('What PFRL is', '<div class="d2-info"><p>PFRL is an independent online Formula 1 racing league. Every race result, standing and record is on this site, open to anyone.</p></div>') +
       card('How a season works', '<div class="d2-info"><ul><li><b>' + teams + ' teams, ' + seats + ' race seats:</b> two drivers per team, decided by the team draw before the season.</li><li><b>Race nights:</b> Tuesday evenings, lights out at 20:15 UK time.</li><li><b>Reserves</b> step into a free seat when a full-time driver can\'t race.</li><li><b>Commentators</b> call the races.</li><li>Every driver gets their own page, stats, helmet designs and a race card to share.</li></ul></div>') +
-      card('How to join', '<div class="d2-info"><ol><li>Press <b>Join PFRL</b> and fill in the sign-up form.</li><li>Join the PFRL Discord server; that\'s where check-ins, race news and the team draw happen.</li><li>Once you\'re in, sign in on this site with Discord to see your own season and design your helmet.</li></ol><p>' + joinBtn() + '</p></div>') +
+      card('How to join', '<div class="d2-info"><ol><li>Press <b>Join PFRL</b>, log in with Discord when the form asks, and fill it in.</li><li>Join the PFRL Discord server; that\'s where check-ins, race news and the team draw happen.</li><li>Once you\'re in, sign in on this site with Discord to see your own season and design your helmet.</li></ol><p>' + joinBtn() + '</p></div>') +
       card('Watch and follow', '<div class="d2-info"><p>Results, previews and reviews of every race are on the <a href="#races">Calendar</a>. The current table is on <a href="#standings">Standings</a>.</p></div>');
   }
 

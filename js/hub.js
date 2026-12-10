@@ -93,6 +93,7 @@
     document.addEventListener('keydown', key2); document.body.classList.add('d2-noscroll');
     box.hidden = false; show(i);
   }
+  document.addEventListener('click', e => { const row = e.target.closest('[data-href]'); if (row && !e.target.closest('a,button')) location.hash = row.dataset.href.replace(/^#/, ''); });
   document.addEventListener('click', e => { const t = e.target.closest('[data-media]'); if (t) { e.preventDefault(); openMedia(t.dataset.media, Number(t.dataset.i) || 0); } });
   document.addEventListener('keydown', e => { const t = e.target.closest?.('[data-media]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openMedia(t.dataset.media, Number(t.dataset.i) || 0); } });
 
@@ -141,8 +142,8 @@
     const out = [];
     const q = mine.filter(r => Number.isFinite(r.qual)).sort((a, b) => a.qual - b.qual || a.round - b.round)[0];
     const rn = r => esc(articleRaceNames?.[s + '-' + r.round] || r.event);
-    if (q) out.push('<span class="d2-stat"><small>Best quali</small><b>P' + q.qual + '</b><em>' + rn(q) + '</em></span>');
-    if (best) out.push('<span class="d2-stat"><small>Best finish</small><b>P' + best.position + '</b><em>' + rn(best) + '</em></span>');
+    if (q) out.push('<a class="d2-stat" href="#race/' + s + '/' + q.round + '"><small>Best quali</small><b>P' + q.qual + '</b><em>' + rn(q) + '</em></a>');
+    if (best) out.push('<a class="d2-stat" href="#race/' + s + '/' + best.round + '"><small>Best finish</small><b>P' + best.position + '</b><em>' + rn(best) + '</em></a>');
     const mates = {};
     for (const r of mine) for (const o of DB.results.filter(x => x.season === s && x.round === r.round && x.driver !== name && normTeam(x.team) === normTeam(r.team) && x.constructorEligible !== false)) {
       const a = fin(r) ? r.position : 99, b = fin(o) ? o.position : 99; if (a === 99 && b === 99) continue;
@@ -164,7 +165,7 @@
       const podium = raceRows(last).filter(r => fin(r) && r.position <= 3);
       lastCard = '<section class="hub-card d2-hero d2-result' + (ph.hero?.src ? ' has-photo' : '') + '">' + (ph.hero?.src ? '<div class="d2-strip"><img src="' + esc(ph.hero.src) + '" alt="' + esc(ph.hero.alt || '') + '">' + (ph.hero.credit ? '<small class="d2-credit">Photo: ' + esc(ph.hero.credit) + '</small>' : '') + '</div>' : '') + '<div class="d2-in">' +
         '<div class="d2-line"><span class="d2-tab o">Latest result</span><a class="d2-event" href="' + raceUrl(last) + '">' + tflag(last.event) + evName(last) + '</a>' + (last.provisional ? '<span class="d2-prov">Provisional</span>' : '') + '</div>' +
-        '<ol class="d2-podium">' + podium.map(r => '<li style="--c:' + colour(r.team) + '"><b class="d2-p' + (r.position === 1 ? ' first' : '') + '">P' + r.position + '</b>' + flag(r.driver) + dLink(r.driver) + '<small>' + esc(normTeam(r.team)) + '</small></li>').join('') + '</ol>' +
+        '<ol class="d2-podium">' + podium.map(r => '<li style="--c:' + colour(r.team) + '"><b class="d2-p' + (r.position === 1 ? ' first' : '') + '">P' + r.position + '</b>' + flag(r.driver) + dLink(r.driver) + '<a class="d2-teamtxt" href="' + teamUrl(r.team, last.season) + '">' + esc(normTeam(r.team)) + '</a></li>').join('') + '</ol>' +
         (() => {
           const rows = raceRows(last), row = n => rows.find(x => x.driver === n);
           const poleRow = row(last.pole);
@@ -177,9 +178,9 @@
     const big = t => { const ms = Date.parse(t) - Date.now(); if (ms <= 0) return '<b>Racing now</b>'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return d ? '<b>' + d + '</b><small>' + (d > 1 ? 'days' : 'day') + '</small><b class="o">' + h + '</b><small>hrs</small>' : '<b>' + h + '</b><small>hrs</small><b class="o">' + m + '</b><small>min</small>'; };
     const shortTime = t => new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK';
     const nextCard = nx ? '<section class="hub-card d2-hero d2-next">' + bg(photos[nx.season + '-' + nx.round]?.cover?.src || 'assets/brand/streaks.jpg') + '<div class="d2-in">' +
-      '<div class="d2-line"><span class="d2-tab p">Next race</span><span class="d2-event">' + tflag(nx.event) + esc(nx.event) + '</span><span class="d2-count">' + big(nx.start) + '</span></div>' +
+      '<div class="d2-line"><span class="d2-tab p">Next race</span><a class="d2-event" href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '</a><span class="d2-count">' + big(nx.start) + '</span></div>' +
       '<div class="d2-sub">' + shortTime(nx.start) + ' · Round ' + nx.round + (upcomingRaces.every(u => u.season !== nx.season || u.round <= nx.round) ? ' · Season finale' : '') + (nx.format ? ' · ' + esc(nx.format) : '') + '</div>' +
-      '<img class="d2-map" src="assets/tracks/' + esc(nx.event.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '.png" alt="' + esc(nx.event) + ' track map" onerror="this.remove()">' +
+      '<a href="' + circuitUrl(nx.event) + '" class="d2-map-link" aria-label="' + esc(nx.event) + ' track history"><img class="d2-map" src="assets/tracks/' + esc(nx.event.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '.png" alt="' + esc(nx.event) + ' track map" onerror="this.remove()"></a>' +
       (articleLinks(nx) ? '<div class="hub-actions">' + articleLinks(nx) + '</div>' : '') + '</div></section>'
       : '<section class="hub-card d2-hero d2-next">' + bg('assets/brand/streaks.jpg') + '<div class="d2-in"><div class="d2-line"><span class="d2-tab p">Next race</span></div><p class="muted">The next season\'s calendar is coming soon.</p></div></section>';
     const mine = myDriver && driverNames.includes(myDriver) ? (() => {
@@ -192,13 +193,13 @@
       const fight = !d ? '' : ga <= gb && ahead ? '<span class="d2-stat fight"><small>Closest fight</small><b>' + (ga || 'level') + '</b><em>' + (ga ? 'to ' : 'with ') + dLink(ahead.name) + ' · P' + i + '</em></span>'
         : behind ? '<span class="d2-stat fight"><small>Closest fight</small><b>' + (gb || 'level') + '</b><em>' + (gb ? 'clear of ' : 'with ') + dLink(behind.name) + ' · P' + (i + 2) + '</em></span>' : '';
       const tc = d ? colour(d.team) : '', hex = tc.replace('#', ''), lum = hex.length === 6 ? (0.299 * parseInt(hex.slice(0, 2), 16) + 0.587 * parseInt(hex.slice(2, 4), 16) + 0.114 * parseInt(hex.slice(4, 6), 16)) : 0;
-      return '<div class="hub-mine"' + (tc ? ' style="--tc:' + tc + ';--tct:' + (lum > 140 ? '#050506' : '#fff') + '"' : '') + '><span class="d2-tab o">My driver</span><img class="d2-myhelmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(myDriver)) + '?top" alt="' + esc(dn(myDriver)) + '\'s latest helmet" onerror="this.remove()"><strong>' + flag(myDriver) + dLink(myDriver) + '</strong>' + (d ? teamLogo(d.team) : '') + (d ? '<span class="d2-stat sm"><small>Season ' + s + '</small><b class="g">P' + (i + 1) + '</b></span><span class="d2-stat sm"><small>Points</small><b>' + d.points + '</b></span>' + fight : '<span>No Season ' + s + ' starts yet</span>') +
+      return '<div class="hub-mine"' + (tc ? ' style="--tc:' + tc + ';--tct:' + (lum > 140 ? '#050506' : '#fff') + '"' : '') + '><span class="d2-tab o">My driver</span><a href="' + STUDIO + '/gallery" target="_blank" rel="noopener" class="d2-helm-link" aria-label="Helmet gallery"><img class="d2-myhelmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(myDriver)) + '?top" alt="' + esc(dn(myDriver)) + '\'s latest helmet" onerror="this.parentNode.remove()"></a><strong>' + flag(myDriver) + dLink(myDriver) + '</strong>' + (d ? '<a class="d2-logo-link" href="' + teamUrl(d.team, s) + '" aria-label="' + esc(normTeam(d.team)) + '">' + teamLogo(d.team) + '</a>' : '') + (d ? '<a class="d2-stat sm" href="#standings/' + s + '"><small>Season ' + s + '</small><b class="g">P' + (i + 1) + '</b></a><a class="d2-stat sm" href="#progress/' + s + '"><small>Points</small><b>' + d.points + '</b></a>' + fight : '<span>No Season ' + s + ' starts yet</span>') +
         myMoments(myDriver, s) + '<a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></div>';
     })() : '<form class="hub-pick" id="hubPick"><span class="d2-tab o">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats">Sign in with Discord</a><label for="hubPickSel">or pick your driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '</select><button class="hub-btn small primary">Save</button></form>';
     const st = stable(s), scorers = st.drivers.filter(d => d.points > 0), lead = st.drivers[0]?.points || 0, tlead = st.teams[0]?.points || 0;
     const anyProv = st.drivers.some(d => d.prov);
-    const drows = scorers.map((d, i) => '<div class="d2-row' + (d.name === myDriver ? ' me' : '') + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(d.team) + '"></i><span class="d2-name">' + flag(d.name) + dLink(d.name) + '<small>' + esc(d.team) + '</small></span><span class="d2-gap"' + (i ? ' title="' + (scorers[i - 1].points - d.points) + ' points behind ' + esc(dn(scorers[i - 1].name)) + '"' : '') + '>' + (i ? (scorers[i - 1].points === d.points ? 'level' : '−' + (scorers[i - 1].points - d.points)) : 'Leader') + '</span><b class="d2-pts">' + d.points + '</b></div>');
-    const trows = st.teams.map((t, i) => '<div class="d2-row team lg"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><span class="d2-lg">' + logo(t.name) + '</span><i style="--c:' + colour(t.name) + '"></i><span class="d2-name"><a class="hub-team" href="' + teamUrl(t.name, s) + '">' + esc(t.name) + '</a></span><span class="d2-bar"><i style="--c:' + colour(t.name) + ';width:' + (tlead ? Math.round(t.points / tlead * 100) : 0) + '%"></i></span><b class="d2-pts">' + t.points + '</b></div>');
+    const drows = scorers.map((d, i) => '<div class="d2-row' + (d.name === myDriver ? ' me' : '') + '" data-href="' + driverUrl(d.name) + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(d.team) + '"></i><span class="d2-name">' + flag(d.name) + dLink(d.name) + '<small><a class="d2-teamtxt" href="' + teamUrl(d.team, s) + '">' + esc(d.team) + '</a></small></span><span class="d2-gap"' + (i ? ' title="' + (scorers[i - 1].points - d.points) + ' points behind ' + esc(dn(scorers[i - 1].name)) + '"' : '') + '>' + (i ? (scorers[i - 1].points === d.points ? 'level' : '−' + (scorers[i - 1].points - d.points)) : 'Leader') + '</span><b class="d2-pts">' + d.points + '</b></div>');
+    const trows = st.teams.map((t, i) => '<div class="d2-row team lg" data-href="' + teamUrl(t.name, s) + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><span class="d2-lg">' + logo(t.name) + '</span><i style="--c:' + colour(t.name) + '"></i><span class="d2-name"><a class="hub-team" href="' + teamUrl(t.name, s) + '">' + esc(t.name) + '</a></span><span class="d2-bar"><i style="--c:' + colour(t.name) + ';width:' + (tlead ? Math.round(t.points / tlead * 100) : 0) + '%"></i></span><b class="d2-pts">' + t.points + '</b></div>');
     const ph = last && photos[last.season + '-' + last.round]?.feature;
     const mkey = last ? last.season + '-' + last.round : '', mcount = (photos[mkey]?.media || []).length;
     const photoCard = ph ? '<section class="hub-card d2-photo" role="button" tabindex="0" data-media="' + mkey + '" data-i="0" aria-label="Open the race photos"><img src="' + esc(ph.src) + '" alt="' + esc(ph.alt || '') + '" loading="lazy">' + (mcount > 1 ? '<span class="d2-more">1 / ' + mcount + ' · View all</span>' : '') + '<div class="d2-cap"><span class="d2-tab">Photo of the race</span><span>' + esc(ph.caption || '') + '</span>' + (ph.credit ? '<small>Photo: ' + esc(ph.credit) + '</small>' : '') + '</div></section>' : '';
@@ -209,7 +210,7 @@
       '<div class="d2-main"><div class="d2-side">' +
       card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + '<p class="d2-note">Gap is to the driver ahead.' + (anyProv ? ' Includes provisional points, pending stewarding.' : '') + '</p>', more('#standings/' + s, 'Full standings')) +
       card('Latest articles', '<ul class="hub-list">' + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#articles', 'All')) + '</div>' +
-      '<div class="d2-side">' + card('Constructors', '<div class="d2-rows">' + trows.join('') + '</div>', more('#standings/' + s, 'More')) + photoCard + '</div></div>';
+      '<div class="d2-side">' + card('Constructors', '<div class="d2-rows">' + trows.join('') + '</div>', more('#standings/' + s, 'Full standings')) + photoCard + '</div></div>';
   }
 
   // Coming back from "Sign in with Discord" (Driver Studio /stats): #me/<studio id>/<name> or #me/none

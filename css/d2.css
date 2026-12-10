@@ -646,3 +646,6 @@ body.d2 .hub-btn,body.d2 .hub-chips a{padding:5px 15px 5px 10px!important;line-h
 .d2-league [data-forget]{order:10;margin-left:auto}
 .d2-league .d2-stat small{white-space:nowrap}
 .d2-tile small.tbc{color:var(--d2-mut)!important}
+
+/* podium places in every table: gold, silver, bronze */
+body.d2 .d2-pos.p1,body.d2 td.pos.p1{color:#F5C542!important}body.d2 .d2-pos.p2,body.d2 td.pos.p2{color:#D4D7DD!important}body.d2 .d2-pos.p3,body.d2 td.pos.p3{color:#D98A4B!important}

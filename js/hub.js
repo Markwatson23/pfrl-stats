@@ -695,6 +695,7 @@
       });
     }
     // DNF, DSQ and DNS in red on every page (Mark, 10 Dec)
+    section.querySelectorAll('.d2-pos, td.pos').forEach(e => { const m = /^([123])$/.exec(e.textContent.trim()); if (m) e.classList.add('p' + m[1]); });
     section.querySelectorAll('td, strong, .d2-pos, .pos, a').forEach(e => { if (!e.children.length && /^(DNF|DSQ|DNS|RET)$/i.test(e.textContent.trim())) e.classList.add('d2-dnf'); });
     // flags beside driver names on every page, like Home
     section.querySelectorAll('a[href^="#driver/"]').forEach(a => { if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.closest('.hub-chips') || a.children.length || a.previousElementSibling?.classList.contains('d2-flag') || a.closest('.d2-menu,.hub-actions,.archive-links,.hub-page-head,.d2-mine,.hub-mine')) return; const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0]; const f = flag(n); if (f) a.insertAdjacentHTML('afterbegin', f); });

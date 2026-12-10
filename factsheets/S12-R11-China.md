@@ -40,7 +40,7 @@ Use the driver names in the "Name to use" column. Do not invent quotes, incident
 | 22= | ksmthh | Haas | 5 | −198 | 0 | 0 | 1 | P11 |
 | 22= | NastyHulk | McLaren | 5 | −198 | 0 | 0 | 1 | P11 |
 
-No points yet: Jacksii, KingExodus, N3XT, Percival.
+No points yet: KingExodus, N3XT, Percival.
 
 Totals include Ash −1, Lukasz +1: adjustments that reconcile with the official standings graphic; their source round is unconfirmed. Do not mention them in articles.
 
@@ -137,8 +137,7 @@ Last five rounds: R6 Japan, R7 Singapore, R8 Barcelona, R9 Miami, R10 Melbourne.
 | Big Wootz | Haas | P20 · 13 | P15 | — | — | — | — | 1 | CJ-Drama (1) | Thorrie (1) | none |
 | Thorrie | McLaren | P21 · 12 | DNF | — | P5 | DNF | — | 12 | Big Wootz (1) | ksmthh (7) | none |
 | ksmthh | Haas | P22 · 5 | — | — | — | — | P11 | 5 | Thorrie (7) | NastyHulk (0) | none |
-| NastyHulk | McLaren | P22 · 5 | — | P11 | — | — | — | 5 | ksmthh (0) | Jacksii (5) | S10 P12 from P14 |
-| Jacksii | Haas | P24 · 0 | — | DNF | — | — | — | 0 | NastyHulk (5) | KingExodus (0) | none |
+| NastyHulk | McLaren | P22 · 5 | — | P11 | — | — | — | 5 | ksmthh (0) | KingExodus (5) | S10 P12 from P14 |
 | Percival | Haas | P24 · 0 | — | DSQ | — | — | — | 0 | N3XT (0) | — | S10 P11 from P13 |
 
 Not started in the last five rounds: KingExodus (0 pts, last raced R4 Qatar, DNF); N3XT (0 pts, last raced R4 Qatar, DNF).
@@ -204,7 +203,7 @@ Counts races both started; the higher classified driver scores; races where both
 | DNF | CJ-Drama | Mercedes | P12 |
 | DNF | Anxst | Williams Mercedes | P5 |
 
-Season 12 drivers with no previous PFRL start here: Links, Imadd, FreshOJ, WildCat, SamanthaSays, Schumi, Simons, Lukasz, Insejnikk, MagicNinja, DeanSherman7, WOO13Y, Big Wootz, Thorrie, ksmthh, Jacksii, KingExodus, N3XT.
+Season 12 drivers with no previous PFRL start here: Links, Imadd, FreshOJ, WildCat, SamanthaSays, Schumi, Simons, Lukasz, Insejnikk, MagicNinja, DeanSherman7, WOO13Y, Big Wootz, Thorrie, ksmthh, KingExodus, N3XT.
 
 Lap times from earlier seasons were set in a different game version; do not compare them with this season's times.
 

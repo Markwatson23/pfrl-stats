@@ -431,3 +431,23 @@ body.d2 .hub-circuits th:nth-child(2),body.d2 .hub-circuits td:nth-child(2){disp
 body.d2 .hub-circuits td,body.d2 .hub-circuits th{padding-left:3px;padding-right:3px}
 body.d2 #content .audited-table-wrap{overflow-x:auto!important}
 }
+/* Races list (10 Dec): R1 at the top, every award under each race */
+.d2-racelist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.d2-race{background:#121216;border-left:3px solid var(--d2-edge);padding:7px 10px 8px}
+.d2-race.upcoming{border-left-color:var(--purple)}
+.d2-race-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.d2-rd{font-style:italic;font-weight:900;color:var(--d2-mut);min-width:30px}
+.d2-race-name{font-weight:700;font-size:16px;color:var(--d2-text);text-decoration:none}
+a.d2-race-name:hover{color:var(--lime)}
+.d2-race-top small{color:var(--d2-mut);font-size:12px}
+.d2-race-top .hub-art{margin-left:auto;display:flex;gap:4px}
+.d2-race-up{margin:4px 0 0 40px;color:#B99BFF;font-size:13px;font-weight:600}
+.d2-awards.sm{margin:6px 0 0 40px;gap:4px}
+.d2-awards.sm li{padding:3px 10px 4px 7px}
+.d2-awards.sm li.win{background:rgba(99,255,0,.08)}
+@media(max-width:760px){
+.d2-awards.sm{margin-left:0;display:grid;grid-template-columns:1fr 1fr}
+.d2-race-top .hub-art{margin-left:40px;width:100%}
+.d2-race-up{margin-left:0}
+}
+@media(max-width:760px){.d2-race-top .hub-art{margin-left:0;flex-wrap:wrap}.d2-race-top .hub-art .hub-btn{white-space:nowrap}}

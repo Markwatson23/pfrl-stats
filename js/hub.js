@@ -238,18 +238,27 @@
     return '<div class="notice d2-hello">' + (id === 'none' ? 'Signed in, but your Discord account is not linked to a driver yet. Post your helmet in the Driver Studio and it will be.' : 'Signed in, but your driver has no PFRL results yet. Pick your driver below once you have raced.') + '</div>' + home();
   }
 
+  // Every award for a race, as on Home: winner, pole (time), Driver of the Day, cleanest driver, fastest lap (time)
+  function raceAwards(r, withWinner) {
+    const rows = raceRows(r), row = n => rows.find(x => x.driver === n);
+    const fastest = r.fastestLapDriver ? { driver: r.fastestLapDriver, bestlap: r.fastestLap } : rows.filter(x => Number.isFinite(x.bestlap) && x.bestlap > 0).sort((a, b) => a.bestlap - b.bestlap)[0];
+    const win = rows.find(x => x.position === 1 && fin(x));
+    const poleRow = row(r.pole);
+    const aw = [withWinner && ['Winner', win?.driver], ['Pole', r.pole, poleRow && poleRow.qlap ? lapTime(poleRow.qlap) : ''], ['Driver of the Day', r.dotd || r.gameDotd], ['Cleanest driver', r.cleanest], ['Fastest lap', fastest?.driver, fastest?.bestlap ? lapTime(fastest.bestlap) : '']]
+      .filter(x => x && x[1] && row(x[1]));
+    return aw.length ? '<ul class="d2-awards sm">' + aw.map(([k, n, t]) => '<li style="--c:' + colour(row(n).team) + '"' + (k === 'Winner' ? ' class="win"' : '') + '><small>' + k + '</small><span>' + flag(n) + dLink(n) + (t ? '<b>' + t + '</b>' : '') + '</span></li>').join('') + '</ul>' : '';
+  }
+  // Races (Mark, 10 Dec): first round at the top, every award on each race
   function races(s) {
     s = Number(s) || current;
     const list = roundsOf(s), up = upcomingRaces.filter(u => u.season === s && !list.some(r => r.round === u.round));
-    const rows = list.slice().reverse().map(r => {
-      const win = DB.results.find(x => x.season === s && x.round === r.round && x.position === 1 && fin(x));
-      return '<tr><td class="pos">R' + r.round + '</td><td>' + tflag(r.event) + rLink(r, esc(articleRaceNames?.[r.season + '-' + r.round] || r.event)) + prov(r.provisional) + '<small class="hub-sub">' + ukDate(r.date) + '</small></td><td>' + (win ? dLink(win.driver) + '<small class="hub-sub"><i style="--c:' + colour(win.team) + '"></i>' + esc(normTeam(win.team)) + '</small>' : esc(r.winner)) + '</td><td>' + (r.pole ? dLink(r.pole) : '—') + '</td><td class="hub-art">' + articleLinks(r, true) + '</td></tr>';
-    });
-    const upRows = up.map(u => '<tr class="upcoming"><td class="pos">R' + u.round + '</td><td>' + tflag(u.event) + esc(u.event) + '<small class="hub-sub">' + ukTime(u.start) + '</small></td><td colspan="2" class="muted">Upcoming · ' + countdown(u.start) + '</td><td class="hub-art">' + articleLinks(u, true) + '</td></tr>');
-    const circuits = [...new Set(DB.races.map(r => r.event))].sort();
-    return '<div class="hub-page-head"><h1>Races</h1>' + seasonChips('races', s) + '</div>' +
-      card('Season ' + s + ' calendar and results', tbl('hub-races', ['Rd', 'Grand Prix', 'Winner', 'Pole', 'Articles'], [...upRows, ...rows]), more('#circuits', 'Every circuit'));
+    const name = r => esc(articleRaceNames?.[r.season + '-' + r.round] || r.event);
+    const done = list.map(r => '<li class="d2-race"><div class="d2-race-top"><span class="d2-rd">R' + r.round + '</span><a class="d2-race-name" href="' + raceUrl(r) + '">' + tflag(r.event) + name(r) + '</a>' + prov(r.provisional) + '<small>' + ukDate(r.date) + '</small><span class="hub-art">' + articleLinks(r, true) + '</span></div>' + raceAwards(r, true) + '</li>');
+    const next = up.map(u => '<li class="d2-race upcoming"><div class="d2-race-top"><span class="d2-rd">R' + u.round + '</span><span class="d2-race-name">' + tflag(u.event) + esc(u.event) + '</span><small>' + ukTime(u.start) + '</small><span class="hub-art">' + articleLinks(u, true) + '</span></div><p class="d2-race-up">Upcoming · ' + countdown(u.start) + '</p></li>');
+    return '<div class="hub-page-head"><h1>Calendar</h1>' + seasonChips('races', s) + '</div>' +
+      card('Season ' + s + ' · results and awards', '<ol class="d2-racelist">' + done.join('') + next.join('') + '</ol>', more('#circuits', 'Every circuit'));
   }
+
 
   function race(season, round) {
     const r = DB.races.find(x => x.season === season && x.round === round);
@@ -415,8 +424,8 @@
   };
 
   // ---------- one header and menu on every page ----------
-  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Races', /^#(races|race|section\/race|circuit)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate|rivalry)\b/], ['#teams', 'Teams', /^#(teams|team)\b/], ['#articles', 'Articles', /^#articles/], ['#explore', 'More', /^#(explore|practice|leaderboard|rankings|overtaking|paddock|records|circuits|section\/compare)\b/]];
-  const TABS = [['#home', 'Home'], ['#races', 'Races'], ['#standings', 'Standings'], ['#drivers', 'Drivers'], ['#explore', 'More']];
+  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate|rivalry)\b/], ['#teams', 'Teams', /^#(teams|team)\b/], ['#articles', 'Articles', /^#articles/], ['#explore', 'More', /^#(explore|practice|leaderboard|rankings|overtaking|paddock|records|circuits|section\/compare)\b/]];
+  const TABS = [['#home', 'Home'], ['#races', 'Calendar'], ['#standings', 'Standings'], ['#drivers', 'Drivers'], ['#explore', 'More']];
   function shell() {
     if (document.getElementById('hubTop')) return;
     document.body.classList.add('hub', 'd2');

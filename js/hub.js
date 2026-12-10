@@ -49,15 +49,62 @@
     return tbl(compact ? 'hub-standings' : 'hub-standings full', compact ? ['#', 'Driver', 'Pts', 'Gap'] : ['#', 'Driver', 'Team', 'Starts', 'Wins', 'Pts', 'Gap'],
       st.drivers.slice(0, limit || 99).map((d, i) => '<tr><td class="pos">' + (i + 1) + '</td><td>' + dLink(d.name) + (compact ? '<small class="hub-sub"><i style="--c:' + colour(d.team) + '"></i>' + esc(d.team) + '</small>' : '') + '</td>' +
         (compact ? '' : '<td>' + tLink(d.team, s) + '</td><td class="n">' + d.starts + '</td><td class="n">' + d.wins + '</td>') +
-        '<td class="n b">' + d.points + prov(d.prov) + '</td><td class="n muted">' + (i ? '−' + (lead - d.points) : 'Leader') + '</td></tr>'));
+        '<td class="n b">' + d.points + prov(d.prov) + '</td><td class="n muted" title="' + (i ? (lead - d.points) + ' behind the leader' : '') + '">' + (i ? '−' + (st.drivers[i - 1].points - d.points) : 'Leader') + '</td></tr>'));
   }
   function teamsTable(s, limit) {
     const st = stable(s), lead = st.teams[0]?.points || 0;
     return tbl('hub-standings', ['#', 'Team', 'Wins', 'Pts', 'Gap'], st.teams.slice(0, limit || 99).map((t, i) =>
-      '<tr><td class="pos">' + (i + 1) + '</td><td>' + tLink(t.name, s) + '<small class="hub-sub">' + [...t.drivers].map(d => dLink(d)).join(', ') + '</small></td><td class="n">' + t.wins + '</td><td class="n b">' + t.points + prov(t.prov) + '</td><td class="n muted">' + (i ? '−' + (lead - t.points) : 'Leader') + '</td></tr>'));
+      '<tr><td class="pos">' + (i + 1) + '</td><td>' + tLink(t.name, s) + '<small class="hub-sub">' + [...t.drivers].map(d => dLink(d)).join(', ') + '</small></td><td class="n">' + t.wins + '</td><td class="n b">' + t.points + prov(t.prov) + '</td><td class="n muted" title="' + (i ? (lead - t.points) + ' behind the leader' : '') + '">' + (i ? '−' + (st.teams[i - 1].points - t.points) : 'Leader') + '</td></tr>'));
   }
 
   // ---------- pages ----------
+  // ---------- every driver gets a moment (driver-happiness test) ----------
+  function movers(race) {
+    const s = race.season, rd = race.round, rows = raceRows(race), out = [];
+    const before = stable(s, rd - 1), after = stable(s, rd);
+    const pts = (t, n) => t.drivers.find(d => d.name === n)?.points || 0;
+    const gains = rows.filter(r => fin(r) && Number.isFinite(r.grid) && r.grid - r.position >= 3).sort((a, b) => (b.grid - b.position) - (a.grid - a.position));
+    if (gains[0]) out.push(['▲' + (gains[0].grid - gains[0].position), dLink(gains[0].driver), 'P' + gains[0].grid + ' to P' + gains[0].position]);
+    for (const r of rows) {
+      if (!r.points) continue;
+      const was = pts(before, r.driver), now = pts(after, r.driver);
+      if (was === 0 && now > 0) { out.push(['1st', dLink(r.driver), 'first points this season']); continue; }
+      const m = [50, 100, 150, 200, 250, 300].find(x => was < x && now >= x);
+      if (m) out.push([m, dLink(r.driver), 'reaches ' + m + ' points']);
+    }
+    const all = DB.results.filter(x => x.round >= 1);
+    for (const r of rows.filter(r => fin(r) && r.position <= 3)) {
+      const prior = all.filter(x => x.driver === r.driver && (x.season < s || (x.season === s && x.round < rd)));
+      if (r.position === 1 && !prior.some(x => fin(x) && x.position === 1)) out.push(['WIN', dLink(r.driver), 'first PFRL win']);
+      else if (!prior.some(x => fin(x) && x.position <= 3)) out.push(['P' + r.position, dLink(r.driver), 'first PFRL podium']);
+    }
+    const streak = rows.filter(r => r.points).map(r => { const mine = all.filter(x => x.driver === r.driver && x.season === s && x.round <= rd); return [r.driver, mine.length, mine.every(x => x.points > 0)]; })
+      .filter(x => x[2] && x[1] >= 8).sort((a, b) => b[1] - a[1])[0];
+    if (streak) out.push([streak[1] + '/' + streak[1], dLink(streak[0]), 'points in every start this season']);
+    return out.slice(0, 4);
+  }
+  // "My driver" lists current drivers and reserves only (data/current.js)
+  function pickable() {
+    const key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const ids = new Set((typeof currentDriverIds !== 'undefined' ? currentDriverIds : []).map(key));
+    const list = ids.size ? driverNames.filter(n => ids.has(key(n)) || ids.has(key(dn(n)))) : driverNames;
+    return list.sort((a, b) => dn(a).localeCompare(dn(b)));
+  }
+  function myMoments(name, s) {
+    const mine = DB.results.filter(r => r.driver === name && r.season === s && r.round >= 1);
+    const best = mine.filter(fin).sort((a, b) => a.position - b.position)[0];
+    const out = [];
+    if (best) out.push('<span>Best <b class="d2-num">P' + best.position + '</b> ' + esc(articleRaceNames?.[s + '-' + best.round] || best.event) + '</span>');
+    const mates = {};
+    for (const r of mine) for (const o of DB.results.filter(x => x.season === s && x.round === r.round && x.driver !== name && normTeam(x.team) === normTeam(r.team) && x.constructorEligible !== false)) {
+      const a = fin(r) ? r.position : 99, b = fin(o) ? o.position : 99; if (a === 99 && b === 99) continue;
+      const m = mates[o.driver] ||= [0, 0]; a < b ? m[0]++ : m[1]++;
+    }
+    const mate = Object.entries(mates).sort((x, y) => (y[1][0] + y[1][1]) - (x[1][0] + x[1][1]))[0];
+    if (mate) out.push('<span>v ' + dLink(mate[0]) + ' <b class="d2-num">' + mate[1][0] + '–' + mate[1][1] + '</b></span>');
+    return out.join('');
+  }
+
   function home() {
     const nx = nextRace(), last = latestRace(), s = current;
     let myDriver = ''; try { myDriver = localStorage.getItem(myDriverKey) || ''; } catch { }
@@ -71,6 +118,7 @@
       lastCard = '<section class="hub-card d2-hero d2-result">' + bg(ph.hero?.src) + '<div class="d2-in">' +
         '<div class="d2-line"><span class="d2-tab o">Latest result</span><a class="d2-event" href="' + raceUrl(last) + '">' + evName(last) + '</a>' + (last.provisional ? '<span class="d2-prov">Provisional</span>' : '') + '</div>' +
         '<ol class="d2-podium">' + podium.map(r => '<li style="--c:' + colour(r.team) + '"><b class="d2-p' + (r.position === 1 ? ' first' : '') + '">P' + r.position + '</b>' + dLink(r.driver) + '<small>' + esc(normTeam(r.team)) + '</small></li>').join('') + '</ol>' +
+        (() => { const m = movers(last); return m.length ? '<ul class="d2-movers">' + m.map(([k, who, what]) => '<li><b>' + k + '</b>' + who + ' <span>' + what + '</span></li>').join('') + '</ul>' : ''; })() +
         '<div class="hub-actions"><a class="hub-btn primary" href="' + raceUrl(last) + '">Full result</a>' + articleLinks(last) + '</div></div>' +
         (ph.hero?.credit ? '<small class="d2-credit">Photo: ' + esc(ph.hero.credit) + '</small>' : '') + '</section>';
     }
@@ -86,11 +134,11 @@
       const lr = DB.results.filter(r => r.driver === myDriver && r.round >= 1).sort((a, b) => b.season - a.season || b.round - a.round)[0];
       const lrace = lr && (DB.races.find(r => r.season === lr.season && r.round === lr.round) || lr);
       return '<div class="hub-mine"><span class="d2-tab">My driver</span><strong>' + dLink(myDriver) + '</strong>' + (d ? '<span><b class="d2-num g">P' + (i + 1) + '</b> Season ' + s + '</span><span><b class="d2-num">' + d.points + '</b> pts</span><span><b class="d2-num">' + d.wins + '</b> win' + (d.wins === 1 ? '' : 's') + '</span>' : '<span>No Season ' + s + ' starts yet</span>') +
-        (lr ? '<span><b class="d2-num">' + (fin(lr) ? 'P' + lr.position : esc(lr.status)) + '</b> ' + rLink(lrace, evName(lrace)) + '</span>' : '') + '<a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></div>';
-    })() : '<form class="hub-pick" id="hubPick"><span class="d2-tab">My driver</span><label for="hubPickSel">Pick your driver to see your season here</label><select id="hubPickSel"><option value="">Choose…</option>' + driverNames.map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '</select><button class="hub-btn small primary">Save</button></form>';
+        (lr ? '<span><b class="d2-num">' + (fin(lr) ? 'P' + lr.position : esc(lr.status)) + '</b> ' + rLink(lrace, evName(lrace)) + '</span>' : '') + myMoments(myDriver, s) + '<a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></div>';
+    })() : '<form class="hub-pick" id="hubPick"><span class="d2-tab">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats">Sign in with Discord</a><label for="hubPickSel">or pick your driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '</select><button class="hub-btn small primary">Save</button></form>';
     const st = stable(s), scorers = st.drivers.filter(d => d.points > 0), lead = st.drivers[0]?.points || 0, tlead = st.teams[0]?.points || 0;
     const anyProv = st.drivers.some(d => d.prov);
-    const drows = scorers.map((d, i) => '<div class="d2-row' + (d.name === myDriver ? ' me' : '') + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(d.team) + '"></i><span class="d2-name">' + dLink(d.name) + '<small>' + esc(d.team) + '</small></span><span class="d2-gap">' + (i ? '−' + (lead - d.points) : '') + '</span><b class="d2-pts">' + d.points + '</b></div>');
+    const drows = scorers.map((d, i) => '<div class="d2-row' + (d.name === myDriver ? ' me' : '') + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(d.team) + '"></i><span class="d2-name">' + dLink(d.name) + '<small>' + esc(d.team) + '</small></span><span class="d2-gap"' + (i ? ' title="' + (scorers[i - 1].points - d.points) + ' points behind ' + esc(dn(scorers[i - 1].name)) + '"' : '') + '>' + (i ? (scorers[i - 1].points === d.points ? 'level' : '−' + (scorers[i - 1].points - d.points)) : 'Leader') + '</span><b class="d2-pts">' + d.points + '</b></div>');
     const trows = st.teams.map((t, i) => '<div class="d2-row team"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(t.name) + '"></i><span class="d2-name"><a class="hub-team" href="' + teamUrl(t.name, s) + '">' + esc(t.name) + '</a></span><span class="d2-bar"><i style="--c:' + colour(t.name) + ';width:' + (tlead ? Math.round(t.points / tlead * 100) : 0) + '%"></i></span><b class="d2-pts">' + t.points + '</b></div>');
     const ph = last && photos[last.season + '-' + last.round]?.feature;
     const photoCard = ph ? '<section class="hub-card d2-photo"><img src="' + esc(ph.src) + '" alt="' + esc(ph.alt || '') + '" loading="lazy"><div class="d2-cap"><span class="d2-tab">Photo of the race</span><span>' + esc(ph.caption || '') + '</span>' + (ph.credit ? '<small>Photo: ' + esc(ph.credit) + '</small>' : '') + '</div></section>' : '';
@@ -99,9 +147,18 @@
     return '<div class="d2-top">' + lastCard + nextCard + '</div>' +
       '<section class="hub-card d2-mine">' + mine + '</section>' +
       '<div class="d2-main"><div class="d2-side">' +
-      card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + (anyProv ? '<p class="d2-note">Includes provisional points, pending stewarding.</p>' : ''), more('#standings/' + s, 'Full standings')) +
+      card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + '<p class="d2-note">Gap is to the driver ahead.' + (anyProv ? ' Includes provisional points, pending stewarding.' : '') + '</p>', more('#standings/' + s, 'Full standings')) +
       card('Latest articles', '<ul class="hub-list">' + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + evName(r) + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#articles', 'All')) + '</div>' +
       '<div class="d2-side">' + card('Constructors', '<div class="d2-rows">' + trows.join('') + '</div>', more('#standings/' + s, 'More')) + photoCard + '</div></div>';
+  }
+
+  // Coming back from "Sign in with Discord" (Driver Studio /stats): #me/<studio id>/<name> or #me/none
+  function signedIn(id, name) {
+    const key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const hit = id && id !== 'none' && driverNames.find(n => n === name || dn(n) === name || key(n) === key(id) || key(dn(n)) === key(id) || key(dn(n)) === key(name));
+    history.replaceState(null, '', location.pathname + location.search + '#home');
+    if (hit) { try { localStorage.setItem(myDriverKey, hit); } catch { } return '<div class="notice d2-hello">Welcome, <b>' + esc(dn(hit)) + '</b>. Your season is now on the Home page on this device.</div>' + home(); }
+    return '<div class="notice d2-hello">' + (id === 'none' ? 'Signed in, but your Discord account is not linked to a driver yet. Post your helmet in the Driver Studio and it will be.' : 'Signed in, but your driver has no PFRL results yet. Pick your driver below once you have raced.') + '</div>' + home();
   }
 
   function races(s) {
@@ -169,7 +226,7 @@
   function standings(s) {
     s = Number(s) || current;
     return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s) + '<div class="hub-actions"><a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a><a class="hub-btn" href="#progress/' + s + '">Points progression</a><a class="hub-btn" href="#leaderboard">All-time records</a></div></div>' +
-      '<div class="hub-grid wide">' + card('Drivers\' championship', standingsTable(s)) + card('Constructors\' championship', teamsTable(s)) + '</div>' +
+      '<div class="hub-grid wide">' + card('Drivers\' championship', standingsTable(s)) + card('Constructors\' championship', teamsTable(s)) + '</div><p class="muted small">Gap is to the one ahead. Hover over it for the gap to the leader.</p>' +
       (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">P = includes provisional points, pending stewarding.</p>' : '');
   }
 
@@ -204,6 +261,7 @@
   const coreRoute = archiveRoute;
   archiveRoute = function () {
     const h = decodeURIComponent(location.hash.slice(1)), p = h.split('/');
+    if (p[0] === 'me') return signedIn(p[1], p.slice(2).join('/'));
     if (h === '' || h === 'home' || h === 'mypaddock') return home();
     if (p[0] === 'races' || h === 'section/race') return races(p[1]);
     if (p[0] === 'standings' || h === 'section/championship') return standings(p[1]);

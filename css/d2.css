@@ -190,3 +190,11 @@ body.d2 .hub-top nav a[aria-current]::after{content:"";position:absolute;left:0;
 /* Kerb stripe lines up with the cards below (starts and ends at the content edges) */
 body.d2 .hub-top::after{left:16px;right:16px;background:repeating-linear-gradient(90deg,var(--lime) 0 14px,transparent 14px 28px)}
 @media(max-width:760px){body.d2 .hub-top::after{left:8px;right:8px}}
+/* Movers: every driver can get a moment on the latest result */
+.d2-movers{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.d2-movers li{display:flex;align-items:baseline;gap:6px;background:rgba(17,17,19,.88);padding:3px 10px 3px 6px;font-size:12.5px}
+.d2-movers b{font-style:italic;font-weight:900;color:var(--lime);font-size:13px}
+.d2-movers span{color:#c9c9d2}
+.d2-discord{background:#5865F2!important;color:#fff!important}
+.d2-hello{margin-top:12px}
+@media(max-width:760px){.d2-movers{flex-direction:column}}

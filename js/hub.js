@@ -801,6 +801,8 @@
     // flags beside driver names on every page, like Home
     section.querySelectorAll('a[href^="#driver/"]').forEach(a => { if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.closest('.hub-chips') || a.children.length || a.previousElementSibling?.classList.contains('d2-flag') || a.closest('.d2-menu,.hub-actions,.archive-links,.hub-page-head,.d2-mine,.hub-mine')) return; const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0]; const f = flag(n); if (f) a.insertAdjacentHTML('afterbegin', f); });
     markMenu();
+    // a Back button on every page except Home (Mark, 10 Dec: "we need this throughout")
+    if (!/^#?(home)?$/.test(location.hash) && !section.querySelector('.d2-backbtn')) section.insertAdjacentHTML('afterbegin', '<button type="button" class="d2-backbtn" onclick="history.length > 1 ? history.back() : (location.hash = \'#home\')">← Back</button>');
     if (/^#standings\/\d+\/(teams|drivers)$/.test(location.hash)) setTimeout(() => document.getElementById('progression')?.scrollIntoView(), 0);
     const pick = section.querySelector('#hubPick');
     pick?.addEventListener('submit', e => { e.preventDefault(); const v = pick.querySelector('select').value; if (!v) return; try { localStorage.setItem(myDriverKey, v); } catch { } render(); });

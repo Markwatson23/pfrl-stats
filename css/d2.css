@@ -671,3 +671,7 @@ body.d2 .d2-booth{color:var(--purple,#7A3CFF)!important}
 @media print{body{background:#fff!important;color:#000!important}.hub-top,.hub-tabs,.hub-actions,header,nav{display:none!important}.hub-card{border:1px solid #ccc!important;background:#fff!important;break-inside:avoid}body.d2 *{color:#000!important}}
 .booth-table td,.booth-table th{white-space:nowrap}
 @media(max-width:760px){.booth-table th:nth-child(7),.booth-table td:nth-child(7),.booth-table th:nth-child(8),.booth-table td:nth-child(8),.booth-table th:nth-child(10),.booth-table td:nth-child(10),.booth-table th:nth-child(4),.booth-table td:nth-child(4),.booth-table th:nth-child(6),.booth-table td:nth-child(6),.booth-table th:nth-child(2),.booth-table td:nth-child(2){display:none}.booth-table{font-size:12px}.booth-table td,.booth-table th{padding-left:4px!important;padding-right:4px!important}.booth-form b{margin-right:3px}}
+
+/* Back button on every page (Mark, 10 Dec) */
+.d2-backbtn{display:inline-flex;align-items:center;gap:6px;margin:4px 0 10px;padding:7px 16px 7px 12px;background:#1d1d23;color:#fff;border:0;font:italic 800 12px 'Exo 2',sans-serif;text-transform:uppercase;cursor:pointer;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.d2-backbtn:hover{background:#63FF00;color:#050506}

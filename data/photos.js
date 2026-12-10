@@ -1,5 +1,6 @@
 // PFRL race photos used on the website. One entry per race ("season-round").
 // hero: background of the "Latest result" card. feature: the "Photo of the race" card.
+// cover: background of the "Next race" card before the race (for example the preview's cover image).
 // Only add photos that Mark has approved, and always credit who took them.
 const racePhotos = {
   "12-11": {

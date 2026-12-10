@@ -289,3 +289,4 @@ body.d2 .d2-hero{display:flex;flex-direction:column}
 .d2-map{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 1px rgba(255,255,255,.6));max-width:66%;top:52px;height:calc(100% - 58px);right:8px}
 @media(max-width:760px){.d2-map{top:62px;height:calc(100% - 68px);max-width:80%}}
 .d2-map{top:62px;height:calc(100% - 66px)}@media(max-width:760px){.d2-map{top:66px;height:calc(100% - 70px)}}
+.d2-map{left:12px;right:12px;width:calc(100% - 24px);max-width:none;object-fit:contain;object-position:center}

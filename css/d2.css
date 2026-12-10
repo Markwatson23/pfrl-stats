@@ -633,3 +633,7 @@ details.d2-range[open] .d2-open{transform:rotate(-135deg)}
 .hub-page-head+.hub-page-head{margin-top:4px}
 .hub-page-head+.hub-page-head h1{font-size:22px!important}
 .d2-compare select{flex:1 1 140px}
+/* ===== One badge style everywhere (Mark, 10 Dec): every slanted tab, chip and button shares one font and size ===== */
+body.d2 .hub-btn,body.d2 .hub-chips a,body.d2 .d2-tab,body.d2 .hub-card h2,body.d2 .panel>h2,body.d2 .archive-links a{font-family:'Exo 2',sans-serif!important;font-style:italic!important;font-weight:800!important;text-transform:uppercase!important;font-size:12px!important;letter-spacing:.3px!important}
+body.d2 .hub-btn,body.d2 .hub-chips a{padding:5px 15px 5px 10px!important;line-height:1.4}
+@media(max-width:760px){body.d2 .hub-btn,body.d2 .hub-chips a,body.d2 .d2-tab,body.d2 .hub-card h2{font-size:11px!important}}

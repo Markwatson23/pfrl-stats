@@ -271,3 +271,17 @@ body.d2 .d2-hero{display:flex;flex-direction:column}
 @media(max-width:760px){.d2-map{max-width:50%;top:40px}}
 .d2-map{z-index:-1;top:56px;height:calc(100% - 64px)}
 @media(max-width:760px){.d2-map{top:86px;height:calc(100% - 94px)}}
+/* Next race: countdown top right, all one colour; plain dark card when there is a track map */
+.d2-line .d2-count{margin:0 0 0 auto;gap:3px}
+.d2-line .d2-count b{font-size:22px;color:var(--d2-text)}
+.d2-line .d2-count b.o{color:var(--d2-text);margin-left:6px}
+.d2-next:has(.d2-map) .d2-bg{display:none}
+.d2-next:has(.d2-map)::before{background:#111113}
+.d2-map{top:58px;height:calc(100% - 66px);max-width:62%;opacity:1;filter:none}
+@media(max-width:760px){.d2-map{top:62px;height:calc(100% - 70px)}}
+.d2-map{top:68px;height:calc(100% - 78px)}
+@media(max-width:760px){body.d2 .d2-next:has(.d2-map){min-height:200px}.d2-map{top:70px;height:calc(100% - 80px);max-width:70%}}
+/* Constructors on Home: team logo in its own column, left of the colour */
+.d2-row.team.lg{grid-template-columns:22px 28px 3px minmax(0,1fr) minmax(40px,90px) 38px}
+.d2-lg{display:flex;align-items:center;justify-content:center;height:100%}
+.d2-lg .d2-tl{height:16px;max-width:28px;margin:0}

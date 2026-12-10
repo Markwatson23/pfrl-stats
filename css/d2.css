@@ -531,3 +531,12 @@ body.d2 .hub-awards .d2-awards span .hub-driver{text-decoration:none}}
 .d2-nextline span:last-child{color:#B99BFF;font-size:13px;font-weight:600}
 .d2-nextline .d2-flag{margin-left:2px}
 @media(max-width:760px){.d2-alist{margin-left:0;gap:1px 12px;font-size:12.5px}}
+/* Calendar: track names only, tap to open the awards and the full result */
+.d2-racelist{gap:4px}
+.d2-racelist details.d2-race>summary{list-style:none;cursor:pointer}
+.d2-racelist details.d2-race>summary::-webkit-details-marker{display:none}
+.d2-open{margin-left:auto;width:9px;height:9px;border-right:2px solid var(--d2-mut);border-bottom:2px solid var(--d2-mut);transform:rotate(45deg);margin-right:4px;transition:transform .15s}
+details.d2-race[open] .d2-open{transform:rotate(-135deg)}
+details.d2-race[open]{border-left-color:var(--lime)}
+.d2-race-act{margin:8px 0 2px 40px}
+@media(max-width:760px){.d2-race-act{margin-left:0}}

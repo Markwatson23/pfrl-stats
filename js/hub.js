@@ -731,6 +731,13 @@
       card('Watch and follow', '<div class="d2-info"><p>Results, previews and reviews of every race are on the <a href="#races">Calendar</a>. The current table is on <a href="#standings">Standings</a>.</p></div>');
   }
 
+  // A friendly page for anything that doesn't exist (visitors follow old or mistyped links): no old-style pages
+  function notFound(what) {
+    const text = { driver: 'We couldn\'t find that driver.', race: 'We couldn\'t find that race.', team: 'We couldn\'t find that team.', circuit: 'We couldn\'t find that circuit.', season: 'There\'s no season with that number.' }[what] || 'That page doesn\'t exist, or it has moved.';
+    return '<div class="hub-page-head"><div class="hub-crumbs">Not found</div><h1>Page not found</h1><p class="muted">' + text + ' Try one of these:</p><div class="hub-actions"><a class="hub-btn primary" href="#home">Home</a><a class="hub-btn" href="#races">Calendar</a><a class="hub-btn" href="#standings">Standings</a><a class="hub-btn" href="#drivers">Drivers</a></div></div>';
+  }
+  const KNOWN_ROUTES = new Set(['', 'home', 'mypaddock', 'races', 'race', 'standings', 'stakes', 'progress', 'team', 'teams', 'drivers', 'driver', 'profile', 'teammate', 'circuit', 'circuits', 'compare', 'rivalry', 'records', 'overtaking', 'leaderboard', 'achievements', 'explore', 'practice', 'booth', 'join', 'about', 'privacy', 'rules', 'contact', 'me', 'section', 'paddock', 'rankings', 'articles']);
+
   function morePage() {
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
     return '<div class="hub-page-head"><h1>More</h1></div>' +
@@ -776,7 +783,11 @@
       const A = i >= 0 ? mine : st[0]?.name, B = i > 0 ? st[i - 1].name : st[1]?.name;
       return go('#rivalry/' + encodeURIComponent(A) + '/' + encodeURIComponent(B) + '/all');
     }
-    if (p[0] === 'circuit' && p[1]) { const out = circuitHub(p[1]); if (out) return out; }
+    // anything that doesn't exist gets the friendly Not found page (visitors, old or mistyped links)
+    if (!KNOWN_ROUTES.has(p[0])) return notFound();
+    if (['races', 'standings', 'drivers'].includes(p[0]) && p[1] && !seasons.includes(Number(p[1]))) return notFound('season');
+    if (p[0] === 'team' && p[1] && !DB.results.some(r => normTeam(r.team) === normTeam(p[1])) && !['Cadillac', 'Mercedes', 'Racing Bulls', 'Alpine', 'Red Bull', 'Ferrari', 'Williams', 'Aston Martin', 'Audi', 'McLaren', 'Haas'].includes(p[1])) return notFound('team');
+    if (p[0] === 'circuit' && p[1]) { const out = circuitHub(p[1]); return out || notFound('circuit'); }
     if (p[0] === 'overtaking') return go('#records/gained' + (p[1] ? '/' + p[1] : ''));
     if (p[0] === 'rivalry' && p.length >= 3) { const out = rivalryHub(p[1], p[2], p[3] || 'all'); if (out) return out; }
     if (p[0] === 'rankings') return go('#standings'); // Power Rankings removed (Mark, 10 Dec)
@@ -792,8 +803,9 @@
     if (p[0] === 'drivers') return drivers(p[1]);
     if (p[0] === 'teams') return go('#standings' + (p[1] ? '/' + p[1] : '')); // Teams list removed (Mark, 10 Dec)
     if (h === 'articles') return go('#races'); // Articles page removed (Mark, 10 Dec): every race in the Calendar has its articles
-    if (p[0] === 'driver' && (p.length === 2 || p.length === 3)) { const out = driver(p[1], p[2]); if (out) return out; }
-    if (p[0] === 'race' && p.length === 3) { const out = race(Number(p[1]), Number(p[2])); if (out) return out; }
+    if (p[0] === 'driver' && (p.length === 2 || p.length === 3)) { const out = driver(p[1], p[2]); return out || notFound('driver'); }
+    if (p[0] === 'race' && p.length === 3) { const out = race(Number(p[1]), Number(p[2])); return out || notFound('race'); }
+    if (p[0] === 'driver' || p[0] === 'race') return notFound(p[0]);
     return coreRoute();
   };
 

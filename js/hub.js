@@ -658,6 +658,31 @@
         '<tr><td>' + tflag(x.c) + '<a href="' + circuitUrl(x.c) + '">' + esc(x.c) + '</a></td><td class="n">' + x.n + '</td><td><a href="' + raceUrl(x.last) + '">S' + x.last.season + ' R' + x.last.round + '</a></td><td>' + (driverNames.includes(x.last.winner) ? flag(x.last.winner) + dLink(x.last.winner) : esc(x.last.winner || '—')) + '</td></tr>')));
   }
   // More: one short list, nothing that's already in the menu
+  // Commentary booth (Mark, 10 Dec: "a commentators section for them and admins"): everything for the commentary
+  // in one place. Public stats only; the menu shows it to commentators and admins (Studio sign-in, one site).
+  function boothPage() {
+    const nx = nextRace(), s = nx ? nx.season : current, last = DB.races.filter(r => r.season === s).sort((a, b) => b.round - a.round)[0];
+    const st = stable(s), lead = st.drivers[0]?.points || 0, ev = nx ? nx.event : last?.event;
+    const here = DB.races.filter(r => r.event === ev).sort((a, b) => a.season - b.season || a.round - b.round);
+    const winnerOf = r => raceRows(r).find(x => x.position === 1 && fin(x))?.driver;
+    const numberOf = n => num(n);
+    const lastFive = n => DB.results.filter(x => x.driver === n && x.season === s).sort((a, b) => b.round - a.round).slice(0, 5)
+      .map(x => fin(x) ? '<b class="' + (x.position <= 3 ? 'p' + x.position : '') + '">P' + x.position + '</b>' : '<b class="d2-dnf">' + esc(x.status) + '</b>').join(' ');
+    const bestHere = n => { const rs = DB.results.filter(x => x.driver === n && x.event === ev && fin(x)); return rs.length ? 'P' + Math.min(...rs.map(x => x.position)) : rs.length === 0 && DB.results.some(x => x.driver === n && x.event === ev) ? 'DNF' : '–'; };
+    const podiums = n => DB.results.filter(x => x.driver === n && x.season === s && fin(x) && x.position <= 3).length;
+    const rows = st.drivers.map((d, i) => '<tr><td class="pos">' + (i + 1) + '</td><td class="n">' + (numberOf(d.name) ?? '') + '</td><td>' + flag(d.name) + dLink(d.name) + '</td><td>' + tLink(d.team, s) + '</td><td class="n b">' + d.points + '</td><td class="n muted">' + (i ? '−' + (lead - d.points) : 'Leader') + '</td><td class="n">' + d.wins + '</td><td class="n">' + podiums(d.name) + '</td><td class="booth-form">' + lastFive(d.name) + '</td><td class="n">' + bestHere(d.name) + '</td></tr>').join('');
+    const fights = st.drivers.slice(0, 10).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level on points' : (a[i - 1].points - d.points) + (a[i - 1].points - d.points === 1 ? ' point' : ' points') + ' apart') + '</li>' : '').join('');
+    return '<div class="hub-page-head"><div class="hub-crumbs">Commentators and admins</div><h1>Commentary booth</h1><p class="muted">Everything for the commentary on one page. Print it or keep it open on a second screen.</p>' +
+      '<div class="hub-actions"><button type="button" class="hub-btn" onclick="print()">Print</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></div>' +
+      '<div class="hub-grid two"><div>' +
+      card(nx ? 'Next race' : 'Last race', '<p class="booth-big">' + tflag(ev) + esc(ev) + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + nx.season + ' · Round ' + nx.round + (nx.format ? ' · ' + esc(nx.format) : '') : last ? ukDate(last.date) : '') + '</p>') +
+      card('At this track', here.length ? '<ul class="booth-list">' + here.map(r => '<li><a href="' + raceUrl(r) + '">S' + r.season + ' R' + r.round + '</a>: ' + (winnerOf(r) ? flag(winnerOf(r)) + dLink(winnerOf(r)) + ' won' : 'no result') + (r.pole ? ', pole ' + esc(dn(r.pole)) : '') + '</li>').join('') + '</ul>' : '<p class="muted">First time PFRL races here.</p>') +
+      '</div><div>' +
+      card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights in the top ten.</p>') +
+      '</div></div>' +
+      card('Spotter sheet · Season ' + s, '<div class="hub-table-wrap"><table class="hub-table booth-table"><thead><tr><th>#</th><th>No.</th><th>Driver</th><th>Team</th><th>Pts</th><th>Gap</th><th>Wins</th><th>Podiums</th><th>Last five (newest first)</th><th>Best here</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="d2-note">Gap is to the leader. Best here: best finish at ' + esc(ev || 'this track') + ' in PFRL.</p>');
+  }
+
   function morePage() {
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
     return '<div class="hub-page-head"><h1>More</h1></div>' +
@@ -689,6 +714,7 @@
     if (p[0] === 'profile' && p[1]) return go('#driver/' + encodeURIComponent(p[1]));
     if (p[0] === 'teammate' && p[1]) { const y = Number(p[2]) || current, d = stable(y).drivers.find(x => x.name === p[1]); return go(d ? teamUrl(d.team, y) : '#driver/' + encodeURIComponent(p[1])); }
     if (h === 'explore') return morePage();
+    if (h === 'booth') return boothPage();
     if (h === 'practice' && !DEMO) return go('#explore');
     if (p[0] === 'records') return recordsPage(p[1] === 'gained' || p[1] === 'achievements' ? p[1] : 'career', p[2]);
     if (h === 'section/compare') return go('#compare');
@@ -728,7 +754,7 @@
     const top = document.createElement('header'); top.id = 'hubTop'; top.className = 'hub-top';
     top.innerHTML = '<a class="hub-logo" href="#home" aria-label="PFRL home"><img src="assets/pfrl-logo.png" alt="PFRL"></a><nav aria-label="Main">' + MENU.map(([h, l]) => '<a href="' + h + '">' + l + '</a>').join('') + '<a class="d2-helmets" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a></nav><a class="d2-helmets d2-helmets-phone" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a>';
     // League office link for admins only (one site): asks the Studio who is signed in; nothing shows for anyone else
-    if (ONE_SITE) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => { if (me?.helmetAdmin && !top.querySelector('.d2-admin')) top.querySelector('nav')?.insertAdjacentHTML('beforeend', '<a class="d2-admin" href="/admin">Admin</a>'); });
+    if (ONE_SITE) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => { const nav = top.querySelector('nav'); if ((me?.commentator || me?.helmetAdmin) && !top.querySelector('.d2-booth')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-booth" href="#booth">Booth</a>'); if (me?.helmetAdmin && !top.querySelector('.d2-admin')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-admin" href="/admin">Admin</a>'); });
     main.prepend(top);
     const banner = document.createElement('div'); banner.className = 'd2-banner';
     banner.innerHTML = '<img src="assets/brand/banner.jpg" alt="PFRL, Pure F1 Racing League. Race fair. Race clean. Be respectful.">';

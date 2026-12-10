@@ -219,7 +219,7 @@
       const tc = d ? colour(d.team) : '', hex = tc.replace('#', ''), lum = hex.length === 6 ? (0.299 * parseInt(hex.slice(0, 2), 16) + 0.587 * parseInt(hex.slice(2, 4), 16) + 0.114 * parseInt(hex.slice(4, 6), 16)) : 0;
       return '<div class="hub-mine"' + (tc ? ' style="--tc:' + tc + ';--tct:' + (lum > 140 ? '#050506' : '#fff') + '"' : '') + '><span class="d2-tab o">My driver</span><a href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(myDriver)) + '" target="_blank" rel="noopener" class="d2-helm-link" aria-label="' + esc(dn(myDriver)) + '\'s helmets"><img class="d2-myhelmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(myDriver)) + '?top" alt="' + esc(dn(myDriver)) + '\'s latest helmet" onerror="this.parentNode.remove()"></a><strong>' + flag(myDriver) + dLink(myDriver) + '</strong>' + (d ? '<a class="d2-logo-link" href="' + teamUrl(d.team, s) + '" aria-label="' + esc(normTeam(d.team)) + '">' + teamLogo(d.team) + '</a>' : '') + (d ? '<a class="d2-stat sm" href="#standings/' + s + '"><small>Season ' + s + '</small><b class="g">P' + (i + 1) + '</b></a><a class="d2-stat sm" href="#standings/' + s + '"><small>Points</small><b>' + d.points + '</b></a>' + fight : '<span>No Season ' + s + ' starts yet</span>') +
         myMoments(myDriver, s) + '<a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></div>';
-    })() : '<div class="hub-pick"><span class="d2-tab o">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats' + (ONE_SITE ? '' : '?site=gh') + '">Sign in with Discord</a><span class="muted">Sign in once to see your season here. Owners and staff get the league view.</span>' + (DEMO ? '<form id="hubPick" class="d2-demo-pick"><label for="hubPickSel">Demo only: pick a driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '<option value="__league">League view</option></select><button class="hub-btn small primary">Save</button></form>' : '') + '</div>';
+    })() : '<div class="hub-pick"><span class="d2-tab o">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats' + (ONE_SITE ? '' : '?site=gh') + '">Sign in with Discord</a><span class="muted">Sign in once to see your season here. Owners and staff get the league view. New to PFRL?</span>' + joinBtn('') + (DEMO ? '<form id="hubPick" class="d2-demo-pick"><label for="hubPickSel">Demo only: pick a driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '<option value="__league">League view</option></select><button class="hub-btn small primary">Save</button></form>' : '') + '</div>';
     const st = stable(s), scorers = st.drivers.filter(d => d.points > 0), lead = st.drivers[0]?.points || 0, tlead = st.teams[0]?.points || 0;
     const anyProv = st.drivers.some(d => d.prov);
     const drows = scorers.map((d, i) => '<div class="d2-row' + (d.name === myDriver ? ' me' : '') + '" data-href="' + driverUrl(d.name) + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(d.team) + '"></i><span class="d2-name">' + flag(d.name) + dLink(d.name) + '<small><a class="d2-teamtxt" href="' + teamUrl(d.team, s) + '">' + esc(d.team) + '</a></small></span><span class="d2-gap"' + (i ? ' title="' + (scorers[i - 1].points - d.points) + ' points behind ' + esc(dn(scorers[i - 1].name)) + '"' : '') + '>' + (i ? (scorers[i - 1].points === d.points ? '=' : '−' + (scorers[i - 1].points - d.points)) : 'Leader') + '</span><b class="d2-pts">' + d.points + '</b></div>');
@@ -718,10 +718,24 @@
     ]);
   }
 
+  // Join PFRL (Mark, 10 Dec: visitors need a "Join PFRL" link to the Discord sign-up form). JOIN_URL is set once Mark
+  // sends the link; until then the button says the link is coming. Only facts the site already holds are stated.
+  const JOIN_URL = '';
+  const joinBtn = (cls = 'primary') => JOIN_URL ? '<a class="hub-btn ' + cls + ' d2-join" href="' + JOIN_URL + '" target="_blank" rel="noopener">Join PFRL ↗</a>' : '<span class="hub-btn d2-join off">Join link coming soon</span>';
+  function joinPage() {
+    const seats = typeof currentSeats !== 'undefined' ? currentSeats : 22, teams = Math.round(seats / 2);
+    return '<div class="hub-page-head"><div class="hub-crumbs">About PFRL</div><h1>Join PFRL</h1><p class="muted">Pure F1 Racing League. Race fair, race clean, be respectful.</p><div class="hub-actions">' + joinBtn() + '</div></div>' +
+      card('What PFRL is', '<div class="d2-info"><p>PFRL is an independent online Formula 1 racing league. Every race result, standing and record is on this site, open to anyone.</p></div>') +
+      card('How a season works', '<div class="d2-info"><ul><li><b>' + teams + ' teams, ' + seats + ' race seats:</b> two drivers per team, decided by the team draw before the season.</li><li><b>Race nights:</b> Tuesday evenings, lights out at 20:15 UK time.</li><li><b>Reserves</b> step into a free seat when a full-time driver can\'t race.</li><li><b>Commentators</b> call the races.</li><li>Every driver gets their own page, stats, helmet designs and a race card to share.</li></ul></div>') +
+      card('How to join', '<div class="d2-info"><ol><li>Press <b>Join PFRL</b> and fill in the sign-up form.</li><li>Join the PFRL Discord server; that\'s where check-ins, race news and the team draw happen.</li><li>Once you\'re in, sign in on this site with Discord to see your own season and design your helmet.</li></ol><p>' + joinBtn() + '</p></div>') +
+      card('Watch and follow', '<div class="d2-info"><p>Results, previews and reviews of every race are on the <a href="#races">Calendar</a>. The current table is on <a href="#standings">Standings</a>.</p></div>');
+  }
+
   function morePage() {
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
     return '<div class="hub-page-head"><h1>More</h1></div>' +
       card('History', '<div class="d2-menu">' + item('#records', 'Records', 'Career totals, positions gained and achievements') + item('#circuits', 'Circuits', 'Winners and records at every track') + item('#compare', 'Compare drivers', 'Any two drivers, head to head') + '</div>') +
+      card('PFRL', '<div class="d2-menu">' + item('#join', 'Join PFRL', 'How the league works and how to sign up') + item('#rules', 'Site rules', 'Not official F1, results, uploads and credits') + item('#privacy', 'Privacy', 'What the site keeps and how to remove it') + '</div>') +
       (DEMO ? card('Demo only', '<div class="d2-menu">' + item('admin.html', 'Admin (League office)', 'What admins see once the site is live') + item('draw.html', 'Team draw', 'Brad\'s draw room by Bradley White, with the Season 13 drivers (admins only on the live site)') + item('#booth', 'Commentary booth', 'For commentators and admins (on the live site only they see it)') + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
   }
   // Older pages: a small Provisional line instead of the big notice
@@ -750,6 +764,7 @@
     if (p[0] === 'teammate' && p[1]) { const y = Number(p[2]) || current, d = stable(y).drivers.find(x => x.name === p[1]); return go(d ? teamUrl(d.team, y) : '#driver/' + encodeURIComponent(p[1])); }
     if (h === 'explore') return morePage();
     if (h === 'booth') return boothPage();
+    if (h === 'join' || h === 'about') return joinPage();
     if (h === 'privacy') return privacyPage();
     if (h === 'rules') return rulesPage();
     if (h === 'contact') return contactPage();
@@ -840,7 +855,7 @@
     section.querySelectorAll('a[href^="#driver/"]').forEach(a => { if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.closest('.hub-chips') || a.children.length || a.previousElementSibling?.classList.contains('d2-flag') || a.closest('.d2-menu,.hub-actions,.archive-links,.hub-page-head,.d2-mine,.hub-mine')) return; const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0]; const f = flag(n); if (f) a.insertAdjacentHTML('afterbegin', f); });
     markMenu();
     // credit for Brad on every page (Mark, 10 Dec: "make sure Brad is credited everywhere")
-    if (!section.querySelector('.d2-footer')) section.insertAdjacentHTML('beforeend', '<footer class="d2-footer"><p>PFRL is an independent fan league, not connected with Formula 1, the FIA, any Formula 1 team or EA Sports. Team names and logos belong to their owners.</p><p><a href="#privacy">Privacy</a> · <a href="#rules">Site rules</a> · <a href="#contact">Contact and removals</a></p><p>PFRL Stats Centre by <b>PFRL Watson</b> · Team draw, My Race card and race tools by <b>Bradley White</b> (Lag Lobster) · © PFRL</p></footer>');
+    if (!section.querySelector('.d2-footer')) section.insertAdjacentHTML('beforeend', '<footer class="d2-footer"><p>PFRL is an independent fan league, not connected with Formula 1, the FIA, any Formula 1 team or EA Sports. Team names and logos belong to their owners.</p><p><a href="#join">Join PFRL</a> · <a href="#privacy">Privacy</a> · <a href="#rules">Site rules</a> · <a href="#contact">Contact and removals</a></p><p>PFRL Stats Centre by <b>PFRL Watson</b> · Team draw, My Race card and race tools by <b>Bradley White</b> (Lag Lobster) · © PFRL</p></footer>');
     // a Back button on every page except Home (Mark, 10 Dec: "we need this throughout")
     if (!/^#?(home)?$/.test(location.hash) && !section.querySelector('.d2-backbtn')) section.insertAdjacentHTML('afterbegin', '<button type="button" class="d2-backbtn" onclick="history.length > 1 ? history.back() : (location.hash = \'#home\')">← Back</button>');
     if (/^#standings\/\d+\/(teams|drivers)$/.test(location.hash)) setTimeout(() => document.getElementById('progression')?.scrollIntoView(), 0);

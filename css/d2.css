@@ -683,3 +683,6 @@ body.d2 .d2-booth{color:var(--purple,#7A3CFF)!important}
 .d2-info{max-width:760px;line-height:1.6;color:#d6d6dc}.d2-info p{margin:0 0 10px}.d2-info ul{margin:0 0 10px;padding-left:20px}.d2-info li{margin:4px 0}
 .d2-info a{color:#63FF00}.d2-info b{color:#fff}
 .d2-info-tabs{margin-top:10px}.d2-info-tabs a.on{background:#63FF00;color:#050506}
+/* Join PFRL button */
+body.d2 .d2-join{background:#F37901!important;color:#050506!important}body.d2 .d2-join.off{background:#1d1d23!important;color:#8a8a94!important;cursor:default}
+.d2-info ol{margin:0 0 10px;padding-left:20px}.d2-info ol li{margin:4px 0}

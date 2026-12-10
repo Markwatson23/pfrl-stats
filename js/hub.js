@@ -133,7 +133,8 @@
         '<ol class="d2-podium">' + podium.map(r => '<li style="--c:' + colour(r.team) + '"><b class="d2-p' + (r.position === 1 ? ' first' : '') + '">P' + r.position + '</b>' + flag(r.driver) + dLink(r.driver) + '<small>' + esc(normTeam(r.team)) + '</small></li>').join('') + '</ol>' +
         (() => {
           const rows = raceRows(last), row = n => rows.find(x => x.driver === n);
-          const aw = [['Driver of the Day', last.dotd || last.gameDotd], ['Cleanest driver', last.cleanest], ['Fastest lap', last.fastestLapDriver, last.fastestLap ? lapTime(last.fastestLap) : '']].filter(x => x[1] && row(x[1]));
+          const poleRow = row(last.pole);
+          const aw = [['Pole position', last.pole, poleRow && poleRow.qlap ? lapTime(poleRow.qlap) : ''], ['Driver of the Day', last.dotd || last.gameDotd], ['Cleanest driver', last.cleanest], ['Fastest lap', last.fastestLapDriver, last.fastestLap ? lapTime(last.fastestLap) : '']].filter(x => x[1] && row(x[1]));
           return aw.length ? '<ul class="d2-awards">' + aw.map(([k, n, t]) => { const r = row(n); return '<li style="--c:' + colour(r.team) + '"><small>' + k + '</small><span>' + flag(n) + dLink(n) + (t ? '<b>' + t + '</b>' : '') + '</span></li>'; }).join('') + '</ul>' : '';
         })() +
         '<div class="hub-actions"><a class="hub-btn primary" href="' + raceUrl(last) + '">Full result</a>' + articleLinks(last) + '</div></div>' +

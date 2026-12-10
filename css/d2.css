@@ -515,3 +515,19 @@ body.d2 .hub-awards .d2-awards span .hub-driver{text-decoration:none}}
 .d2-row.rq .qt{font-weight:700;color:var(--d2-text);font-size:12.5px}
 .d2-row.rq .d2-pts{font-size:11.5px;font-weight:600;color:var(--d2-mut);font-style:normal}
 @media(max-width:760px){.d2-row.rc .d2-gap em.bl{display:none}}
+/* Calendar, compact (10 Dec) */
+.d2-race{padding:6px 10px 7px}
+.d2-alist{display:flex;flex-wrap:wrap;gap:2px 14px;margin:4px 0 0 40px;font-size:13px;line-height:1.5}
+.d2-al{white-space:nowrap;display:inline-flex;align-items:center}
+.d2-al small{color:var(--d2-mut);font-size:10px;text-transform:uppercase;letter-spacing:.4px;margin-right:6px;font-weight:700}
+.d2-al .d2-flag{margin-right:5px}
+.d2-al .hub-driver{font-weight:700;text-decoration:none}
+.d2-al b{margin-left:6px;font-style:italic;font-weight:800;color:#B99BFF;font-size:12px}
+.d2-al.win .hub-driver{font-weight:800}
+.d2-al.win small{color:var(--lime)}
+.d2-al.me{background:rgba(99,255,0,.12);box-shadow:inset 2px 0 var(--lime);padding:0 6px}
+.d2-nextline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;text-decoration:none;color:var(--d2-text)}
+.d2-nextline b{font-weight:700;font-size:15px}
+.d2-nextline span:last-child{color:#B99BFF;font-size:13px;font-weight:600}
+.d2-nextline .d2-flag{margin-left:2px}
+@media(max-width:760px){.d2-alist{margin-left:0;gap:1px 12px;font-size:12.5px}}

@@ -367,7 +367,7 @@
       let sz = 56; g.font = F(900, sz); while (g.measureText(v).width > bw - 28 && sz > 20) { sz -= 2; g.font = F(900, sz); }
       g.fillText(v, bx + 16, by + 132);
     });
-    g.fillStyle = '#6a6a74'; g.font = F(600, 18, false); g.fillText('Season ' + D.season + ' · Round ' + D.round + (D.r.provisional ? ' · provisional points' : '') + ' · PFRL Stats Centre · card idea: Bradley White', 60, 640);
+    g.fillStyle = '#6a6a74'; g.font = F(600, 18, false); g.fillText('Season ' + D.season + ' · Round ' + D.round + (D.r.provisional ? ' · provisional points' : '') + ' · PFRL Stats Centre by PFRL Watson · card idea: Bradley White', 60, 640);
   };
   const mrcBlob = () => new Promise(ok => document.getElementById('d2-mrc').toBlob(ok, 'image/png'));
   const mrcName = () => { const D = window.pfrlMyRaceData, n = document.getElementById('d2-mrc').dataset.driver; return ('PFRL ' + D.r.event + ' ' + dn(n) + ' my race.png').replace(/[^\w .-]/g, ''); };
@@ -802,7 +802,7 @@
     section.querySelectorAll('a[href^="#driver/"]').forEach(a => { if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.closest('.hub-chips') || a.children.length || a.previousElementSibling?.classList.contains('d2-flag') || a.closest('.d2-menu,.hub-actions,.archive-links,.hub-page-head,.d2-mine,.hub-mine')) return; const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0]; const f = flag(n); if (f) a.insertAdjacentHTML('afterbegin', f); });
     markMenu();
     // credit for Brad on every page (Mark, 10 Dec: "make sure Brad is credited everywhere")
-    if (!section.querySelector('.d2-footer')) section.insertAdjacentHTML('beforeend', '<footer class="d2-footer">PFRL Stats Centre · Team draw, My Race card and race tools by <b>Bradley White</b> (Lag Lobster)</footer>');
+    if (!section.querySelector('.d2-footer')) section.insertAdjacentHTML('beforeend', '<footer class="d2-footer">PFRL Stats Centre by <b>PFRL Watson</b> · Team draw, My Race card and race tools by <b>Bradley White</b> (Lag Lobster)</footer>');
     // a Back button on every page except Home (Mark, 10 Dec: "we need this throughout")
     if (!/^#?(home)?$/.test(location.hash) && !section.querySelector('.d2-backbtn')) section.insertAdjacentHTML('afterbegin', '<button type="button" class="d2-backbtn" onclick="history.length > 1 ? history.back() : (location.hash = \'#home\')">← Back</button>');
     if (/^#standings\/\d+\/(teams|drivers)$/.test(location.hash)) setTimeout(() => document.getElementById('progression')?.scrollIntoView(), 0);

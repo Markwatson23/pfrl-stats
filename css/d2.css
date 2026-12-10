@@ -251,3 +251,7 @@ body.d2 .hub-page-head h1 .d2-flag{width:30px;height:22px;margin-right:10px;vert
 .d2-row.team{grid-template-columns:22px 26px 3px minmax(0,1fr) minmax(40px,90px) 38px}
 .d2-lg{display:flex;align-items:center;justify-content:center;height:100%}
 .d2-lg .d2-tl{height:15px;max-width:26px;margin:0}
+/* Home lists back to colour only; Shanghai podium and awards: driver names in their team colour */
+.d2-row{grid-template-columns:22px 3px minmax(0,1fr) auto 38px}
+.d2-row.team{grid-template-columns:22px 3px minmax(0,1fr) minmax(40px,90px) 38px}
+.d2-podium li .hub-driver,.d2-awards li .hub-driver{color:var(--c)}

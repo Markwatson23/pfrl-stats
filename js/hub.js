@@ -60,7 +60,7 @@
   function teamsTable(s, limit) {
     const st = stable(s), lead = st.teams[0]?.points || 0;
     return tbl('hub-standings', ['#', 'Team', 'Wins', 'Pts', 'Gap'], st.teams.slice(0, limit || 99).map((t, i) =>
-      '<tr><td class="pos">' + (i + 1) + '</td><td>' + tLink(t.name, s) + '</td>'<td class="n">' + t.wins + '</td><td class="n b">' + t.points + prov(t.prov) + '</td><td class="n muted" title="' + (i ? (lead - t.points) + ' behind the leader' : '') + '">' + (i ? (st.teams[i - 1].points - t.points ? '−' + (st.teams[i - 1].points - t.points) : 'level') : 'Leader') + '</td></tr>'));
+      '<tr><td class="pos">' + (i + 1) + '</td><td>' + tLink(t.name, s) + '</td><td class="n">' + t.wins + '</td><td class="n b">' + t.points + prov(t.prov) + '</td><td class="n muted" title="' + (i ? (lead - t.points) + ' behind the leader' : '') + '">' + (i ? (st.teams[i - 1].points - t.points ? '−' + (st.teams[i - 1].points - t.points) : 'level') : 'Leader') + '</td></tr>'));
   }
 
   // ---------- pages ----------

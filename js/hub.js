@@ -362,11 +362,12 @@
   function careerExtras(name) {
     const box = legacy('#driver/' + encodeURIComponent(name));
     const strip = panelOf(box, 'Driver HQ')?.querySelector('.form-strip');
-    const form = panelOf(box, 'Qualifying & race performance'), tracks = panelOf(box, 'Personal circuit records'), cardP = panelOf(box, 'Shareable career card');
+    const form = panelOf(box, 'Qualifying & race performance'), tracks = panelOf(box, 'Personal circuit records');
     strip?.querySelectorAll('.form-tile strong').forEach(b => { const m = /^P([123])$/.exec(b.textContent.trim()); if (m) b.classList.add('p' + m[1]); });
     return (strip ? card('Last five races', strip.outerHTML) : '') +
       (form ? card('Qualifying and race form', bodyOf(form)) : '') +
-      '<div class="hub-grid two">' + (tracks ? card('Best at each track', bodyOf(tracks)) : '') + (cardP ? card('Career card', bodyOf(cardP)) : '') + '</div>';
+      (tracks ? card('Best at each track', bodyOf(tracks)) : '');
+    // the old green career card is gone (Mark, 10 Dec: "still shit"); driver cards are made in the Driver Studio
   }
   // All-time records: the same totals as each driver's page
   function records() {

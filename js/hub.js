@@ -29,7 +29,7 @@
   const tflag = e => { const c = TRACK_FLAGS[e]; return c ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12">' : ''; };
   const tLink = (team, s) => '<a class="hub-team" style="--tc:' + colour(team) + '" href="' + teamUrl(team, s) + '"><i style="--c:' + colour(team) + '"></i>' + logo(team) + esc(normTeam(team)) + '</a>';
   const rLink = (r, label) => '<a href="' + raceUrl(r) + '">' + (label || gp(r.event, r)) + '</a>';
-  const prov = on => on ? ' <span class="hub-prov" title="Provisional">P</span>' : '';
+  const prov = () => ''; // no P markers (Mark, 10 Dec): one Provisional line instead
   const chips = (items, active) => '<div class="hub-chips">' + items.map(([href, label]) => '<a href="' + href + '"' + (label === active ? ' aria-current="page"' : '') + '>' + label + '</a>').join('') + '</div>';
   const seasonChips = (base, s, extra = []) => chips([...seasons.map(x => ['#' + base + '/' + x, 'Season ' + x]), ...extra], 'Season ' + s);
   const tbl = (cls, head, rows) => '<div class="hub-tablewrap"><table class="hub-table ' + cls + '" data-mobile-audited="true"><thead><tr>' + head.map(h => '<th' + (['Starts', 'Wins', 'Podiums', 'Poles', 'DOTD', 'Races', 'Best', 'Pts', 'Pos', 'Gap', 'Grid', 'Qual', 'Finish', '+/−', 'Best lap', 'Time'].includes(h) ? ' class="n"' : '') + '>' + h + '</th>').join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + head.length + '" class="muted">Nothing recorded yet.</td></tr>') + '</tbody></table></div>';
@@ -332,7 +332,7 @@
     s = Number(s) || current;
     return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s) + '<div class="hub-actions"><a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a><a class="hub-btn" href="#progress/' + s + '">Points progression</a><a class="hub-btn" href="#leaderboard">All-time records</a></div></div>' +
       '<div class="hub-grid wide">' + card('Drivers\' championship', standingsTable(s)) + card('Constructors\' championship', teamsTable(s)) + '</div><p class="muted small">Gap is to the one ahead. Hover over it for the gap to the leader.</p>' +
-      (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">P = includes provisional points, pending stewarding.</p>' : '');
+      (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">Includes provisional results, pending stewarding.</p>' : '');
   }
 
   function drivers(s) {

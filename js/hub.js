@@ -727,6 +727,8 @@
     const main = document.querySelector('main');
     const top = document.createElement('header'); top.id = 'hubTop'; top.className = 'hub-top';
     top.innerHTML = '<a class="hub-logo" href="#home" aria-label="PFRL home"><img src="assets/pfrl-logo.png" alt="PFRL"></a><nav aria-label="Main">' + MENU.map(([h, l]) => '<a href="' + h + '">' + l + '</a>').join('') + '<a class="d2-helmets" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a></nav><a class="d2-helmets d2-helmets-phone" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a>';
+    // League office link for admins only (one site): asks the Studio who is signed in; nothing shows for anyone else
+    if (ONE_SITE) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => { if (me?.helmetAdmin && !top.querySelector('.d2-admin')) top.querySelector('nav')?.insertAdjacentHTML('beforeend', '<a class="d2-admin" href="/admin">Admin</a>'); });
     main.prepend(top);
     const banner = document.createElement('div'); banner.className = 'd2-banner';
     banner.innerHTML = '<img src="assets/brand/banner.jpg" alt="PFRL, Pure F1 Racing League. Race fair. Race clean. Be respectful.">';

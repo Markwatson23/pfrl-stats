@@ -661,3 +661,4 @@ body.d2 .hub-team i,body.d2 .hub-team i:has(+ .d2-tl),body.d2 .hub-sub i{display
 .d2-mrc-pick select{font:inherit;background:#15151a;color:#fff;border:1px solid #2a2a30;padding:6px 8px;border-radius:0}
 .d2-demo-pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto;font-size:12px;color:#8a8a94}
 .d2-demo-pick select{font:inherit;background:#15151a;color:#fff;border:1px solid #2a2a30;padding:5px 6px;border-radius:0}
+body.d2 .d2-admin{color:var(--orange,#F37901)!important}

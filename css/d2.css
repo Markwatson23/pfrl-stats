@@ -654,3 +654,10 @@ body.d2 .d2-pos.p1,body.d2 td.pos.p1{color:#F5C542!important}body.d2 .d2-pos.p2,
 body.d2 .hub-team,body.d2 .hub-sub{display:inline-flex;align-items:center;gap:0}
 body.d2 .hub-team .d2-tl,body.d2 .hub-sub .d2-tl,body.d2 .hub-standings.full .hub-team img,body.d2 .hub-class .hub-team img,body.d2 .hub-career .hub-team img{display:inline-block!important;width:34px;max-width:34px;height:16px;object-fit:contain;object-position:center;margin:0 8px 0 0;vertical-align:middle}
 body.d2 .hub-team i,body.d2 .hub-team i:has(+ .d2-tl),body.d2 .hub-sub i{display:inline-block!important;width:3px;height:14px;background:var(--c);margin:0 8px 0 0;flex:none;border-radius:0}
+
+/* My Race card (from Brad's Race Hub) */
+.d2-mrc canvas{display:block;width:100%;height:auto;margin:10px 0;background:#0b0b0d}
+.d2-mrc-pick{display:flex;gap:10px;align-items:center;font-weight:700}
+.d2-mrc-pick select{font:inherit;background:#15151a;color:#fff;border:1px solid #2a2a30;padding:6px 8px;border-radius:0}
+.d2-demo-pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto;font-size:12px;color:#8a8a94}
+.d2-demo-pick select{font:inherit;background:#15151a;color:#fff;border:1px solid #2a2a30;padding:5px 6px;border-radius:0}

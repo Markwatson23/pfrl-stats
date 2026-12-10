@@ -217,7 +217,7 @@
       const tc = d ? colour(d.team) : '', hex = tc.replace('#', ''), lum = hex.length === 6 ? (0.299 * parseInt(hex.slice(0, 2), 16) + 0.587 * parseInt(hex.slice(2, 4), 16) + 0.114 * parseInt(hex.slice(4, 6), 16)) : 0;
       return '<div class="hub-mine"' + (tc ? ' style="--tc:' + tc + ';--tct:' + (lum > 140 ? '#050506' : '#fff') + '"' : '') + '><span class="d2-tab o">My driver</span><a href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(myDriver)) + '" target="_blank" rel="noopener" class="d2-helm-link" aria-label="' + esc(dn(myDriver)) + '\'s helmets"><img class="d2-myhelmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(myDriver)) + '?top" alt="' + esc(dn(myDriver)) + '\'s latest helmet" onerror="this.parentNode.remove()"></a><strong>' + flag(myDriver) + dLink(myDriver) + '</strong>' + (d ? '<a class="d2-logo-link" href="' + teamUrl(d.team, s) + '" aria-label="' + esc(normTeam(d.team)) + '">' + teamLogo(d.team) + '</a>' : '') + (d ? '<a class="d2-stat sm" href="#standings/' + s + '"><small>Season ' + s + '</small><b class="g">P' + (i + 1) + '</b></a><a class="d2-stat sm" href="#standings/' + s + '"><small>Points</small><b>' + d.points + '</b></a>' + fight : '<span>No Season ' + s + ' starts yet</span>') +
         myMoments(myDriver, s) + '<a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></div>';
-    })() : '<form class="hub-pick" id="hubPick"><span class="d2-tab o">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats">Sign in with Discord</a><label for="hubPickSel">or pick your driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '<option value="__league">I\'m not a driver (owner, steward, staff)</option></select><button class="hub-btn small primary">Save</button></form>';
+    })() : '<div class="hub-pick"><span class="d2-tab o">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats">Sign in with Discord</a><span class="muted">Sign in once to see your season here. Owners and staff get the league view.</span>' + (DEMO ? '<form id="hubPick" class="d2-demo-pick"><label for="hubPickSel">Demo only: pick a driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '<option value="__league">League view</option></select><button class="hub-btn small primary">Save</button></form>' : '') + '</div>';
     const st = stable(s), scorers = st.drivers.filter(d => d.points > 0), lead = st.drivers[0]?.points || 0, tlead = st.teams[0]?.points || 0;
     const anyProv = st.drivers.some(d => d.prov);
     const drows = scorers.map((d, i) => '<div class="d2-row' + (d.name === myDriver ? ' me' : '') + '" data-href="' + driverUrl(d.name) + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(d.team) + '"></i><span class="d2-name">' + flag(d.name) + dLink(d.name) + '<small><a class="d2-teamtxt" href="' + teamUrl(d.team, s) + '">' + esc(d.team) + '</a></small></span><span class="d2-gap"' + (i ? ' title="' + (scorers[i - 1].points - d.points) + ' points behind ' + esc(dn(scorers[i - 1].name)) + '"' : '') + '>' + (i ? (scorers[i - 1].points === d.points ? '=' : '−' + (scorers[i - 1].points - d.points)) : 'Leader') + '</span><b class="d2-pts">' + d.points + '</b></div>');
@@ -241,6 +241,10 @@
     const hit = id && id !== 'none' && driverNames.find(n => n === name || dn(n) === name || key(n) === key(id) || key(dn(n)) === key(id) || key(dn(n)) === key(name));
     history.replaceState(null, '', location.pathname + location.search + '#home');
     if (hit) { try { localStorage.setItem(myDriverKey, hit); } catch { } return '<div class="notice d2-hello">Welcome, <b>' + esc(dn(hit)) + '</b>. Your season is now on the Home page on this device.</div>' + home(); }
+    // Discord only (Mark, 10 Dec): not linked to a driver (owners, stewards, staff, new drivers) -> the league view
+    if (id && id !== 'none') { try { localStorage.setItem(myDriverKey, '__league'); } catch { } return '<div class="notice d2-hello">Signed in. Your driver has no PFRL results yet, so Home shows the league view for now.</div>' + home(); }
+    try { localStorage.setItem(myDriverKey, '__league'); } catch { }
+    return '<div class="notice d2-hello">Signed in. Your Discord account is not linked to a driver, so Home shows the league view. Drivers: post your helmet in the Driver Studio to link it.</div>' + home();
     return '<div class="notice d2-hello">' + (id === 'none' ? 'Signed in, but your Discord account is not linked to a driver yet. Post your helmet in the Driver Studio and it will be.' : 'Signed in, but your driver has no PFRL results yet. Pick your driver below once you have raced.') + '</div>' + home();
   }
 
@@ -302,10 +306,71 @@
       '<div class="hub-awards">' + raceAwards(r, true) + '</div>' +
       card('Race classification', '<div class="d2-rows two full" style="--n:' + Math.ceil(cls.length / 2) + '">' + cls.join('') + '</div>') +
       card('Qualifying', '<div class="d2-rows two full" style="--n:' + Math.ceil(qrows.length / 2) + '">' + qrows.join('') + '</div>') +
+      myRaceCard(r, rows, season, round, prev) +
       mediaGrid(season + '-' + round) +
       '<nav class="hub-prevnext">' + (prev ? '<a href="' + raceUrl(prev) + '">← R' + prev.round + ' ' + esc(prev.event) + '</a>' : '<span></span>') + (next ? '<a href="' + raceUrl(next) + '">R' + next.round + ' ' + esc(next.event) + ' →</a>' : '') + '</nav>';
   }
 
+
+  // My Race card (from Brad's Race Hub, Mark 10 Dec: "i want all the good bits"): one driver's race as a picture to share
+  function myRaceCard(r, rows, season, round, prevRace) {
+    const saved = (() => { try { return localStorage.getItem(myDriverKey) || ''; } catch { return ''; } })();
+    const pick = rows.some(x => x.driver === saved) ? saved : (rows.find(fin) || rows[0])?.driver;
+    window.pfrlMyRaceData = { r, rows, season, round, prev: prevRace && prevRace.season === season ? prevRace.round : null };
+    return card('My race card', '<div class="d2-mrc"><label class="d2-mrc-pick">Driver <select onchange="pfrlMyRace(this.value)">' +
+      rows.map(x => '<option value="' + esc(x.driver) + '"' + (x.driver === pick ? ' selected' : '') + '>' + esc(dn(x.driver)) + '</option>').join('') +
+      '</select></label><canvas id="d2-mrc" width="1200" height="675" data-driver="' + esc(pick) + '"></canvas>' +
+      '<div class="hub-actions"><button type="button" class="hub-btn" onclick="pfrlMyRaceSave()">Download picture</button>' +
+      (navigator.canShare ? '<button type="button" class="hub-btn" onclick="pfrlMyRaceShare()">Share</button>' : '') + '</div>' +
+      '<p class="d2-note">Your race as a picture for Discord or social media.' + (r.provisional ? ' Points are provisional, pending stewarding.' : '') + '</p></div>');
+  }
+  const img = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  window.pfrlMyRace = async driverName => {
+    const c = document.getElementById('d2-mrc'), D = window.pfrlMyRaceData; if (!c || !D) return;
+    const name = driverName || c.dataset.driver; c.dataset.driver = name;
+    const x = D.rows.find(y => y.driver === name); if (!x) return;
+    const team = normTeam(x.team), tc = colour(team), g = c.getContext('2d');
+    try { await Promise.all(['italic 900 10px "Exo 2"', 'italic 800 10px "Exo 2"', '700 10px "Exo 2"', '600 10px "Exo 2"'].map(f => document.fonts.load(f))); } catch { }
+    const place = (s, through) => { if (through == null) return null; const i = stable(s, through).drivers.findIndex(d => d.name === name); return i < 0 ? null : i + 1; };
+    const now = place(D.season, D.round), before = place(D.season, D.prev);
+    const slug = team.toLowerCase().replace(/[^a-z0-9]+/g, '-'), country = reg[name]?.country, tcode = TRACK_FLAGS[D.r.event];
+    const [bg, logo, tlogo, fl, tfl] = await Promise.all([img('assets/brand/streaks.jpg'), img('assets/pfrl-logo.png'), img('assets/teams/' + slug + '.png'), country ? img('assets/flags/' + country + '.png') : null, tcode ? img('assets/flags/' + tcode + '.png') : null]);
+    if (c.dataset.driver !== name) return; // a newer pick is drawing
+    const W = 1200, H = 675, F = (w, sz, it = true) => (it ? 'italic ' : '') + w + ' ' + sz + 'px "Exo 2", sans-serif';
+    g.fillStyle = '#0b0b0d'; g.fillRect(0, 0, W, H);
+    if (bg) { g.globalAlpha = .22; g.drawImage(bg, 0, 0, W, H); g.globalAlpha = 1; }
+    g.fillStyle = tc; g.fillRect(0, 0, 14, H);
+    g.fillStyle = '#B6FF00'; g.fillRect(0, H - 10, W, 10);
+    if (logo) g.drawImage(logo, 60, 44, 150, 150 * logo.height / logo.width);
+    g.fillStyle = '#B6FF00'; g.font = F(900, 22); g.textAlign = 'right'; g.fillText('MY RACE', W - 60, 72);
+    g.fillStyle = '#9a9aa4'; g.font = F(600, 22, false); g.fillText(D.r.event.toUpperCase() + ' · ' + ukDate(D.r.date).toUpperCase(), W - 60 - (tfl ? 0 : 0), 104);
+    if (tfl) g.drawImage(tfl, W - 60 - g.measureText(D.r.event.toUpperCase() + ' · ' + ukDate(D.r.date).toUpperCase()).width - 40, 86, 28, 21);
+    g.textAlign = 'left';
+    let nx = 60; if (fl) { g.drawImage(fl, 60, 214, 44, 33); nx = 120; }
+    g.fillStyle = '#fff'; g.font = F(900, 78); let nm = dn(name).toUpperCase(); while (g.measureText(nm).width > W - nx - 60 && g.font) { g.font = F(900, parseInt(g.font.match(/(\d+)px/)[1]) - 4); }
+    g.fillText(nm, nx, 254);
+    let ty = 300; if (tlogo) { const h = 30, w = Math.min(90, h * tlogo.width / tlogo.height); g.drawImage(tlogo, 60, ty - 2, w, h); g.fillStyle = tc; g.fillRect(60 + w + 14, ty, 4, 26); g.fillStyle = '#e6e6ea'; g.font = F(700, 26, false); g.fillText(team, 60 + w + 30, ty + 24); }
+    else { g.fillStyle = tc; g.fillRect(60, ty, 4, 26); g.fillStyle = '#e6e6ea'; g.font = F(700, 26, false); g.fillText(team, 78, ty + 24); }
+    const finished = fin(x), stats = [['GRID', Number.isFinite(x.grid) ? 'P' + x.grid : '–'], ['FINISH', finished ? 'P' + x.position : String(x.status || '–').toUpperCase()],
+      ['BEST LAP', x.bestlap ? lapTime(x.bestlap) : '–'], ['POINTS', String(x.points ?? 0)], ['CHAMPIONSHIP', now ? 'P' + now : '–'],
+      ['CHANGE', now && before ? (before - now > 0 ? '▲' + (before - now) : before - now < 0 ? '▼' + (now - before) : '=') : D.prev == null ? 'FIRST RACE' : '–']];
+    const bw = (W - 120 - 5 * 16) / 6, by = 400, bh = 190;
+    stats.forEach(([k, v], i) => {
+      const bx = 60 + i * (bw + 16);
+      g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(bx, by, bw, bh);
+      g.fillStyle = i === 1 ? tc : '#2a2a30'; g.fillRect(bx, by, bw, 5);
+      g.fillStyle = '#8a8a94'; g.font = F(800, 17); g.fillText(k, bx + 16, by + 46);
+      const pod = finished && i === 1 && x.position <= 3 ? ['#F5C542', '#D4D7DD', '#D98A4B'][x.position - 1] : null;
+      g.fillStyle = k === 'CHANGE' && /▲/.test(v) ? '#B6FF00' : k === 'CHANGE' && /▼/.test(v) ? '#FF4D4D' : i === 1 && !finished ? '#FF4D4D' : pod || '#fff';
+      let sz = 56; g.font = F(900, sz); while (g.measureText(v).width > bw - 28 && sz > 20) { sz -= 2; g.font = F(900, sz); }
+      g.fillText(v, bx + 16, by + 132);
+    });
+    g.fillStyle = '#6a6a74'; g.font = F(600, 18, false); g.fillText('Season ' + D.season + ' · Round ' + D.round + (D.r.provisional ? ' · provisional points' : '') + ' · PFRL Stats Centre', 60, 640);
+  };
+  const mrcBlob = () => new Promise(ok => document.getElementById('d2-mrc').toBlob(ok, 'image/png'));
+  const mrcName = () => { const D = window.pfrlMyRaceData, n = document.getElementById('d2-mrc').dataset.driver; return ('PFRL ' + D.r.event + ' ' + dn(n) + ' my race.png').replace(/[^\w .-]/g, ''); };
+  window.pfrlMyRaceSave = async () => { const a = document.createElement('a'); a.href = URL.createObjectURL(await mrcBlob()); a.download = mrcName(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  window.pfrlMyRaceShare = async () => { const f = new File([await mrcBlob()], mrcName(), { type: 'image/png' }); try { if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'My race' }); else pfrlMyRaceSave(); } catch { } };
 
   function driver(name, s) {
     if (!driverNames.includes(name)) return null;
@@ -700,6 +765,7 @@
       });
     }
     // DNF, DSQ and DNS in red on every page (Mark, 10 Dec)
+    if (document.getElementById('d2-mrc')) window.pfrlMyRace();
     section.querySelectorAll('.d2-pos, td.pos').forEach(e => { const m = /^([123])$/.exec(e.textContent.trim()); if (m) e.classList.add('p' + m[1]); });
     section.querySelectorAll('td, strong, .d2-pos, .pos, a').forEach(e => { if (!e.children.length && /^(DNF|DSQ|DNS|RET)$/i.test(e.textContent.trim())) e.classList.add('d2-dnf'); });
     // flags beside driver names on every page, like Home

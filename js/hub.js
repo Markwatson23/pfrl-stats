@@ -6,14 +6,16 @@
 (function () {
   'use strict';
   const STUDIO = 'https://pfrl-driver-studio.pfrlpaddock.workers.dev';
-  const seasons = [...new Set(DB.races.map(r => r.season))].sort((a, b) => b - a);
-  const current = seasons[0];
+  // seasons with results, plus a season that's only on the calendar so far (so its tab shows before race 1)
+  const seasons = [...new Set([...DB.races.map(r => r.season), ...upcomingRaces.map(u => u.season)])].sort((a, b) => b - a);
+  const current = Math.max(...DB.races.map(r => r.season)); // the latest season with results
   const dn = n => (window.displayName ? displayName(n) : n);
   const colour = t => (window.pfrlTeamColour ? pfrlTeamColour(normTeam(t)) : '#b2a8a0');
   const stable = (s, through) => pfrlSeasonTable(Number(s), through ?? 99);
   const teamUrl = (t, s) => '#team/' + encodeURIComponent(normTeam(t)) + '/' + s;
   const reg = (typeof DRIVERS !== 'undefined' && DRIVERS.drivers) || {};
-  const num = name => reg[name]?.number ?? null;
+  // race number: the driver register, else the season roster (a new driver isn't in the register yet)
+  const num = name => reg[name]?.number ?? (typeof currentRoster !== 'undefined' ? currentRoster.find(r => String(r.id).toLowerCase().replace(/[^a-z0-9]/g, '') === String(name).toLowerCase().replace(/[^a-z0-9]/g, '') || r.name === name)?.number : null) ?? null;
   const flag = n => { const c = reg[n]?.country; return c ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12" loading="lazy">' : ''; };
   const fin = r => r.status === 'Finished' && Number.isFinite(r.position);
   const roundsOf = s => DB.races.filter(r => r.season === s && r.round >= 1).sort((a, b) => a.round - b.round);
@@ -335,11 +337,13 @@
   function standings(s, mode) {
     s = Number(s) || current;
     return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s) + '<div class="hub-actions"><a class="hub-btn" href="#records">All-time records</a></div></div>' + stakesPage(s, true) +
-      '<div class="hub-grid wide">' + card('Drivers\' championship', standingsTable(s)) + card('Constructors\' championship', teamsTable(s)) + '</div><p class="muted small">Gap is to the one ahead. Hover over it for the gap to the leader.</p>' +
-      (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">Includes provisional results, pending stewarding.</p>' : '') + progressCard(s, mode);
+      (!DB.races.some(r => r.season === s && r.round >= 1) ? card('Season ' + s, '<p class="muted">The championship starts with the first race' + (u => u ? ': ' + esc(u.event) + ', ' + shortUk(u.start) : '')(upcomingRaces.filter(u => u.season === s).sort((a, b) => a.round - b.round)[0]) + '.</p>') : '') +
+      (!DB.races.some(r => r.season === s && r.round >= 1) ? '' : '<div class="hub-grid wide">' + card('Drivers\' championship', standingsTable(s)) + card('Constructors\' championship', teamsTable(s)) + '</div><p class="muted small">Gap is to the one ahead. Hover over it for the gap to the leader.</p>' +
+      (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">Includes provisional results, pending stewarding.</p>' : '') ) + progressCard(s, mode);
   }
   // Points progression lives on Standings now (Mark, 10 Dec)
   function progressCard(s, mode) {
+    if (!DB.races.some(r => r.season === s && r.round >= 1)) return '';
     const box = legacy('#progress/' + s + (mode === 'teams' ? '/teams' : '')), panel = box.querySelector('.prog-wrap')?.closest('.panel'); if (!panel) return '';
     panel.querySelectorAll('.prog-toggle a').forEach(a => { const t = /\/teams$/.test(a.getAttribute('href')); a.setAttribute('href', '#standings/' + s + (t ? '/teams' : '/drivers')); });
     panel.querySelectorAll('.notice, .provisional-notice, :scope > p.muted').forEach(e => e.remove());
@@ -348,8 +352,21 @@
 
 
   // Drivers and Teams (Mark, 10 Dec): compact tiles, two to a row on phone
+  // Before a season's first race: the line-up from the roster (data/current.js), in team order once the draw is done
+  function lineUp(s) {
+    const R = (typeof currentRoster !== 'undefined' ? currentRoster : []).filter(r => r.role !== 'commentator');
+    const key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''), nameOf = r => driverNames.find(n => key(n) === key(r.id) || key(dn(n)) === key(r.id)) || null;
+    const order = r => r.team ? 0 : /reserve/.test(r.role) ? 2 : 1;
+    const list = R.slice().sort((a, b) => order(a) - order(b) || String(a.team || '').localeCompare(String(b.team || '')) || (a.number ?? 99) - (b.number ?? 99));
+    const nx = upcomingRaces.filter(u => u.season === s).sort((a, b) => a.round - b.round)[0];
+    const tile = r => { const n = nameOf(r), team = r.team ? normTeam(r.team.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())) : '';
+      return '<' + (n ? 'a href="' + driverUrl(n) + '"' : 'div') + ' class="d2-tile" style="--c:' + (team ? colour(team) : 'var(--d2-edge)') + '"><span class="d2-tile-num">' + (r.number ?? '') + '</span><b>' + (n ? flag(n) + esc(dn(n)) : esc(r.name)) + '</b><small' + (team ? '' : ' class="tbc"') + '>' + (team ? esc(team) : /reserve/.test(r.role) ? 'Reserve' : 'Team after the draw') + '</small>' + (n ? '' : '<em>New to PFRL</em>') + '</' + (n ? 'a' : 'div') + '>'; };
+    return '<div class="hub-page-head"><h1>Drivers</h1>' + seasonChips('drivers', s) + '<p class="muted">Season ' + s + ' line-up' + (nx ? ' · starts ' + shortUk(nx.start) + ' in ' + esc(nx.event) : '') + '</p></div>' +
+      '<div class="d2-tiles">' + list.map(tile).join('') + '</div>';
+  }
   function drivers(s) {
     s = Number(s) || current;
+    if (!stable(s).drivers.length) return lineUp(s);
     let mine = ''; try { mine = localStorage.getItem(myDriverKey) || ''; } catch { }
     const st = stable(s), inSeason = new Set(st.drivers.map(d => d.name));
     const others = driverNames.filter(n => !inSeason.has(n)).sort((a, b) => dn(a).localeCompare(dn(b)));

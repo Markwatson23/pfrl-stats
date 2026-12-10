@@ -645,3 +645,4 @@ body.d2 .hub-btn,body.d2 .hub-chips a{padding:5px 15px 5px 10px!important;line-h
 .d2-league .d2-league-note{order:9}
 .d2-league [data-forget]{order:10;margin-left:auto}
 .d2-league .d2-stat small{white-space:nowrap}
+.d2-tile small.tbc{color:var(--d2-mut)!important}

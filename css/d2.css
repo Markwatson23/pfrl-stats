@@ -363,3 +363,22 @@ a.d2-event{color:#fff}
 .d2-champs .d2-awards span b{flex-basis:auto;margin-left:8px}}
 .d2-champs .d2-awards li{padding:6px 14px 7px 9px}
 .d2-champs .d2-awards span{font-size:16px;font-weight:700}
+
+/* ===== Whole-site check (10 Dec): one font, sharp corners, phone layouts ===== */
+body.d2 button,body.d2 summary,body.d2 input,body.d2 select,body.d2 textarea,body.d2 .table-detail-toggle,body.d2 .download-card{font-family:inherit}
+body.d2 .mobile-data-card,body.d2 .form-tile,body.d2 .career-card,body.d2 .achievement-first,body.d2 .achievement-progress,
+body.d2 details.race-season,body.d2 .chart-scroll,body.d2 #content button,body.d2 .download-card,body.d2 .table-detail-toggle,
+body.d2 input.driver-search,body.d2 #content a,body.d2 .race-history-round{border-radius:0!important}
+@media(max-width:760px){body.d2 .hub-grid.wide{grid-template-columns:minmax(0,1fr)}}
+/* phone: tables fit the screen instead of sliding sideways; the extra columns stay on PC and on the full pages */
+@media(max-width:760px){
+body.d2 .hub-standings.full th:nth-child(4),body.d2 .hub-standings.full td:nth-child(4),
+body.d2 .hub-standings.full th:nth-child(5),body.d2 .hub-standings.full td:nth-child(5),
+body.d2 .hub-class th:nth-child(6),body.d2 .hub-class td:nth-child(6),
+body.d2 .hub-career th:nth-child(3),body.d2 .hub-career td:nth-child(3),
+body.d2 .hub-career th:nth-child(5),body.d2 .hub-career td:nth-child(5){display:none}
+body.d2 .hub-standings.full .d2-teamlogo,body.d2 .hub-class .d2-teamlogo,body.d2 .hub-career .d2-teamlogo,
+body.d2 .hub-standings.full .hub-team img,body.d2 .hub-class .hub-team img,body.d2 .hub-career .hub-team img{display:none}
+body.d2 .hub-table td,body.d2 .hub-table th{padding-left:5px;padding-right:5px}
+body.d2 .hub-standings.full td,body.d2 .hub-standings.full th{padding-left:3px;padding-right:3px}
+}

@@ -53,12 +53,12 @@
     return tbl(compact ? 'hub-standings' : 'hub-standings full', compact ? ['#', 'Driver', 'Pts', 'Gap'] : ['#', 'Driver', 'Team', 'Starts', 'Wins', 'Pts', 'Gap'],
       st.drivers.slice(0, limit || 99).map((d, i) => '<tr><td class="pos">' + (i + 1) + '</td><td>' + flag(d.name) + dLink(d.name) + (compact ? '<small class="hub-sub"><i style="--c:' + colour(d.team) + '"></i>' + logo(d.team) + esc(d.team) + '</small>' : '') + '</td>' +
         (compact ? '' : '<td>' + tLink(d.team, s) + '</td><td class="n">' + d.starts + '</td><td class="n">' + d.wins + '</td>') +
-        '<td class="n b">' + d.points + prov(d.prov) + '</td><td class="n muted" title="' + (i ? (lead - d.points) + ' behind the leader' : '') + '">' + (i ? '−' + (st.drivers[i - 1].points - d.points) : 'Leader') + '</td></tr>'));
+        '<td class="n b">' + d.points + prov(d.prov) + '</td><td class="n muted" title="' + (i ? (lead - d.points) + ' behind the leader' : '') + '">' + (i ? (st.drivers[i - 1].points - d.points ? '−' + (st.drivers[i - 1].points - d.points) : 'level') : 'Leader') + '</td></tr>'));
   }
   function teamsTable(s, limit) {
     const st = stable(s), lead = st.teams[0]?.points || 0;
     return tbl('hub-standings', ['#', 'Team', 'Wins', 'Pts', 'Gap'], st.teams.slice(0, limit || 99).map((t, i) =>
-      '<tr><td class="pos">' + (i + 1) + '</td><td>' + tLink(t.name, s) + '<small class="hub-sub">' + [...t.drivers].map(d => dLink(d)).join(', ') + '</small></td><td class="n">' + t.wins + '</td><td class="n b">' + t.points + prov(t.prov) + '</td><td class="n muted" title="' + (i ? (lead - t.points) + ' behind the leader' : '') + '">' + (i ? '−' + (st.teams[i - 1].points - t.points) : 'Leader') + '</td></tr>'));
+      '<tr><td class="pos">' + (i + 1) + '</td><td>' + tLink(t.name, s) + '<small class="hub-sub">' + [...t.drivers].map(d => dLink(d)).join(', ') + '</small></td><td class="n">' + t.wins + '</td><td class="n b">' + t.points + prov(t.prov) + '</td><td class="n muted" title="' + (i ? (lead - t.points) + ' behind the leader' : '') + '">' + (i ? (st.teams[i - 1].points - t.points ? '−' + (st.teams[i - 1].points - t.points) : 'level') : 'Leader') + '</td></tr>'));
   }
 
   // ---------- pages ----------
@@ -267,7 +267,7 @@
     const quali = rows.filter(x => Number.isFinite(x.qual)).sort((a, b) => a.qual - b.qual);
     const best = quali.find(x => x.qlap)?.qlap;
     const qrows = quali.map(x => '<tr><td class="pos">' + x.qual + '</td><td>' + dLink(x.driver) + '</td><td>' + tLink(x.team, season) + '</td><td class="n">' + lapTime(x.qlap) + '</td><td class="n muted">' + (x.qlap && best && x.qlap !== best ? '+' + (x.qlap - best).toFixed(3) : '') + '</td></tr>');
-    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/' + season + '">Season ' + season + '</a> · Round ' + round + '</div><h1>' + tflag(r.event) + gp(r.event, r) + prov(r.provisional) + '</h1><p class="muted">' + ukDate(r.date) + (r.distance ? ' · ' + esc(r.distance) + ' race' : '') + ' · ' + r.entries + ' entries' + (r.provisional ? ' · Provisional result, subject to stewarding' : '') + '</p>' +
+    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/' + season + '">Season ' + season + '</a> · Round ' + round + '</div><h1>' + tflag(r.event) + gp(r.event, r) + prov(r.provisional) + '</h1><p class="muted">' + [ukDate(r.date), r.distance ? esc(r.distance) + ' race' : '', r.entries + ' entries', r.provisional ? 'Provisional result, subject to stewarding' : ''].filter(Boolean).join(' · ') + '</p>' +
       '<div class="hub-actions">' + articleLinks(r) + '<a class="hub-btn" href="' + circuitUrl(r.event) + '">' + esc(r.event) + ' history</a><a class="hub-btn" href="#standings/' + season + '">Standings after this race</a></div></div>' +
       '<div class="hub-awards">' + awards.map(([k, v, t]) => { const n = nameFor(v); return '<div><small>' + k + '</small>' + (driverNames.includes(n) ? dLink(n) : esc(v)) + (t ? '<span>' + t + '</span>' : '') + '</div>'; }).join('') + '</div>' +
       mediaGrid(season + '-' + round) +

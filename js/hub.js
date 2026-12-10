@@ -239,14 +239,14 @@
   }
 
   // Every award for a race, as on Home: winner, pole (time), Driver of the Day, cleanest driver, fastest lap (time)
-  function raceAwards(r, withWinner) {
+  function raceAwards(r, withWinner, mine) {
     const rows = raceRows(r), row = n => n && rows.find(x => x.driver === n || dn(x.driver) === n || x.driver.replace(/\d+$/, '') === n);
     const fastest = r.fastestLapDriver ? { driver: r.fastestLapDriver, bestlap: r.fastestLap } : rows.filter(x => Number.isFinite(x.bestlap) && x.bestlap > 0).sort((a, b) => a.bestlap - b.bestlap)[0];
     const win = rows.find(x => x.position === 1 && fin(x));
     const poleRow = row(r.pole);
     const aw = [withWinner && ['Winner', win?.driver], ['Pole', r.pole, poleRow && poleRow.qlap ? lapTime(poleRow.qlap) : ''], ['Driver of the Day', r.dotd || r.gameDotd], ['Cleanest driver', r.cleanest], ['Fastest lap', fastest?.driver, fastest?.bestlap ? lapTime(fastest.bestlap) : ''], ['Most overtakes', r.mostOvertakes]]
       .filter(x => x && x[1] && row(x[1]));
-    return aw.length ? '<ul class="d2-awards sm">' + aw.map(([k, n, t]) => '<li style="--c:' + colour(row(n).team) + '"' + (k === 'Winner' ? ' class="win"' : '') + '><small>' + k + '</small><span>' + flag(row(n).driver) + dLink(row(n).driver) + (t ? '<b>' + t + '</b>' : '') + '</span></li>').join('') + '</ul>' : '';
+    return aw.length ? '<ul class="d2-awards sm">' + aw.map(([k, n, t]) => '<li style="--c:' + colour(row(n).team) + '"' + ' class="' + (k === 'Winner' ? 'win' : '') + (row(n).driver === mine ? ' me' : '') + '"><small>' + k + '</small><span>' + flag(row(n).driver) + dLink(row(n).driver) + (t ? '<b>' + t + '</b>' : '') + '</span></li>').join('') + '</ul>' : '';
   }
   // Calendar (Mark, 10 Dec): R1 first, compact: race name and date, then one line of awards; the next race also shown at the top
   function awardLine(r, mine) {
@@ -263,7 +263,7 @@
     const list = roundsOf(s), up = upcomingRaces.filter(u => u.season === s && !list.some(r => r.round === u.round)).sort((a, b) => a.round - b.round);
     const name = r => esc(articleRaceNames?.[r.season + '-' + r.round] || r.event);
     // just the track; tap to see the awards, then on to the full result (Mark, 10 Dec)
-    const done = list.map(r => '<li><details class="d2-race"><summary class="d2-race-top"><span class="d2-rd">R' + r.round + '</span><span class="d2-race-name">' + tflag(r.event) + name(r) + '</span>' + prov(r.provisional) + (r.date ? '<small>' + ukDate(r.date) + '</small>' : '') + '<i class="d2-open"></i></summary>' + awardLine(r, mine) + '<div class="hub-actions d2-race-act"><a class="hub-btn primary" href="' + raceUrl(r) + '">Full result</a>' + articleLinks(r, true) + '</div></details></li>');
+    const done = list.map(r => '<li><details class="d2-race"><summary class="d2-race-top"><span class="d2-rd">R' + r.round + '</span><span class="d2-race-name">' + tflag(r.event) + name(r) + '</span>' + prov(r.provisional) + (r.date ? '<small>' + ukDate(r.date) + '</small>' : '') + '<i class="d2-open"></i></summary>' + raceAwards(r, true, mine) + '<div class="hub-actions d2-race-act"><a class="hub-btn primary" href="' + raceUrl(r) + '">Full result</a>' + articleLinks(r, true) + '</div></details></li>');
     const next = up.map(u => '<li class="d2-race upcoming d2-upli" id="next"><div class="d2-race-top"><span class="d2-rd">R' + u.round + '</span><span class="d2-race-name">' + tflag(u.event) + esc(u.event) + '</span><small>' + ukTime(u.start) + '</small><span class="hub-art">' + articleLinks(u, true) + '</span></div><p class="d2-race-up">Upcoming · ' + countdown(u.start) + '</p></li>');
     const nx = up[0];
     return '<div class="hub-page-head"><h1>Calendar</h1>' + seasonChips('races', s) + (nx ? '<a class="d2-nextline" href="' + circuitUrl(nx.event) + '"><span class="d2-tab p">Next race</span>' + tflag(nx.event) + '<b>' + esc(nx.event) + '</b><span>' + shortUk(nx.start) + ' · ' + countdown(nx.start) + '</span></a>' : '') + '</div>' +

@@ -540,3 +540,9 @@ details.d2-race[open] .d2-open{transform:rotate(-135deg)}
 details.d2-race[open]{border-left-color:var(--lime)}
 .d2-race-act{margin:8px 0 2px 40px}
 @media(max-width:760px){.d2-race-act{margin-left:0}}
+/* Calendar, opened race: Home's award boxes, tidy */
+details.d2-race .d2-awards.sm{margin:8px 0 0 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px}
+details.d2-race .d2-awards.sm li{padding:5px 10px 6px 9px}
+details.d2-race .d2-awards li.me{box-shadow:inset 0 0 0 1px var(--lime)}
+details.d2-race .d2-race-act .hub-btn{font-size:11px;padding:4px 14px 4px 9px!important}
+@media(max-width:760px){details.d2-race .d2-awards.sm{margin-left:0;grid-template-columns:1fr 1fr}}

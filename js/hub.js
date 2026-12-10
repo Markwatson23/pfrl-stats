@@ -29,7 +29,7 @@
   const logo = t => { const slug = normTeam(t).toLowerCase().replace(/[^a-z0-9]+/g, '-'); return '<img class="d2-tl" src="assets/teams/' + slug + '.png" alt="" onerror="this.remove()">'; };
   const TRACK_FLAGS = { China: 'cn', Bahrain: 'bh', Baku: 'az', Azerbaijan: 'az', Barcelona: 'es', Madring: 'es', Melbourne: 'au', Australia: 'au', Hungary: 'hu', Monza: 'it', Netherlands: 'nl', Silverstone: 'gb', 'Spa-Francorchamps': 'be', 'Las Vegas': 'us', Austin: 'us', Miami: 'us', Austria: 'at', 'Abu Dhabi': 'ae', Monaco: 'mc', Mexico: 'mx', Brazil: 'br', Qatar: 'qa', Japan: 'jp', Singapore: 'sg' };
   const tflag = e => { const c = TRACK_FLAGS[e]; return c ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12">' : ''; };
-  const tLink = (team, s) => '<a class="hub-team" style="--tc:' + colour(team) + '" href="' + teamUrl(team, s) + '"><i style="--c:' + colour(team) + '"></i>' + logo(team) + esc(normTeam(team)) + '</a>';
+  const tLink = (team, s) => '<a class="hub-team" style="--tc:' + colour(team) + '" href="' + teamUrl(team, s) + '">' + logo(team) + '<i style="--c:' + colour(team) + '"></i>' + esc(normTeam(team)) + '</a>';
   const rLink = (r, label) => '<a href="' + raceUrl(r) + '">' + (label || gp(r.event, r)) + '</a>';
   const prov = () => ''; // no P markers (Mark, 10 Dec): one Provisional line instead
   const chips = (items, active) => '<div class="hub-chips">' + items.map(([href, label]) => '<a href="' + href + '"' + (label === active ? ' aria-current="page"' : '') + '>' + label + '</a>').join('') + '</div>';
@@ -53,7 +53,7 @@
   function standingsTable(s, limit, compact) {
     const st = stable(s), lead = st.drivers[0]?.points || 0;
     return tbl(compact ? 'hub-standings' : 'hub-standings full', compact ? ['#', 'Driver', 'Pts', 'Gap'] : ['#', 'Driver', 'Team', 'Starts', 'Wins', 'Pts', 'Gap'],
-      st.drivers.slice(0, limit || 99).map((d, i) => '<tr><td class="pos">' + (i + 1) + '</td><td>' + flag(d.name) + dLink(d.name) + (compact ? '<small class="hub-sub"><i style="--c:' + colour(d.team) + '"></i>' + logo(d.team) + esc(d.team) + '</small>' : '') + '</td>' +
+      st.drivers.slice(0, limit || 99).map((d, i) => '<tr><td class="pos">' + (i + 1) + '</td><td>' + flag(d.name) + dLink(d.name) + (compact ? '<small class="hub-sub">' + logo(d.team) + '<i style="--c:' + colour(d.team) + '"></i>' + esc(d.team) + '</small>' : '') + '</td>' +
         (compact ? '' : '<td>' + tLink(d.team, s) + '</td><td class="n">' + d.starts + '</td><td class="n">' + d.wins + '</td>') +
         '<td class="n b">' + d.points + prov(d.prov) + '</td><td class="n muted" title="' + (i ? (lead - d.points) + ' behind the leader' : '') + '">' + (i ? (st.drivers[i - 1].points - d.points ? '−' + (st.drivers[i - 1].points - d.points) : 'level') : 'Leader') + '</td></tr>'));
   }

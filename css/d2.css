@@ -649,3 +649,8 @@ body.d2 .hub-btn,body.d2 .hub-chips a{padding:5px 15px 5px 10px!important;line-h
 
 /* podium places in every table: gold, silver, bronze */
 body.d2 .d2-pos.p1,body.d2 td.pos.p1{color:#F5C542!important}body.d2 .d2-pos.p2,body.d2 td.pos.p2{color:#D4D7DD!important}body.d2 .d2-pos.p3,body.d2 td.pos.p3{color:#D98A4B!important}
+
+/* team cells: same-size logo box, then the team colour line, then the name */
+body.d2 .hub-team,body.d2 .hub-sub{display:inline-flex;align-items:center;gap:0}
+body.d2 .hub-team .d2-tl,body.d2 .hub-sub .d2-tl,body.d2 .hub-standings.full .hub-team img,body.d2 .hub-class .hub-team img,body.d2 .hub-career .hub-team img{display:inline-block!important;width:34px;max-width:34px;height:16px;object-fit:contain;object-position:center;margin:0 8px 0 0;vertical-align:middle}
+body.d2 .hub-team i,body.d2 .hub-team i:has(+ .d2-tl),body.d2 .hub-sub i{display:inline-block!important;width:3px;height:14px;background:var(--c);margin:0 8px 0 0;flex:none;border-radius:0}

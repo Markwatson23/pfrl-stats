@@ -2,7 +2,7 @@
   "season": 12,
   "round": 12,
   "event": "Baku",
-  "commit": "3dfd6aa",
+  "commit": "492b9c2",
   "throughRound": 11,
   "provisional": [
     "R11 China"
@@ -357,7 +357,7 @@
     {
       "name": "Ferrari",
       "pos": 6,
-      "points": 88,
+      "points": 81,
       "wins": 0
     },
     {
@@ -375,19 +375,19 @@
     {
       "name": "Audi",
       "pos": 9,
-      "points": 58,
+      "points": 46,
       "wins": 0
     },
     {
       "name": "McLaren",
       "pos": 10,
-      "points": 41,
+      "points": 24,
       "wins": 0
     },
     {
       "name": "Haas",
       "pos": 11,
-      "points": 8,
+      "points": 7,
       "wins": 0
     }
   ]

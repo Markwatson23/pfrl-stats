@@ -1,6 +1,6 @@
 # Verified fact sheet — Season 12 review (through Round 10)
 
-- **Data:** Stats Centre data at commit `3dfd6aa`. Championship Rounds 1–10 of 12. Generated 2026-12-10 by tools/season-review.mjs; rerun after each confirmed round.
+- **Data:** Stats Centre data at commit `492b9c2`. Championship Rounds 1–10 of 12. Generated 2026-12-10 by tools/season-review.mjs; rerun after each confirmed round.
 - **Status:** All included rounds are final. Rounds 11–12 still to be added.
 - **Round 0 (Spa-Francorchamps)** was a non-points event. It is excluded from every championship figure in this sheet and covered separately at the end.
 - **Names:** use the names shown here (display names from the Stats Centre, e.g. Ash, WOO13Y, DeanSherman7).
@@ -69,12 +69,12 @@ Grid shown in brackets where recorded. Fastest lap was only recorded from Round 
 | Racing Bulls | 19 (P3) | 45 (P3) | 78 (P2) | 99 (P3) | 123 (P3) | 146 (P3) | 165 (P3) | 190 (P3) | 211 (P3) | 225 (P3) |
 | Alpine | 17 (P4) | 23 (P4) | 46 (P4) | 63 (P4) | 80 (P4) | 104 (P4) | 112 (P4) | 135 (P4) | 164 (P4) | 189 (P4) |
 | Red Bull | 14 (P6) | 23 (P5) | 31 (P5) | 31 (P6) | 38 (P5) | 46 (P6) | 67 (P5) | 77 (P5) | 85 (P5) | 85 (P5) |
-| Ferrari | 0 (P9) | 10 (P9) | 24 (P7) | 24 (P7) | 24 (P8) | 24 (P8) | 43 (P7) | 49 (P7) | 66 (P6) | 76 (P6) |
-| Williams | 14 (P5) | 14 (P7) | 14 (P8) | 22 (P8) | 30 (P7) | 47 (P5) | 53 (P6) | 53 (P6) | 60 (P7) | 72 (P7) |
-| Aston Martin | 7 (P8) | 20 (P6) | 27 (P6) | 34 (P5) | 34 (P6) | 40 (P7) | 43 (P8) | 48 (P8) | 52 (P8) | 61 (P8) |
-| Audi | 12 (P7) | 12 (P8) | 12 (P9) | 12 (P9) | 12 (P9) | 12 (P10) | 18 (P10) | 25 (P10) | 37 (P10) | 50 (P9) |
-| McLaren | — | — | — | 10 (P10) | 10 (P10) | 24 (P9) | 29 (P9) | 41 (P9) | 41 (P9) | 41 (P10) |
-| Haas | — | — | — | 0 (P11) | 0 (P11) | 1 (P11) | 1 (P11) | 1 (P11) | 1 (P11) | 6 (P11) |
+| Williams | 14 (P5) | 14 (P7) | 14 (P8) | 22 (P8) | 30 (P7) | 47 (P5) | 53 (P6) | 53 (P6) | 60 (P6) | 72 (P6) |
+| Ferrari | 0 (P8) | 10 (P8) | 24 (P7) | 24 (P7) | 24 (P8) | 24 (P8) | 36 (P8) | 42 (P8) | 59 (P7) | 69 (P7) |
+| Aston Martin | 7 (P7) | 20 (P6) | 27 (P6) | 34 (P5) | 34 (P6) | 40 (P7) | 43 (P7) | 48 (P7) | 52 (P8) | 61 (P8) |
+| Audi | — | — | — | — | — | 0 (P10) | 6 (P10) | 13 (P10) | 25 (P9) | 38 (P9) |
+| McLaren | — | — | — | 10 (P9) | 10 (P9) | 24 (P9) | 24 (P9) | 24 (P9) | 24 (P10) | 24 (P10) |
+| Haas | — | — | — | 0 (P10) | 0 (P10) | 0 (P11) | 0 (P11) | 0 (P11) | 0 (P11) | 5 (P11) |
 
 The one-point adjustments (Ash −1, Lukasz +1) are applied from Round 9, the round of the official standings that introduced them; their source race is unconfirmed.
 
@@ -192,12 +192,12 @@ Net places = grid minus finish, summed over classified finishes with a recorded 
 - **P3 Racing Bulls — 225 pts** (0 wins, 3 podiums, 0 poles). Frobby 135 from 10 (60%), Ash 91 from 9 (40%); adjustment -1.
 - **P4 Alpine — 189 pts** (1 win, 8 podiums, 0 poles). AngryGuns 165 from 9 (87%), MagicNinja 24 from 8 (13%).
 - **P5 Red Bull — 85 pts** (0 wins, 1 podium, 0 poles). FreshOJ 47 from 5 (55%), Simons 38 from 5 (45%).
-- **P6 Ferrari — 76 pts** (0 wins, 1 podium, 0 poles). SamanthaSays 45 from 4 (59%), Phwew 31 from 7 (41%).
-- **P7 Williams — 72 pts** (0 wins, 0 podiums, 2 poles). Schumi 38 from 7 (54%), Lukasz 33 from 5 (46%); adjustment +1.
+- **P6 Williams — 72 pts** (0 wins, 0 podiums, 2 poles). Schumi 38 from 7 (54%), Lukasz 33 from 5 (46%); adjustment +1.
+- **P7 Ferrari — 69 pts** (0 wins, 1 podium, 0 poles). SamanthaSays 45 from 4 (65%), Phwew 24 from 6 (35%).
 - **P8 Aston Martin — 61 pts** (0 wins, 0 podiums, 0 poles). WildCat 47 from 10 (77%), CJ-Drama 14 from 3 (23%).
-- **P9 Audi — 50 pts** (0 wins, 0 podiums, 0 poles). DeanSherman7 20 from 4 (40%), WOO13Y 18 from 4 (36%), Big Wootz 12 from 1 (24%), Thorrie 0 from 1 (0%).
-- **P10 McLaren — 41 pts** (0 wins, 0 podiums, 0 poles). Insejnikk 24 from 3 (59%), Thorrie 12 from 2 (29%), NastyHulk 5 from 1 (12%), KingExodus 0 from 1 (0%).
-- **P11 Haas — 6 pts** (0 wins, 0 podiums, 0 poles). ksmthh 5 from 1 (83%), Big Wootz 1 from 1 (17%), N3XT 0 from 1 (0%), Percival 0 from 1 (0%).
+- **P9 Audi — 38 pts** (0 wins, 0 podiums, 0 poles). DeanSherman7 20 from 4 (53%), WOO13Y 18 from 4 (47%), Thorrie 0 from 1 (0%).
+- **P10 McLaren — 24 pts** (0 wins, 0 podiums, 0 poles). Insejnikk 24 from 3 (100%), KingExodus 0 from 1 (0%), Thorrie 0 from 1 (0%).
+- **P11 Haas — 5 pts** (0 wins, 0 podiums, 0 poles). ksmthh 5 from 1 (100%), N3XT 0 from 1 (0%), Percival 0 from 1 (0%).
 
 ## Team-mate head-to-heads
 
@@ -210,8 +210,8 @@ Race: counts rounds both drove for the team; the higher classified driver scores
 | Racing Bulls | Frobby v Ash | 9 | 6–3 | 7–1 |
 | Alpine | AngryGuns v MagicNinja | 7 | 7–0 | 6–0 |
 | Red Bull | FreshOJ v Simons | 2 | 1–1 | 2–0 |
-| Ferrari | Phwew v SamanthaSays | 2 | 0–2 | 0–2 |
 | Williams | Schumi v Lukasz | 3 | 1–2 | 2–0 |
+| Ferrari | Phwew v SamanthaSays | 2 | 0–2 | 0–2 |
 | Aston Martin | CJ-Drama v WildCat | 3 | 1–2 | 2–1 |
 | Audi | DeanSherman7 v WOO13Y | 4 | 2–2 | 2–1 |
 | McLaren | Insejnikk v KingExodus | 1 | 1–0 | 1–0 |

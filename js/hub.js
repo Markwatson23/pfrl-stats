@@ -97,8 +97,8 @@
     const out = [];
     const q = mine.filter(r => Number.isFinite(r.qual)).sort((a, b) => a.qual - b.qual || a.round - b.round)[0];
     const rn = r => esc(articleRaceNames?.[s + '-' + r.round] || r.event);
-    if (q) out.push('<span>Best quali <b class="d2-num">P' + q.qual + '</b> ' + rn(q) + '</span>');
-    if (best) out.push('<span>Best finish <b class="d2-num">P' + best.position + '</b> ' + rn(best) + '</span>');
+    if (q) out.push('<span class="d2-stat"><small>Best quali</small><b>P' + q.qual + '</b><em>' + rn(q) + '</em></span>');
+    if (best) out.push('<span class="d2-stat"><small>Best finish</small><b>P' + best.position + '</b><em>' + rn(best) + '</em></span>');
     const mates = {};
     for (const r of mine) for (const o of DB.results.filter(x => x.season === s && x.round === r.round && x.driver !== name && normTeam(x.team) === normTeam(r.team) && x.constructorEligible !== false)) {
       const a = fin(r) ? r.position : 99, b = fin(o) ? o.position : 99; if (a === 99 && b === 99) continue;
@@ -139,9 +139,9 @@
       const ahead = d && st.drivers[i - 1], behind = d && st.drivers[i + 1];
       // the one closest fight: the driver ahead or behind, whichever is nearer (ahead wins a tie)
       const ga = ahead ? ahead.points - d.points : Infinity, gb = behind ? d.points - behind.points : Infinity;
-      const fight = !d ? '' : ga <= gb && ahead ? '<span><b class="d2-num">' + (ga || 'level') + '</b>' + (ga ? ' to ' : ' with ') + dLink(ahead.name) + '</span>'
-        : behind ? '<span><b class="d2-num">' + (gb || 'level') + '</b>' + (gb ? ' clear of ' : ' with ') + dLink(behind.name) + '</span>' : '<span><b class="d2-num g">Leader</b></span>';
-      return '<div class="hub-mine"><span class="d2-tab o">My driver</span><strong>' + flag(myDriver) + dLink(myDriver) + '</strong>' + (d ? '<span><b class="d2-num g">P' + (i + 1) + '</b> Season ' + s + '</span><span><b class="d2-num">' + d.points + '</b> pts</span>' + fight : '<span>No Season ' + s + ' starts yet</span>') +
+      const fight = !d ? '' : ga <= gb && ahead ? '<span class="d2-stat"><small>Closest fight</small><b>' + (ga || 'level') + '</b><em>' + (ga ? 'to ' : 'with ') + dLink(ahead.name) + '</em></span>'
+        : behind ? '<span class="d2-stat"><small>Closest fight</small><b>' + (gb || 'level') + '</b><em>' + (gb ? 'clear of ' : 'with ') + dLink(behind.name) + '</em></span>' : '';
+      return '<div class="hub-mine"><span class="d2-tab o">My driver</span><strong>' + flag(myDriver) + dLink(myDriver) + '</strong>' + (d ? '<span class="d2-stat"><small>Season ' + s + '</small><b class="g">P' + (i + 1) + '</b></span><span class="d2-stat"><small>Points</small><b>' + d.points + '</b></span>' + fight : '<span>No Season ' + s + ' starts yet</span>') +
         myMoments(myDriver, s) + '<a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></div>';
     })() : '<form class="hub-pick" id="hubPick"><span class="d2-tab o">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats">Sign in with Discord</a><label for="hubPickSel">or pick your driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '</select><button class="hub-btn small primary">Save</button></form>';
     const st = stable(s), scorers = st.drivers.filter(d => d.points > 0), lead = st.drivers[0]?.points || 0, tlead = st.teams[0]?.points || 0;

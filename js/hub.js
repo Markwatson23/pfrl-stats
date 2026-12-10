@@ -438,6 +438,33 @@
       '<div class="hub-grid two d2-stakes"><div>' + card('Drivers\' title', title) + card('Constructors\' title', ttitle) + '</div>' +
       card('Where every driver can finish', '<div class="d2-rows full">' + range.join('') + '</div><p class="d2-note">Highest and lowest championship place still possible on points. Level on points is settled on countback.</p>') + '</div>';
   }
+  // Team page (Mark, 10 Dec): Home format
+  function teamHub(team, s) {
+    team = normTeam(team); s = Number(s) || current;
+    const st = stable(s), t = st.teams.find(x => x.name === team);
+    if (!t) return null;
+    const pos = st.teams.indexOf(t) + 1, ahead = st.teams[pos - 2], behind = st.teams[pos];
+    const rows = DB.results.filter(r => r.season === s && r.round >= 1 && normTeam(r.team) === team && r.constructorEligible !== false);
+    const ds = [...t.drivers].map(n => { const rs = rows.filter(r => r.driver === n); const fins = rs.filter(fin).map(r => r.position); return { n, rs, pts: rs.reduce((a, r) => a + (Number(r.points) || 0), 0), best: fins.length ? Math.min(...fins) : null }; }).sort((a, b) => b.pts - a.pts || b.rs.length - a.rs.length);
+    const podiums = rows.filter(r => fin(r) && r.position <= 3).length;
+    const tSeasons = seasons.filter(y => stable(y).teams.some(x => x.name === team));
+    const stat = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
+    const drow = d => '<div class="d2-row tm" data-href="' + driverUrl(d.n) + '"><span class="d2-pos">' + (t.points ? Math.round(100 * d.pts / t.points) + '%' : '') + '</span><i style="--c:' + colour(team) + '"></i><span class="d2-name">' + flag(d.n) + dLink(d.n) + '<small>' + d.rs.length + ' starts</small></span><span class="d2-gap">' + (d.best ? 'Best P' + d.best : 'No finish') + '</span><b class="d2-pts">' + d.pts + '</b></div>';
+    let h2h = '';
+    if (ds.length >= 2) {
+      const [a, b] = ds; let wa = 0, wb = 0;
+      for (const r of a.rs) { const o = b.rs.find(x => x.round === r.round); if (!o || (!fin(r) && !fin(o))) continue; (fin(r) ? r.position : 100) < (fin(o) ? o.position : 100) ? wa++ : wb++; }
+      h2h = card('Head-to-head', '<p class="d2-h2h">' + flag(a.n) + dLink(a.n) + ' <b>' + wa + '–' + wb + '</b> ' + flag(b.n) + dLink(b.n) + '</p><p class="d2-note">Races both started; the higher classified driver scores.</p>', more('#rivalry/' + encodeURIComponent(a.n) + '/' + encodeURIComponent(b.n) + '/' + s, 'Full head-to-head'));
+    }
+    const rounds = [...new Set(rows.map(r => r.round))].sort((x, y) => x - y);
+    const byRound = rounds.map(rd => { const race = DB.races.find(r => r.season === s && r.round === rd) || { season: s, round: rd, event: '' };
+      const res = rows.filter(r => r.round === rd).sort((a, b) => (fin(a) ? a.position : 99) - (fin(b) ? b.position : 99));
+      return '<div class="d2-rr"><span class="d2-rd">R' + rd + '</span><a class="d2-rr-name" href="' + raceUrl(race) + '">' + tflag(race.event) + esc(articleRaceNames?.[s + '-' + rd] || race.event) + '</a><span class="d2-rr-res">' + res.map(r => '<span>' + esc(dn(r.driver)) + ' <b class="' + (fin(r) ? (r.position <= 3 ? 'p' + r.position : '') : 'd2-dnf') + '">' + (fin(r) ? 'P' + r.position : esc(r.status)) + '</b></span>').join('') + '</span><b class="d2-pts">' + res.reduce((a, r) => a + (Number(r.points) || 0), 0) + '</b></div>'; });
+    return '<div class="hub-page-head hub-driver-head" style="--c:' + colour(team) + '"><div class="hub-crumbs"><a href="#teams/' + s + '">Teams</a></div><h1>' + logo(team) + esc(team) + '</h1><p class="muted">P' + pos + ' in Season ' + s + ' · ' + t.points + ' pts' + (ahead ? ' · ' + (ahead.points - t.points) + ' behind ' + esc(ahead.name) : '') + (behind ? ' · ' + (t.points - behind.points) + ' ahead of ' + esc(behind.name) : '') + '</p>' + (tSeasons.length > 1 ? chips(tSeasons.map(y => [teamUrl(team, y), 'Season ' + y]), 'Season ' + s) : '') + '</div>' +
+      '<div class="hub-statrow">' + stat('Position', 'P' + pos) + stat('Points', t.points) + stat('Wins', t.wins) + stat('Podiums', podiums) + stat('Drivers', ds.length) + stat('Starts', rows.length) + '</div>' +
+      '<div class="hub-grid two"><div>' + card('Drivers', '<div class="d2-rows full">' + ds.map(drow).join('') + '</div><p class="d2-note">% = share of the team\'s points.</p>') + h2h + '</div>' +
+      card('Race by race', '<div class="d2-rrs">' + byRound.join('') + '</div>') + '</div>';
+  }
   // All-time records: the same totals as each driver's page
   function records() {
     const races = DB.races.filter(x => x.round !== 0);
@@ -487,6 +514,7 @@
     if (p[0] === 'teammate' && p[1]) { const y = Number(p[2]) || current, d = stable(y).drivers.find(x => x.name === p[1]); return go(d ? teamUrl(d.team, y) : '#driver/' + encodeURIComponent(p[1])); }
     if (h === 'explore') return morePage();
     if (h === 'records') return records();
+    if (p[0] === 'team' && p[1]) { const out = teamHub(p[1], p[2]); if (out) return out; }
     if (p[0] === 'stakes') { const out = stakesPage(p[1]); if (out) return out; }
     if (h === 'circuits') return circuitsPage();
     if (h === '' || h === 'home') return home();
@@ -527,7 +555,7 @@
     shell();
     const out = coreRender.apply(this, arguments);
     const section = document.getElementById('content');
-    const isHub = /^#?(home|mypaddock|races|race\/|standings|section\/(race|championship)|drivers|teams|articles)?/.test(location.hash) && (/^#(home|mypaddock|races|standings|drivers|teams|articles|section\/(race|championship))/.test(location.hash) || location.hash === '' || location.hash === '#' || (/^#race\/\d+\/\d+$/.test(location.hash) && section.querySelector('.hub-awards')) || !!section.querySelector('.hub-driver-head') || /^#(explore|records|circuits)$/.test(location.hash) || !!section.querySelector('.d2-stake-lead,.d2-stake-big'));
+    const isHub = /^#?(home|mypaddock|races|race\/|standings|section\/(race|championship)|drivers|teams|articles)?/.test(location.hash) && (/^#(home|mypaddock|races|standings|drivers|teams|articles|section\/(race|championship))/.test(location.hash) || location.hash === '' || location.hash === '#' || (/^#race\/\d+\/\d+$/.test(location.hash) && section.querySelector('.hub-awards')) || !!section.querySelector('.hub-driver-head') || /^#(explore|records|circuits)$/.test(location.hash) || !!section.querySelector('.d2-stake-lead,.d2-stake-big,.d2-rrs'));
     document.body.classList.toggle('hub-page', !!isHub);
     const notice = section.querySelector('.provisional-notice');
     if (notice) { if (isHub || /^#(explore|records|circuits)$/.test(location.hash)) notice.remove(); else notice.outerHTML = provLine(); }

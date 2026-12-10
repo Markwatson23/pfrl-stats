@@ -5,7 +5,9 @@
 // D2 racing look (Dec 2026): banner on Home, slanted tabs, kerb stripe, Exo 2, phone tab bar. Styles in css/d2.css.
 (function () {
   'use strict';
-  const STUDIO = 'https://pfrl-driver-studio.pfrlpaddock.workers.dev';
+  // One site (Mark, 10 Dec): when the Stats Centre is served by the Driver Studio itself, helmet links stay on this address
+  const STUDIO_HOST = 'pfrl-driver-studio.pfrlpaddock.workers.dev', ONE_SITE = location.hostname === STUDIO_HOST;
+  const STUDIO = ONE_SITE ? '' : 'https://' + STUDIO_HOST;
   // seasons with results, plus a season that's only on the calendar so far (so its tab shows before race 1)
   const seasons = [...new Set([...DB.races.map(r => r.season), ...upcomingRaces.map(u => u.season)])].sort((a, b) => b - a);
   const current = Math.max(...DB.races.map(r => r.season)); // the latest season with results
@@ -217,7 +219,7 @@
       const tc = d ? colour(d.team) : '', hex = tc.replace('#', ''), lum = hex.length === 6 ? (0.299 * parseInt(hex.slice(0, 2), 16) + 0.587 * parseInt(hex.slice(2, 4), 16) + 0.114 * parseInt(hex.slice(4, 6), 16)) : 0;
       return '<div class="hub-mine"' + (tc ? ' style="--tc:' + tc + ';--tct:' + (lum > 140 ? '#050506' : '#fff') + '"' : '') + '><span class="d2-tab o">My driver</span><a href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(myDriver)) + '" target="_blank" rel="noopener" class="d2-helm-link" aria-label="' + esc(dn(myDriver)) + '\'s helmets"><img class="d2-myhelmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(myDriver)) + '?top" alt="' + esc(dn(myDriver)) + '\'s latest helmet" onerror="this.parentNode.remove()"></a><strong>' + flag(myDriver) + dLink(myDriver) + '</strong>' + (d ? '<a class="d2-logo-link" href="' + teamUrl(d.team, s) + '" aria-label="' + esc(normTeam(d.team)) + '">' + teamLogo(d.team) + '</a>' : '') + (d ? '<a class="d2-stat sm" href="#standings/' + s + '"><small>Season ' + s + '</small><b class="g">P' + (i + 1) + '</b></a><a class="d2-stat sm" href="#standings/' + s + '"><small>Points</small><b>' + d.points + '</b></a>' + fight : '<span>No Season ' + s + ' starts yet</span>') +
         myMoments(myDriver, s) + '<a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></div>';
-    })() : '<div class="hub-pick"><span class="d2-tab o">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats">Sign in with Discord</a><span class="muted">Sign in once to see your season here. Owners and staff get the league view.</span>' + (DEMO ? '<form id="hubPick" class="d2-demo-pick"><label for="hubPickSel">Demo only: pick a driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '<option value="__league">League view</option></select><button class="hub-btn small primary">Save</button></form>' : '') + '</div>';
+    })() : '<div class="hub-pick"><span class="d2-tab o">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats' + (ONE_SITE ? '' : '?site=gh') + '">Sign in with Discord</a><span class="muted">Sign in once to see your season here. Owners and staff get the league view.</span>' + (DEMO ? '<form id="hubPick" class="d2-demo-pick"><label for="hubPickSel">Demo only: pick a driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '<option value="__league">League view</option></select><button class="hub-btn small primary">Save</button></form>' : '') + '</div>';
     const st = stable(s), scorers = st.drivers.filter(d => d.points > 0), lead = st.drivers[0]?.points || 0, tlead = st.teams[0]?.points || 0;
     const anyProv = st.drivers.some(d => d.prov);
     const drows = scorers.map((d, i) => '<div class="d2-row' + (d.name === myDriver ? ' me' : '') + '" data-href="' + driverUrl(d.name) + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(d.team) + '"></i><span class="d2-name">' + flag(d.name) + dLink(d.name) + '<small><a class="d2-teamtxt" href="' + teamUrl(d.team, s) + '">' + esc(d.team) + '</a></small></span><span class="d2-gap"' + (i ? ' title="' + (scorers[i - 1].points - d.points) + ' points behind ' + esc(dn(scorers[i - 1].name)) + '"' : '') + '>' + (i ? (scorers[i - 1].points === d.points ? '=' : '−' + (scorers[i - 1].points - d.points)) : 'Leader') + '</span><b class="d2-pts">' + d.points + '</b></div>');
@@ -669,7 +671,7 @@
   }
 
   // Practice tools: demo only for now (Mark, 10 Dec). Hidden on the live site, shown on the preview and test copies.
-  const DEMO = location.hostname !== 'markwatson23.github.io';
+  const DEMO = location.hostname !== 'markwatson23.github.io' && !ONE_SITE;
   // ---------- routing ----------
   const coreRoute = archiveRoute;
   archiveRoute = function () {
@@ -724,7 +726,7 @@
     document.body.classList.add('hub', 'd2');
     const main = document.querySelector('main');
     const top = document.createElement('header'); top.id = 'hubTop'; top.className = 'hub-top';
-    top.innerHTML = '<a class="hub-logo" href="#home" aria-label="PFRL home"><img src="assets/pfrl-logo.png" alt="PFRL"></a><nav aria-label="Main">' + MENU.map(([h, l]) => '<a href="' + h + '">' + l + '</a>').join('') + '<a class="d2-helmets" href="' + STUDIO + '/gallery" target="_blank" rel="noopener">Helmets ↗</a></nav><a class="d2-helmets d2-helmets-phone" href="' + STUDIO + '/gallery" target="_blank" rel="noopener">Helmets ↗</a>';
+    top.innerHTML = '<a class="hub-logo" href="#home" aria-label="PFRL home"><img src="assets/pfrl-logo.png" alt="PFRL"></a><nav aria-label="Main">' + MENU.map(([h, l]) => '<a href="' + h + '">' + l + '</a>').join('') + '<a class="d2-helmets" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a></nav><a class="d2-helmets d2-helmets-phone" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a>';
     main.prepend(top);
     const banner = document.createElement('div'); banner.className = 'd2-banner';
     banner.innerHTML = '<img src="assets/brand/banner.jpg" alt="PFRL, Pure F1 Racing League. Race fair. Race clean. Be respectful.">';

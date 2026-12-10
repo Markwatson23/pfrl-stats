@@ -182,3 +182,8 @@ body.d2 .d2-photo{flex:1;min-height:150px}
 body.d2 h1,body.d2 h3,body.d2 .panel h2,.d2-event,body.d2 .hub-page-head h1,body.d2 .archive-hero h1,body.d2 .archive-hero h2,body.d2 .archive-heading,body.d2 .hub-list li>a,.hub-mine strong{font-style:normal!important;font-weight:700!important;text-transform:none!important;letter-spacing:0!important}
 .d2-event{font-size:22px}
 body.d2 .hub-page-head h1{font-size:30px}
+/* Active menu item: a solid lime bar that sits in the kerb stripe, instead of a line above it */
+body.d2 .hub-top nav a{position:relative}
+body.d2 .hub-top nav a[aria-current]{box-shadow:none}
+body.d2 .hub-top nav a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:var(--lime);z-index:2}
+@media(min-width:761px){body.d2 .hub-top nav{overflow:visible;align-self:stretch}body.d2 .hub-top nav a{display:flex;align-items:center}}

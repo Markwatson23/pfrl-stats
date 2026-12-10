@@ -639,3 +639,9 @@ body.d2 .hub-btn,body.d2 .hub-chips a{padding:5px 15px 5px 10px!important;line-h
 @media(max-width:760px){body.d2 .hub-btn,body.d2 .hub-chips a,body.d2 .d2-tab,body.d2 .hub-card h2{font-size:11px!important}}
 /* Drivers page: names white, the team in its colour (Mark, 10 Dec) */
 .d2-tile b{color:var(--d2-text)}
+/* league view on Home for owners and staff */
+.d2-league strong{font-size:16px}
+.d2-league .d2-league-note{color:var(--d2-mut);font-size:11px;flex-basis:100%}
+.d2-league .d2-league-note{order:9}
+.d2-league [data-forget]{order:10;margin-left:auto}
+.d2-league .d2-stat small{white-space:nowrap}

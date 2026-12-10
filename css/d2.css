@@ -172,3 +172,8 @@ body.d2 .hub-top nav a.d2-helmets:hover,.d2-helmets-phone:hover{background:var(-
 .d2-helmets-phone{display:none}
 @media(max-width:760px){body.d2 .hub-top{display:flex;align-items:center;min-height:44px;padding:6px 8px!important}body.d2.d2-home .hub-logo{display:none}.d2-helmets-phone{display:inline-block}}
 @media(prefers-reduced-motion:reduce){.d2-helmets{animation:none!important}}
+/* Home: the photo grows so both columns end level */
+.d2-main{align-items:stretch}
+.d2-side{display:flex;flex-direction:column;gap:10px}
+body.d2 .d2-photo{flex:1;min-height:150px}
+.d2-photo img{position:absolute;inset:0;height:100%}

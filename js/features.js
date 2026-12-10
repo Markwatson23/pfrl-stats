@@ -207,7 +207,7 @@
         const pa = classified(r) ? r.position : 100, pb = classified(o) ? o.position : 100;
         pa < pb ? wa++ : wb++;
       }
-      html += '<div class="panel"><h2>Head-to-head</h2><p>' + navLink(driverUrl(a.n), a.n) + ' ' + wa + '–' + wb + ' ' + navLink(driverUrl(b.n), b.n) + ' <span class="muted">(races both started; the higher classified driver scores)</span></p><div class="archive-links"><a href="#teammate/' + encodeURIComponent(a.n) + '/' + season + '">Full team-mate battle →</a></div></div>';
+      html += '<div class="panel"><h2>Head-to-head</h2><p>' + navLink(driverUrl(a.n), a.n) + ' ' + wa + '–' + wb + ' ' + navLink(driverUrl(b.n), b.n) + ' <span class="muted">(races both started; the higher classified driver scores)</span></p><div class="archive-links"><a href="#rivalry/' + encodeURIComponent(a.n) + '/' + encodeURIComponent(b.n) + '/' + season + '">Full head-to-head →</a></div></div>';
     }
     const rounds = [...new Set(rows.map(r => r.round))].sort((x, y) => x - y);
     html += '<div class="panel"><h2>Points by round</h2>' + archiveTable(['Round', ...drivers.map(d => d.n), 'Team'], rounds.map(rd => {

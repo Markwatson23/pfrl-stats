@@ -382,3 +382,52 @@ body.d2 .hub-standings.full .hub-team img,body.d2 .hub-class .hub-team img,body.
 body.d2 .hub-table td,body.d2 .hub-table th{padding-left:5px;padding-right:5px}
 body.d2 .hub-standings.full td,body.d2 .hub-standings.full th{padding-left:3px;padding-right:3px}
 }
+
+/* ===== Tidy-up (10 Dec): older pages in the Home format ===== */
+/* page title: plain, like Home's pages (no box); the old back buttons go, the menu does that job */
+body.d2 .archive-heading{display:none!important}
+body.d2 .archive-hero{background:none!important;border:0!important;padding:4px 0 2px!important}
+body.d2 .archive-hero h1,body.d2 .archive-hero h2{font-size:30px!important;margin:4px 0 6px!important}
+body.d2 .archive-hero p{color:var(--d2-mut)}
+body.d2 .archive-hero .sectionlabel{font-size:11px;letter-spacing:.6px}
+@media(max-width:760px){body.d2 .archive-hero h1,body.d2 .archive-hero h2{font-size:24px!important}}
+/* section headings: the same slanted lime tab as every card on Home */
+body.d2 .panel>h2{display:inline-block;margin:0 0 8px;background:var(--lime);color:#050506!important;font-style:italic!important;font-weight:800!important;font-size:12px!important;text-transform:uppercase!important;letter-spacing:.4px!important;line-height:1.5;padding:2px 14px 2px 9px;border:0;clip-path:var(--slant)}
+/* names, races and circuits inside tables and cards: plain links in normal case (no shouty tabs) */
+body.d2 #content td .archive-link,body.d2 #content dd .archive-link,body.d2 #content strong .archive-link,body.d2 #content p .archive-link,body.d2 #content li .archive-link,
+body.d2 #content .mobile-data-heading a{background:none!important;clip-path:none!important;padding:0!important;font-style:normal!important;text-transform:none!important;letter-spacing:0!important;font-size:inherit!important;font-weight:700!important;color:var(--d2-text)!important;text-decoration:none;min-height:0}
+body.d2 #content td .archive-link:hover,body.d2 #content dd .archive-link:hover,body.d2 #content .mobile-data-heading a:hover{color:var(--lime)!important}
+body.d2 #content .d2-flag{margin-right:6px;vertical-align:-1px}
+/* phone: the old stacked boxes become compact rows */
+body.d2 .mobile-data-list{gap:4px}
+body.d2 .mobile-data-card{background:var(--d2-card)!important;border:0!important;border-left:3px solid var(--d2-edge)!important;padding:7px 10px!important}
+body.d2 .mobile-data-heading{font-size:14px;min-height:0}
+body.d2 .mobile-data-rank{font-style:italic;font-weight:900;color:var(--d2-mut);font-size:15px;min-width:22px}
+body.d2 .mobile-data-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;margin:5px 0 0}
+body.d2 .mobile-data-stats dt{font-size:10px;color:var(--d2-mut);text-transform:uppercase;letter-spacing:.3px}
+body.d2 .mobile-data-stats dd{font-size:14px;margin:1px 0 0;color:var(--d2-text)}
+body.d2 .mobile-data-card details{border-top:1px solid #222;margin-top:5px}
+body.d2 .mobile-data-card summary{font:700 12px/1 inherit;color:var(--lime);min-height:32px}
+/* the small Provisional line (instead of the big purple notice) */
+.d2-provline{margin:6px 0 2px;font-size:12px;color:var(--d2-mut);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.d2-provline .d2-prov{margin:0}
+/* More page */
+.d2-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:8px}
+.d2-menu-item{display:flex;flex-direction:column;gap:2px;padding:8px 10px;background:#15151a;border-left:3px solid var(--lime);text-decoration:none;color:var(--d2-text)}
+.d2-menu-item b{font-weight:700;font-size:14.5px}
+.d2-menu-item span{color:var(--d2-mut);font-size:12px}
+.d2-menu-item:hover{background:#1c1c22}
+/* Records on phone: Poles and DOTD stay on PC */
+@media(max-width:760px){body.d2 .hub-records th:nth-child(6),body.d2 .hub-records td:nth-child(6),body.d2 .hub-records th:nth-child(7),body.d2 .hub-records td:nth-child(7){display:none}}
+body.d2 .hub-card .career-card h2{all:revert;font-size:20px;font-weight:700;margin:0}
+/* phone boxes: stats flow along the line, so long names never break in half */
+body.d2 .mobile-data-stats{display:flex!important;flex-wrap:wrap;gap:4px 18px}
+body.d2 .mobile-data-stats dd a{white-space:nowrap}
+@media(max-width:760px){
+body.d2 .hub-class td,body.d2 .hub-class th,body.d2 .hub-quali td,body.d2 .hub-quali th{padding-left:3px;padding-right:3px}
+body.d2 .hub-circuits th:nth-child(2),body.d2 .hub-circuits td:nth-child(2){display:none}
+}
+@media(max-width:760px){
+body.d2 .hub-circuits td,body.d2 .hub-circuits th{padding-left:3px;padding-right:3px}
+body.d2 .audited-table-wrap{overflow-x:auto}
+}

@@ -350,7 +350,8 @@
     const st = stable(s), inSeason = new Set(st.drivers.map(d => d.name));
     const others = driverNames.filter(n => !inSeason.has(n)).sort((a, b) => dn(a).localeCompare(dn(b)));
     return '<div class="hub-page-head"><h1>Drivers</h1>' + seasonChips('drivers', s) + '</div>' +
-      '<div class="d2-tiles">' + st.drivers.map((d, i) => '<a class="d2-tile' + (d.name === mine ? ' me' : '') + '" href="' + driverUrl(d.name) + '" style="--c:' + colour(d.team) + '"><img class="d2-tile-helm" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(d.name)) + '?top" alt="" loading="lazy" onerror="this.remove()"><span class="d2-tile-num">' + (num(d.name) ?? '') + '</span><b>' + flag(d.name) + esc(dn(d.name)) + '</b><small>' + esc(d.team) + '</small><em>P' + (i + 1) + ' · ' + d.points + ' pts</em></a>').join('') + '</div>' +
+      // in team order (Mark, 10 Dec): the constructors' leaders first, each team's drivers together
+      '<div class="d2-tiles">' + [...st.drivers].sort((x, y) => { const tx = st.teams.findIndex(t => t.name === x.team), ty = st.teams.findIndex(t => t.name === y.team); return (tx < 0 ? 99 : tx) - (ty < 0 ? 99 : ty) || y.points - x.points; }).map(d => [d, st.drivers.indexOf(d)]).map(([d, i]) => '<a class="d2-tile' + (d.name === mine ? ' me' : '') + '" href="' + driverUrl(d.name) + '" style="--c:' + colour(d.team) + '"><img class="d2-tile-helm" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(d.name)) + '?top" alt="" loading="lazy" onerror="this.remove()"><span class="d2-tile-num">' + (num(d.name) ?? '') + '</span><b>' + flag(d.name) + esc(dn(d.name)) + '</b><small>' + esc(d.team) + '</small><em>P' + (i + 1) + ' · ' + d.points + ' pts</em></a>').join('') + '</div>' +
       (others.length ? card('Other PFRL drivers', '<div class="d2-others">' + others.map(n => '<a href="' + driverUrl(n) + '">' + flag(n) + esc(dn(n)) + '</a>').join('') + '</div>') : '');
   }
 
@@ -665,7 +666,7 @@
       const y = Number((location.hash.match(/^#(?:race|races|standings|stakes|progress|rankings|overtaking|teammate|team\/[^/]+|driver\/[^/]+)\/(\d+)/) || [])[1]) || current;
       const teamOf = n => { const r = DB.results.filter(x => x.driver === n && x.season <= y).sort((a, b) => b.season - a.season || b.round - a.round)[0]; return r && normTeam(r.team); };
       section.querySelectorAll('a[href^="#driver/"]').forEach(a => {
-        if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.style.color || a.closest('.d2-awards,.hub-page-head,.hub-mine,.d2-menu,.hub-actions,.archive-links,.d2-row,.hub-chips')) return;
+        if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.style.color || a.closest('.d2-awards,.hub-page-head,.hub-mine,.d2-menu,.hub-actions,.archive-links,.d2-row,.hub-chips,.d2-tiles,.d2-others')) return;
         const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0];
         const rowTeam = a.closest('tr')?.querySelector('a[href^="#team/"]');
         const t = rowTeam ? decodeURIComponent(rowTeam.getAttribute('href').split('/')[1]) : teamOf(n);

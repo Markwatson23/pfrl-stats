@@ -637,3 +637,5 @@ details.d2-range[open] .d2-open{transform:rotate(-135deg)}
 body.d2 .hub-btn,body.d2 .hub-chips a,body.d2 .d2-tab,body.d2 .hub-card h2,body.d2 .panel>h2,body.d2 .archive-links a{font-family:'Exo 2',sans-serif!important;font-style:italic!important;font-weight:800!important;text-transform:uppercase!important;font-size:12px!important;letter-spacing:.3px!important}
 body.d2 .hub-btn,body.d2 .hub-chips a{padding:5px 15px 5px 10px!important;line-height:1.4}
 @media(max-width:760px){body.d2 .hub-btn,body.d2 .hub-chips a,body.d2 .d2-tab,body.d2 .hub-card h2{font-size:11px!important}}
+/* Drivers page: names white, the team in its colour (Mark, 10 Dec) */
+.d2-tile b{color:var(--d2-text)}

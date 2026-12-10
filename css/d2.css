@@ -621,3 +621,12 @@ body.d2 .hub-page-head h1 span{font-weight:700}
 .d2-art .hub-art{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 body.d2 .d2-ach,body.d2 .d2-prog{margin-top:10px}
 .d2-rows.hist .d2-name a{text-decoration:none;color:var(--d2-text)}
+/* What's at stake on Standings (race week) */
+.d2-stakes-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 2px}
+.d2-stakes-head b{font-size:15px}
+.d2-stakes-head span:last-child{color:#B99BFF;font-size:13px;font-weight:600}
+.d2-stakes{margin-top:8px}
+details.d2-range{margin-top:10px}
+details.d2-range>summary{list-style:none;cursor:pointer;display:flex;align-items:center}
+details.d2-range>summary::-webkit-details-marker{display:none}
+details.d2-range[open] .d2-open{transform:rotate(-135deg)}

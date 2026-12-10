@@ -330,7 +330,7 @@
 
   function standings(s, mode) {
     s = Number(s) || current;
-    return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s) + '<div class="hub-actions"><a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a><a class="hub-btn" href="#records">All-time records</a></div></div>' +
+    return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s) + '<div class="hub-actions"><a class="hub-btn" href="#records">All-time records</a></div></div>' + stakesPage(s, true) +
       '<div class="hub-grid wide">' + card('Drivers\' championship', standingsTable(s)) + card('Constructors\' championship', teamsTable(s)) + '</div><p class="muted small">Gap is to the one ahead. Hover over it for the gap to the leader.</p>' +
       (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">Includes provisional results, pending stewarding.</p>' : '') + progressCard(s, mode);
   }
@@ -406,10 +406,10 @@
   }
   // What's at stake (Mark, 10 Dec): rebuilt in the Home format. Facts only: the points table, the points still available,
   // and the countback rule (most wins, then most seconds, and so on). Nothing about who will race.
-  function stakesPage(s) {
+  function stakesPage(s, raceWeekOnly) {
     s = Number(s) || current;
     const nx = upcomingRaces.filter(u => u.season === s && !DB.races.some(r => r.season === u.season && r.round === u.round)).sort((a, b) => a.round - b.round)[0];
-    if (!nx) return null;
+    if (!nx || (raceWeekOnly && Date.parse(nx.start) - Date.now() > 7 * 864e5)) return '';
     const left = upcomingRaces.filter(u => u.season === s && u.round >= nx.round && !DB.races.some(r => r.season === u.season && r.round === u.round)).length;
     const P = [26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], maxD = 26 * left, maxT = (26 + 21) * left;
     const st = stable(s), D = st.drivers, T = st.teams;
@@ -442,9 +442,10 @@
       const worst = i + 1 + D.slice(i + 1).filter(o => o.points + maxD >= d.points).length;
       return '<div class="d2-row rr' + (d.name === mine ? ' me' : '') + '" data-href="' + driverUrl(d.name) + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(d.team) + '"></i><span class="d2-name">' + flag(d.name) + dLink(d.name) + '<small>' + d.points + ' pts</small></span><span class="d2-gap">' + (best === worst ? 'P' + best + ' locked' : 'P' + best + ' to P' + worst) + '</span><b class="d2-pts">' + d.points + '</b></div>';
     });
-    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#standings/' + s + '">Standings</a></div><h1>' + tflag(nx.event) + 'What\'s at stake in ' + esc(nx.event) + '</h1><p class="muted">Round ' + nx.round + (finale ? ' · Season finale' : ' · ' + left + ' races left') + ' · ' + shortUk(nx.start) + ' · up to 26 points per driver</p></div>' +
-      '<div class="hub-grid two d2-stakes"><div>' + card('Drivers\' title', title) + card('Constructors\' title', ttitle) + '</div>' +
-      card('Where every driver can finish', '<div class="d2-rows full">' + range.join('') + '</div><p class="d2-note">Highest and lowest championship place still possible on points. Level on points is settled on countback.</p>') + '</div>';
+    // shown at the top of Standings in race week (Mark, 10 Dec)
+    return '<div class="d2-stakes-head"><span class="d2-tab p">What\'s at stake</span>' + tflag(nx.event) + '<b>' + esc(nx.event) + '</b><span>Round ' + nx.round + (finale ? ' · Season finale' : ' · ' + left + ' races left') + ' · ' + shortUk(nx.start) + ' · ' + countdown(nx.start) + '</span></div>' +
+      '<div class="hub-grid two d2-stakes">' + card('Drivers\' title', title) + card('Constructors\' title', ttitle) + '</div>' +
+      '<details class="hub-card d2-range"><summary><h2>Where every driver can finish</h2><i class="d2-open"></i></summary><div class="d2-rows full">' + range.join('') + '</div><p class="d2-note">Highest and lowest championship place still possible on points. Level on points is settled on countback.</p></details>';
   }
   // Team page (Mark, 10 Dec): Home format
   function teamHub(team, s) {
@@ -593,7 +594,7 @@
   function morePage() {
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
     return '<div class="hub-page-head"><h1>More</h1></div>' +
-      card('Championship', '<div class="d2-menu">' + item('#stakes/' + s, 'What\'s at stake', 'What each driver and team needs at the next race') + item('#rankings/' + s, 'Power Rankings', 'Form across the season, not just points') + item('#overtaking/' + s, 'Positions Gained', 'Places gained from grid to flag') + '</div>') +
+      card('Championship', '<div class="d2-menu">' + item('#rankings/' + s, 'Power Rankings', 'Form across the season, not just points') + item('#overtaking/' + s, 'Positions Gained', 'Places gained from grid to flag') + '</div>') +
       card('History', '<div class="d2-menu">' + item('#records', 'Records', 'Career totals for every driver') + item('#circuits', 'Circuits', 'Winners and records at every track') + item('#compare', 'Compare drivers', 'Any two drivers, head to head') + item('#leaderboard', 'Achievement leaderboard', 'Who has collected the most medals') + '</div>') +
       card('League', '<div class="d2-menu">' + item('#teams', 'Teams', 'Every team and its drivers') + item('#articles', 'Articles', 'Every preview and review') + item('#practice', 'Practice tools', 'Log practice laps and share setups') + '</div>');
   }
@@ -631,7 +632,7 @@
     if (p[0] === 'achievements' && p[1]) { const out = achievementsHub(p[1]); if (out) return out; }
     if (p[0] === 'progress') return go('#standings/' + (p[1] || current) + (p[2] === 'teams' ? '/teams' : ''));
     if (p[0] === 'team' && p[1]) { const out = teamHub(p[1], p[2]); if (out) return out; }
-    if (p[0] === 'stakes') { const out = stakesPage(p[1]); if (out) return out; return go('#standings/' + (Number(p[1]) || current)); }
+    if (p[0] === 'stakes') return go('#standings/' + (Number(p[1]) || current));
     if (h === 'circuits') return circuitsPage();
     if (h === '' || h === 'home') return home();
     if (p[0] === 'races' || h === 'section/race') return races(p[1]);

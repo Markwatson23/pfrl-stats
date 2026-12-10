@@ -32,7 +32,7 @@
   const prov = on => on ? ' <span class="hub-prov" title="Provisional">P</span>' : '';
   const chips = (items, active) => '<div class="hub-chips">' + items.map(([href, label]) => '<a href="' + href + '"' + (label === active ? ' aria-current="page"' : '') + '>' + label + '</a>').join('') + '</div>';
   const seasonChips = (base, s, extra = []) => chips([...seasons.map(x => ['#' + base + '/' + x, 'Season ' + x]), ...extra], 'Season ' + s);
-  const tbl = (cls, head, rows) => '<div class="hub-tablewrap"><table class="hub-table ' + cls + '" data-mobile-audited="true"><thead><tr>' + head.map(h => '<th' + (['Starts', 'Wins', 'Podiums', 'Pts', 'Pos', 'Gap', 'Grid', 'Qual', 'Finish', '+/−', 'Best lap', 'Time'].includes(h) ? ' class="n"' : '') + '>' + h + '</th>').join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + head.length + '" class="muted">Nothing recorded yet.</td></tr>') + '</tbody></table></div>';
+  const tbl = (cls, head, rows) => '<div class="hub-tablewrap"><table class="hub-table ' + cls + '" data-mobile-audited="true"><thead><tr>' + head.map(h => '<th' + (['Starts', 'Wins', 'Podiums', 'Poles', 'DOTD', 'Races', 'Best', 'Pts', 'Pos', 'Gap', 'Grid', 'Qual', 'Finish', '+/−', 'Best lap', 'Time'].includes(h) ? ' class="n"' : '') + '>' + h + '</th>').join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + head.length + '" class="muted">Nothing recorded yet.</td></tr>') + '</tbody></table></div>';
   const card = (title, body, more) => '<section class="hub-card"><div class="hub-card-head"><h2>' + title + '</h2>' + (more || '') + '</div>' + body + '</section>';
   const more = (href, label) => '<a class="hub-more" href="' + href + '">' + label + ' →</a>';
   const articles = r => raceArticles[r.season + '-' + r.round] || {};
@@ -362,12 +362,21 @@
   function careerExtras(name) {
     const box = legacy('#driver/' + encodeURIComponent(name));
     const strip = panelOf(box, 'Driver HQ')?.querySelector('.form-strip');
-    const form = panelOf(box, 'Qualifying & race performance'), tracks = panelOf(box, 'Personal circuit records');
+    const form = panelOf(box, 'Qualifying & race performance');
     strip?.querySelectorAll('.form-tile strong').forEach(b => { const m = /^P([123])$/.exec(b.textContent.trim()); if (m) b.classList.add('p' + m[1]); });
     return (strip ? card('Last five races', strip.outerHTML) : '') +
       (form ? card('Qualifying and race form', bodyOf(form)) : '') +
-      (tracks ? card('Best at each track', bodyOf(tracks)) : '');
+      trackBests(name);
     // the old green career card is gone (Mark, 10 Dec: "still shit"); driver cards are made in the Driver Studio
+  }
+  // Best at each track (Mark, 10 Dec): one compact row per track, with its flag
+  function trackBests(name) {
+    const by = {};
+    for (const r of DB.results.filter(x => x.driver === name)) { const t = by[r.event] ||= { e: r.event, n: 0, best: null, pts: 0, race: null }; t.n++; t.pts += r.points || 0; if (fin(r) && (t.best == null || r.position < t.best)) { t.best = r.position; t.race = r; } }
+    const list = Object.values(by).sort((a, b) => b.pts - a.pts || (a.best ?? 99) - (b.best ?? 99));
+    if (!list.length) return '';
+    return card('Best at each track', tbl('hub-tracks', ['Track', 'Races', 'Best', 'Pts'], list.map(t =>
+      '<tr><td>' + tflag(t.e) + '<a href="' + circuitUrl(t.e) + '">' + esc(t.e) + '</a></td><td class="n">' + t.n + '</td><td class="n fin' + (t.best && t.best <= 3 ? ' p' + t.best : '') + '">' + (t.best ? '<a href="' + raceUrl(t.race) + '">P' + t.best + '</a>' : '—') + '</td><td class="n b">' + t.pts + '</td></tr>')));
   }
   // All-time records: the same totals as each driver's page
   function records() {

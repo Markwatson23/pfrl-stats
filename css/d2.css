@@ -496,3 +496,7 @@ body.d2 .table-detail-toggle{background:#1b1b21!important;border:0!important;col
 body.d2 .hub-tracks .d2-flag{margin-right:7px;vertical-align:-1px}
 body.d2 .hub-tracks td.fin a{color:inherit;font-weight:800}
 body.d2 .hub-tracks td.fin.p1{color:#F5C542}body.d2 .hub-tracks td.fin.p2{color:#D4D7DD}body.d2 .hub-tracks td.fin.p3{color:#D98A4B}
+/* DNF, DSQ, DNS in red everywhere */
+body.d2 .d2-dnf,body.d2 .d2-dnf a,body.d2 td.d2-dnf,body.d2 strong.d2-dnf{color:#FF4D4D!important}
+/* team names in their colour in the career table */
+body.d2 .hub-career .hub-team{color:var(--tc)}

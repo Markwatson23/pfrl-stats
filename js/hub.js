@@ -14,6 +14,7 @@
   const teamUrl = (t, s) => '#team/' + encodeURIComponent(normTeam(t)) + '/' + s;
   const reg = (typeof DRIVERS !== 'undefined' && DRIVERS.drivers) || {};
   const num = name => reg[name]?.number ?? null;
+  const flag = n => { const c = reg[n]?.country; return c ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12" loading="lazy">' : ''; };
   const fin = r => r.status === 'Finished' && Number.isFinite(r.position);
   const roundsOf = s => DB.races.filter(r => r.season === s && r.round >= 1).sort((a, b) => a.round - b.round);
   const raceRows = r => DB.results.filter(x => x.season === r.season && x.round === r.round)
@@ -47,7 +48,7 @@
   function standingsTable(s, limit, compact) {
     const st = stable(s), lead = st.drivers[0]?.points || 0;
     return tbl(compact ? 'hub-standings' : 'hub-standings full', compact ? ['#', 'Driver', 'Pts', 'Gap'] : ['#', 'Driver', 'Team', 'Starts', 'Wins', 'Pts', 'Gap'],
-      st.drivers.slice(0, limit || 99).map((d, i) => '<tr><td class="pos">' + (i + 1) + '</td><td>' + dLink(d.name) + (compact ? '<small class="hub-sub"><i style="--c:' + colour(d.team) + '"></i>' + esc(d.team) + '</small>' : '') + '</td>' +
+      st.drivers.slice(0, limit || 99).map((d, i) => '<tr><td class="pos">' + (i + 1) + '</td><td>' + flag(d.name) + dLink(d.name) + (compact ? '<small class="hub-sub"><i style="--c:' + colour(d.team) + '"></i>' + esc(d.team) + '</small>' : '') + '</td>' +
         (compact ? '' : '<td>' + tLink(d.team, s) + '</td><td class="n">' + d.starts + '</td><td class="n">' + d.wins + '</td>') +
         '<td class="n b">' + d.points + prov(d.prov) + '</td><td class="n muted" title="' + (i ? (lead - d.points) + ' behind the leader' : '') + '">' + (i ? '−' + (st.drivers[i - 1].points - d.points) : 'Leader') + '</td></tr>'));
   }
@@ -101,7 +102,6 @@
       const m = mates[o.driver] ||= [0, 0]; a < b ? m[0]++ : m[1]++;
     }
     const mate = Object.entries(mates).sort((x, y) => (y[1][0] + y[1][1]) - (x[1][0] + x[1][1]))[0];
-    if (mate) out.push('<span>v ' + dLink(mate[0]) + ' <b class="d2-num">' + mate[1][0] + '–' + mate[1][1] + '</b></span>');
     return out.join('');
   }
 
@@ -117,7 +117,7 @@
       const podium = raceRows(last).filter(r => fin(r) && r.position <= 3);
       lastCard = '<section class="hub-card d2-hero d2-result">' + bg(ph.hero?.src) + '<div class="d2-in">' +
         '<div class="d2-line"><span class="d2-tab o">Latest result</span><a class="d2-event" href="' + raceUrl(last) + '">' + evName(last) + '</a>' + (last.provisional ? '<span class="d2-prov">Provisional</span>' : '') + '</div>' +
-        '<ol class="d2-podium">' + podium.map(r => '<li style="--c:' + colour(r.team) + '"><b class="d2-p' + (r.position === 1 ? ' first' : '') + '">P' + r.position + '</b>' + dLink(r.driver) + '<small>' + esc(normTeam(r.team)) + '</small></li>').join('') + '</ol>' +
+        '<ol class="d2-podium">' + podium.map(r => '<li style="--c:' + colour(r.team) + '"><b class="d2-p' + (r.position === 1 ? ' first' : '') + '">P' + r.position + '</b>' + flag(r.driver) + dLink(r.driver) + '<small>' + esc(normTeam(r.team)) + '</small></li>').join('') + '</ol>' +
         (() => { const m = movers(last); return m.length ? '<ul class="d2-movers">' + m.map(([k, who, what]) => '<li><b>' + k + '</b>' + who + ' <span>' + what + '</span></li>').join('') + '</ul>' : ''; })() +
         '<div class="hub-actions"><a class="hub-btn primary" href="' + raceUrl(last) + '">Full result</a>' + articleLinks(last) + '</div></div>' +
         (ph.hero?.credit ? '<small class="d2-credit">Photo: ' + esc(ph.hero.credit) + '</small>' : '') + '</section>';
@@ -133,12 +133,15 @@
       const st = stable(s), i = st.drivers.findIndex(d => d.name === myDriver), d = st.drivers[i];
       const lr = DB.results.filter(r => r.driver === myDriver && r.round >= 1).sort((a, b) => b.season - a.season || b.round - a.round)[0];
       const lrace = lr && (DB.races.find(r => r.season === lr.season && r.round === lr.round) || lr);
-      return '<div class="hub-mine"><span class="d2-tab">My driver</span><strong>' + dLink(myDriver) + '</strong>' + (d ? '<span><b class="d2-num g">P' + (i + 1) + '</b> Season ' + s + '</span><span><b class="d2-num">' + d.points + '</b> pts</span><span><b class="d2-num">' + d.wins + '</b> win' + (d.wins === 1 ? '' : 's') + '</span>' : '<span>No Season ' + s + ' starts yet</span>') +
-        (lr ? '<span><b class="d2-num">' + (fin(lr) ? 'P' + lr.position : esc(lr.status)) + '</b> ' + rLink(lrace, evName(lrace)) + '</span>' : '') + myMoments(myDriver, s) + '<a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></div>';
-    })() : '<form class="hub-pick" id="hubPick"><span class="d2-tab">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats">Sign in with Discord</a><label for="hubPickSel">or pick your driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '</select><button class="hub-btn small primary">Save</button></form>';
+      const ahead = d && st.drivers[i - 1], behind = d && st.drivers[i + 1];
+      const fight = (ahead ? '<span><b class="d2-num">' + (ahead.points - d.points || 'level') + '</b>' + (ahead.points - d.points ? ' to ' : ' with ') + dLink(ahead.name) + '</span>' : '<span><b class="d2-num g">Leader</b></span>') +
+        (behind ? '<span><b class="d2-num">' + (d.points - behind.points || 'level') + '</b>' + (d.points - behind.points ? ' clear of ' : ' with ') + dLink(behind.name) + '</span>' : '');
+      return '<div class="hub-mine"><span class="d2-tab o">My driver</span><strong>' + flag(myDriver) + dLink(myDriver) + '</strong>' + (d ? '<span><b class="d2-num g">P' + (i + 1) + '</b> Season ' + s + '</span><span><b class="d2-num">' + d.points + '</b> pts</span>' + fight : '<span>No Season ' + s + ' starts yet</span>') +
+        (lr ? '<span>Last <b class="d2-num">' + (fin(lr) ? 'P' + lr.position : esc(lr.status)) + '</b> ' + rLink(lrace, evName(lrace)) + '</span>' : '') + myMoments(myDriver, s) + '<a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></div>';
+    })() : '<form class="hub-pick" id="hubPick"><span class="d2-tab o">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats">Sign in with Discord</a><label for="hubPickSel">or pick your driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '</select><button class="hub-btn small primary">Save</button></form>';
     const st = stable(s), scorers = st.drivers.filter(d => d.points > 0), lead = st.drivers[0]?.points || 0, tlead = st.teams[0]?.points || 0;
     const anyProv = st.drivers.some(d => d.prov);
-    const drows = scorers.map((d, i) => '<div class="d2-row' + (d.name === myDriver ? ' me' : '') + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(d.team) + '"></i><span class="d2-name">' + dLink(d.name) + '<small>' + esc(d.team) + '</small></span><span class="d2-gap"' + (i ? ' title="' + (scorers[i - 1].points - d.points) + ' points behind ' + esc(dn(scorers[i - 1].name)) + '"' : '') + '>' + (i ? (scorers[i - 1].points === d.points ? 'level' : '−' + (scorers[i - 1].points - d.points)) : 'Leader') + '</span><b class="d2-pts">' + d.points + '</b></div>');
+    const drows = scorers.map((d, i) => '<div class="d2-row' + (d.name === myDriver ? ' me' : '') + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(d.team) + '"></i><span class="d2-name">' + flag(d.name) + dLink(d.name) + '<small>' + esc(d.team) + '</small></span><span class="d2-gap"' + (i ? ' title="' + (scorers[i - 1].points - d.points) + ' points behind ' + esc(dn(scorers[i - 1].name)) + '"' : '') + '>' + (i ? (scorers[i - 1].points === d.points ? 'level' : '−' + (scorers[i - 1].points - d.points)) : 'Leader') + '</span><b class="d2-pts">' + d.points + '</b></div>');
     const trows = st.teams.map((t, i) => '<div class="d2-row team"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(t.name) + '"></i><span class="d2-name"><a class="hub-team" href="' + teamUrl(t.name, s) + '">' + esc(t.name) + '</a></span><span class="d2-bar"><i style="--c:' + colour(t.name) + ';width:' + (tlead ? Math.round(t.points / tlead * 100) : 0) + '%"></i></span><b class="d2-pts">' + t.points + '</b></div>');
     const ph = last && photos[last.season + '-' + last.round]?.feature;
     const photoCard = ph ? '<section class="hub-card d2-photo"><img src="' + esc(ph.src) + '" alt="' + esc(ph.alt || '') + '" loading="lazy"><div class="d2-cap"><span class="d2-tab">Photo of the race</span><span>' + esc(ph.caption || '') + '</span>' + (ph.credit ? '<small>Photo: ' + esc(ph.credit) + '</small>' : '') + '</div></section>' : '';

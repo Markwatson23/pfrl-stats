@@ -11,29 +11,34 @@ const DRIVERS = {
       "aliases": [
         "DerQuoten",
         "DQP"
-      ]
+      ],
+      "country": "de"
     },
     "Links": {
       "display": "Links",
       "number": 89,
-      "aliases": []
+      "aliases": [],
+      "country": "us"
     },
     "AngryGuns": {
       "display": "AngryGuns",
       "number": 90,
-      "aliases": []
+      "aliases": [],
+      "country": "gb"
     },
     "Frobby": {
       "display": "Frobby",
       "number": 34,
-      "aliases": []
+      "aliases": [],
+      "country": "gb"
     },
     "Imadd": {
       "display": "Imadd",
       "number": 50,
       "aliases": [
         "Imad"
-      ]
+      ],
+      "country": "ma"
     },
     "Smokin Ash": {
       "display": "Ash",
@@ -41,41 +46,48 @@ const DRIVERS = {
       "aliases": [
         "Ash",
         "SmokinAsh"
-      ]
+      ],
+      "country": "gb"
     },
     "Watson": {
       "display": "Watson",
       "number": 29,
       "aliases": [
         "PFRL Watson"
-      ]
+      ],
+      "country": "gb"
     },
     "FreshOJ": {
       "display": "FreshOJ",
       "number": 66,
-      "aliases": []
+      "aliases": [],
+      "country": "gb-sct"
     },
     "WildCat": {
       "display": "WildCat",
       "number": 25,
-      "aliases": []
+      "aliases": [],
+      "country": "gb"
     },
     "SamanthaSays": {
       "display": "SamanthaSays",
       "number": 72,
       "aliases": [
         "Samantha"
-      ]
+      ],
+      "country": "gb"
     },
     "Schumi": {
       "display": "Schumi",
       "number": 85,
-      "aliases": []
+      "aliases": [],
+      "country": "gb"
     },
     "Simons": {
       "display": "Simons",
       "number": null,
-      "aliases": []
+      "aliases": [],
+      "country": "ma"
     },
     "Lukasz": {
       "display": "Lukasz",
@@ -83,22 +95,26 @@ const DRIVERS = {
       "aliases": [
         "Lukas9207",
         "Lukas"
-      ]
+      ],
+      "country": "pl"
     },
     "Phwew": {
       "display": "Phwew",
       "number": 26,
-      "aliases": []
+      "aliases": [],
+      "country": "gb"
     },
     "Insejnikk": {
       "display": "Insejnikk",
       "number": null,
-      "aliases": []
+      "aliases": [],
+      "country": "pl"
     },
     "MagicNinja": {
       "display": "MagicNinja",
       "number": 52,
-      "aliases": []
+      "aliases": [],
+      "country": "us"
     },
     "DeanSherman": {
       "display": "DeanSherman7",
@@ -106,7 +122,8 @@ const DRIVERS = {
       "aliases": [
         "DeanSherman7",
         "Dean"
-      ]
+      ],
+      "country": "gb"
     },
     "Wooley": {
       "display": "WOO13Y",
@@ -114,17 +131,20 @@ const DRIVERS = {
       "aliases": [
         "WOO13Y",
         "Woo13y"
-      ]
+      ],
+      "country": "gb"
     },
     "CJ-Drama": {
       "display": "CJ-Drama",
       "number": null,
-      "aliases": []
+      "aliases": [],
+      "country": "gb"
     },
     "Big Wootz": {
       "display": "Big Wootz",
       "number": null,
-      "aliases": []
+      "aliases": [],
+      "country": "gb"
     },
     "Thorrie": {
       "display": "Thorrie",
@@ -132,19 +152,22 @@ const DRIVERS = {
       "aliases": [
         "Thorsten",
         "thorrie2000"
-      ]
+      ],
+      "country": "nl"
     },
     "NastyHulk": {
       "display": "NastyHulk",
       "number": null,
-      "aliases": []
+      "aliases": [],
+      "country": "gb"
     },
     "ksmthh": {
       "display": "ksmthh",
       "number": 9,
       "aliases": [
         "Kyle"
-      ]
+      ],
+      "country": "gb"
     },
     "KingExodus": {
       "display": "KingExodus",
@@ -159,12 +182,14 @@ const DRIVERS = {
     "Percival": {
       "display": "Percival",
       "number": null,
-      "aliases": []
+      "aliases": [],
+      "country": "gb"
     },
     "Anxst": {
       "display": "Anxst",
       "number": null,
-      "aliases": []
+      "aliases": [],
+      "country": "gb"
     },
     "GavBoi": {
       "display": "GavBoi",
@@ -189,12 +214,14 @@ const DRIVERS = {
     "Lil Majin": {
       "display": "Lil Majin",
       "number": null,
-      "aliases": []
+      "aliases": [],
+      "country": "gb"
     },
     "MystiCarl": {
       "display": "MystiCarl",
       "number": null,
-      "aliases": []
+      "aliases": [],
+      "country": "gb"
     },
     "Olus The Best": {
       "display": "Olus The Best",

@@ -198,3 +198,7 @@ body.d2 .hub-top::after{left:16px;right:16px;background:repeating-linear-gradien
 .d2-discord{background:#5865F2!important;color:#fff!important}
 .d2-hello{margin-top:12px}
 @media(max-width:760px){.d2-movers{flex-direction:column}}
+.d2-flag{display:inline-block;width:16px;height:12px;margin-right:6px;vertical-align:-1px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+body.d2 .hub-mine .d2-tab{color:#050506}
+body.d2 .d2-mine{border-top-color:var(--orange)}
+body.d2 .hub-mine a:not(.hub-more):not(.hub-btn){color:var(--d2-text);text-decoration:none;font-weight:700}body.d2 .hub-mine a:not(.hub-more):hover{color:var(--lime)}

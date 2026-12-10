@@ -225,3 +225,24 @@ body.d2 .hub-mine[style] .d2-tab{background:var(--tc);color:var(--tct)}
 .d2-myhelmet{width:58px;height:58px;object-fit:contain;margin:-8px 0 -8px 12px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 .d2-teamlogo{height:30px;width:auto;max-width:74px;object-fit:contain;margin-right:16px;opacity:.95}
 @media(max-width:760px){.d2-myhelmet{width:48px;height:48px;margin:0 0 0 8px}.d2-teamlogo{height:24px}}
+/* small team logos next to team names */
+.d2-tl{display:inline-block;height:16px;width:auto;max-width:34px;object-fit:contain;margin-right:6px;vertical-align:-3px}
+.d2-name small .d2-tl{height:13px;max-width:28px;margin:0 4px 0 0;vertical-align:-2px}
+.d2-podium .d2-tl{height:15px;align-self:center;margin:0 -2px 0 2px}
+.hub-team i+.d2-tl{margin-left:-2px}
+body.d2 .hub-team i:has(+ .d2-tl){display:none}
+/* small team logos next to team names; track flags */
+.d2-tl{display:inline-block;height:16px;width:auto;max-width:34px;object-fit:contain;margin-right:6px;vertical-align:-3px}
+.d2-name small .d2-tl{height:13px;max-width:28px;margin:0 4px 0 0;vertical-align:-2px}
+.d2-podium .d2-tl{height:15px;align-self:center;margin:0 -2px 0 2px}
+body.d2 .hub-team i:has(+ .d2-tl){display:none}
+.d2-event .d2-flag{width:22px;height:16px;margin-right:8px;vertical-align:0}
+body.d2 .hub-page-head h1 .d2-flag{width:30px;height:22px;margin-right:10px;vertical-align:1px}
+/* Race awards on the latest result: Driver of the Day, cleanest driver, fastest lap */
+.d2-awards{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.d2-awards li{display:flex;flex-direction:column;gap:1px;background:rgba(17,17,19,.9);border-left:3px solid var(--c);padding:4px 12px 5px 8px}
+.d2-awards small{color:var(--d2-mut);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.d2-awards span{display:flex;align-items:center;white-space:nowrap}
+.d2-awards .d2-tl{height:14px;margin:0 0 0 7px}
+.d2-awards b{margin-left:8px;font-style:italic;font-weight:900;color:#B99BFF}
+@media(max-width:760px){.d2-awards{flex-direction:column}}

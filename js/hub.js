@@ -285,7 +285,7 @@
     const rrow = (x, pos, mid, end, cls) => '<div class="d2-row ' + cls + '" data-href="' + driverUrl(x.driver) + '"><span class="d2-pos' + (pos === 1 ? ' g' : '') + '">' + (typeof pos === 'number' ? pos : esc(pos)) + '</span><i style="--c:' + colour(x.team) + '"></i><span class="d2-name">' + flag(x.driver) + dLink(x.driver) + '<small><a class="d2-teamtxt" href="' + teamUrl(x.team, season) + '">' + esc(normTeam(x.team)) + '</a></small></span><span class="d2-gap">' + mid + '</span><b class="d2-pts">' + end + '</b></div>';
     const cls = rows.map(x => {
       const gain = fin(x) && Number.isFinite(x.grid) ? x.grid - x.position : null;
-      const arrow = gain == null ? '' : gain > 0 ? '<span class="up">▲' + gain + '</span>' : gain < 0 ? '<span class="down">▼' + (-gain) + '</span>' : '<span class="lvl">0</span>';
+      const arrow = gain == null ? '' : gain > 0 ? '<span class="up">▲' + gain + '</span>' : gain < 0 ? '<span class="down">▼' + (-gain) + '</span>' : '<span class="lvl">–0</span>';
       return rrow(x, fin(x) ? x.position : x.status, '<em class="bl">' + lapTime(x.bestlap) + '</em>' + arrow, x.points ?? 0, 'rc');
     });
     const quali = rows.filter(x => Number.isFinite(x.qual)).sort((a, b) => a.qual - b.qual);
@@ -316,7 +316,7 @@
       const rows = raceRows(race), fl = race.fastestLapDriver || rows.filter(x => Number.isFinite(x.bestlap) && x.bestlap > 0).sort((a, b) => a.bestlap - b.bestlap)[0]?.driver;
       const won = [[me(race.pole), 'Pole'], [me(fl), 'Fastest lap'], [me(race.dotd || race.gameDotd), 'DOTD'], [me(race.cleanest), 'Cleanest'], [me(race.mostOvertakes), 'Most overtakes']].filter(x => x[0]).map(x => '<i class="d2-won">' + x[1] + '</i>').join('');
       const pc = fin(r) && r.position <= 3 ? ' p' + r.position : '';
-      return '<tr style="--c:' + colour(r.team) + '"><td class="pos">R' + r.round + '</td><td>' + tflag(r.event) + rLink(race, esc(articleRaceNames?.[r.season + '-' + r.round] || r.event)) + prov(race.provisional) + (won ? '<span class="d2-wonrow">' + won + '</span>' : '') + '</td><td class="n">' + (r.qual ?? '—') + '</td><td class="n fin' + pc + '">' + (fin(r) ? 'P' + r.position : esc(r.status)) + '</td><td class="n ' + (gain > 0 ? 'up' : gain < 0 ? 'down' : '') + '">' + (gain == null ? '' : gain > 0 ? '▲' + gain : gain < 0 ? '▼' + (-gain) : '<span class="lvl">0</span>') + '</td><td class="n b">' + (r.points ?? 0) + '</td></tr>'; });
+      return '<tr style="--c:' + colour(r.team) + '"><td class="pos">R' + r.round + '</td><td>' + tflag(r.event) + rLink(race, esc(articleRaceNames?.[r.season + '-' + r.round] || r.event)) + prov(race.provisional) + (won ? '<span class="d2-wonrow">' + won + '</span>' : '') + '</td><td class="n">' + (r.qual ?? '—') + '</td><td class="n fin' + pc + '">' + (fin(r) ? 'P' + r.position : esc(r.status)) + '</td><td class="n ' + (gain > 0 ? 'up' : gain < 0 ? 'down' : '') + '">' + (gain == null ? '' : gain > 0 ? '▲' + gain : gain < 0 ? '▼' + (-gain) : '<span class="lvl">–0</span>') + '</td><td class="n b">' + (r.points ?? 0) + '</td></tr>'; });
     const career = mySeasons.map(y => { const t = stable(y), k = t.drivers.findIndex(d => d.name === name), d = t.drivers[k]; const rr = all.filter(r => r.season === y && r.round >= 1);
       return '<tr><td><a href="' + driverUrl(name) + '/' + y + '">Season ' + y + '</a></td><td>' + (d ? tLink(d.team, y) : '—') + '</td><td class="n">' + rr.length + '</td><td class="n">' + (d?.wins ?? 0) + '</td><td class="n">' + rr.filter(r => fin(r) && r.position <= 3).length + '</td><td class="n b">' + (d?.points ?? 0) + '</td><td class="n">' + (d ? 'P' + (k + 1) : '—') + '</td></tr>'; });
     const stat = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
@@ -394,6 +394,48 @@
     return card('Best at each track', tbl('hub-tracks', ['Track', 'Races', 'Best', 'Pts'], list.map(t =>
       '<tr><td>' + tflag(t.e) + '<a href="' + circuitUrl(t.e) + '">' + esc(t.e) + '</a></td><td class="n">' + t.n + '</td><td class="n fin' + (t.best && t.best <= 3 ? ' p' + t.best : '') + '">' + (t.best ? '<a href="' + raceUrl(t.race) + '">P' + t.best + '</a>' : t.last ? '<a href="' + raceUrl(t.last) + '">' + esc(t.last.status || 'DNF') + '</a>' : '—') + '</td><td class="n b">' + t.pts + '</td></tr>')));
   }
+  // What's at stake (Mark, 10 Dec): rebuilt in the Home format. Facts only: the points table, the points still available,
+  // and the countback rule (most wins, then most seconds, and so on). Nothing about who will race.
+  function stakesPage(s) {
+    s = Number(s) || current;
+    const nx = upcomingRaces.filter(u => u.season === s && !DB.races.some(r => r.season === u.season && r.round === u.round)).sort((a, b) => a.round - b.round)[0];
+    if (!nx) return null;
+    const left = upcomingRaces.filter(u => u.season === s && u.round >= nx.round && !DB.races.some(r => r.season === u.season && r.round === u.round)).length;
+    const P = [26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], maxD = 26 * left, maxT = (26 + 21) * left;
+    const st = stable(s), D = st.drivers, T = st.teams;
+    let mine = ''; try { mine = localStorage.getItem(myDriverKey) || ''; } catch { }
+    const lowest = pts => { const i = P.findIndex(p => p <= pts); return i < 0 ? 'outside the points' : i === 0 ? 'any position' : 'P' + (i + 1) + ' or lower'; };
+    const finale = left === 1;
+    // title fight (drivers)
+    const L = D[0], rivals = D.slice(1).filter(d => d.points + maxD >= L.points);
+    let title;
+    if (!rivals.length) title = '<p class="d2-stake-big">' + flag(L.name) + dLink(L.name) + ' is already champion.</p>';
+    else title = '<p class="d2-stake-lead">' + flag(L.name) + dLink(L.name) + ' leads on <b>' + L.points + '</b>. ' + (rivals.length === 1 ? 'Only ' + dn(rivals[0].name) + ' can still catch him.' : rivals.length + ' drivers can still catch him.') + '</p>' +
+      rivals.map(c => {
+        let line = '';
+        if (finale) {
+          const gap = c.points + 26 - L.points, cbWins = c.wins + 1 > L.wins; // a level finish goes to countback: most wins first
+          const allowed = cbWins ? gap : gap - 1;
+          line = allowed < 0 ? 'can no longer win the title on points.' : 'needs to win in ' + esc(nx.event) + ', with ' + dn(L.name) + ' scoring ' + (allowed === 0 ? 'no points' : allowed + ' point' + (allowed === 1 ? '' : 's') + ' or fewer') + ' (' + lowest(allowed) + ').';
+        } else line = 'is ' + (L.points - c.points) + ' behind with ' + maxD + ' points still available.';
+        return '<div class="d2-stake-row' + (c.name === mine || L.name === mine ? ' me' : '') + '" style="--c:' + colour(c.team) + '"><i></i><span>' + flag(c.name) + dLink(c.name) + ' <em>' + c.points + ' pts · ' + (L.points - c.points) + ' behind</em><br>' + line + '</span></div>';
+      }).join('') +
+      (finale ? '<p class="d2-note">Level on points is settled on countback: most wins, then most second places, and so on. Wins this season: ' + [L, ...rivals].map(d => dn(d.name) + ' ' + d.wins).join(', ') + '.</p>' : '');
+    // constructors
+    const TL = T[0], trivals = T.slice(1).filter(t => t.points + maxT >= TL.points);
+    const ttitle = !trivals.length ? '<p class="d2-stake-big">' + esc(TL.name) + ' are already constructors\' champions.</p>' :
+      '<p class="d2-stake-lead"><a class="hub-team" href="' + teamUrl(TL.name, s) + '" style="color:' + colour(TL.name) + '">' + esc(TL.name) + '</a> lead on <b>' + TL.points + '</b>.</p>' +
+      trivals.map(t => { const gap = TL.points - t.points; return '<div class="d2-stake-row" style="--c:' + colour(t.name) + '"><i></i><span><a class="hub-team" href="' + teamUrl(t.name, s) + '" style="color:' + colour(t.name) + '">' + esc(t.name) + '</a> <em>' + t.points + ' pts · ' + gap + ' behind</em><br>' + (finale ? (t.wins > TL.wins + 1 ? 'need to outscore ' + esc(TL.name) + ' by ' + gap + ' or more in ' + esc(nx.event) + '. Level on points goes their way on countback (wins: ' + esc(t.name) + ' ' + t.wins + ', ' + esc(TL.name) + ' ' + TL.wins + ').' : 'need to outscore ' + esc(TL.name) + ' by ' + (gap + 1) + ' or more in ' + esc(nx.event) + '. By exactly ' + gap + ' leaves them level, settled on countback (wins so far: ' + esc(t.name) + ' ' + t.wins + ', ' + esc(TL.name) + ' ' + TL.wins + ').') : 'can still close the gap: ' + maxT + ' points still available per team.') + '</span></div>'; }).join('');
+    // every driver: the highest and lowest place still possible
+    const range = D.filter(d => d.points > 0).map((d, i) => {
+      const best = 1 + D.filter(o => o !== d && o.points > d.points + maxD).length;
+      const worst = i + 1 + D.slice(i + 1).filter(o => o.points + maxD >= d.points).length;
+      return '<div class="d2-row rr' + (d.name === mine ? ' me' : '') + '" data-href="' + driverUrl(d.name) + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(d.team) + '"></i><span class="d2-name">' + flag(d.name) + dLink(d.name) + '<small>' + d.points + ' pts</small></span><span class="d2-gap">' + (best === worst ? 'P' + best + ' locked' : 'P' + best + ' to P' + worst) + '</span><b class="d2-pts">' + d.points + '</b></div>';
+    });
+    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#standings/' + s + '">Standings</a></div><h1>' + tflag(nx.event) + 'What\'s at stake in ' + esc(nx.event) + '</h1><p class="muted">Round ' + nx.round + (finale ? ' · Season finale' : ' · ' + left + ' races left') + ' · ' + shortUk(nx.start) + ' · up to 26 points per driver</p></div>' +
+      '<div class="hub-grid two d2-stakes"><div>' + card('Drivers\' title', title) + card('Constructors\' title', ttitle) + '</div>' +
+      card('Where every driver can finish', '<div class="d2-rows full">' + range.join('') + '</div><p class="d2-note">Highest and lowest championship place still possible on points. Level on points is settled on countback.</p>') + '</div>';
+  }
   // All-time records: the same totals as each driver's page
   function records() {
     const races = DB.races.filter(x => x.round !== 0);
@@ -443,6 +485,7 @@
     if (p[0] === 'teammate' && p[1]) { const y = Number(p[2]) || current, d = stable(y).drivers.find(x => x.name === p[1]); return go(d ? teamUrl(d.team, y) : '#driver/' + encodeURIComponent(p[1])); }
     if (h === 'explore') return morePage();
     if (h === 'records') return records();
+    if (p[0] === 'stakes') { const out = stakesPage(p[1]); if (out) return out; }
     if (h === 'circuits') return circuitsPage();
     if (h === '' || h === 'home') return home();
     if (p[0] === 'races' || h === 'section/race') return races(p[1]);
@@ -482,7 +525,7 @@
     shell();
     const out = coreRender.apply(this, arguments);
     const section = document.getElementById('content');
-    const isHub = /^#?(home|mypaddock|races|race\/|standings|section\/(race|championship)|drivers|teams|articles)?/.test(location.hash) && (/^#(home|mypaddock|races|standings|drivers|teams|articles|section\/(race|championship))/.test(location.hash) || location.hash === '' || location.hash === '#' || (/^#race\/\d+\/\d+$/.test(location.hash) && section.querySelector('.hub-awards')) || !!section.querySelector('.hub-driver-head') || /^#(explore|records|circuits)$/.test(location.hash));
+    const isHub = /^#?(home|mypaddock|races|race\/|standings|section\/(race|championship)|drivers|teams|articles)?/.test(location.hash) && (/^#(home|mypaddock|races|standings|drivers|teams|articles|section\/(race|championship))/.test(location.hash) || location.hash === '' || location.hash === '#' || (/^#race\/\d+\/\d+$/.test(location.hash) && section.querySelector('.hub-awards')) || !!section.querySelector('.hub-driver-head') || /^#(explore|records|circuits)$/.test(location.hash) || !!section.querySelector('.d2-stake-lead,.d2-stake-big'));
     document.body.classList.toggle('hub-page', !!isHub);
     const notice = section.querySelector('.provisional-notice');
     if (notice) { if (isHub || /^#(explore|records|circuits)$/.test(location.hash)) notice.remove(); else notice.outerHTML = provLine(); }

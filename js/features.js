@@ -239,5 +239,6 @@
     return r;
   };
   window.pfrlChampionshipLinks = season => links(season);
+  window.pfrlSeasonTable = table; window.pfrlTeamColour = teamColour; // used by js/hub.js
   if (/^#(stakes|progress|team)\//.test(location.hash)) render();
 })();

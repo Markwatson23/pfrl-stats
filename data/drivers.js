@@ -1,10 +1,11 @@
 // PFRL driver register: one entry per driver, keyed by the name stored in the race data.
 // 'display' is the name shown on the Stats Centre, in articles and on graphics.
+// 'gamertags': in-game names, so results imported from the game or Brad's tools match the right driver.
 // Used by the site (js/display-names.js) and by tools/validate.mjs.
 const DRIVERS = {
   "_about": "PFRL driver register. The key is the name stored in the Stats Centre (DB.results.driver). 'display' is the name used in articles and graphics. 'aliases' lists every other spelling seen in screenshots, graphics, Discord or articles; tools/validate.mjs rejects any result row whose driver is not a key here, and tools/resolve-name.mjs maps any alias back to its key. Add a driver here once, before their first race is entered.",
   "drivers": {
-    "DerQuotenPole": {
+    "DerQuotenPole": { "gamertags": ["DerQuotenPole96"],
       "display": "DerQuotenPole",
       "nickname": "The Baron",
       "number": 95,
@@ -14,25 +15,25 @@ const DRIVERS = {
       ],
       "country": "de"
     },
-    "Links": {
+    "Links": { "gamertags": ["linksworstnightmare"],
       "display": "Links",
       "number": 89,
       "aliases": [],
       "country": "us"
     },
-    "AngryGuns": {
+    "AngryGuns": { "gamertags": ["Angry-Guns5991"],
       "display": "AngryGuns",
       "number": 90,
       "aliases": [],
       "country": "gb"
     },
-    "Frobby": {
+    "Frobby": { "gamertags": ["Frobyy-"],
       "display": "Frobby",
       "number": 34,
       "aliases": [],
       "country": "gb"
     },
-    "Imadd": {
+    "Imadd": { "gamertags": ["imaddddd-imadea8"],
       "display": "Imadd",
       "number": 50,
       "aliases": [
@@ -40,7 +41,7 @@ const DRIVERS = {
       ],
       "country": "ma"
     },
-    "Smokin Ash": {
+    "Smokin Ash": { "gamertags": ["PFRL-SmokinAsh"],
       "display": "Ash",
       "number": 20,
       "aliases": [
@@ -49,7 +50,7 @@ const DRIVERS = {
       ],
       "country": "gb"
     },
-    "Watson": {
+    "Watson": { "gamertags": ["PFRLWatson"],
       "display": "Watson",
       "number": 29,
       "aliases": [
@@ -57,19 +58,19 @@ const DRIVERS = {
       ],
       "country": "gb"
     },
-    "FreshOJ": {
+    "FreshOJ": { "gamertags": ["I_Am_Fresh_OJ"],
       "display": "FreshOJ",
       "number": 66,
       "aliases": [],
       "country": "gb-sct"
     },
-    "WildCat": {
+    "WildCat": { "gamertags": ["I980sWildcat"],
       "display": "WildCat",
       "number": 25,
       "aliases": [],
       "country": "gb"
     },
-    "SamanthaSays": {
+    "SamanthaSays": { "gamertags": ["Samantha Says"],
       "display": "SamanthaSays",
       "number": 72,
       "aliases": [
@@ -77,7 +78,7 @@ const DRIVERS = {
       ],
       "country": "gb"
     },
-    "Schumi": {
+    "Schumi": { "gamertags": ["M-Schumacher99"],
       "display": "Schumi",
       "number": 85,
       "aliases": [],
@@ -89,7 +90,7 @@ const DRIVERS = {
       "aliases": [],
       "country": "ma"
     },
-    "Lukasz": {
+    "Lukasz": { "gamertags": ["Lukas9207"],
       "display": "Lukasz",
       "number": null,
       "aliases": [
@@ -110,13 +111,13 @@ const DRIVERS = {
       "aliases": [],
       "country": "pl"
     },
-    "MagicNinja": {
+    "MagicNinja": { "gamertags": ["Magicninja107"],
       "display": "MagicNinja",
       "number": 52,
       "aliases": [],
       "country": "us"
     },
-    "DeanSherman": {
+    "DeanSherman": { "gamertags": ["DeanSherman7"],
       "display": "DeanSherman7",
       "number": 47,
       "aliases": [
@@ -125,7 +126,7 @@ const DRIVERS = {
       ],
       "country": "gb"
     },
-    "Wooley": {
+    "Wooley": { "gamertags": ["W0013Y"],
       "display": "WOO13Y",
       "number": 19,
       "aliases": [
@@ -161,7 +162,7 @@ const DRIVERS = {
       "aliases": [],
       "country": "gb"
     },
-    "ksmthh": {
+    "ksmthh": { "gamertags": ["KSmthh", "SmithKyle97"],
       "display": "ksmthh",
       "number": 9,
       "aliases": [

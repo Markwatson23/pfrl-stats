@@ -268,18 +268,21 @@
     const poleRow = rows.find(x => x.driver === r.pole);
     const awards = [['Winner', r.winner], ['Pole', r.pole, poleRow && poleRow.qlap ? lapTime(poleRow.qlap) : ''], ['Fastest lap', r.fastestLapDriver, r.fastestLap ? lapTime(r.fastestLap) : ''], ['Driver of the Day', r.dotd || r.gameDotd], ['Most overtakes', r.mostOvertakes]].filter(x => x[1]);
     const nameFor = n => { const hit = rows.find(x => x.driver === n || dn(x.driver) === n || x.driver.replace(/\d+$/, '') === n); return hit ? hit.driver : n; };
+    // classification and qualifying in the same rows as Home (Mark, 10 Dec)
+    const rrow = (x, pos, mid, end, cls) => '<div class="d2-row ' + cls + '" data-href="' + driverUrl(x.driver) + '"><span class="d2-pos' + (pos === 1 ? ' g' : '') + '">' + (typeof pos === 'number' ? pos : esc(pos)) + '</span><i style="--c:' + colour(x.team) + '"></i><span class="d2-name">' + flag(x.driver) + dLink(x.driver) + '<small><a class="d2-teamtxt" href="' + teamUrl(x.team, season) + '">' + esc(normTeam(x.team)) + '</a></small></span><span class="d2-gap">' + mid + '</span><b class="d2-pts">' + end + '</b></div>';
     const cls = rows.map(x => {
       const gain = fin(x) && Number.isFinite(x.grid) ? x.grid - x.position : null;
-      return '<tr><td class="pos">' + (fin(x) ? x.position : esc(x.status)) + '</td><td>' + dLink(x.driver) + '</td><td>' + tLink(x.team, season) + '</td><td class="n">' + (x.grid ?? '—') + '</td><td class="n ' + (gain > 0 ? 'up' : gain < 0 ? 'down' : '') + '">' + (gain == null ? '' : gain > 0 ? '▲' + gain : gain < 0 ? '▼' + (-gain) : '–') + '</td><td class="n">' + lapTime(x.bestlap) + '</td><td class="n b">' + (x.points ?? 0) + '</td></tr>';
+      const arrow = gain == null ? '' : gain > 0 ? '<span class="up">▲' + gain + '</span>' : gain < 0 ? '<span class="down">▼' + (-gain) + '</span>' : '<span>–</span>';
+      return rrow(x, fin(x) ? x.position : x.status, '<em class="bl">' + lapTime(x.bestlap) + '</em>Grid ' + (x.grid ?? '—') + ' ' + arrow, x.points ?? 0, 'rc');
     });
     const quali = rows.filter(x => Number.isFinite(x.qual)).sort((a, b) => a.qual - b.qual);
     const best = quali.find(x => x.qlap)?.qlap;
-    const qrows = quali.map(x => '<tr><td class="pos">' + x.qual + '</td><td>' + dLink(x.driver) + '</td><td>' + tLink(x.team, season) + '</td><td class="n">' + lapTime(x.qlap) + '</td><td class="n muted">' + (x.qlap && best && x.qlap !== best ? '+' + (x.qlap - best).toFixed(3) : '') + '</td></tr>');
+    const qrows = quali.map(x => rrow(x, x.qual, '<b class="qt">' + lapTime(x.qlap) + '</b>', x.qlap && best && x.qlap !== best ? '+' + (x.qlap - best).toFixed(3) : '', 'rq'));
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/' + season + '">Season ' + season + '</a> · Round ' + round + '</div><h1>' + tflag(r.event) + gp(r.event, r) + prov(r.provisional) + '</h1><p class="muted">' + [ukDate(r.date), r.distance ? esc(r.distance) + ' race' : '', r.entries + ' entries', r.provisional ? 'Provisional result, subject to stewarding' : ''].filter(Boolean).join(' · ') + '</p>' +
       '<div class="hub-actions">' + articleLinks(r) + '<a class="hub-btn" href="' + circuitUrl(r.event) + '">' + esc(r.event) + ' history</a><a class="hub-btn" href="#standings/' + season + '">Standings after this race</a></div></div>' +
       '<div class="hub-awards">' + raceAwards(r, true) + '</div>' +
-      card('Race classification', tbl('hub-class', ['Pos', 'Driver', 'Team', 'Grid', '+/−', 'Best lap', 'Pts'], cls)) +
-      card('Qualifying', tbl('hub-quali', ['Pos', 'Driver', 'Team', 'Time', 'Gap'], qrows)) +
+      card('Race classification', '<div class="d2-rows two full" style="--n:' + Math.ceil(cls.length / 2) + '">' + cls.join('') + '</div>') +
+      card('Qualifying', '<div class="d2-rows two full" style="--n:' + Math.ceil(qrows.length / 2) + '">' + qrows.join('') + '</div>') +
       mediaGrid(season + '-' + round) +
       '<nav class="hub-prevnext">' + (prev ? '<a href="' + raceUrl(prev) + '">← R' + prev.round + ' ' + esc(prev.event) + '</a>' : '<span></span>') + (next ? '<a href="' + raceUrl(next) + '">R' + next.round + ' ' + esc(next.event) + ' →</a>' : '') + '</nav>';
   }

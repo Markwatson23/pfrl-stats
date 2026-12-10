@@ -573,7 +573,7 @@
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
     return '<div class="hub-page-head"><h1>More</h1></div>' +
       card('History', '<div class="d2-menu">' + item('#records', 'Records', 'Career totals, positions gained and achievements') + item('#circuits', 'Circuits', 'Winners and records at every track') + item('#compare', 'Compare drivers', 'Any two drivers, head to head') + '</div>') +
-      card('League', '<div class="d2-menu">' + item('#practice', 'Practice tools', 'Log practice laps and share setups') + '</div>');
+      (DEMO ? card('Demo only', '<div class="d2-menu">' + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
   }
   // Older pages: a small Provisional line instead of the big notice
   function provLine() {
@@ -581,6 +581,8 @@
     return rr.length ? '<p class="d2-provline"><span class="d2-prov">Provisional</span>Includes ' + rr.map(r => esc(articleRaceNames?.[r.season + '-' + r.round] || r.event) + ' R' + r.round).join(', ') + '. Totals may change after stewarding.</p>' : '';
   }
 
+  // Practice tools: demo only for now (Mark, 10 Dec). Hidden on the live site, shown on the preview and test copies.
+  const DEMO = location.hostname !== 'markwatson23.github.io';
   // ---------- routing ----------
   const coreRoute = archiveRoute;
   archiveRoute = function () {
@@ -598,6 +600,7 @@
     if (p[0] === 'profile' && p[1]) return go('#driver/' + encodeURIComponent(p[1]));
     if (p[0] === 'teammate' && p[1]) { const y = Number(p[2]) || current, d = stable(y).drivers.find(x => x.name === p[1]); return go(d ? teamUrl(d.team, y) : '#driver/' + encodeURIComponent(p[1])); }
     if (h === 'explore') return morePage();
+    if (h === 'practice' && !DEMO) return go('#explore');
     if (p[0] === 'records') return recordsPage(p[1] === 'gained' || p[1] === 'achievements' ? p[1] : 'career', p[2]);
     if (h === 'section/compare') return go('#compare');
     if (p[0] === 'compare') { // one page now (Mark, 10 Dec): Compare opens the head-to-head with two drivers chosen

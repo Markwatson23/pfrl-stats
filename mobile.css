@@ -38,7 +38,7 @@ body .grid,body .formgrid{grid-template-columns:1fr!important}.layout{display:bl
 
 .mobile-nav-toggle{display:none}
 @media(max-width:680px){
-.mobile-nav-toggle{display:flex;position:sticky;top:0;z-index:30;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:8px 0;padding:12px;background:#153a27;border:1px solid #4de69a;border-radius:10px;color:#ecfff3;font:750 14px system-ui;box-shadow:0 5px 14px #0008}
+.mobile-nav-toggle{display:flex;position:sticky;top:0;z-index:30;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:8px 0;padding:12px;background:#153a27;border:1px solid #63FF00;border-radius:10px;color:#ecfff3;font:750 14px system-ui;box-shadow:0 5px 14px #0008}
 .pfrl-site-nav,.tabs.pfrl-site-nav{position:sticky;top:56px;z-index:29;margin:0 0 12px;padding:8px;background:#0b0e13;box-shadow:0 6px 15px #0008}
 .profile-comparisons{border-top:1px solid #31543c;margin-top:12px}.profile-comparisons>summary{display:flex;align-items:center;min-height:44px;font-weight:700;font-size:13px;color:#96d9ac;cursor:pointer}
 }

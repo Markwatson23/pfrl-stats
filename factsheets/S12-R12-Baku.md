@@ -1,7 +1,7 @@
 # Verified fact sheet — Season 12 Round 12: Baku Grand Prix
 
 - **Race:** Azerbaijan · Baku · Tue, 15 Dec 2026 20:15 UK · 50% race
-- **Data:** Stats Centre data at commit `3dfd6aa`, results through Round 11 (China). Generated 2026-12-10 by tools/factsheet.mjs.
+- **Data:** Stats Centre data at commit `492b9c2`, results through Round 11 (China). Generated 2026-12-10 by tools/factsheet.mjs.
 - **Status:** PROVISIONAL rounds included: R11 China. Any change to these results changes the figures below; regenerate.
 - **Rounds left:** 1 (this race) · 26 points still available per driver (26 per race), 47 per team.
 - **Scoring:** P1–P15: 26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1. No fastest-lap bonus. Round 0 (Spa) is a non-points race and is excluded from all championship figures here.
@@ -53,12 +53,12 @@ Totals include Ash −1, Lukasz +1: adjustments that reconcile with the official
 | 3 | Racing Bulls | 249 | −69 | −58 | 0 |
 | 4 | Alpine | 207 | −111 | −42 | 1 |
 | 5 | Red Bull | 94 | −224 | −113 | 0 |
-| 6 | Ferrari | 88 | −230 | −6 | 0 |
-| 7 | Williams | 78 | −240 | −10 | 0 |
+| 6 | Ferrari | 81 | −237 | −13 | 0 |
+| 7 | Williams | 78 | −240 | −3 | 0 |
 | 8 | Aston Martin | 65 | −253 | −13 | 0 |
-| 9 | Audi | 58 | −260 | −7 | 0 |
-| 10 | McLaren | 41 | −277 | −17 | 0 |
-| 11 | Haas | 8 | −310 | −33 | 0 |
+| 9 | Audi | 46 | −272 | −19 | 0 |
+| 10 | McLaren | 24 | −294 | −22 | 0 |
+| 11 | Haas | 7 | −311 | −17 | 0 |
 
 ## Drivers' title: mathematical position
 
@@ -77,8 +77,7 @@ Drivers within 4 points of the car ahead, constructors within 10, and top-six dr
 - Drivers P15–P18: DeanSherman7 25, MagicNinja 25, Insejnikk 24, WOO13Y 21 (4 pts)
 - Drivers P19–P21: CJ-Drama 14, Big Wootz 13, Thorrie 12 (2 pts)
 - Drivers P22–P23: ksmthh 7, NastyHulk 5 (2 pts)
-- Constructors P5–P7: Red Bull 94, Ferrari 88, Williams 78 (16 pts)
-- Constructors P8–P9: Aston Martin 65, Audi 58 (7 pts)
+- Constructors P6–P7: Ferrari 81, Williams 78 (3 pts)
 - Drivers P2 v P3: Links 200, AngryGuns 182 (18 pts)
 - Drivers P5 v P6: Imadd 118, Ash 100 (18 pts)
 
@@ -123,11 +122,11 @@ Race points per round (championship adjustments are not tied to a round, so they
 | P3 · Racing Bulls | 19 | 25 | 22 | 14 | 24 | 104 |
 | P4 · Alpine | 8 | 23 | 29 | 25 | 18 | 103 |
 | P5 · Red Bull | 21 | 10 | 8 | 0 | 9 | 48 |
-| P6 · Ferrari | 19 | 6 | 17 | 10 | 12 | 64 |
+| P6 · Ferrari | 12 | 6 | 17 | 10 | 12 | 57 |
 | P7 · Williams | 6 | 0 | 6 | 12 | 6 | 30 |
 | P8 · Aston Martin | 3 | 5 | 4 | 9 | 4 | 25 |
 | P9 · Audi | 6 | 7 | 12 | 13 | 8 | 46 |
-| P10 · McLaren | 5 | 12 | 0 | 0 | 0 | 17 |
+| P10 · McLaren | 0 | 0 | 0 | 0 | 0 | 0 |
 | P11 · Haas | 0 | 0 | 0 | 5 | 2 | 7 |
 
 Top scorer over the last five rounds: Cadillac (136).

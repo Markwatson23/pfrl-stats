@@ -324,7 +324,7 @@
       '</select></label><canvas id="d2-mrc" width="1200" height="675" data-driver="' + esc(pick) + '"></canvas>' +
       '<div class="hub-actions"><button type="button" class="hub-btn" onclick="pfrlMyRaceSave()">Download picture</button>' +
       (navigator.canShare ? '<button type="button" class="hub-btn" onclick="pfrlMyRaceShare()">Share</button>' : '') + '</div>' +
-      '<p class="d2-note">Your race as a picture for Discord or social media.' + (r.provisional ? ' Points are provisional, pending stewarding.' : '') + '</p></div>');
+      '<p class="d2-note">Your race as a picture for Discord or social media. Idea from Brad\'s Race Hub (Bradley White).' + (r.provisional ? ' Points are provisional, pending stewarding.' : '') + '</p></div>');
   }
   const img = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
   window.pfrlMyRace = async driverName => {
@@ -367,7 +367,7 @@
       let sz = 56; g.font = F(900, sz); while (g.measureText(v).width > bw - 28 && sz > 20) { sz -= 2; g.font = F(900, sz); }
       g.fillText(v, bx + 16, by + 132);
     });
-    g.fillStyle = '#6a6a74'; g.font = F(600, 18, false); g.fillText('Season ' + D.season + ' · Round ' + D.round + (D.r.provisional ? ' · provisional points' : '') + ' · PFRL Stats Centre', 60, 640);
+    g.fillStyle = '#6a6a74'; g.font = F(600, 18, false); g.fillText('Season ' + D.season + ' · Round ' + D.round + (D.r.provisional ? ' · provisional points' : '') + ' · PFRL Stats Centre · card idea: Bradley White', 60, 640);
   };
   const mrcBlob = () => new Promise(ok => document.getElementById('d2-mrc').toBlob(ok, 'image/png'));
   const mrcName = () => { const D = window.pfrlMyRaceData, n = document.getElementById('d2-mrc').dataset.driver; return ('PFRL ' + D.r.event + ' ' + dn(n) + ' my race.png').replace(/[^\w .-]/g, ''); };
@@ -687,7 +687,7 @@
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
     return '<div class="hub-page-head"><h1>More</h1></div>' +
       card('History', '<div class="d2-menu">' + item('#records', 'Records', 'Career totals, positions gained and achievements') + item('#circuits', 'Circuits', 'Winners and records at every track') + item('#compare', 'Compare drivers', 'Any two drivers, head to head') + '</div>') +
-      (DEMO ? card('Demo only', '<div class="d2-menu">' + item('admin.html', 'Admin (League office)', 'What admins see once the site is live') + item('draw.html', 'Team draw', 'Brad\'s draw room with the Season 13 drivers (admins only on the live site)') + item('#booth', 'Commentary booth', 'For commentators and admins (on the live site only they see it)') + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
+      (DEMO ? card('Demo only', '<div class="d2-menu">' + item('admin.html', 'Admin (League office)', 'What admins see once the site is live') + item('draw.html', 'Team draw', 'Brad\'s draw room by Bradley White, with the Season 13 drivers (admins only on the live site)') + item('#booth', 'Commentary booth', 'For commentators and admins (on the live site only they see it)') + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
   }
   // Older pages: a small Provisional line instead of the big notice
   function provLine() {
@@ -801,6 +801,8 @@
     // flags beside driver names on every page, like Home
     section.querySelectorAll('a[href^="#driver/"]').forEach(a => { if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.closest('.hub-chips') || a.children.length || a.previousElementSibling?.classList.contains('d2-flag') || a.closest('.d2-menu,.hub-actions,.archive-links,.hub-page-head,.d2-mine,.hub-mine')) return; const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0]; const f = flag(n); if (f) a.insertAdjacentHTML('afterbegin', f); });
     markMenu();
+    // credit for Brad on every page (Mark, 10 Dec: "make sure Brad is credited everywhere")
+    if (!section.querySelector('.d2-footer')) section.insertAdjacentHTML('beforeend', '<footer class="d2-footer">PFRL Stats Centre · Team draw, My Race card and race tools by <b>Bradley White</b> (Lag Lobster)</footer>');
     // a Back button on every page except Home (Mark, 10 Dec: "we need this throughout")
     if (!/^#?(home)?$/.test(location.hash) && !section.querySelector('.d2-backbtn')) section.insertAdjacentHTML('afterbegin', '<button type="button" class="d2-backbtn" onclick="history.length > 1 ? history.back() : (location.hash = \'#home\')">← Back</button>');
     if (/^#standings\/\d+\/(teams|drivers)$/.test(location.hash)) setTimeout(() => document.getElementById('progression')?.scrollIntoView(), 0);

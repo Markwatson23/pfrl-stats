@@ -675,3 +675,6 @@ body.d2 .d2-booth{color:var(--purple,#7A3CFF)!important}
 /* Back button on every page (Mark, 10 Dec) */
 .d2-backbtn{display:inline-flex;align-items:center;gap:6px;margin:4px 0 10px;padding:7px 16px 7px 12px;background:#1d1d23;color:#fff;border:0;font:italic 800 12px 'Exo 2',sans-serif;text-transform:uppercase;cursor:pointer;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
 .d2-backbtn:hover{background:#63FF00;color:#050506}
+/* credit line on every page */
+.d2-footer{margin:28px 0 8px;padding-top:12px;border-top:1px solid #1d1d23;color:#6a6a74;font-size:12px;text-align:center}.d2-footer b{color:#cfcfd6;font-weight:700}
+@media print{.d2-footer{display:none}}

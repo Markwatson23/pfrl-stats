@@ -169,8 +169,8 @@
     const photoCard = ph ? '<section class="hub-card d2-photo"><img src="' + esc(ph.src) + '" alt="' + esc(ph.alt || '') + '" loading="lazy"><div class="d2-cap"><span class="d2-tab">Photo of the race</span><span>' + esc(ph.caption || '') + '</span>' + (ph.credit ? '<small>Photo: ' + esc(ph.credit) + '</small>' : '') + '</div></section>' : '';
     const latestArticles = DB.races.concat(upcomingRaces).filter(r => raceArticles[r.season + '-' + r.round]).sort((a, b) => b.season - a.season || b.round - a.round)
       .filter((r, i, a) => a.findIndex(x => x.season === r.season && x.round === r.round) === i).slice(0, 3);
-    return '<div class="d2-top">' + lastCard + nextCard + '</div>' +
-      '<section class="hub-card d2-mine">' + mine + '</section>' +
+    return '<section class="hub-card d2-mine">' + mine + '</section>' +
+      '<div class="d2-top">' + lastCard + nextCard + '</div>' +
       '<div class="d2-main"><div class="d2-side">' +
       card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + '<p class="d2-note">Gap is to the driver ahead.' + (anyProv ? ' Includes provisional points, pending stewarding.' : '') + '</p>', more('#standings/' + s, 'Full standings')) +
       card('Latest articles', '<ul class="hub-list">' + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#articles', 'All')) + '</div>' +

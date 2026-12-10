@@ -290,3 +290,15 @@ body.d2 .d2-hero{display:flex;flex-direction:column}
 @media(max-width:760px){.d2-map{top:62px;height:calc(100% - 68px);max-width:80%}}
 .d2-map{top:62px;height:calc(100% - 66px)}@media(max-width:760px){.d2-map{top:66px;height:calc(100% - 70px)}}
 .d2-map{left:12px;right:12px;width:calc(100% - 24px);max-width:none;object-fit:contain;object-position:center}
+/* Latest result: let the photo show on the right, where there is no text */
+.d2-result::before{background:linear-gradient(90deg,rgba(5,5,6,.95) 0%,rgba(5,5,6,.85) 42%,rgba(5,5,6,.25) 72%,rgba(5,5,6,0) 100%)}
+.d2-result .d2-bg{object-position:65% 35%}
+.d2-result .d2-credit{background:rgba(5,5,6,.6);padding:1px 6px}
+/* Latest result: the race photo as a clear strip across the top of the card, credited */
+.d2-result.has-photo::before{display:none}
+.d2-strip{position:relative;height:118px;overflow:hidden}
+.d2-strip img{display:block;width:100%;height:100%;object-fit:cover;object-position:40% 32%}
+.d2-strip::after{content:"";position:absolute;inset:auto 0 0 0;height:40px;background:linear-gradient(0deg,#111113,transparent)}
+.d2-strip .d2-credit{position:absolute;right:8px;bottom:6px;z-index:1;background:rgba(5,5,6,.65);padding:1px 6px}
+@media(max-width:760px){.d2-strip{height:110px}}
+@media(max-width:760px){.d2-awards{display:grid;grid-template-columns:1fr 1fr}.d2-awards span{white-space:normal}}

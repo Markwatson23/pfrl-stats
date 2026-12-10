@@ -128,7 +128,7 @@
     if (last) {
       const ph = photos[last.season + '-' + last.round] || {};
       const podium = raceRows(last).filter(r => fin(r) && r.position <= 3);
-      lastCard = '<section class="hub-card d2-hero d2-result">' + bg(ph.hero?.src) + '<div class="d2-in">' +
+      lastCard = '<section class="hub-card d2-hero d2-result' + (ph.hero?.src ? ' has-photo' : '') + '">' + (ph.hero?.src ? '<div class="d2-strip"><img src="' + esc(ph.hero.src) + '" alt="' + esc(ph.hero.alt || '') + '">' + (ph.hero.credit ? '<small class="d2-credit">Photo: ' + esc(ph.hero.credit) + '</small>' : '') + '</div>' : '') + '<div class="d2-in">' +
         '<div class="d2-line"><span class="d2-tab o">Latest result</span><a class="d2-event" href="' + raceUrl(last) + '">' + tflag(last.event) + evName(last) + '</a>' + (last.provisional ? '<span class="d2-prov">Provisional</span>' : '') + '</div>' +
         '<ol class="d2-podium">' + podium.map(r => '<li style="--c:' + colour(r.team) + '"><b class="d2-p' + (r.position === 1 ? ' first' : '') + '">P' + r.position + '</b>' + flag(r.driver) + dLink(r.driver) + '<small>' + esc(normTeam(r.team)) + '</small></li>').join('') + '</ol>' +
         (() => {
@@ -138,7 +138,7 @@
           return aw.length ? '<ul class="d2-awards">' + aw.map(([k, n, t]) => { const r = row(n); return '<li style="--c:' + colour(r.team) + '"><small>' + k + '</small><span>' + flag(n) + dLink(n) + (t ? '<b>' + t + '</b>' : '') + '</span></li>'; }).join('') + '</ul>' : '';
         })() +
         '<div class="hub-actions"><a class="hub-btn primary" href="' + raceUrl(last) + '">Full result</a>' + articleLinks(last) + '</div></div>' +
-        (ph.hero?.credit ? '<small class="d2-credit">Photo: ' + esc(ph.hero.credit) + '</small>' : '') + '</section>';
+        '</section>';
     }
     const big = t => { const ms = Date.parse(t) - Date.now(); if (ms <= 0) return '<b>Racing now</b>'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return d ? '<b>' + d + '</b><small>' + (d > 1 ? 'days' : 'day') + '</small><b class="o">' + h + '</b><small>hrs</small>' : '<b>' + h + '</b><small>hrs</small><b class="o">' + m + '</b><small>min</small>'; };
     const shortTime = t => new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK';

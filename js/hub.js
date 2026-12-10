@@ -209,7 +209,7 @@
       const fight = !d ? '' : ga <= gb && ahead ? '<span class="d2-stat fight"><small>Closest fight</small><b>' + (ga || 'level') + '</b><em>' + (ga ? 'to ' : 'with ') + dLink(ahead.name) + ' · P' + i + '</em></span>'
         : behind ? '<span class="d2-stat fight"><small>Closest fight</small><b>' + (gb || 'level') + '</b><em>' + (gb ? 'clear of ' : 'with ') + dLink(behind.name) + ' · P' + (i + 2) + '</em></span>' : '';
       const tc = d ? colour(d.team) : '', hex = tc.replace('#', ''), lum = hex.length === 6 ? (0.299 * parseInt(hex.slice(0, 2), 16) + 0.587 * parseInt(hex.slice(2, 4), 16) + 0.114 * parseInt(hex.slice(4, 6), 16)) : 0;
-      return '<div class="hub-mine"' + (tc ? ' style="--tc:' + tc + ';--tct:' + (lum > 140 ? '#050506' : '#fff') + '"' : '') + '><span class="d2-tab o">My driver</span><a href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(myDriver)) + '" target="_blank" rel="noopener" class="d2-helm-link" aria-label="' + esc(dn(myDriver)) + '\'s helmets"><img class="d2-myhelmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(myDriver)) + '?top" alt="' + esc(dn(myDriver)) + '\'s latest helmet" onerror="this.parentNode.remove()"></a><strong>' + flag(myDriver) + dLink(myDriver) + '</strong>' + (d ? '<a class="d2-logo-link" href="' + teamUrl(d.team, s) + '" aria-label="' + esc(normTeam(d.team)) + '">' + teamLogo(d.team) + '</a>' : '') + (d ? '<a class="d2-stat sm" href="#standings/' + s + '"><small>Season ' + s + '</small><b class="g">P' + (i + 1) + '</b></a><a class="d2-stat sm" href="#progress/' + s + '"><small>Points</small><b>' + d.points + '</b></a>' + fight : '<span>No Season ' + s + ' starts yet</span>') +
+      return '<div class="hub-mine"' + (tc ? ' style="--tc:' + tc + ';--tct:' + (lum > 140 ? '#050506' : '#fff') + '"' : '') + '><span class="d2-tab o">My driver</span><a href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(myDriver)) + '" target="_blank" rel="noopener" class="d2-helm-link" aria-label="' + esc(dn(myDriver)) + '\'s helmets"><img class="d2-myhelmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(myDriver)) + '?top" alt="' + esc(dn(myDriver)) + '\'s latest helmet" onerror="this.parentNode.remove()"></a><strong>' + flag(myDriver) + dLink(myDriver) + '</strong>' + (d ? '<a class="d2-logo-link" href="' + teamUrl(d.team, s) + '" aria-label="' + esc(normTeam(d.team)) + '">' + teamLogo(d.team) + '</a>' : '') + (d ? '<a class="d2-stat sm" href="#standings/' + s + '"><small>Season ' + s + '</small><b class="g">P' + (i + 1) + '</b></a><a class="d2-stat sm" href="#standings/' + s + '"><small>Points</small><b>' + d.points + '</b></a>' + fight : '<span>No Season ' + s + ' starts yet</span>') +
         myMoments(myDriver, s) + '<a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></div>';
     })() : '<form class="hub-pick" id="hubPick"><span class="d2-tab o">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats">Sign in with Discord</a><label for="hubPickSel">or pick your driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '</select><button class="hub-btn small primary">Save</button></form>';
     const st = stable(s), scorers = st.drivers.filter(d => d.points > 0), lead = st.drivers[0]?.points || 0, tlead = st.teams[0]?.points || 0;
@@ -328,12 +328,20 @@
       '<div>' + card('Career by season', tbl('hub-career', ['Season', 'Team', 'Starts', 'Wins', 'Podiums', 'Pts', 'Pos'], career)) + '</div></div>' + careerExtras(name);
   }
 
-  function standings(s) {
+  function standings(s, mode) {
     s = Number(s) || current;
-    return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s) + '<div class="hub-actions"><a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a><a class="hub-btn" href="#progress/' + s + '">Points progression</a><a class="hub-btn" href="#records">All-time records</a></div></div>' +
+    return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s) + '<div class="hub-actions"><a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a><a class="hub-btn" href="#records">All-time records</a></div></div>' +
       '<div class="hub-grid wide">' + card('Drivers\' championship', standingsTable(s)) + card('Constructors\' championship', teamsTable(s)) + '</div><p class="muted small">Gap is to the one ahead. Hover over it for the gap to the leader.</p>' +
-      (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">Includes provisional results, pending stewarding.</p>' : '');
+      (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">Includes provisional results, pending stewarding.</p>' : '') + progressCard(s, mode);
   }
+  // Points progression lives on Standings now (Mark, 10 Dec)
+  function progressCard(s, mode) {
+    const box = legacy('#progress/' + s + (mode === 'teams' ? '/teams' : '')), panel = box.querySelector('.prog-wrap')?.closest('.panel'); if (!panel) return '';
+    panel.querySelectorAll('.prog-toggle a').forEach(a => { const t = /\/teams$/.test(a.getAttribute('href')); a.setAttribute('href', '#standings/' + s + (t ? '/teams' : '/drivers')); });
+    panel.querySelectorAll('.notice, .provisional-notice, :scope > p.muted').forEach(e => e.remove());
+    return '<section class="hub-card d2-prog" id="progression"><div class="hub-card-head"><h2>Points progression</h2></div>' + panel.innerHTML + '</section>';
+  }
+
 
   // Drivers and Teams (Mark, 10 Dec): compact tiles, two to a row on phone
   function drivers(s) {
@@ -585,7 +593,7 @@
   function morePage() {
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
     return '<div class="hub-page-head"><h1>More</h1></div>' +
-      card('Championship', '<div class="d2-menu">' + item('#stakes/' + s, 'What\'s at stake', 'What each driver and team needs at the next race') + item('#progress/' + s, 'Points progression', 'How the championship has moved, round by round') + item('#rankings/' + s, 'Power Rankings', 'Form across the season, not just points') + item('#overtaking/' + s, 'Positions Gained', 'Places gained from grid to flag') + '</div>') +
+      card('Championship', '<div class="d2-menu">' + item('#stakes/' + s, 'What\'s at stake', 'What each driver and team needs at the next race') + item('#rankings/' + s, 'Power Rankings', 'Form across the season, not just points') + item('#overtaking/' + s, 'Positions Gained', 'Places gained from grid to flag') + '</div>') +
       card('History', '<div class="d2-menu">' + item('#records', 'Records', 'Career totals for every driver') + item('#circuits', 'Circuits', 'Winners and records at every track') + item('#compare', 'Compare drivers', 'Any two drivers, head to head') + item('#leaderboard', 'Achievement leaderboard', 'Who has collected the most medals') + '</div>') +
       card('League', '<div class="d2-menu">' + item('#teams', 'Teams', 'Every team and its drivers') + item('#articles', 'Articles', 'Every preview and review') + item('#practice', 'Practice tools', 'Log practice laps and share setups') + '</div>');
   }
@@ -621,13 +629,13 @@
     if (p[0] === 'rankings') { const out = rankingsHub(p[1] || current); if (out) return out; }
     if (h === 'leaderboard') { const out = leaderboardHub(); if (out) return out; }
     if (p[0] === 'achievements' && p[1]) { const out = achievementsHub(p[1]); if (out) return out; }
-    if (p[0] === 'progress') { const out = progressHub(p[1] || current); if (out) return out; }
+    if (p[0] === 'progress') return go('#standings/' + (p[1] || current) + (p[2] === 'teams' ? '/teams' : ''));
     if (p[0] === 'team' && p[1]) { const out = teamHub(p[1], p[2]); if (out) return out; }
     if (p[0] === 'stakes') { const out = stakesPage(p[1]); if (out) return out; return go('#standings/' + (Number(p[1]) || current)); }
     if (h === 'circuits') return circuitsPage();
     if (h === '' || h === 'home') return home();
     if (p[0] === 'races' || h === 'section/race') return races(p[1]);
-    if (p[0] === 'standings' || h === 'section/championship') return standings(p[1]);
+    if (p[0] === 'standings' || h === 'section/championship') return standings(p[1], p[2]);
     if (p[0] === 'drivers') return drivers(p[1]);
     if (p[0] === 'teams') return teams(p[1]);
     if (h === 'articles') return articlesHub();
@@ -684,6 +692,7 @@
     // flags beside driver names on every page, like Home
     section.querySelectorAll('a[href^="#driver/"]').forEach(a => { if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.closest('.hub-chips') || a.children.length || a.previousElementSibling?.classList.contains('d2-flag') || a.closest('.d2-menu,.hub-actions,.archive-links,.hub-page-head,.d2-mine,.hub-mine')) return; const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0]; const f = flag(n); if (f) a.insertAdjacentHTML('afterbegin', f); });
     markMenu();
+    if (/^#standings\/\d+\/(teams|drivers)$/.test(location.hash)) setTimeout(() => document.getElementById('progression')?.scrollIntoView(), 0);
     const pick = section.querySelector('#hubPick');
     pick?.addEventListener('submit', e => { e.preventDefault(); const v = pick.querySelector('select').value; if (!v) return; try { localStorage.setItem(myDriverKey, v); } catch { } render(); });
     section.querySelector('[data-forget]')?.addEventListener('click', () => { try { localStorage.removeItem(myDriverKey); } catch { } render(); });

@@ -689,8 +689,12 @@
       section.querySelectorAll('a[href^="#driver/"]').forEach(a => {
         if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.style.color || a.closest('.d2-awards,.hub-page-head,.hub-mine,.d2-menu,.hub-actions,.archive-links,.d2-row,.hub-chips,.d2-tiles,.d2-others')) return;
         const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0];
-        const rowTeam = a.closest('tr')?.querySelector('a[href^="#team/"]');
-        const t = rowTeam ? decodeURIComponent(rowTeam.getAttribute('href').split('/')[1]) : teamOf(n);
+        const row = a.closest('tr, li, details');
+        const rowTeam = row?.querySelector('a[href^="#team/"]');
+        // a race in the same row: the team the driver drove for in that race (Mark, 10 Dec: "derq wasnt in a merc")
+        const rm = (row?.querySelector('a[href^="#race/"]')?.getAttribute('href') || '').match(/^#race\/(\d+)\/(\d+)/) || (location.hash.match(/^#race\/(\d+)\/(\d+)/));
+        const raceTeam = rm && DB.results.find(x => x.driver === n && x.season === +rm[1] && x.round === +rm[2])?.team;
+        const t = rowTeam ? decodeURIComponent(rowTeam.getAttribute('href').split('/')[1]) : raceTeam ? normTeam(raceTeam) : teamOf(n);
         if (t) a.style.setProperty('color', colour(t), 'important');
       });
     }

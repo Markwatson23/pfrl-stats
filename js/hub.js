@@ -672,7 +672,7 @@
     const podiums = n => DB.results.filter(x => x.driver === n && x.season === s && fin(x) && x.position <= 3).length;
     const rows = st.drivers.map((d, i) => '<tr><td class="pos">' + (i + 1) + '</td><td class="n">' + (numberOf(d.name) ?? '') + '</td><td>' + flag(d.name) + dLink(d.name) + '</td><td>' + tLink(d.team, s) + '</td><td class="n b">' + d.points + '</td><td class="n muted">' + (i ? '−' + (lead - d.points) : 'Leader') + '</td><td class="n">' + d.wins + '</td><td class="n">' + podiums(d.name) + '</td><td class="booth-form">' + lastFive(d.name) + '</td><td class="n">' + bestHere(d.name) + '</td></tr>').join('');
     const fights = st.drivers.slice(0, 10).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level on points' : (a[i - 1].points - d.points) + (a[i - 1].points - d.points === 1 ? ' point' : ' points') + ' apart') + '</li>' : '').join('');
-    return '<div class="hub-page-head"><div class="hub-crumbs">Commentators and admins</div><h1>Commentary booth</h1><p class="muted">Everything for the commentary on one page. Print it or keep it open on a second screen.</p>' +
+    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Commentary booth</h1><p class="muted">Everything for the commentary on one page. Print it or keep it open on a second screen.</p>' +
       '<div class="hub-actions"><button type="button" class="hub-btn" onclick="print()">Print</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></div>' +
       '<div class="hub-grid two"><div>' +
       card(nx ? 'Next race' : 'Last race', '<p class="booth-big">' + tflag(ev) + esc(ev) + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + nx.season + ' · Round ' + nx.round + (nx.format ? ' · ' + esc(nx.format) : '') : last ? ukDate(last.date) : '') + '</p>') +
@@ -685,7 +685,7 @@
 
   // Site information pages (Mark, 10 Dec: "do we need disclaimers… create all of that"): plain English, checked
   // against what the site actually stores. Contact is through PFRL staff on Discord (no email address published).
-  const infoPage = (title, intro, cards) => '<div class="hub-page-head"><div class="hub-crumbs">About this site</div><h1>' + title + '</h1><p class="muted">' + intro + '</p>' +
+  const infoPage = (title, intro, cards) => '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · About this site</div><h1>' + title + '</h1><p class="muted">' + intro + '</p>' +
     '<div class="hub-chips d2-info-tabs">' + [['#privacy', 'Privacy'], ['#rules', 'Site rules'], ['#contact', 'Contact and removals']].map(([h, l]) => '<a href="' + h + '"' + (location.hash === h ? ' class="on"' : '') + '>' + l + '</a>').join('') + '</div></div>' +
     cards.map(([h, body]) => card(h, '<div class="d2-info">' + body + '</div>')).join('');
   function privacyPage() {
@@ -724,7 +724,7 @@
   const joinBtn = (cls = 'primary') => JOIN_URL ? '<a class="hub-btn ' + cls + ' d2-join" href="' + JOIN_URL + '" target="_blank" rel="noopener">Join PFRL ↗</a>' : '<span class="hub-btn d2-join off">Join link coming soon</span>';
   function joinPage() {
     const seats = typeof currentSeats !== 'undefined' ? currentSeats : 22, teams = Math.round(seats / 2);
-    return '<div class="hub-page-head"><div class="hub-crumbs">About PFRL</div><h1>Join PFRL</h1><p class="muted">Pure F1 Racing League. Race fair, race clean, be respectful.</p><div class="hub-actions">' + joinBtn() + '</div></div>' +
+    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · About PFRL</div><h1>Join PFRL</h1><p class="muted">Pure F1 Racing League. Race fair, race clean, be respectful.</p><div class="hub-actions">' + joinBtn() + '</div></div>' +
       card('What PFRL is', '<div class="d2-info"><p>PFRL is an independent online Formula 1 racing league. Every race result, standing and record is on this site, open to anyone.</p></div>') +
       card('How a season works', '<div class="d2-info"><ul><li><b>' + teams + ' teams, ' + seats + ' race seats:</b> two drivers per team, decided by the team draw before the season.</li><li><b>Race nights:</b> Tuesday evenings, lights out at 20:15 UK time.</li><li><b>Reserves</b> step into a free seat when a full-time driver can\'t race.</li><li><b>Commentators</b> call the races.</li><li>Every driver gets their own page, stats, helmet designs and a race card to share.</li></ul></div>') +
       card('How to join', '<div class="d2-info"><ol><li>Press <b>Join PFRL</b>, log in with Discord when the form asks, and fill it in.</li><li>Join the PFRL Discord server; that\'s where check-ins, race news and the team draw happen.</li><li>Once you\'re in, sign in on this site with Discord to see your own season and design your helmet.</li></ol><p>' + joinBtn() + '</p></div>') +
@@ -810,7 +810,7 @@
   };
 
   // ---------- one header and menu on every page ----------
-  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress|team|teams)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate)\b/], ['#explore', 'More', /^#(explore|practice|leaderboard|overtaking|paddock|records|circuits|compare|rivalry|section\/compare)\b/]];
+  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress|team|teams)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate)\b/], ['#explore', 'More', /^#(explore|practice|leaderboard|overtaking|paddock|records|circuits|compare|rivalry|section\/compare|join|about|privacy|rules|contact|booth)\b/]];
   const TABS = [['#home', 'Home'], ['#races', 'Calendar'], ['#standings', 'Standings'], ['#drivers', 'Drivers'], ['#explore', 'More']];
   function shell() {
     if (document.getElementById('hubTop')) return;

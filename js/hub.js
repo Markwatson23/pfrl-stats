@@ -225,7 +225,7 @@
       '<div class="d2-top">' + lastCard + nextCard + '</div>' +
       '<div class="d2-main"><div class="d2-side">' +
       card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + '<p class="d2-note">Gap is to the driver ahead.' + (anyProv ? ' Includes provisional points, pending stewarding.' : '') + '</p>', more('#standings/' + s, 'Full standings')) +
-      card('Latest articles', '<ul class="hub-list">' + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#articles', 'All')) + '</div>' +
+      card('Latest articles', '<ul class="hub-list">' + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#races', 'Calendar')) + '</div>' +
       '<div class="d2-side">' + card('Constructors', '<div class="d2-rows">' + trows.join('') + '</div>', more('#standings/' + s, 'Full standings')) + photoCard + '</div></div>';
   }
 
@@ -356,16 +356,7 @@
 
 
 
-  function articlesPage() {
-    const keys = Object.keys(raceArticles).map(k => k.split('-').map(Number)).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
-    const bySeason = {};
-    for (const [s, r] of keys) (bySeason[s] ||= []).push(r);
-    return '<div class="hub-page-head"><h1>Articles</h1><p class="muted">Every PFRL Paddock preview and review.</p></div>' +
-      Object.keys(bySeason).sort((a, b) => b - a).map(s => card('Season ' + s, '<ul class="hub-list">' + bySeason[s].map(r => {
-        const race = DB.races.find(x => x.season == s && x.round === r) || upcomingRaces.find(x => x.season == s && x.round === r) || { season: Number(s), round: r, event: articleRaceNames?.[s + '-' + r] || 'Round ' + r };
-        return '<li><a href="' + raceUrl(race) + '">R' + r + ' · ' + esc(race.event) + '</a><span>' + articleLinks(race, true) + '</span></li>';
-      }).join('') + '</ul>')).join('');
-  }
+
 
 
   // ---------- tidy-up (Mark, 10 Dec): one page for each thing, nothing said twice ----------
@@ -547,15 +538,7 @@
     panel.querySelector('.archive-links')?.remove();
     return pageHead('<a href="#standings/' + s + '">Standings</a>', 'Points progression', 'Season ' + s + ' · points after each round', seasonChips('progress', s)) + '<section class="hub-card d2-prog">' + panel.innerHTML + '</section>';
   }
-  // Articles: one row per race, newest first
-  function articlesHub() {
-    const keys = Object.keys(raceArticles).map(k => k.split('-').map(Number)).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
-    const bySeason = {}; for (const [s, r] of keys) (bySeason[s] ||= []).push(r);
-    return pageHead('', 'Articles', 'Every PFRL Paddock preview and review.') + Object.keys(bySeason).sort((a, b) => b - a).map(s => card('Season ' + s, '<div class="d2-arts">' + bySeason[s].map(r => {
-      const race = DB.races.find(x => x.season == s && x.round === r) || upcomingRaces.find(x => x.season == s && x.round === r) || { season: Number(s), round: r, event: articleRaceNames?.[s + '-' + r] || 'Round ' + r };
-      return '<div class="d2-art"><span class="d2-rd">R' + r + '</span><a class="d2-rr-name" href="' + raceUrl(race) + '">' + tflag(race.event) + esc(articleRaceNames?.[s + '-' + r] || race.event) + '</a><span class="hub-art">' + articleLinks(race, true) + '</span></div>';
-    }).join('') + '</div>')).join('');
-  }
+
 
   // Records (Mark, 10 Dec): one page, three tabs
   function recordsPage(tab, y) {
@@ -590,7 +573,7 @@
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
     return '<div class="hub-page-head"><h1>More</h1></div>' +
       card('History', '<div class="d2-menu">' + item('#records', 'Records', 'Career totals, positions gained and achievements') + item('#circuits', 'Circuits', 'Winners and records at every track') + item('#compare', 'Compare drivers', 'Any two drivers, head to head') + '</div>') +
-      card('League', '<div class="d2-menu">' + item('#articles', 'Articles', 'Every preview and review') + item('#practice', 'Practice tools', 'Log practice laps and share setups') + '</div>');
+      card('League', '<div class="d2-menu">' + item('#practice', 'Practice tools', 'Log practice laps and share setups') + '</div>');
   }
   // Older pages: a small Provisional line instead of the big notice
   function provLine() {
@@ -637,14 +620,14 @@
     if (p[0] === 'standings' || h === 'section/championship') return standings(p[1], p[2]);
     if (p[0] === 'drivers') return drivers(p[1]);
     if (p[0] === 'teams') return go('#standings' + (p[1] ? '/' + p[1] : '')); // Teams list removed (Mark, 10 Dec)
-    if (h === 'articles') return articlesHub();
+    if (h === 'articles') return go('#races'); // Articles page removed (Mark, 10 Dec): every race in the Calendar has its articles
     if (p[0] === 'driver' && (p.length === 2 || p.length === 3)) { const out = driver(p[1], p[2]); if (out) return out; }
     if (p[0] === 'race' && p.length === 3) { const out = race(Number(p[1]), Number(p[2])); if (out) return out; }
     return coreRoute();
   };
 
   // ---------- one header and menu on every page ----------
-  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress|team|teams)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate)\b/], ['#articles', 'Articles', /^#articles/], ['#explore', 'More', /^#(explore|practice|leaderboard|overtaking|paddock|records|circuits|compare|rivalry|section\/compare)\b/]];
+  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress|team|teams)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate)\b/], ['#explore', 'More', /^#(explore|practice|leaderboard|overtaking|paddock|records|circuits|compare|rivalry|section\/compare)\b/]];
   const TABS = [['#home', 'Home'], ['#races', 'Calendar'], ['#standings', 'Standings'], ['#drivers', 'Drivers'], ['#explore', 'More']];
   function shell() {
     if (document.getElementById('hubTop')) return;

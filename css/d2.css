@@ -324,3 +324,24 @@ body.d2 .d2-mine{margin-top:16px}.d2-top{margin-top:10px}
 }
 @media(max-width:760px){.hub-mine .d2-teamlogo{flex:1 0 40px;max-width:none;object-position:right center}}
 @media(max-width:760px){.hub-mine .hub-link-btn{order:1;margin-left:6px}.hub-mine .d2-teamlogo{order:2}.hub-mine .d2-stat,.hub-mine .hub-more{order:3}}
+/* Race photos: clickable photo of the race, media grid, full-screen viewer */
+.d2-photo{cursor:pointer}
+.d2-photo:hover img{transform:scale(1.03)}
+.d2-photo img{transition:transform .3s}
+.d2-more{position:absolute;top:8px;right:8px;z-index:2;background:rgba(5,5,6,.75);color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px}
+.d2-media{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.d2-thumb{position:relative;padding:0;border:0;background:#000;cursor:pointer;aspect-ratio:16/9;overflow:hidden}
+.d2-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.d2-thumb:hover img{transform:scale(1.05)}
+.d2-play{position:absolute;inset:0;display:grid;place-items:center;z-index:1;font-size:28px;color:#fff;text-shadow:0 2px 8px #000}
+.d2-lightbox{position:fixed;inset:0;z-index:100;background:rgba(5,5,6,.94);display:grid;place-items:center;padding:16px}
+.d2-lightbox[hidden]{display:none}
+.d2-lightbox figure{margin:0;max-width:min(1400px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.d2-lightbox img{max-width:100%;max-height:calc(100vh - 110px);object-fit:contain}
+.d2-lightbox iframe{width:min(1100px,92vw);aspect-ratio:16/9;border:0}
+.d2-lightbox figcaption{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:center;font-weight:600;text-align:center}
+.d2-lightbox figcaption small{color:var(--d2-mut)}
+.d2-lightbox button{position:fixed;background:rgba(17,17,19,.85);color:#fff;border:1px solid #2a2a30;font-size:30px;line-height:1;width:48px;height:48px;cursor:pointer}
+.d2-lb-close{top:12px;right:12px}.d2-lb-prev{left:12px;top:50%}.d2-lb-next{right:12px;top:50%}
+.d2-lightbox button:hover{border-color:var(--lime);color:var(--lime)}
+body.d2-noscroll{overflow:hidden}

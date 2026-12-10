@@ -62,6 +62,40 @@
   }
 
   // ---------- pages ----------
+  // ---------- race photos and videos (data/photos.js): grid and full-screen viewer ----------
+  const mediaOf = key => ((typeof racePhotos !== 'undefined' && racePhotos[key]?.media) || []);
+  function mediaGrid(key) {
+    const m = mediaOf(key);
+    if (!m.length) return '';
+    return card('Photos and videos', '<div class="d2-media">' + m.map((x, i) => '<button class="d2-thumb" data-media="' + key + '" data-i="' + i + '" aria-label="Open ' + esc(x.caption || 'photo') + '">' +
+      (x.type === 'video' ? '<span class="d2-play">▶</span>' : '') + '<img src="' + esc(x.thumb || x.src || (x.youtube ? 'https://i.ytimg.com/vi/' + encodeURIComponent(x.youtube) + '/hqdefault.jpg' : '')) + '" alt="" loading="lazy"></button>').join('') + '</div>');
+  }
+  function openMedia(key, i) {
+    const m = mediaOf(key); if (!m.length) return;
+    let box = document.getElementById('d2Lightbox');
+    if (!box) { box = document.createElement('div'); box.id = 'd2Lightbox'; box.className = 'd2-lightbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); document.body.append(box); }
+    const show = n => {
+      i = (n + m.length) % m.length; const x = m[i];
+      const body = x.type === 'video' ? (x.youtube ? '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(x.youtube) + '?autoplay=1" title="' + esc(x.caption || 'Race video') + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>' : '<a class="hub-btn primary" href="' + esc(x.url || '#') + '" target="_blank" rel="noopener noreferrer">Watch the video ↗</a>')
+        : '<img src="' + esc(x.src) + '" alt="' + esc(x.caption || '') + '">';
+      box.innerHTML = '<button class="d2-lb-close" aria-label="Close">×</button>' + (m.length > 1 ? '<button class="d2-lb-prev" aria-label="Previous">‹</button><button class="d2-lb-next" aria-label="Next">›</button>' : '') +
+        '<figure>' + body + '<figcaption><span>' + esc(x.caption || '') + '</span>' + (x.credit ? '<small>' + (x.type === 'video' ? 'Video' : 'Photo') + ': ' + esc(x.credit) + '</small>' : '') + (m.length > 1 ? '<small>' + (i + 1) + ' / ' + m.length + '</small>' : '') + '</figcaption></figure>';
+      box.querySelector('.d2-lb-close').onclick = close;
+      box.querySelector('.d2-lb-prev')?.addEventListener('click', e => { e.stopPropagation(); show(i - 1); });
+      box.querySelector('.d2-lb-next')?.addEventListener('click', e => { e.stopPropagation(); show(i + 1); });
+    };
+    const key2 = e => { if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') show(i - 1); if (e.key === 'ArrowRight') show(i + 1); };
+    let x0 = null;
+    const close = () => { box.hidden = true; box.innerHTML = ''; document.removeEventListener('keydown', key2); document.body.classList.remove('d2-noscroll'); };
+    box.onclick = e => { if (e.target === box || e.target.tagName === 'FIGURE') close(); };
+    box.ontouchstart = e => { x0 = e.touches[0].clientX; };
+    box.ontouchend = e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1)); };
+    document.addEventListener('keydown', key2); document.body.classList.add('d2-noscroll');
+    box.hidden = false; show(i);
+  }
+  document.addEventListener('click', e => { const t = e.target.closest('[data-media]'); if (t) { e.preventDefault(); openMedia(t.dataset.media, Number(t.dataset.i) || 0); } });
+  document.addEventListener('keydown', e => { const t = e.target.closest?.('[data-media]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openMedia(t.dataset.media, Number(t.dataset.i) || 0); } });
+
   // ---------- every driver gets a moment (driver-happiness test) ----------
   function movers(race) {
     const s = race.season, rd = race.round, rows = raceRows(race), out = [];
@@ -166,7 +200,8 @@
     const drows = scorers.map((d, i) => '<div class="d2-row' + (d.name === myDriver ? ' me' : '') + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(d.team) + '"></i><span class="d2-name">' + flag(d.name) + dLink(d.name) + '<small>' + esc(d.team) + '</small></span><span class="d2-gap"' + (i ? ' title="' + (scorers[i - 1].points - d.points) + ' points behind ' + esc(dn(scorers[i - 1].name)) + '"' : '') + '>' + (i ? (scorers[i - 1].points === d.points ? 'level' : '−' + (scorers[i - 1].points - d.points)) : 'Leader') + '</span><b class="d2-pts">' + d.points + '</b></div>');
     const trows = st.teams.map((t, i) => '<div class="d2-row team lg"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><span class="d2-lg">' + logo(t.name) + '</span><i style="--c:' + colour(t.name) + '"></i><span class="d2-name"><a class="hub-team" href="' + teamUrl(t.name, s) + '">' + esc(t.name) + '</a></span><span class="d2-bar"><i style="--c:' + colour(t.name) + ';width:' + (tlead ? Math.round(t.points / tlead * 100) : 0) + '%"></i></span><b class="d2-pts">' + t.points + '</b></div>');
     const ph = last && photos[last.season + '-' + last.round]?.feature;
-    const photoCard = ph ? '<section class="hub-card d2-photo"><img src="' + esc(ph.src) + '" alt="' + esc(ph.alt || '') + '" loading="lazy"><div class="d2-cap"><span class="d2-tab">Photo of the race</span><span>' + esc(ph.caption || '') + '</span>' + (ph.credit ? '<small>Photo: ' + esc(ph.credit) + '</small>' : '') + '</div></section>' : '';
+    const mkey = last ? last.season + '-' + last.round : '', mcount = (photos[mkey]?.media || []).length;
+    const photoCard = ph ? '<section class="hub-card d2-photo" role="button" tabindex="0" data-media="' + mkey + '" data-i="0" aria-label="Open the race photos"><img src="' + esc(ph.src) + '" alt="' + esc(ph.alt || '') + '" loading="lazy">' + (mcount > 1 ? '<span class="d2-more">1 / ' + mcount + ' · View all</span>' : '') + '<div class="d2-cap"><span class="d2-tab">Photo of the race</span><span>' + esc(ph.caption || '') + '</span>' + (ph.credit ? '<small>Photo: ' + esc(ph.credit) + '</small>' : '') + '</div></section>' : '';
     const latestArticles = DB.races.concat(upcomingRaces).filter(r => raceArticles[r.season + '-' + r.round]).sort((a, b) => b.season - a.season || b.round - a.round)
       .filter((r, i, a) => a.findIndex(x => x.season === r.season && x.round === r.round) === i).slice(0, 3);
     return '<section class="hub-card d2-mine">' + mine + '</section>' +
@@ -218,6 +253,7 @@
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/' + season + '">Season ' + season + '</a> · Round ' + round + '</div><h1>' + tflag(r.event) + gp(r.event, r) + prov(r.provisional) + '</h1><p class="muted">' + ukDate(r.date) + (r.distance ? ' · ' + esc(r.distance) + ' race' : '') + ' · ' + r.entries + ' entries' + (r.provisional ? ' · Provisional result, subject to stewarding' : '') + '</p>' +
       '<div class="hub-actions">' + articleLinks(r) + '<a class="hub-btn" href="' + circuitUrl(r.event) + '">' + esc(r.event) + ' history</a><a class="hub-btn" href="#standings/' + season + '">Standings after this race</a></div></div>' +
       '<div class="hub-awards">' + awards.map(([k, v, t]) => { const n = nameFor(v); return '<div><small>' + k + '</small>' + (driverNames.includes(n) ? dLink(n) : esc(v)) + (t ? '<span>' + t + '</span>' : '') + '</div>'; }).join('') + '</div>' +
+      mediaGrid(season + '-' + round) +
       card('Race classification', tbl('hub-class', ['Pos', 'Driver', 'Team', 'Grid', '+/−', 'Best lap', 'Pts'], cls)) +
       '<div class="hub-grid two">' + card('Qualifying', tbl('hub-quali', ['Pos', 'Driver', 'Team', 'Time', 'Gap'], qrows)) +
       card('Race data', '<div class="brad-slots">' + bradSlot('Replay moments', 'Every lead change, lap by lap.') + bradSlot('My Race cards', 'A shareable card for every driver.') + bradSlot('Lap times', 'Every lap, every driver.') + '</div>') + '</div>' +

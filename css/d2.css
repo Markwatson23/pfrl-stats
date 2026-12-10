@@ -560,3 +560,22 @@ details.d2-race .d2-race-act .hub-btn{font-size:11px;padding:4px 14px 4px 9px!im
 .d2-row.rr .d2-gap{color:var(--d2-text);font-weight:600}
 .d2-row.rr .d2-name small{display:none}
 .d2-stakes>div>.hub-card+.hub-card{margin-top:10px}
+/* Drivers and Teams tiles (10 Dec) */
+.d2-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:10px}
+.d2-tile{position:relative;display:flex;flex-direction:column;gap:1px;background:var(--d2-card);border-left:3px solid var(--c);padding:7px 10px 8px;text-decoration:none;color:var(--d2-text);min-height:64px;overflow:hidden}
+.d2-tile:hover{background:#18181d}
+.d2-tile.me{box-shadow:inset 0 0 0 1px var(--lime)}
+.d2-tile b{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:44px}
+.d2-tile b .d2-flag,.d2-tile b .d2-tl{margin-right:6px;vertical-align:-1px}
+.d2-tile b .d2-tl{height:14px}
+.d2-tile small{color:var(--c);font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:44px}
+.d2-tile em{font-style:normal;color:var(--d2-mut);font-size:12px}
+.d2-tile-num{position:absolute;right:9px;top:6px;font-style:italic;font-weight:900;font-size:20px;color:var(--c);opacity:.9}
+.d2-tile-helm{position:absolute;right:4px;bottom:2px;height:40px;opacity:.95}
+.d2-tile-helm+.d2-tile-num{top:4px;font-size:15px}
+.d2-tiles.teams small{color:var(--d2-mut);white-space:normal}
+.d2-others{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.d2-others a{color:var(--d2-text);text-decoration:none;font-weight:600;font-size:13.5px}
+.d2-others a:hover{color:var(--lime)}
+.d2-others .d2-flag{margin-right:5px;vertical-align:-1px}
+@media(max-width:760px){.d2-tiles{grid-template-columns:1fr 1fr;gap:4px}.d2-tile{padding:6px 8px 7px;min-height:58px}.d2-tile b{font-size:13.5px;padding-right:26px}.d2-tile small{padding-right:0}.d2-tile-num{font-size:16px;right:7px}}

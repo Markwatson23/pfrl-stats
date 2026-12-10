@@ -335,21 +335,23 @@
       (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">Includes provisional results, pending stewarding.</p>' : '');
   }
 
+  // Drivers and Teams (Mark, 10 Dec): compact tiles, two to a row on phone
   function drivers(s) {
     s = Number(s) || current;
+    let mine = ''; try { mine = localStorage.getItem(myDriverKey) || ''; } catch { }
     const st = stable(s), inSeason = new Set(st.drivers.map(d => d.name));
-    const others = driverNames.filter(n => !inSeason.has(n));
+    const others = driverNames.filter(n => !inSeason.has(n)).sort((a, b) => dn(a).localeCompare(dn(b)));
     return '<div class="hub-page-head"><h1>Drivers</h1>' + seasonChips('drivers', s) + '</div>' +
-      '<div class="hub-people">' + st.drivers.map((d, i) => '<a href="' + driverUrl(d.name) + '" style="--c:' + colour(d.team) + '"><span class="hub-num">' + (num(d.name) ?? '') + '</span><strong>' + esc(dn(d.name)) + '</strong><small>' + esc(d.team) + ' · P' + (i + 1) + ' · ' + d.points + ' pts</small></a>').join('') + '</div>' +
-      card('Every PFRL driver', '<div class="hub-chips wrap">' + others.map(n => '<a href="' + driverUrl(n) + '">' + esc(dn(n)) + '</a>').join('') + '</div>');
+      '<div class="d2-tiles">' + st.drivers.map((d, i) => '<a class="d2-tile' + (d.name === mine ? ' me' : '') + '" href="' + driverUrl(d.name) + '" style="--c:' + colour(d.team) + '"><img class="d2-tile-helm" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(d.name)) + '?top" alt="" loading="lazy" onerror="this.remove()"><span class="d2-tile-num">' + (num(d.name) ?? '') + '</span><b>' + flag(d.name) + esc(dn(d.name)) + '</b><small>' + esc(d.team) + '</small><em>P' + (i + 1) + ' · ' + d.points + ' pts</em></a>').join('') + '</div>' +
+      (others.length ? card('Other PFRL drivers', '<div class="d2-others">' + others.map(n => '<a href="' + driverUrl(n) + '">' + flag(n) + esc(dn(n)) + '</a>').join('') + '</div>') : '');
   }
-
   function teams(s) {
     s = Number(s) || current;
     const st = stable(s);
     return '<div class="hub-page-head"><h1>Teams</h1>' + seasonChips('teams', s) + '</div>' +
-      '<div class="hub-people teams">' + st.teams.map((t, i) => '<a href="' + teamUrl(t.name, s) + '" style="--c:' + colour(t.name) + '"><span class="hub-num">P' + (i + 1) + '</span><strong>' + esc(t.name) + '</strong><small>' + t.points + ' pts · ' + [...t.drivers].map(dn).map(esc).join(', ') + '</small></a>').join('') + '</div>';
+      '<div class="d2-tiles teams">' + st.teams.map((t, i) => '<a class="d2-tile" href="' + teamUrl(t.name, s) + '" style="--c:' + colour(t.name) + '"><span class="d2-tile-num">P' + (i + 1) + '</span><b>' + logo(t.name) + esc(t.name) + '</b><small>' + [...t.drivers].map(dn).map(esc).join(', ') + '</small><em>' + t.points + ' pts · ' + t.wins + ' win' + (t.wins === 1 ? '' : 's') + '</em></a>').join('') + '</div>';
   }
+
 
   function articlesPage() {
     const keys = Object.keys(raceArticles).map(k => k.split('-').map(Number)).sort((a, b) => b[0] - a[0] || b[1] - a[1]);

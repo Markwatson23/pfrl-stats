@@ -816,3 +816,8 @@ body.d2 .hub-team{color:var(--d2-text)!important}
 .d2-tm{border:2px solid var(--c)!important;border-top-width:3px!important}
 .d2-tm-team{color:var(--c)}
 .d2-tm-res .d2-tm-head span{color:#B2A8A0}
+
+.d2-row.lr.lgd{grid-template-columns:30px 28px 3px minmax(0,1fr) auto minmax(30px,auto)}
+.hub-card:not(.all10) table.top10 tbody tr:nth-child(n+11){display:none}
+.hub-card:has(.d2-more10){display:flex;flex-direction:column}
+.d2-more10{order:99;align-self:flex-start;margin-top:10px}

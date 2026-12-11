@@ -166,9 +166,9 @@
     let myDriver = ''; try { myDriver = localStorage.getItem(myDriverKey) || ''; } catch { }
     const evName = r => esc(articleRaceNames?.[r.season + '-' + r.round] || r.event);
     const photos = (typeof racePhotos !== 'undefined' && racePhotos) || {};
-    // Latest result strip (Mark, 11 Dec 2026): flicks through the race's approved photos, hero first, one every 5 seconds
+    // Latest result strip: one still picture
     const stripHtml = ph => {
-      const shots = [ph.hero, ...(ph.media || []).filter(m => m.type === 'photo' && m.src && m.src !== ph.hero.src).map(m => ({ src: m.src, alt: m.caption, credit: m.credit }))];
+      const shots = [ph.hero]; // the top picture stays still; the Photo of the race card below flicks through the photos (Mark, 11 Dec 2026)
       return '<div class="d2-strip"' + (shots.length > 1 ? ' data-cycle' : '') + '>' + shots.map((x, i) => '<img' + (i ? ' class="d2-next" loading="lazy"' : ' class="on"') + ' src="' + esc(x.src) + '" alt="' + esc(x.alt || '') + '" data-credit="' + esc(x.credit || '') + '">').join('') +
         (ph.hero.credit ? '<small class="d2-credit">Photo: ' + esc(ph.hero.credit) + '</small>' : '') + '</div>';
     };
@@ -179,6 +179,15 @@
         if (!n.complete || !n.naturalWidth) { n.loading = 'eager'; continue; }
         imgs[i]?.classList.remove('on'); n.classList.add('on');
         const c = st.querySelector('.d2-credit'); if (c && n.dataset.credit) c.textContent = 'Photo: ' + n.dataset.credit;
+      }
+      // Photo of the race card: next photo every 5 seconds, with its caption, credit and count; a click opens the one showing
+      for (const card of document.querySelectorAll('.d2-photo[data-cycle]')) {
+        const imgs = [...card.querySelectorAll('img')], i = imgs.findIndex(x => x.classList.contains('on')), n = imgs[(i + 1) % imgs.length];
+        if (!n.complete || !n.naturalWidth) { n.loading = 'eager'; continue; }
+        imgs[i]?.classList.remove('on'); n.classList.add('on'); card.dataset.i = n.dataset.i;
+        const cap = card.querySelector('.d2-capt'), cr = card.querySelector('.d2-cap small'), more = card.querySelector('.d2-more');
+        if (cap) cap.textContent = n.dataset.caption || ''; if (cr) cr.textContent = n.dataset.credit ? 'Photo: ' + n.dataset.credit : '';
+        if (more) more.textContent = (Number(n.dataset.i) + 1) + ' / ' + card.dataset.count + ' · View all';
       }
     }, 5000);
     const bg = (src, pos) => src ? '<img class="d2-bg" src="' + esc(src) + '" alt=""' + (pos ? ' style="object-position:' + pos + '"' : '') + '>' : '';
@@ -241,11 +250,16 @@
     })() : '<div class="hub-pick"><span class="d2-tab o">My driver</span><a class="hub-btn primary d2-discord" href="' + STUDIO + '/stats' + (ONE_SITE ? '' : '?site=gh') + '">Sign in with Discord</a><span class="muted">Sign in once to see your season here. Owners and staff get the league view. New to PFRL?</span>' + joinBtn('') + (DEMO ? '<form id="hubPick" class="d2-demo-pick"><label for="hubPickSel">Demo only: pick a driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '<option value="__league">League view</option></select><button class="hub-btn small primary">Save</button></form>' : '') + '</div>';
     const st = stable(s), scorers = st.drivers.filter(d => d.points > 0), lead = st.drivers[0]?.points || 0, tlead = st.teams[0]?.points || 0;
     const anyProv = st.drivers.some(d => d.prov);
-    const drows = scorers.map((d, i) => '<div class="d2-row' + (d.name === myDriver ? ' me' : '') + '" data-href="' + driverUrl(d.name) + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + colour(d.team) + '"></i><span class="d2-name">' + flag(d.name) + dLink(d.name) + '<small><a class="d2-teamtxt" href="' + teamUrl(d.team, s) + '">' + esc(d.team) + '</a></small></span><span class="d2-gap"' + (i ? ' title="' + (scorers[i - 1].points - d.points) + ' points behind ' + esc(dn(scorers[i - 1].name)) + '"' : '') + '>' + (i ? (scorers[i - 1].points === d.points ? '=' : '−' + (scorers[i - 1].points - d.points)) : 'Leader') + '</span><b class="d2-pts">' + d.points + '</b></div>');
+    const drows = scorers.map((d, i) => '<div class="d2-row' + (d.name === myDriver ? ' me' : '') + '" data-href="' + driverUrl(d.name) + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><i style="--c:' + (d.reserve ? '#B2A8A0' : colour(d.team)) + '"></i><span class="d2-name">' + flag(d.name) + dLink(d.name) + '<small>' + (d.reserve ? 'Reserve' : '<a class="d2-teamtxt" href="' + teamUrl(d.team, s) + '">' + esc(d.team) + '</a>') + '</small></span><span class="d2-gap"' + (i ? ' title="' + (scorers[i - 1].points - d.points) + ' points behind ' + esc(dn(scorers[i - 1].name)) + '"' : '') + '>' + (i ? (scorers[i - 1].points === d.points ? '=' : '−' + (scorers[i - 1].points - d.points)) : 'Leader') + '</span><b class="d2-pts">' + d.points + '</b></div>');
     const trows = st.teams.map((t, i) => '<div class="d2-row team lg" data-href="' + teamUrl(t.name, s) + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><span class="d2-lg">' + logo(t.name) + '</span><i style="--c:' + colour(t.name) + '"></i><span class="d2-name"><a class="hub-team" href="' + teamUrl(t.name, s) + '">' + esc(t.name) + '</a></span><span class="d2-bar"><i style="--c:' + colour(t.name) + ';width:' + (tlead ? Math.round(t.points / tlead * 100) : 0) + '%"></i></span><b class="d2-pts">' + t.points + '</b></div>');
     const ph = last && photos[last.season + '-' + last.round]?.feature;
     const mkey = last ? last.season + '-' + last.round : '', mcount = (photos[mkey]?.media || []).length;
-    const photoCard = ph ? '<section class="hub-card d2-photo" role="button" tabindex="0" data-media="' + mkey + '" data-i="0" aria-label="Open the race photos"><img src="' + esc(ph.src) + '" alt="' + esc(ph.alt || '') + '" loading="lazy">' + (mcount > 1 ? '<span class="d2-more">1 / ' + mcount + ' · View all</span>' : '') + '<div class="d2-cap"><span class="d2-tab">Photo of the race</span><span>' + esc(ph.caption || '') + '</span>' + (ph.credit ? '<small>Photo: ' + esc(ph.credit) + '</small>' : '') + '</div></section>' : '';
+    // Photo of the race (Mark, 11 Dec 2026): the featured photo first, then every other race photo, one every 5 seconds
+    const media = photos[mkey]?.media || [], fi = ph ? media.findIndex(m => m.src === ph.src) : -1;
+    const slides = ph ? [{ src: ph.src, alt: ph.alt, caption: ph.caption, credit: ph.credit, i: Math.max(0, fi) }, ...media.map((m, i) => ({ ...m, i })).filter(m => m.type === 'photo' && m.src && m.src !== ph.src).map(m => ({ src: m.src, alt: m.caption, caption: m.caption, credit: m.credit, i: m.i }))] : [];
+    const photoCard = ph ? '<section class="hub-card d2-photo"' + (slides.length > 1 ? ' data-cycle' : '') + ' role="button" tabindex="0" data-media="' + mkey + '" data-i="' + slides[0].i + '" data-count="' + mcount + '" aria-label="Open the race photos">' +
+      slides.map((x, k) => '<img' + (k ? ' class="d2-next" loading="lazy"' : ' class="on"') + ' src="' + esc(x.src) + '" alt="' + esc(x.alt || '') + '" data-i="' + x.i + '" data-caption="' + esc(x.caption || '') + '" data-credit="' + esc(x.credit || '') + '">').join('') +
+      (mcount > 1 ? '<span class="d2-more">' + (slides[0].i + 1) + ' / ' + mcount + ' · View all</span>' : '') + '<div class="d2-cap"><span class="d2-tab">Photo of the race</span><span class="d2-capt">' + esc(ph.caption || '') + '</span><small>' + (ph.credit ? 'Photo: ' + esc(ph.credit) : '') + '</small></div></section>' : '';
     const latestArticles = DB.races.concat(upcomingRaces).filter(r => raceArticles[r.season + '-' + r.round]).sort((a, b) => b.season - a.season || b.round - a.round)
       .filter((r, i, a) => a.findIndex(x => x.season === r.season && x.round === r.round) === i).slice(0, 3);
     return '<section class="hub-card d2-mine">' + mine + '</section>' +

@@ -330,7 +330,7 @@ body.d2 .d2-mine{margin-top:16px}.d2-top{margin-top:10px}
 /* Race photos: clickable photo of the race, media grid, full-screen viewer */
 .d2-photo{cursor:pointer}
 .d2-photo:hover img{transform:scale(1.03)}
-.d2-photo img{transition:transform .3s}
+.d2-photo img{transition:transform .3s,opacity .9s ease}.d2-photo[data-cycle] img{opacity:0}.d2-photo[data-cycle] img.on{opacity:1}
 .d2-more{position:absolute;top:8px;right:8px;z-index:2;background:rgba(5,5,6,.75);color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px}
 .d2-media{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .d2-thumb{position:relative;padding:0;border:0;background:#000;cursor:pointer;aspect-ratio:16/9;overflow:hidden}

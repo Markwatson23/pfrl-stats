@@ -1045,3 +1045,8 @@ body.d2 .hub-top nav a.d2-lb-nav{color:#fff!important}
 .d2-lb-who .d2-nt{margin-right:4px}
 /* Calendar rows: just your result on the right; the winner shows when the race is opened (Mark, 11 Dec 2026) */
 @media(max-width:700px){.d2-race-top .d2-race-right{justify-content:flex-end}}
+/* driver form chart (Mark, 11 Dec 2026) */
+.d2-form{width:100%;height:auto;display:block}
+.d2-form a:hover text{fill:#fff}
+.d2-form-key{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12.5px;margin-top:6px}
+.d2-form-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}

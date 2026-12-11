@@ -508,7 +508,7 @@
       const rows = raceRows(race), fl = race.fastestLapDriver || rows.filter(x => Number.isFinite(x.bestlap) && x.bestlap > 0).sort((a, b) => a.bestlap - b.bestlap)[0]?.driver;
       const won = [[me(race.pole), 'Pole', 'pole'], [me(fl), 'Fastest lap', 'fl'], [me(race.dotd || race.gameDotd), 'DOTD', 'dotd'], [me(race.cleanest), 'Cleanest', 'clean'], [me(race.mostOvertakes), 'Most overtakes', 'ot']].filter(x => x[0]).map(x => '<i class="d2-won ' + x[2] + '">' + x[1] + '</i>').join('');
       const pc = fin(r) && r.position <= 3 ? ' p' + r.position : '';
-      return '<tr style="--c:' + colour(r.team) + '"><td class="pos">R' + r.round + '</td><td>' + tflag(r.event) + rLink(race, esc(articleRaceNames?.[r.season + '-' + r.round] || r.event)) + prov(race.provisional) + (won ? '<span class="d2-wonrow">' + won + '</span>' : '') + '</td><td class="n">' + WET(race, 'quali') + (r.qual ?? '-') + '</td><td class="n fin' + pc + '">' + WET(race, 'race') + (fin(r) ? 'P' + r.position : esc(r.status)) + '</td><td class="n ' + (gain > 0 ? 'up' : gain < 0 ? 'down' : '') + '">' + (gain == null ? '' : gain > 0 ? '▲' + gain : gain < 0 ? '▼' + (-gain) : '<span class="lvl">=</span>') + '</td><td class="n b">' + (r.points ?? 0) + '</td></tr>'; });
+      return '<tr style="--c:' + colour(r.team) + '"><td class="pos">R' + r.round + '</td><td>' + tflag(r.event) + rLink(race, esc(articleRaceNames?.[r.season + '-' + r.round] || r.event)) + prov(race.provisional) + (won ? '<span class="d2-wonrow">' + won + '</span>' : '') + '</td><td class="n">' + WET(race, 'quali') + (r.qual ?? '-') + '</td><td class="n fin' + pc + '">' + WET(race, 'race') + (fin(r) ? 'P' + r.position : '<span class="d2-dnf">' + esc(r.status) + '</span>') + '</td><td class="n ' + (gain > 0 ? 'up' : gain < 0 ? 'down' : '') + '">' + (gain == null ? '' : gain > 0 ? '▲' + gain : gain < 0 ? '▼' + (-gain) : '<span class="lvl">=</span>') + '</td><td class="n b">' + (r.points ?? 0) + '</td></tr>'; });
     const career = mySeasons.map(y => { const t = stable(y), k = t.drivers.findIndex(d => d.name === name), d = t.drivers[k]; const rr = all.filter(r => r.season === y && r.round >= 1);
       return '<tr><td><a href="' + driverUrl(name) + '/' + y + '">Season ' + y + '</a></td><td>' + (d ? tLink(d.team, y) : '-') + '</td><td class="n">' + rr.length + '</td><td class="n">' + (d?.wins ?? 0) + '</td><td class="n">' + rr.filter(r => fin(r) && r.position <= 3).length + '</td><td class="n b">' + (d?.points ?? 0) + '</td><td class="n">' + (d ? 'P' + (k + 1) : '-') + '</td></tr>'; });
     const stat = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
@@ -528,7 +528,7 @@
       driverLinks(name) +
       '<div class="hub-statrow">' + stat('Starts', m.starts) + stat('Wins', m.wins) + stat('Podiums', m.podiums) + stat('Poles', m.poles) + stat('Fastest laps', fls) + stat('DOTD', m.dotd) + stat('Best championship', bestChamp ? 'P' + bestChamp : '-') + stat('Career points', fmt(m.points)) + '</div>' +
       '<div class="hub-grid wide"><div>' + card('Season ' + s + ' results', (mySeasons.length > 1 ? chips(mySeasons.map(y => [driverUrl(name) + '/' + y, 'Season ' + y]), 'Season ' + s) : '') + tbl('hub-dres', ['Rd', 'Grand Prix', 'Qual', 'Finish', '+/−', 'Pts'], res.concat(seasonRows.length ? ['<tr class="d2-total"><td></td><td>Season ' + s + ' total</td><td></td><td></td><td></td><td class="n b">' + seasonRows.reduce((n, r) => n + (r.points || 0), 0) + '</td></tr>'] : []))) + '</div>' +
-      '<div>' + card('Career by season', tbl('hub-career', ['Season', 'Team', 'Starts', 'Wins', 'Podiums', 'Pts', 'Pos'], career)) + mateCard + '</div></div>' + careerExtras(name);
+      '<div>' + card('Career by season', tbl('hub-career', ['Season', 'Team', 'Starts', 'Wins', 'Podiums', 'Pts', 'Pos'], career)) + mateCard + '</div></div>' + careerExtras(name, s);
   }
 
   function standings(s, mode) {
@@ -619,13 +619,29 @@
   const panelOf = (box, title) => [...box.querySelectorAll('.panel')].find(p => p.querySelector('h2')?.textContent.trim() === title);
   const bodyOf = panel => { panel.querySelector(':scope > h2')?.remove(); return panel.innerHTML; };
   // The parts of the old "Full career stats" page that the driver page didn't already show
-  function careerExtras(name) {
+  // Qualifying and race form (Mark, 11 Dec 2026: the old chart "doesn't make a lot of sense"): one season at a time,
+  // fits the screen, a track flag under each round, DNFs marked in red at the bottom, tap a round to open it.
+  function formCard(name, s) {
+    const rows = DB.results.filter(r => r.driver === name && r.season === s && r.round >= 1).sort((a, b) => a.round - b.round);
+    if (rows.length < 2) return '';
+    const phone = matchMedia('(max-width:600px)').matches, n = rows.length, W = phone ? 360 : 640, H = phone ? 270 : 250, L = 34, R = 12, T = 16, B = 52, pw = W - L - R, ph = H - T - B;
+    const worst = Math.max(10, ...rows.map(r => Math.max(fin(r) ? r.position : 0, Number.isFinite(r.qual) ? r.qual : 0)));
+    const x = i => L + (n === 1 ? pw / 2 : i * pw / (n - 1)), y = v => T + (v - 1) * ph / (worst - 1);
+    const grid = [1, 5, 10, worst].filter((v, i, a) => v <= worst && a.indexOf(v) === i).map(v => '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#2a2a30" stroke-dasharray="3 5"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" fill="#8a8a94" font-size="11" text-anchor="end">P' + v + '</text>').join('');
+    const line = (get, col) => { let d = '', pts = ''; rows.forEach((r, i) => { const v = get(r); if (v == null) { d += ' '; return; } d += (d && !d.endsWith(' ') ? ' L' : ' M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); pts += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="4.5" fill="' + col + '" stroke="#0b0b0d" stroke-width="2"/>'; });
+      return '<path d="' + d.trim() + '" fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linejoin="round"/>' + pts; };
+    const q = r => Number.isFinite(r.qual) && r.qual > 0 ? r.qual : null, f = r => fin(r) ? r.position : null;
+    const dnfs = rows.map((r, i) => fin(r) ? '' : '<text x="' + x(i) + '" y="' + (T + ph + 15) + '" fill="#FF4D4D" font-size="11" font-weight="800" text-anchor="middle">' + esc(r.status || 'DNF') + '</text>').join('');
+    const labels = rows.map((r, i) => '<a href="' + raceUrl(r) + '"><rect x="' + (x(i) - 16) + '" y="' + T + '" width="32" height="' + (H - T) + '" fill="transparent"/><text x="' + x(i) + '" y="' + (H - 24) + '" fill="#cfcfd6" font-size="11" font-weight="700" text-anchor="middle">R' + r.round + '</text><text x="' + x(i) + '" y="' + (H - 9) + '" fill="#8a8a94" font-size="9.5" text-anchor="middle">' + esc((r.event || '').slice(0, phone ? 3 : 6)) + '</text></a>').join('');
+    const svg = '<svg class="d2-form" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Qualifying and race positions, Season ' + s + '">' + grid + line(q, '#63FF00') + line(f, '#F37901') + dnfs + labels + '</svg>';
+    return card('Qualifying and race form · Season ' + s, svg + '<div class="d2-form-key"><span><i style="background:#63FF00"></i>Qualifying</span><span><i style="background:#F37901"></i>Race finish</span><span class="muted">Higher is better. Tap a round to open it.</span></div>');
+  }
+  function careerExtras(name, s) {
     const box = legacy('#driver/' + encodeURIComponent(name));
     const strip = panelOf(box, 'Driver HQ')?.querySelector('.form-strip');
-    const form = panelOf(box, 'Qualifying & race performance');
     strip?.querySelectorAll('.form-tile strong').forEach(b => { const m = /^P([123])$/.exec(b.textContent.trim()); if (m) b.classList.add('p' + m[1]); });
     return (strip ? card('Last five races', strip.outerHTML) : '') +
-      (form ? card('Qualifying and race form', bodyOf(form)) : '') +
+      formCard(name, s) +
       wetDry(name) + trackBests(name);
     // the old green career card is gone (Mark, 10 Dec: "still shit"); driver cards are made in the Driver Studio
   }

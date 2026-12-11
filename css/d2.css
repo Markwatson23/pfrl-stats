@@ -830,3 +830,4 @@ body.d2 .hub-team{color:var(--d2-text)!important}
 .prog-pick{display:inline-flex;align-items:center;gap:6px;color:var(--d2-mut)}
 .prog-pick[hidden]{display:none}
 .prog-off,.prog-show-all .prog-off,.prog-show-all g.prog-off,.prog-show-all .prog-legend span.prog-off,.prog-labels-all .prog-off{display:none!important}
+.d2-mb.pole b{color:#B99BFF}

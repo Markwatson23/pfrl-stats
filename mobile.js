@@ -32,7 +32,7 @@ dt.textContent=label;dd.innerHTML=cell.innerHTML;item.append(dt,dd);parent.appen
 }
 function enhanceTable(table){
 table.dataset.mobileAudited='true';
-if(table.closest('.desktop-race-history'))return;
+if(table.closest('.desktop-race-history')||table.classList.contains('booth-table'))return;
 const headers=[...table.querySelectorAll('thead th')].map(x=>x.textContent.trim());
 if(!headers.length)return;
 const statusIndex=headers.map(clean).indexOf('status'),finishIndex=headers.map(clean).indexOf('finish');

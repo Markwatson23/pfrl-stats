@@ -853,3 +853,44 @@ body.d2 .hub-team{color:var(--d2-text)!important}
 .d2-allrace{margin:8px 0 4px;padding-top:6px;border-top:1px solid var(--d2-line)}
 .d2-allrace:first-of-type{border-top:0}
 .d2-allrace-h{font:italic 800 12px 'Exo 2',sans-serif;text-transform:uppercase;color:var(--lime)!important;margin-right:6px}
+/* Home improvements (Mark, 11 Dec 2026) */
+.d2-seasonline{margin:0 0 8px;font-size:13px;color:var(--d2-mut)}
+.d2-seasonline b{color:var(--lime);font-style:italic;font-weight:800}
+.d2-welcome{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.d2-welcome-txt{display:flex;flex-direction:column;flex:1 1 320px;min-width:0}
+.d2-welcome-txt b{font-size:17px;font-style:italic;font-weight:900}
+.d2-welcome-txt span{font-size:13px;color:#c9c9d2}
+.d2-welcome .d2-join{font-size:14px;padding:9px 18px}
+.d2-welcome .d2-discord{background:#1b1b20!important;color:var(--d2-text)!important}
+.d2-demo{flex-basis:100%;font-size:12px;color:var(--d2-mut)}
+.d2-demo summary{cursor:pointer}
+.d2-td{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.d2-form-row{display:flex;gap:4px;margin-top:3px}
+.d2-form-row i{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 3px;font:italic 900 12px 'Exo 2',sans-serif;background:#26262c;color:var(--d2-text)}
+.d2-form-row i.p1{background:#F5C542;color:#050506}.d2-form-row i.p2{background:#A9B6C6;color:#050506}.d2-form-row i.p3{background:#D98A4B;color:#050506}
+.d2-form-row i.pts{background:#2f3a2a}.d2-form-row i.dnf{background:#5a1a1a;color:#ffb3b3;font-size:9px}
+/* latest result podium: white names; P1 gold, P2 silver, P3 bronze */
+.d2-podium .hub-driver{color:var(--d2-text)!important}
+.d2-podium li:nth-child(1) .d2-p{color:#F5C542!important}
+.d2-podium li:nth-child(2) .d2-p{color:#A9B6C6!important}
+.d2-podium li:nth-child(3) .d2-p{color:#D98A4B!important}
+/* next race: bigger track map, preview timing */
+.d2-next .d2-map{max-width:62%!important}
+.d2-soon{margin:8px 0 0;font-size:12.5px;font-weight:700;color:#B99BFF}
+.hub-list .d2-soon{margin:0}
+.hub-list li a small{margin-left:8px;font-size:11.5px;color:var(--d2-mut);font-weight:600}
+.d2-showall{display:none;margin-top:8px}
+@media (max-width:820px){
+  .d2-td{grid-template-columns:1fr}
+  .d2-top{display:flex;flex-direction:column}
+  .d2-top .d2-next{order:-1}
+  .d2-showall{display:inline-block}
+  .all-rows .d2-rows.two .d2-row:nth-child(n+11){display:grid!important}
+  .d2-banner{height:64px!important}
+  .d2-next .d2-map{max-width:70%!important}
+}
+/* next race map: in the flow under the text, as big as the card allows (Mark, 11 Dec 2026) */
+.d2-next .d2-map{position:static!important;display:block;z-index:auto!important;margin:10px auto 0;width:100%;max-width:100%!important;height:auto!important;max-height:300px;object-fit:contain}
+.d2-next .d2-in{display:flex;flex-direction:column}
+@media (max-width:820px){.d2-next .d2-map{max-height:230px}.d2-banner{height:70px!important}.d2-banner img{height:300%!important}}
+.d2-next .d2-map-link{position:static!important;inset:auto;z-index:auto;display:block}

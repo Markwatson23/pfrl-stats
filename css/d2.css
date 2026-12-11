@@ -821,3 +821,12 @@ body.d2 .hub-team{color:var(--d2-text)!important}
 .hub-card:not(.all10) table.top10 tbody tr:nth-child(n+11){display:none}
 .hub-card:has(.d2-more10){display:flex;flex-direction:column}
 .d2-more10{order:99;align-self:flex-start;margin-top:10px}
+
+/* points progression views (Mark, 11 Dec 2026) */
+.prog-views{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:10px}
+.prog-view{background:#1b1b20;color:var(--d2-text);border:1px solid #2a2a30;font:italic 800 12px 'Exo 2',sans-serif;text-transform:uppercase;padding:5px 10px;cursor:pointer}
+.prog-view[aria-pressed="true"]{border-color:var(--lime);color:var(--lime)}
+.prog-pick select{background:#1b1b20;color:var(--d2-text);border:1px solid #2a2a30;padding:4px 6px;font:600 13px 'Exo 2',sans-serif}
+.prog-pick{display:inline-flex;align-items:center;gap:6px;color:var(--d2-mut)}
+.prog-pick[hidden]{display:none}
+.prog-off,.prog-show-all .prog-off,.prog-show-all g.prog-off,.prog-show-all .prog-legend span.prog-off,.prog-labels-all .prog-off{display:none!important}

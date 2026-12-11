@@ -140,7 +140,7 @@
     // every driver and team is in the chart; drivers outside the top eight show with "Show everyone" (Mark, 10 Dec: "this doesn't show everyone")
     const list = mode === 'teams' ? final.teams : final.drivers, TOP = mode === 'teams' ? list.length : 8;
     const seenTeam = new Set();
-    const series = list.map((x, i) => { const team = mode === 'teams' ? x.name : x.team; const dashed = mode === 'drivers' && (seenTeam.has(team) || team === 'Reserve'); seenTeam.add(team); return { name: x.name, label: mode === 'teams' ? x.name : dn(x.name), color: teamColour(team), dashed, extra: i >= TOP, values: rounds.map(r => { const t = table(season, r.round); const e = (mode === 'teams' ? t.teams : t.drivers).find(y => y.name === x.name); return e ? e.points : 0; }) }; });
+    const series = list.map((x, i) => { const team = mode === 'teams' ? x.name : x.team; const dashed = mode === 'drivers' && (seenTeam.has(team) || team === 'Reserve'); seenTeam.add(team); return { name: x.name, team, reserve: !!x.reserve, label: mode === 'teams' ? x.name : dn(x.name), color: teamColour(team), dashed, extra: i >= TOP, values: rounds.map(r => { const t = table(season, r.round); const e = (mode === 'teams' ? t.teams : t.drivers).find(y => y.name === x.name); return e ? e.points : 0; }) }; });
     const narrow = window.innerWidth < 600;
     const W = narrow ? 400 : 900, H = narrow ? 300 : 420, m = { l: narrow ? 34 : 48, r: narrow ? 10 : 150, t: 16, b: narrow ? 30 : 40 };
     const maxY = Math.max(10, ...series.flatMap(s => s.values));
@@ -169,10 +169,14 @@
     const hasExtra = series.some(s => s.extra);
     if (!narrow) svg += labels(series.filter(s => !s.extra), 15, 'prog-labels-top') + (hasExtra ? labels(series, Math.min(15, (H - m.t - m.b - 4) / series.length), 'prog-labels-all') : '');
     svg += '<line class="prog-cross" x1="0" x2="0" y1="' + m.t + '" y2="' + (H - m.b) + '" style="display:none"/><rect class="prog-hit" x="' + m.l + '" y="' + m.t + '" width="' + (W - m.l - m.r) + '" height="' + (H - m.t - m.b) + '" fill="transparent"/></svg>';
-    const toggle = '<div class="archive-links prog-toggle"><a href="#progress/' + season + '"' + (mode === 'drivers' ? ' aria-current="page"' : '') + '>Drivers</a><a href="#progress/' + season + '/teams"' + (mode === 'teams' ? ' aria-current="page"' : '') + '>Constructors</a>' + (hasExtra ? '<button type="button" class="prog-all" aria-pressed="false">Show everyone (' + series.length + ')</button>' : '') + '</div>';
+    const toggle = '<div class="archive-links prog-toggle"><a href="#progress/' + season + '"' + (mode === 'drivers' ? ' aria-current="page"' : '') + '>Drivers</a><a href="#progress/' + season + '/teams"' + (mode === 'teams' ? ' aria-current="page"' : '') + '>Constructors</a>' + (mode === 'drivers' && hasExtra ? '<span class="prog-views" role="group" aria-label="Which drivers">' +
+      // more ways to look at it (Mark, 11 Dec 2026): top 3, top 8, everyone, head-to-head, one team
+      [['top3', 'Top 3'], ['top8', 'Top 8'], ['all', 'Everyone (' + series.length + ')'], ['h2h', 'Head-to-head'], ['team', 'By team']].map(([k, t]) => '<button type="button" class="prog-view" data-view="' + k + '" aria-pressed="' + (k === 'top8') + '">' + t + '</button>').join('') +
+      '<span class="prog-pick prog-pick-h2h" hidden><select class="prog-a">' + series.map((x, i) => '<option value="' + i + '"' + (i === 0 ? ' selected' : '') + '>' + esc(x.label) + '</option>').join('') + '</select> v <select class="prog-b">' + series.map((x, i) => '<option value="' + i + '"' + (i === 1 ? ' selected' : '') + '>' + esc(x.label) + '</option>').join('') + '</select></span>' +
+      '<span class="prog-pick prog-pick-team" hidden><select class="prog-t">' + [...new Set(series.map(x => x.reserve ? 'Reserve' : x.team))].map(t => '<option>' + esc(t) + '</option>').join('') + '</select></span></span>' : '') + '</div>';
     const legend = '<div class="prog-legend">' + series.map(s => '<span data-i="' + s.k + '"' + (s.extra ? ' class="prog-extra"' : '') + ' role="button" tabindex="0" title="Pick out this line"><i style="' + (s.dashed ? 'background:transparent;border-top:2px dashed ' + s.color + ';height:0;align-self:center' : 'background:' + s.color) + '"></i>' + esc(s.label) + '</span>').join('') + '</div>';
     const tbl = '<details class="prog-table"><summary>Show as a table</summary>' + archiveTable([mode === 'teams' ? 'Team' : 'Driver', ...rounds.map(r => 'R' + r.round)], series.map(s => [esc(s.label), ...s.values])) + '</details>';
-    const data = JSON.stringify({ rounds: rounds.map(r => 'R' + r.round + ' ' + r.event), series: series.map(s => ({ label: s.label, color: s.color, values: s.values, extra: !!s.extra })), x: rounds.map((r, i) => x(i)), W });
+    const data = JSON.stringify({ rounds: rounds.map(r => 'R' + r.round + ' ' + r.event), series: series.map(s => ({ label: s.label, color: s.color, values: s.values, extra: !!s.extra, team: s.reserve ? 'Reserve' : s.team })), x: rounds.map((r, i) => x(i)), W });
     return head('Season ' + season + ' · Championship', 'Points progression', 'Cumulative ' + (mode === 'teams' ? 'constructor' : 'driver') + ' points after each round' + (hasExtra ? ', top eight to start: "Show everyone" adds the rest' : '') + '. Tap a name to pick out its line; hover or tap the chart for each round.') + links(season)
       + '<div class="panel">' + toggle + provNote(season) + '<div class="prog-wrap" data-prog=\'' + data.replace(/'/g, '&#39;') + '\'>' + svg + '<div class="prog-tip" hidden></div></div>' + legend + tbl + '</div>';
   }
@@ -182,6 +186,24 @@
     // "Show everyone" and pick out one line (Mark, 10 Dec)
     const btn = box.querySelector('.prog-all');
     if (btn) btn.addEventListener('click', () => { const on = box.classList.toggle('prog-show-all'); btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'Top eight only' : 'Show everyone (' + data.series.length + ')'; if (!on) pick(null); });
+    // views: top 3, top 8, everyone, head-to-head, one team (Mark, 11 Dec 2026)
+    const views = box.querySelectorAll('.prog-view');
+    svg.querySelectorAll('.prog-labels-all .prog-label').forEach(l => l.dataset.y0 = l.getAttribute('y'));
+    const applyView = v => {
+      views.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
+      box.querySelectorAll('.prog-pick').forEach(p => { p.hidden = !p.classList.contains('prog-pick-' + v); });
+      const n = data.series.length, A = +box.querySelector('.prog-a')?.value, B = +box.querySelector('.prog-b')?.value, T = box.querySelector('.prog-t')?.value;
+      const keep = new Set(v === 'top3' ? [0, 1, 2] : v === 'top8' ? [...Array(Math.min(8, n)).keys()] : v === 'h2h' ? [A, B] : v === 'team' ? data.series.map((x, i) => x.team === T ? i : -1).filter(i => i >= 0) : [...Array(n).keys()]);
+      box.classList.toggle('prog-show-all', v !== 'top8'); box.classList.toggle('prog-custom', v !== 'top8' && v !== 'all');
+      box.querySelectorAll('[data-i]').forEach(el => el.classList.toggle('prog-off', !keep.has(+el.dataset.i)));
+      // put each shown name level with the end of its own line, nudged apart only if they would overlap
+      const shown = [...svg.querySelectorAll('.prog-labels-all .prog-label')].filter(l => keep.has(+l.dataset.i)).map(l => { const g = svg.querySelector('g.prog-s[data-i="' + l.dataset.i + '"]'), c = g && [...g.querySelectorAll('circle')].pop(); return { l, y: c ? +c.getAttribute('cy') : 0 }; }).sort((a, b) => a.y - b.y);
+      const gap = v === 'all' ? 0 : 15; if (gap) for (let k = 0; k < shown.length; k++) { if (k && shown[k].y - shown[k - 1].y < gap) shown[k].y = shown[k - 1].y + gap; shown[k].l.setAttribute('y', shown[k].y + 4); }
+      if (v === 'all') svg.querySelectorAll('.prog-labels-all .prog-label').forEach(l => l.setAttribute('y', l.dataset.y0));
+      pick(null); box.dataset.view = v;
+    };
+    views.forEach(b => b.addEventListener('click', () => applyView(b.dataset.view)));
+    box.querySelectorAll('.prog-pick select').forEach(sel => sel.addEventListener('change', () => applyView(box.dataset.view || 'top8')));
     let picked = null;
     const pick = i => { picked = picked === i ? null : i; box.classList.toggle('prog-picking', picked !== null);
       box.querySelectorAll('[data-i]').forEach(el => el.classList.toggle('prog-on', String(picked) === el.dataset.i)); };
@@ -191,7 +213,7 @@
       const p = pt.matrixTransform(svg.getScreenCTM().inverse());
       let i = 0; data.x.forEach((xv, k) => { if (Math.abs(xv - p.x) < Math.abs(data.x[i] - p.x)) i = k; });
       cross.setAttribute('x1', data.x[i]); cross.setAttribute('x2', data.x[i]); cross.style.display = '';
-      const all = box.classList.contains('prog-show-all'); const rows = data.series.map(s => ({ ...s, v: s.values[i] })).filter(s => all || !s.extra).sort((a, b) => b.v - a.v);
+      const all = box.classList.contains('prog-show-all'); const off = new Set([...box.querySelectorAll('.prog-legend .prog-off')].map(el => +el.dataset.i)); const rows = data.series.map((s, k) => ({ ...s, k, v: s.values[i] })).filter(s => (all || !s.extra) && !off.has(s.k)).sort((a, b) => b.v - a.v);
       tip.innerHTML = '<strong>' + esc(data.rounds[i]) + '</strong>' + rows.map(r => '<div><i style="background:' + r.color + '"></i>' + esc(r.label) + '<b>' + r.v + '</b></div>').join('');
       tip.hidden = false;
       const left = (data.x[i] / data.W) * wrap.clientWidth;

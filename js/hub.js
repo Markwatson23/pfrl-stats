@@ -226,7 +226,7 @@
           const aw = [['Pole position', last.pole, poleRow && poleRow.qlap ? lapTime(poleRow.qlap) : ''], ['Driver of the Day', last.dotd || last.gameDotd], ['Cleanest driver', last.cleanest], ['Fastest lap', last.fastestLapDriver, last.fastestLap ? lapTime(last.fastestLap) : '']].filter(x => x[1] && row(x[1]));
           return aw.length ? '<ul class="d2-awards">' + aw.map(([k, n, t]) => { const r = row(n); return '<li style="--c:' + colour(r.team) + '"><small>' + k + '</small><span>' + flag(n) + dLink(n) + (t ? '<b>' + t + '</b>' : '') + '</span></li>'; }).join('') + '</ul>' : '';
         })() +
-        '<div class="hub-actions"><a class="hub-btn primary" href="' + raceUrl(last) + '">Full result</a>' + articleLinks(last) + '</div></div>' +
+        '<div class="hub-actions"><a class="hub-btn primary" href="' + raceUrl(last) + '">Full result</a>' + ((lr => lr && lr.season === last.season && lr.round === last.round && Date.now() > Date.parse(lr.start) ? '<a class="hub-btn d2-lb-go" href="#lobby"><i></i>Cooldown room</a>' : '')(lobbyRace())) + articleLinks(last) + '</div></div>' +
         '</section>';
     }
     const big = t => { const ms = Date.parse(t) - Date.now(); if (ms <= 0) return '<b>Racing now</b>'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return d ? '<b>' + d + '</b><small>' + (d > 1 ? 'days' : 'day') + '</small><b class="o">' + h + '</b><small>hrs</small>' : '<b>' + h + '</b><small>hrs</small><b class="o">' + m + '</b><small>min</small>'; };
@@ -235,6 +235,7 @@
       '<div class="d2-line"><span class="d2-tab p">Next race</span><a class="d2-event" href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '</a><span class="d2-count">' + big(nx.start) + '</span></div>' +
       '<div class="d2-sub">' + shortTime(nx.start) + ' · Round ' + nx.round + (upcomingRaces.every(u => u.season !== nx.season || u.round <= nx.round) ? ' · Season finale' : '') + (nx.format ? ' · ' + esc(nx.format) : '') + '</div>' +
       '<a href="' + circuitUrl(nx.event) + '" class="d2-map-link" aria-label="' + esc(nx.event) + ' track history"><img class="d2-map" src="assets/tracks/' + esc(nx.event.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '.png" alt="' + esc(nx.event) + ' track map" onerror="this.remove()"></a>' +
+      (lobbyOpen(nx) ? '<div class="hub-actions"><a class="hub-btn primary d2-lb-go" href="#lobby"><i></i>Join the race lobby</a></div>' : '') +
       (articleLinks(nx) ? '<div class="hub-actions">' + articleLinks(nx) + '</div>' : '<p class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + ' at 17:00</p>') + '</div></section>'
       : champions() || '<section class="hub-card d2-hero d2-next">' + bg('assets/brand/streaks.jpg') + '<div class="d2-in"><div class="d2-line"><span class="d2-tab p">Next race</span></div><p class="muted">The next season\'s calendar is coming soon.</p></div></section>';
     // After the finale (Mark, 10 Dec): the champions, but only once every result of the season is official.
@@ -524,6 +525,7 @@
     return '<div class="hub-page-head hub-driver-head" style="--c:' + colour(team) + '"><img class="d2-head-helmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(name)) + '?top" alt="" onerror="this.remove()"><div class="hub-crumbs"><a href="#drivers">Drivers</a></div><h1>' + flag(name) + esc(dn(name)) + (num(name) != null ? ' <span class="hub-num-big">#' + num(name) + '</span>' : '') + '</h1>' +
       '<p class="muted">' + (team ? tLink(team, s) + ' · ' : '') + (sd ? 'P' + (i + 1) + ' in Season ' + s + ' · ' + sd.points + ' pts' + prov(sd.prov) : 'Season ' + s) + '</p>' +
       '<div class="hub-actions"><a class="hub-btn" href="#compare/' + encodeURIComponent(name) + '">Compare</a><a class="hub-btn" href="#achievements/' + encodeURIComponent(name) + '">Achievements</a>' + (team ? '<a class="hub-btn" href="' + teamUrl(team, s) + '">Team-mate battle</a>' : '') + '<a class="hub-btn" href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(name)) + '" target="_blank" rel="noopener">Helmet ↗</a></div></div>' +
+      driverLinks(name) +
       '<div class="hub-statrow">' + stat('Starts', m.starts) + stat('Wins', m.wins) + stat('Podiums', m.podiums) + stat('Poles', m.poles) + stat('Fastest laps', fls) + stat('DOTD', m.dotd) + stat('Best championship', bestChamp ? 'P' + bestChamp : '-') + stat('Career points', fmt(m.points)) + '</div>' +
       '<div class="hub-grid wide"><div>' + card('Season ' + s + ' results', (mySeasons.length > 1 ? chips(mySeasons.map(y => [driverUrl(name) + '/' + y, 'Season ' + y]), 'Season ' + s) : '') + tbl('hub-dres', ['Rd', 'Grand Prix', 'Qual', 'Finish', '+/−', 'Pts'], res.concat(seasonRows.length ? ['<tr class="d2-total"><td></td><td>Season ' + s + ' total</td><td></td><td></td><td></td><td class="n b">' + seasonRows.reduce((n, r) => n + (r.points || 0), 0) + '</td></tr>'] : []))) + '</div>' +
       '<div>' + card('Career by season', tbl('hub-career', ['Season', 'Team', 'Starts', 'Wins', 'Podiums', 'Pts', 'Pos'], career)) + mateCard + '</div></div>' + careerExtras(name);
@@ -925,7 +927,7 @@
       ['Who runs this site', '<p>The PFRL Stats Centre and Driver Studio are run by the staff of PFRL (Pure F1 Racing League), an independent online racing league. If you have a question about your information, see <a href="#contact">Contact and removals</a>.</p>'],
       ['If you just read the site', '<p>You can read the stats, races, standings and driver pages without signing in. We don\'t use advertising, tracking or analytics cookies, and we don\'t sell or share anything about visitors.</p><p>If you choose your driver or use the team draw, your choice is saved <b>in your own browser only</b>, so the site remembers it next time. Clearing your browser data removes it.</p>'],
       ['If you sign in with Discord', '<p>Signing in is for PFRL members (helmets, your season, staff tools). When you sign in, Discord tells us your <b>Discord user ID</b>, your <b>name on the PFRL server</b> and your <b>roles on the server</b>. We use these to check you\'re a member, to show the right name and to give staff and commentators their pages. We never see your Discord password or email address.</p><p>A sign-in cookie keeps you signed in for up to 7 days. It is needed for sign-in to work, so there is no cookie banner. Signing out removes it.</p>'],
-      ['What members\' accounts keep', '<ul><li>The helmets you design and post, and any artwork you upload for them.</li><li>Your signature, if you add one.</li><li>Likes and votes on helmets.</li><li>Name change requests you make.</li><li>Your season entry, set by staff: race number, country flag, team and role (driver, reserve or commentator).</li></ul>'],
+      ['What members\' accounts keep', '<ul><li>The helmets you design and post, and any artwork you upload for them.</li><li>Your signature, if you add one.</li><li>Likes and votes on helmets.</li><li>Your race lobby messages, with your Discord and driver name, kept with that race night. Admins can delete messages.</li><li>The stream and social links you choose to add, shown on your driver page.</li><li>Name change requests you make.</li><li>Your season entry, set by staff: race number, country flag, team and role (driver, reserve or commentator).</li></ul>'],
       ['Race results and stats', '<p>Results, standings and records come from PFRL races and show each driver\'s league name, team, country flag and results. They are part of the league\'s public record.</p>'],
       ['Race check-ins', '<p>When you sign up for a race in Discord, the check-in bot shows your server name in the check-in post. The website may show how many drivers have signed up and their server names for the next race. Names are kept for up to a day for this; Discord user IDs are never shown on the site.</p>'],
       ['Who else is involved', '<ul><li><b>Discord</b> runs the sign-in.</li><li><b>Cloudflare</b> hosts the site and stores members\' helmets and season entries.</li><li>Race videos, and their preview pictures, come from <b>YouTube</b> (played in its privacy-enhanced mode). YouTube has its own privacy policy.</li></ul><p>Everything else, including fonts, flags and logos, is served by this site itself.</p>'],
@@ -968,8 +970,85 @@
     const text = { driver: 'We couldn\'t find that driver.', race: 'We couldn\'t find that race.', team: 'We couldn\'t find that team.', circuit: 'We couldn\'t find that circuit.', season: 'There\'s no season with that number.' }[what] || 'That page doesn\'t exist, or it has moved.';
     return '<div class="hub-page-head"><div class="hub-crumbs">Not found</div><h1>Page not found</h1><p class="muted">' + text + ' Try one of these:</p><div class="hub-actions"><a class="hub-btn primary" href="#home">Home</a><a class="hub-btn" href="#races">Calendar</a><a class="hub-btn" href="#standings">Standings</a><a class="hub-btn" href="#drivers">Drivers</a></div></div>';
   }
-  const KNOWN_ROUTES = new Set(['', 'home', 'mypaddock', 'races', 'race', 'standings', 'stakes', 'progress', 'team', 'teams', 'drivers', 'driver', 'profile', 'teammate', 'circuit', 'circuits', 'compare', 'rivalry', 'records', 'overtaking', 'leaderboard', 'achievements', 'explore', 'practice', 'booth', 'join', 'about', 'privacy', 'rules', 'contact', 'me', 'section', 'paddock', 'rankings', 'articles']);
+  const KNOWN_ROUTES = new Set(['', 'home', 'mypaddock', 'races', 'race', 'standings', 'stakes', 'progress', 'team', 'teams', 'drivers', 'driver', 'profile', 'teammate', 'circuit', 'circuits', 'compare', 'rivalry', 'records', 'overtaking', 'leaderboard', 'achievements', 'explore', 'lobby', 'links', 'practice', 'booth', 'join', 'about', 'privacy', 'rules', 'contact', 'me', 'section', 'paddock', 'rankings', 'articles']);
 
+
+  // ---------- race lobbies (Mark, 11 Dec 2026): pre-race lobby and post-race cooldown room ----------
+  // Which race night: the race whose cooldown is still open (up to 16 hours after the start), else the next race.
+  const lobbyRace = () => { const now = Date.now();
+    return upcomingRaces.slice().sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).find(u => Date.parse(u.start) + 16 * 3600e3 > now) || null; };
+  const lobbyOpen = u => u && Date.now() > Date.parse(u.start) - 20.25 * 3600e3 && Date.now() < Date.parse(u.start) + 16 * 3600e3; // race day, from midnight UK
+  const ROOMS = { pre: 'Pre-race lobby', cool: 'Cooldown room', closed: 'Cooldown room (closed)' };
+  let lobbyWs = null;
+  function lobbyPage(key) {
+    const u = key ? upcomingRaces.find(r => r.season + '-' + r.round === key) : lobbyRace();
+    if (!u) return '<div class="hub-page-head"><h1>Race lobby</h1><p class="muted">No race night coming up yet. The lobby opens on race day.</p></div>';
+    const name = esc(articleRaceNames?.[u.season + '-' + u.round] || (u.event + ' Grand Prix'));
+    const head = '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races">Calendar</a></div><h1>' + tflag(u.event) + name + '</h1><p class="muted"><span class="d2-tab p" id="lbRoom">Race lobby</span> ' + shortUk(u.start) + ' · Round ' + u.round + '</p></div>';
+    const intro = '<p class="d2-note">Talk about the race with the rest of the grid. The pre-race lobby is open on race day through qualifying and the race; after the flag it becomes the cooldown room until the next morning. Keep it friendly: Race fair. Race clean. Be respectful.</p>';
+    if (!ONE_SITE) return head + card('Race lobby', intro + '<p class="muted">The lobby is live on the members site, where you sign in with Discord.</p>');
+    if (!lobbyOpen(u)) return head + card('Race lobby', intro + '<p class="muted">Opens on race day, ' + new Date(u.start).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }) + '.</p><div class="hub-actions"><a class="hub-btn" href="#links">Add your stream and socials</a></div>');
+    setTimeout(() => lobbyConnect(u), 0);
+    return head + '<div class="d2-lobby"><div class="d2-lb-chat">' + card('Chat', '<div id="lbMsgs" class="d2-lb-msgs" aria-live="polite"><p class="muted">Connecting…</p></div><form id="lbForm" class="d2-lb-form"><input id="lbText" maxlength="280" autocomplete="off" placeholder="Say something about the race" aria-label="Message"><button class="hub-btn primary" type="submit">Send</button></form><p id="lbErr" class="d2-lb-err" role="status"></p>') + '</div>' +
+      '<div class="d2-lb-side">' + card('Streaming now', '<div id="lbLive" class="d2-lb-live"><p class="muted">No one yet.</p></div><div class="hub-actions"><button class="hub-btn" type="button" id="lbStream">I\'m streaming</button><a class="hub-btn" href="#links">My links</a></div>') +
+      card('In the lobby', '<ul id="lbPeople" class="d2-lb-people"></ul>') + '<div id="lbAdmin"></div>' + card('About the lobby', intro) + '</div></div>';
+  }
+  function lobbyConnect(u) {
+    try { lobbyWs?.close(); } catch { }
+    const box = () => document.getElementById('lbMsgs'); if (!box()) return;
+    const ws = lobbyWs = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/lobby/' + u.season + '-' + u.round);
+    let me = {}, myStream = '';
+    fetch('/api/my-links').then(r => r.ok ? r.json() : null).then(j => { const l = j?.links || {}; myStream = l.twitch ? 'https://twitch.tv/' + l.twitch : l.youtube ? 'https://youtube.com/@' + l.youtube : l.kick ? 'https://kick.com/' + l.kick : ''; }).catch(() => { });
+    const nt = d => { const t = normTeam(teamIn(d) || ''); return t ? '<span class="d2-nt" title="' + esc(t) + '">' + logo(t) + '<i style="--c:' + colour(t) + '"></i></span>' : ''; };
+    const who = m => (m.driver && driverNames.includes(m.driver) ? nt(m.driver) + flag(m.driver) + '<a href="' + driverUrl(m.driver) + '">' + esc(dn(m.driver)) + '</a>' : '<b>' + esc(m.name) + '</b>');
+    const line = m => '<div class="d2-lb-m" data-id="' + m.id + '"><span class="d2-lb-t">' + new Date(m.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + '</span><span class="d2-lb-who">' + who(m) + '</span><span class="d2-lb-x">' + esc(m.text) + '</span>' +
+      (me.admin ? '<button type="button" class="d2-lb-del" data-del="' + m.id + '" title="Delete">×</button>' + (m.uid !== me.id ? '<button type="button" class="d2-lb-del" data-mute="' + esc(m.uid) + '" title="Pause their messages tonight">mute</button>' : '') : '') + '</div>';
+    const atEnd = () => { const b = box(); return !b || b.scrollHeight - b.scrollTop - b.clientHeight < 60; };
+    const add = (html, stick) => { const b = box(); if (!b) return; b.querySelector('p.muted')?.remove(); b.insertAdjacentHTML('beforeend', html); if (stick) b.scrollTop = b.scrollHeight; };
+    const setRoom = r => { const el = document.getElementById('lbRoom'); if (el) el.textContent = ROOMS[r] || 'Race lobby'; const f = document.getElementById('lbText'); if (f) { f.disabled = r === 'closed' && !me.admin; f.placeholder = r === 'closed' ? 'The cooldown room has closed' : r === 'cool' ? 'How did your race go?' : 'Say something about the race'; } };
+    const people = l => { const el = document.getElementById('lbPeople'); if (el) el.innerHTML = l.length ? l.map(p => '<li>' + who(p) + '</li>').join('') : '<li class="muted">Just you so far.</li>'; };
+    const live = l => { const el = document.getElementById('lbLive'); if (!el) return; el.innerHTML = l.length ? l.map(p => '<a class="d2-lb-stream" href="' + esc(p.url) + '" target="_blank" rel="noopener nofollow"><i></i>' + (p.driver ? esc(dn(p.driver)) : esc(p.name)) + '<span>Watch</span></a>').join('') : '<p class="muted">No one yet.</p>';
+      const b = document.getElementById('lbStream'); if (b) { const on = l.some(p => p.id === me.id); b.textContent = on ? 'Stop streaming' : 'I\'m streaming'; b.dataset.on = on ? '1' : ''; } };
+    ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.type === 'hello') { me = m.me; const b = box(); if (b) b.innerHTML = m.msgs.length ? '' : '<p class="muted">No messages yet. Say hello.</p>'; add(m.msgs.map(line).join(''), true); setRoom(m.room); people(m.people); live(m.live);
+        if (me.muted) document.getElementById('lbErr').textContent = 'An admin has paused your messages for tonight.';
+        if (me.admin) document.getElementById('lbAdmin').innerHTML = card('Admin', '<p class="muted small">Only Mark and Col see this. Rooms open and close by themselves; switch here if the night runs late.</p><div class="hub-actions">' + [['auto', 'Automatic'], ['pre', 'Pre-race'], ['cool', 'Cooldown'], ['closed', 'Close']].map(([k, l]) => '<button class="hub-btn" type="button" data-room="' + k + '">' + l + '</button>').join('') + '</div>'); }
+      else if (m.type === 'msg') add(line(m.m), atEnd() || m.m.uid === me.id);
+      else if (m.type === 'del') document.querySelector('.d2-lb-m[data-id="' + m.id + '"]')?.remove();
+      else if (m.type === 'people') people(m.people);
+      else if (m.type === 'live') live(m.live);
+      else if (m.type === 'room') { const b = box(); if (b) b.innerHTML = ''; add(m.msgs.map(line).join(''), true); setRoom(m.room); }
+      else if (m.type === 'muted') document.getElementById('lbErr').textContent = m.on ? 'An admin has paused your messages for tonight.' : '';
+      else if (m.type === 'error' || m.type === 'ok') { const el = document.getElementById('lbErr'); if (el) { el.textContent = m.text; setTimeout(() => { if (el.textContent === m.text) el.textContent = ''; }, 4000); } } };
+    ws.onclose = () => { if (lobbyWs !== ws) return; const b = box(); if (!b) return; document.getElementById('lbErr').textContent = 'Reconnecting…'; setTimeout(() => { if (document.getElementById('lbMsgs') && lobbyWs === ws) lobbyConnect(u); }, 3000); };
+    document.getElementById('lbForm').onsubmit = e => { e.preventDefault(); const t = document.getElementById('lbText'); if (t.value.trim() && ws.readyState === 1) { ws.send(JSON.stringify({ type: 'say', text: t.value })); t.value = ''; } };
+    document.querySelector('.d2-lobby').onclick = e => { const t = e.target.closest('button'); if (!t || ws.readyState !== 1) return;
+      if (t.id === 'lbStream') { if (!t.dataset.on && !myStream) { document.getElementById('lbErr').textContent = 'Add your Twitch, YouTube or Kick channel in My links first.'; return; } ws.send(JSON.stringify({ type: 'live', on: !t.dataset.on, url: myStream })); }
+      else if (t.dataset.del) ws.send(JSON.stringify({ type: 'del', id: Number(t.dataset.del) }));
+      else if (t.dataset.mute) ws.send(JSON.stringify({ type: 'mute', uid: t.dataset.mute, on: true }));
+      else if (t.dataset.room) ws.send(JSON.stringify({ type: 'room', room: t.dataset.room })); };
+  }
+  addEventListener('hashchange', () => { if (!/^#lobby/.test(location.hash) && lobbyWs) { const w = lobbyWs; lobbyWs = null; try { w.close(); } catch { } } });
+
+  // ---------- your links (Mark, 11 Dec 2026): stream and socials on your driver page and in the lobby ----------
+  const LINK_SITES = [['twitch', 'Twitch'], ['youtube', 'YouTube'], ['kick', 'Kick'], ['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['x', 'X']];
+  function linksPage() {
+    const head = '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a></div><h1>Your stream and socials</h1><p class="muted">Add the channels you stream on and your social accounts. They show on your driver page and in the race lobby, so people can find and follow you.</p></div>';
+    if (!ONE_SITE) return head + card('Your links', '<p class="muted">Add your links on the members site, where you sign in with Discord.</p>');
+    setTimeout(() => { const f = document.getElementById('lkForm'); if (!f) return;
+      fetch('/api/my-links').then(r => r.status === 401 ? (f.innerHTML = '<p class="muted">Sign in with Discord first.</p><a class="hub-btn primary" href="/auth/login?next=%2F">Sign in</a>', null) : r.json()).then(j => { if (j) for (const [k, v] of Object.entries(j.links || {})) if (f[k]) f[k].value = v; }).catch(() => { });
+      f.onsubmit = e => { e.preventDefault(); const body = Object.fromEntries(LINK_SITES.map(([k]) => [k, f[k].value])); const out = document.getElementById('lkOut'); out.textContent = 'Saving…';
+        fetch('/api/my-links', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).then(j => { out.textContent = j.error || (j.shown ? 'Saved. They now show on your driver page.' : 'Saved. They will show on your driver page once your Discord account is linked to your driver.'); try { delete window.pfrlLinks; } catch { } }).catch(() => { out.textContent = 'Something went wrong. Try again.'; }); }; }, 0);
+    return head + card('Your links', '<form id="lkForm" class="d2-lk">' + LINK_SITES.map(([k, l]) => '<label><span>' + l + '</span><input name="' + k + '" autocomplete="off" placeholder="your name or the full address" maxlength="80"></label>').join('') + '<div class="hub-actions"><button class="hub-btn primary" type="submit">Save</button></div><p id="lkOut" role="status" class="muted"></p></form><p class="d2-note">Leave a box empty to remove that link. Only these sites can be added.</p>');
+  }
+  // a driver's links on their page (filled in after the page shows)
+  function driverLinks(name) {
+    if (!ONE_SITE) return '';
+    setTimeout(() => { (window.pfrlLinks ??= fetch('/data/driver-links.json').then(r => r.ok ? r.json() : {}).catch(() => ({})));
+      window.pfrlLinks.then(all => { const el = document.querySelector('.d2-dlinks[data-d="' + CSS.escape(name) + '"]'), l = all?.[name]; if (!el || !l) return;
+        el.innerHTML = LINK_SITES.filter(([k]) => l[k] && /^https:\/\/(twitch\.tv|youtube\.com|kick\.com|tiktok\.com|instagram\.com|x\.com)\//.test(l[k])).map(([k, t]) => '<a class="hub-btn d2-dl ' + k + '" href="' + esc(l[k]) + '" target="_blank" rel="noopener nofollow">' + t + '</a>').join(''); }); }, 0);
+    return '<div class="hub-actions d2-dlinks" data-d="' + esc(name) + '"></div>';
+  }
   // Get involved (Mark, 11 Dec 2026): "there must be opportunities to contribute, and they must be clear and obvious"
   function involved(where) {
     const it = (href, title, text, ext) => '<a class="d2-gi" href="' + href + '"' + (ext && !ONE_SITE ? ' target="_blank" rel="noopener"' : '') + '><b>' + title + '</b><span>' + text + '</span></a>';
@@ -977,6 +1056,8 @@
       it(STUDIO + '/photos', 'Share your race photos', 'Screenshots and clips from your race. Approved ones go on the race page, credited to you', 1) +
       it(STUDIO + '/studio', 'Design your helmet', 'Make your helmet in the Driver Studio. It shows beside your name everywhere', 1) +
       it(STUDIO + '/gallery', 'Vote on helmets', 'Like the best designs in the gallery', 1) +
+      it('#lobby', 'Race night lobby', 'Talk about the race: the pre-race lobby on race day, then the cooldown room after the flag') +
+      it('#links', 'Add your stream and socials', 'Twitch, YouTube and your socials, on your driver page and in the lobby') +
       (where === 'more' ? it('#join', 'Race with us', 'How the league works and how to sign up') : '') +
       it('#contact', 'Spotted a mistake?', 'Tell us and we will check it against the results') + '</div>' +
       '<p class="d2-note">Interviews for the race previews and reviews are sent to drivers on the PFRL Discord. Answer them and you are in the article.</p>');
@@ -1013,6 +1094,8 @@
     if (p[0] === 'profile' && p[1]) return go('#driver/' + encodeURIComponent(p[1]));
     if (p[0] === 'teammate' && p[1]) { const y = Number(p[2]) || current, d = stable(y).drivers.find(x => x.name === p[1]); return go(d ? teamUrl(d.team, y) : '#driver/' + encodeURIComponent(p[1])); }
     if (h === 'explore') return morePage();
+    if (p[0] === 'lobby') return lobbyPage(p[1]);
+    if (h === 'links') return linksPage();
     if (h === 'booth') return boothPage();
     if (h === 'join' || h === 'about') return joinPage();
     if (h === 'privacy') return privacyPage();
@@ -1056,7 +1139,7 @@
   };
 
   // ---------- one header and menu on every page ----------
-  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress|team|teams|records|leaderboard|overtaking)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate|compare|rivalry|section\/compare)\b/], ['#explore', 'More', /^#(explore|practice|paddock|join|about|privacy|rules|contact|booth)\b/]];
+  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit|lobby)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress|team|teams|records|leaderboard|overtaking)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate|compare|rivalry|section\/compare)\b/], ['#explore', 'More', /^#(explore|practice|paddock|join|about|privacy|rules|contact|booth|links)\b/]];
   const TABS = [['#home', 'Home'], ['#races', 'Calendar'], ['#standings', 'Standings'], ['#drivers', 'Drivers'], ['#explore', 'More']];
   // Back (Mark, 11 Dec 2026): goes to the page before on this site; someone who came straight from Discord goes up to the section page instead of leaving the site
   let navCount = 0; try { navCount = Number(sessionStorage.getItem('pfrl.navs')) || 0; } catch { }
@@ -1071,6 +1154,8 @@
     top.innerHTML = '<a class="hub-logo" href="#home" aria-label="PFRL home"><img src="assets/pfrl-logo.png" alt="PFRL"></a><nav aria-label="Main">' + MENU.map(([h, l]) => '<a href="' + h + '">' + l + '</a>').join('') + '<a class="d2-helmets" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a></nav><a class="d2-helmets d2-helmets-phone" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a>';
     // League office link for admins only (one site): asks the Studio who is signed in; nothing shows for anyone else
     if (ONE_SITE) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => { const nav = top.querySelector('nav'); if ((me?.commentator || me?.helmetAdmin) && !top.querySelector('.d2-booth')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-booth" href="#booth">Booth</a>'); if (me?.helmetAdmin && !top.querySelector('.d2-admin')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-admin" href="/admin">Admin</a>'); });
+    // race nights: a Lobby link in the menu, from midnight on race day until the cooldown room closes
+    if (lobbyOpen(lobbyRace())) { top.querySelector('nav')?.insertAdjacentHTML('beforeend', '<a class="d2-lb-nav" href="#lobby"><i></i>Lobby</a>'); top.insertAdjacentHTML('beforeend', '<a class="d2-lb-nav d2-lb-phone" href="#lobby"><i></i>Lobby</a>'); }
     main.prepend(top);
     const banner = document.createElement('div'); banner.className = 'd2-banner';
     banner.innerHTML = '<img src="assets/brand/banner.jpg" alt="PFRL, Pure F1 Racing League. Race fair. Race clean. Be respectful.">';

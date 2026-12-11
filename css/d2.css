@@ -1013,3 +1013,33 @@ body.d2 .hub-team{color:var(--d2-text)!important}
 .d2-gi span{display:block;font-size:12.5px;color:var(--d2-mut);line-height:1.35}
 .d2-gi:hover{background:#1b1b21}.d2-gi:hover b{color:var(--lime)}
 .d2-subtabs{margin-top:6px}.d2-subtabs .hub-chips a{font-size:11px}
+/* race lobbies (Mark, 11 Dec 2026) */
+.d2-lobby{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:820px){.d2-lobby{grid-template-columns:1fr}}
+.d2-lb-msgs{height:min(60vh,520px);overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding-right:4px}
+.d2-lb-m{display:grid;grid-template-columns:38px auto 1fr auto auto;gap:8px;align-items:baseline;padding:5px 2px;border-bottom:1px solid #1c1c22;font-size:14px}
+.d2-lb-t{font-size:11px;color:var(--d2-mut)}
+.d2-lb-who{white-space:nowrap;font-weight:700}.d2-lb-who a{color:#F2EEE6;text-decoration:none}
+.d2-lb-x{overflow-wrap:anywhere;color:#e8e4dc}
+.d2-lb-del{background:none;border:0;color:#7a7a84;cursor:pointer;font-size:11px;padding:0 3px}.d2-lb-del:hover{color:#FF4D4D}
+.d2-lb-form{display:flex;gap:8px;margin-top:10px}
+.d2-lb-form input{flex:1;min-width:0;background:#111115;border:1px solid #2a2a30;color:#F2EEE6;padding:10px 12px;font:inherit;font-size:15px}
+.d2-lb-form input:focus{outline:2px solid var(--lime);outline-offset:-1px}
+.d2-lb-err{min-height:18px;font-size:12.5px;color:#F37901;margin:6px 0 0}
+.d2-lb-people{list-style:none;margin:0;padding:0;columns:2;font-size:13.5px}.d2-lb-people li{padding:3px 0;break-inside:avoid}
+.d2-lb-people li a{color:#F2EEE6;text-decoration:none}
+.d2-lb-live{display:grid;gap:6px;margin-bottom:6px}
+.d2-lb-stream{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#17121f;border-left:3px solid #9146FF;color:#F2EEE6;text-decoration:none;font-weight:700}
+.d2-lb-stream span{margin-left:auto;font-size:11px;text-transform:uppercase;color:#b48cff}
+.d2-lb-stream i,.d2-lb-go i,.d2-lb-nav i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF3B3B;margin-right:6px;animation:d2pulse 1.4s infinite}
+@keyframes d2pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.d2-lb-stream i,.d2-lb-go i,.d2-lb-nav i{animation:none}}
+.d2-lk{display:grid;gap:8px;max-width:520px}
+.d2-lk label{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;font-weight:700;font-size:13px}
+.d2-lk input{background:#111115;border:1px solid #2a2a30;color:#F2EEE6;padding:9px 10px;font:inherit;font-size:14px}
+.d2-dlinks:empty{display:none}
+.d2-dl.twitch{border-color:#9146FF}.d2-dl.youtube{border-color:#FF3B3B}.d2-dl.kick{border-color:#53FC18}
+body.d2 .hub-top nav a.d2-lb-nav{color:#fff!important}
+.d2-lb-phone{display:none}
+@media(max-width:760px){.d2-lb-phone{display:inline-flex;align-items:center;margin-left:8px;padding:6px 10px;background:#2a1012;border:1px solid #FF3B3B;color:#fff;font-family:'Exo 2',sans-serif;font-style:italic;font-weight:800;font-size:13px;text-transform:uppercase;text-decoration:none}.d2-lb-phone~.d2-helmets-phone,.d2-helmets-phone{margin-left:auto}}
+.d2-lb-who .d2-nt{margin-right:4px}

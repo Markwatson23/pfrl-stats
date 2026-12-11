@@ -1,7 +1,8 @@
-// Race names (Mark, 7 and 11 Dec 2026): the Shanghai circuit shows as "Shanghai" everywhere, never "China".
+// Race names (Mark, 7 and 11 Dec 2026): every track shows by its city or circuit name ("Shanghai", never "China").
 // The stored data keeps its original name; this renames it once, before any page is drawn.
 (function () {
-  const RENAME = { China: 'Shanghai' };
+  // every track by its city or circuit, the same names as the Season 13 team draw (Mark, 11 Dec 2026)
+  const RENAME = { China: 'Shanghai', Japan: 'Suzuka', Brazil: 'Interlagos', Qatar: 'Lusail', Mexico: 'Mexico City', Hungary: 'Hungaroring', Austria: 'Red Bull Ring', Netherlands: 'Zandvoort', 'Abu Dhabi': 'Yas Marina', Madring: 'Madrid' };
   const fix = list => (list || []).forEach(x => { if (x && RENAME[x.event]) x.event = RENAME[x.event]; });
   if (typeof DB !== 'undefined') { fix(DB.races); fix(DB.results); }
   if (typeof upcomingRaces !== 'undefined') fix(upcomingRaces);

@@ -1,8 +1,8 @@
 # Verified fact sheet — Season 12 Round 12: Baku Grand Prix
 
 - **Race:** Azerbaijan · Baku · Tue, 15 Dec 2026 20:15 UK · 50% race
-- **Data:** Stats Centre data at commit `3dfd6aa`, results through Round 11 (China). Generated 2026-12-10 by tools/factsheet.mjs.
-- **Status:** PROVISIONAL rounds included: R11 China. Any change to these results changes the figures below; regenerate.
+- **Data:** Stats Centre data at commit `9755722`, results through Round 11 (China). Generated 2026-12-11 by tools/factsheet.mjs.
+- **Status:** All rounds final.
 - **Rounds left:** 1 (this race) · 26 points still available per driver (26 per race), 47 per team.
 - **Scoring:** P1–P15: 26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1. No fastest-lap bonus. Round 0 (Spa) is a non-points race and is excluded from all championship figures here.
 - **Ties (drivers and constructors):** countback — most wins, then most second places, then thirds, and so on.
@@ -56,9 +56,9 @@ Totals include Ash −1, Lukasz +1: adjustments that reconcile with the official
 | 6 | Ferrari | 88 | −230 | −6 | 0 |
 | 7 | Williams | 78 | −240 | −10 | 0 |
 | 8 | Aston Martin | 65 | −253 | −13 | 0 |
-| 9 | Audi | 58 | −260 | −7 | 0 |
-| 10 | McLaren | 41 | −277 | −17 | 0 |
-| 11 | Haas | 8 | −310 | −33 | 0 |
+| 9 | Audi | 46 | −272 | −19 | 0 |
+| 10 | McLaren | 24 | −294 | −22 | 0 |
+| 11 | Haas | 7 | −311 | −17 | 0 |
 
 ## Drivers' title: mathematical position
 
@@ -78,7 +78,6 @@ Drivers within 4 points of the car ahead, constructors within 10, and top-six dr
 - Drivers P19–P21: CJ-Drama 14, Big Wootz 13, Thorrie 12 (2 pts)
 - Drivers P22–P23: ksmthh 7, NastyHulk 5 (2 pts)
 - Constructors P5–P7: Red Bull 94, Ferrari 88, Williams 78 (16 pts)
-- Constructors P8–P9: Aston Martin 65, Audi 58 (7 pts)
 - Drivers P2 v P3: Links 200, AngryGuns 182 (18 pts)
 - Drivers P5 v P6: Imadd 118, Ash 100 (18 pts)
 
@@ -127,7 +126,7 @@ Race points per round (championship adjustments are not tied to a round, so they
 | P7 · Williams | 6 | 0 | 6 | 12 | 6 | 30 |
 | P8 · Aston Martin | 3 | 5 | 4 | 9 | 4 | 25 |
 | P9 · Audi | 6 | 7 | 12 | 13 | 8 | 46 |
-| P10 · McLaren | 5 | 12 | 0 | 0 | 0 | 17 |
+| P10 · McLaren | 0 | 0 | 0 | 0 | 0 | 0 |
 | P11 · Haas | 0 | 0 | 0 | 5 | 2 | 7 |
 
 Top scorer over the last five rounds: Cadillac (136).
@@ -203,7 +202,7 @@ Lap times from earlier seasons were set in a different game version; do not comp
 - Ash: podiums 0 from 10 starts; no podium last time out; points in each of the last 10 starts.
 - Round 0 (Spa-Francorchamps, non-points) was won by DerQuotenPole from pole. Championship win counts above exclude it; career totals on driver pages include it. Say "7 wins this season" or "8 including the Round 0 Spa-Francorchamps race", never a bare total.
 
-## Last race: Round 11 China (provisional)
+## Last race: Round 11 China
 
 Winner Links · pole Schumi · fastest lap DeanSherman7 1:34.734 · Driver of the Day Links · most overtakes DerQuotenPole.
 
@@ -211,7 +210,6 @@ P1 Links (from P3) · P2 DerQuotenPole · P3 AngryGuns (from P4) · P4 Frobby (f
 
 ## Do not state as fact
 
-- R11 China results are provisional; describe them as provisional.
 - The source round of the one-point adjustments is unconfirmed; do not attribute those points to a race.
 - Penalties, incidents and reasons for retirements unless they appear in the race data or a driver said them (then attribute them: "he reported…").
 - Any driver's participation in the next race. Availability is not in this sheet.

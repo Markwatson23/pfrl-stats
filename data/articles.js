@@ -9,6 +9,6 @@ const raceArticles = {
   "12-8": {"preview":"https://wirehaired-titanium-b19.notion.site/S12-R08-Barcelona-Grand-Prix-Preview-41a7259fb421818ba074cb172b7ed894","review":"https://wirehaired-titanium-b19.notion.site/S12-R08-Barcelona-Grand-Prix-Race-Review-41c7259fb42181b6939cfe56e04bf615"},
   "12-9": {"preview":"https://wirehaired-titanium-b19.notion.site/S12-R09-Miami-Grand-Prix-Preview-4217259fb421811fb277ec09276e7fa2","review":"https://wirehaired-titanium-b19.notion.site/S12-R09-Miami-Grand-Prix-Race-Review-4237259fb4218153ae34f0e57dff67c0"},
   "12-10": {"preview":"https://wirehaired-titanium-b19.notion.site/S12-R10-Melbourne-Grand-Prix-Preview-4287259fb4218101ad02caa2d37cccea","review":"https://wirehaired-titanium-b19.notion.site/S12-R10-Melbourne-Grand-Prix-Race-Review-42b7259fb421819f9149c7c6f170ab32"},
-  "12-11": {"preview":"https://wirehaired-titanium-b19.notion.site/S12-R11-Shanghai-Grand-Prix-Preview-42c7259fb42181e38d8feb0cd630e138"}
+  "12-11": {"preview":"https://wirehaired-titanium-b19.notion.site/S12-R11-Shanghai-Grand-Prix-Preview-42c7259fb42181e38d8feb0cd630e138","review":"https://wirehaired-titanium-b19.notion.site/S12-R11-Shanghai-Grand-Prix-Race-Review-42f7259fb4218146ab0acfe669b540a9"}
 };
 const articleRaceNames = {"12-10":"Melbourne","12-11":"Shanghai"};

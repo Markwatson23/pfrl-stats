@@ -22,7 +22,7 @@ const DB = {
     {"season":12,"round":0,"event":"Spa-Francorchamps","winner":"DerQuotenPole","pole":"DerQuotenPole","dotd":"Frobby","entries":12,"finished":10,"dnf":2,"dsq":0,"dns":0},
     {"season":12,"round":1,"event":"Austin","winner":"DerQuotenPole","pole":"DerQuotenPole","dotd":"Smokin Ash","entries":15,"finished":11,"dnf":4,"dsq":0,"dns":0},
     {"season":12,"round":2,"event":"Mexico","winner":"DerQuotenPole","pole":"DerQuotenPole","dotd":"Phwew","entries":11,"finished":11,"dnf":0,"dsq":0,"dns":0},
-    {"season":12,"round":3,"event":"Brazil","winner":"Links","pole":"Schumi","dotd":"Phwew","entries":11,"finished":10,"dnf":1,"dsq":0,"dns":0},
+    {"season":12,"round":3,"event":"Brazil","wet":"quali","winner":"Links","pole":"Schumi","dotd":"Phwew","entries":11,"finished":10,"dnf":1,"dsq":0,"dns":0},
     {"season":12,"round":4,"event":"Qatar","winner":"DerQuotenPole","pole":"DerQuotenPole","dotd":"AngryGuns","entries":13,"finished":10,"dnf":3,"dsq":0,"dns":0},
     {"season":12,"round":5,"event":"Madring","winner":"DerQuotenPole","pole":"DerQuotenPole","dotd":"Watson","entries":13,"finished":9,"dnf":4,"dsq":0,"dns":0},
     {"season":12,"round":6,"event":"Japan","wet":"quali","winner":"DerQuotenPole","pole":"Links","dotd":"Frobby","entries":16,"finished":15,"dnf":1,"dsq":0,"dns":0},

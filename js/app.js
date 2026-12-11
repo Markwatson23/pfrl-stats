@@ -200,14 +200,16 @@ const badgeStat=(label,value,detail='')=>'<div class="metricbox"><small class="m
 function performanceChart(rows){
 const data=rows.slice().sort((a,b)=>a.season-b.season||a.round-b.round).filter(x=>validQual(x)||validFinish(x));
 if(!data.length)return '<p class="muted">No qualifying or classified finish data available.</p>';
-const w=Math.max(720,data.length*38),h=250,left=45,right=20,top=20,bottom=50,plotW=w-left-right,plotH=h-top-bottom;
+const w=Math.max(720,data.length*38),h=262,left=45,right=20,top=20,bottom=62,plotW=w-left-right,plotH=h-top-bottom;
 const maxPos=Math.max(12,...data.flatMap(x=>[validQual(x)?x.qual:0,validFinish(x)?x.position:0]));
 const xx=i=>left+(data.length===1?plotW/2:i*plotW/(data.length-1));
 const yy=v=>top+(v-1)*plotH/(maxPos-1);
 const series=(key,valid,color)=>{let lines=[],segment=[];data.forEach((x,i)=>{if(valid(x)){segment.push(xx(i).toFixed(1)+','+yy(x[key]).toFixed(1));}else if(segment.length){if(segment.length>1)lines.push('<polyline points="'+segment.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.5"/>');segment=[];}});if(segment.length>1)lines.push('<polyline points="'+segment.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.5"/>');return lines.join('')+data.map((x,i)=>valid(x)?'<a href="'+raceUrl(x)+'"><circle cx="'+xx(i)+'" cy="'+yy(x[key])+'" r="5" fill="'+color+'"><title>S'+x.season+' R'+x.round+' '+esc(x.event)+' · P'+x[key]+'</title></circle></a>':'').join('');};
 const grid=[1,5,10,maxPos].filter((v,i,a)=>a.indexOf(v)===i).map(v=>'<line x1="'+left+'" x2="'+(w-right)+'" y1="'+yy(v)+'" y2="'+yy(v)+'" stroke="#355041" stroke-dasharray="4 5"/><text x="'+(left-10)+'" y="'+(yy(v)+4)+'" fill="#b4c6b9" font-size="11" text-anchor="end">P'+v+'</text>').join('');
 const labels=data.map((x,i)=>'<text x="'+xx(i)+'" y="'+(h-19)+'" fill="#b4c6b9" font-size="10" text-anchor="middle">R'+x.round+'</text>').join('');
-return '<div class="chart-scroll"><svg role="img" aria-label="Qualifying and race finishing positions over time, lower positions are better" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" xmlns="http://www.w3.org/2000/svg">'+grid+series('qual',validQual,'#63FF00')+series('position',validFinish,'#F37901')+labels+'</svg></div><div class="chart-legend"><span style="color:#63FF00">● Qualifying</span><span style="color:#F37901">● Race finish</span><small>Higher on chart = better position. Select a dot to open its Grand Prix.</small></div>';
+// season markers (Mark, 11 Dec 2026): a line and the season name where each season starts
+const seasonMarks=data.map((x,i)=>i===0||x.season!==data[i-1].season?'<line x1="'+(i?(xx(i)+xx(i-1))/2:left-8).toFixed(1)+'" x2="'+(i?(xx(i)+xx(i-1))/2:left-8).toFixed(1)+'" y1="'+(top-6)+'" y2="'+(h-bottom+4)+'" stroke="#5a5a64" stroke-dasharray="2 4"/><text x="'+((i?(xx(i)+xx(i-1))/2:left-8)+6).toFixed(1)+'" y="'+(h-4)+'" fill="#F2EEE6" font-size="10.5" font-weight="700">Season '+x.season+'</text>':'').join('');
+return '<div class="chart-scroll"><svg role="img" aria-label="Qualifying and race finishing positions over time, lower positions are better" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" xmlns="http://www.w3.org/2000/svg">'+grid+seasonMarks+series('qual',validQual,'#63FF00')+series('position',validFinish,'#F37901')+labels+'</svg></div><div class="chart-legend"><span style="color:#63FF00">● Qualifying</span><span style="color:#F37901">● Race finish</span><small>Higher on chart = better position. Select a dot to open its Grand Prix.</small></div>';
 }
 const medalTiers=[{name:'Bronze',className:'bronze'},{name:'Silver',className:'silver'},{name:'Gold',className:'gold'},{name:'Platinum',className:'platinum'},{name:'Diamond',className:'diamond'}];
 const achievementTracks=[

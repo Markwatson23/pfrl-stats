@@ -508,12 +508,22 @@
     const career = mySeasons.map(y => { const t = stable(y), k = t.drivers.findIndex(d => d.name === name), d = t.drivers[k]; const rr = all.filter(r => r.season === y && r.round >= 1);
       return '<tr><td><a href="' + driverUrl(name) + '/' + y + '">Season ' + y + '</a></td><td>' + (d ? tLink(d.team, y) : '-') + '</td><td class="n">' + rr.length + '</td><td class="n">' + (d?.wins ?? 0) + '</td><td class="n">' + rr.filter(r => fin(r) && r.position <= 3).length + '</td><td class="n b">' + (d?.points ?? 0) + '</td><td class="n">' + (d ? 'P' + (k + 1) : '-') + '</td></tr>'; });
     const stat = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
+    // fastest laps and best championship finish (Mark, 11 Dec 2026)
+    const fls = DB.races.filter(rc => rc.round >= 1).filter(rc => { const rows = raceRows(rc), f = rc.fastestLapDriver || rows.filter(x => x.bestlap > 0).sort((a, b) => a.bestlap - b.bestlap)[0]?.driver; return me(f); }).length;
+    const bestChamp = Math.min(...mySeasons.map(y => stable(y).drivers.findIndex(d => d.name === name) + 1).filter(v => v > 0));
+    // this season's team-mate battle
+    const mateCard = (() => { const mine_ = seasonRows.filter(r => r.constructorEligible !== false); if (!mine_.length) return '';
+      const by = {}; for (const r of mine_) for (const o of DB.results.filter(x => x.season === s && x.round === r.round && x.driver !== name && normTeam(x.team) === normTeam(r.team) && x.constructorEligible !== false)) { const b = by[o.driver] ||= { r: [0, 0], q: [0, 0], n: 0 }; b.n++; const a1 = fin(r) ? r.position : 99, b1 = fin(o) ? o.position : 99; if (!(a1 === 99 && b1 === 99)) a1 < b1 ? b.r[0]++ : b.r[1]++; if (Number.isFinite(r.qual) && Number.isFinite(o.qual)) r.qual < o.qual ? b.q[0]++ : b.q[1]++; }
+      const mate = Object.entries(by).sort((a, b) => b[1].n - a[1].n)[0]; if (!mate) return '';
+      const [mn, v] = mate, mp = stable(s).drivers.find(d => d.name === mn)?.points || 0;
+      const row = (k, a1, b1) => '<div class="d2-mate-row"><small>' + k + '</small><b class="' + (a1 > b1 ? 'up' : a1 < b1 ? 'down' : '') + '">' + a1 + '</b><span>–</span><b>' + b1 + '</b></div>';
+      return card('Team-mate battle · Season ' + s, '<div class="d2-mate-head">' + flag(name) + '<b>' + esc(dn(name)) + '</b><span>v</span>' + flag(mn) + dLink(mn) + '</div>' + row('Races', v.r[0], v.r[1]) + row('Qualifying', v.q[0], v.q[1]) + row('Points', sd?.points || 0, mp) + '<p class="d2-note">Races both drove for the team; the higher classified driver scores.</p>'); })();
     return '<div class="hub-page-head hub-driver-head" style="--c:' + colour(team) + '"><img class="d2-head-helmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(name)) + '?top" alt="" onerror="this.remove()"><div class="hub-crumbs"><a href="#drivers">Drivers</a></div><h1>' + flag(name) + esc(dn(name)) + (num(name) != null ? ' <span class="hub-num-big">#' + num(name) + '</span>' : '') + '</h1>' +
       '<p class="muted">' + (team ? tLink(team, s) + ' · ' : '') + (sd ? 'P' + (i + 1) + ' in Season ' + s + ' · ' + sd.points + ' pts' + prov(sd.prov) : 'Season ' + s) + '</p>' +
       '<div class="hub-actions"><a class="hub-btn" href="#compare/' + encodeURIComponent(name) + '">Compare</a><a class="hub-btn" href="#achievements/' + encodeURIComponent(name) + '">Achievements</a>' + (team ? '<a class="hub-btn" href="' + teamUrl(team, s) + '">Team-mate battle</a>' : '') + '<a class="hub-btn" href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(name)) + '" target="_blank" rel="noopener">Helmet ↗</a></div></div>' +
-      '<div class="hub-statrow">' + stat('Starts', m.starts) + stat('Wins', m.wins) + stat('Podiums', m.podiums) + stat('Poles', m.poles) + stat('DOTD', m.dotd) + stat('Career points', fmt(m.points)) + '</div>' +
-      '<div class="hub-grid wide"><div>' + card('Season ' + s + ' results', (mySeasons.length > 1 ? chips(mySeasons.map(y => [driverUrl(name) + '/' + y, 'Season ' + y]), 'Season ' + s) : '') + tbl('hub-dres', ['Rd', 'Grand Prix', 'Qual', 'Finish', '+/−', 'Pts'], res)) + '</div>' +
-      '<div>' + card('Career by season', tbl('hub-career', ['Season', 'Team', 'Starts', 'Wins', 'Podiums', 'Pts', 'Pos'], career)) + '</div></div>' + careerExtras(name);
+      '<div class="hub-statrow">' + stat('Starts', m.starts) + stat('Wins', m.wins) + stat('Podiums', m.podiums) + stat('Poles', m.poles) + stat('Fastest laps', fls) + stat('DOTD', m.dotd) + stat('Best championship', bestChamp ? 'P' + bestChamp : '-') + stat('Career points', fmt(m.points)) + '</div>' +
+      '<div class="hub-grid wide"><div>' + card('Season ' + s + ' results', (mySeasons.length > 1 ? chips(mySeasons.map(y => [driverUrl(name) + '/' + y, 'Season ' + y]), 'Season ' + s) : '') + tbl('hub-dres', ['Rd', 'Grand Prix', 'Qual', 'Finish', '+/−', 'Pts'], res.concat(seasonRows.length ? ['<tr class="d2-total"><td></td><td>Season ' + s + ' total</td><td></td><td></td><td></td><td class="n b">' + seasonRows.reduce((n, r) => n + (r.points || 0), 0) + '</td></tr>'] : []))) + '</div>' +
+      '<div>' + card('Career by season', tbl('hub-career', ['Season', 'Team', 'Starts', 'Wins', 'Podiums', 'Pts', 'Pos'], career)) + mateCard + '</div></div>' + careerExtras(name);
   }
 
   function standings(s, mode) {
@@ -647,7 +657,7 @@
     for (const r of DB.results.filter(x => x.driver === name)) { const t = by[r.event] ||= { e: r.event, n: 0, best: null, pts: 0, race: null }; t.n++; t.pts += r.points || 0; if (!t.last || r.season > t.last.season || (r.season === t.last.season && r.round > t.last.round)) t.last = r; if (fin(r) && (t.best == null || r.position < t.best)) { t.best = r.position; t.race = r; } }
     const list = Object.values(by).sort((a, b) => (a.best ?? 99) - (b.best ?? 99) || b.pts - a.pts); // best finish first (Mark, 10 Dec)
     if (!list.length) return '';
-    return card('Best at each track', tbl('hub-tracks', ['Track', 'Races', 'Best', 'Pts'], list.map(t =>
+    return card('Best at each track', top10(list.length) + tbl('hub-tracks top10', ['Track', 'Races', 'Best', 'Pts'], list.map(t =>
       '<tr><td>' + tflag(t.e) + '<a href="' + circuitUrl(t.e) + '">' + esc(t.e) + '</a></td><td class="n">' + t.n + '</td><td class="n fin' + (t.best && t.best <= 3 ? ' p' + t.best : '') + '">' + (t.best ? WET(t.race, 'race') + '<a href="' + raceUrl(t.race) + '">P' + t.best + '</a>' : t.last ? '<a href="' + raceUrl(t.last) + '">' + esc(t.last.status || 'DNF') + '</a>' : '-') + '</td><td class="n b">' + t.pts + '</td></tr>')));
   }
   // What's at stake (Mark, 10 Dec): rebuilt in the Home format. Facts only: the points table, the points still available,

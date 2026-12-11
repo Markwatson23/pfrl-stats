@@ -30,7 +30,7 @@
   const dLink = (name, extra = '') => '<a class="hub-driver" href="' + driverUrl(name) + '">' + esc(dn(name)) + '</a>' + extra;
   // only teams with a logo file (Season 10's Kick Sauber and the 'Reserve' entries have none): no missing-file requests
   const LOGOS = new Set(['alpine', 'aston-martin', 'audi', 'cadillac', 'ferrari', 'haas', 'mclaren', 'mercedes', 'racing-bulls', 'red-bull', 'williams']);
-  const logo = t => { const slug = normTeam(t).toLowerCase().replace(/[^a-z0-9]+/g, '-'); if (!LOGOS.has(slug)) return ''; return '<img class="d2-tl" src="assets/teams/' + slug + '.png" alt="" onerror="this.remove()">'; };
+  const logo = t => { const slug = normTeam(t).toLowerCase().replace(/[^a-z0-9]+/g, '-'); if (!LOGOS.has(slug)) return ''; return '<img class="d2-tl" src="assets/teams/mark/' + slug + '.png" alt="" onerror="this.remove()">'; };
   const TRACK_FLAGS = { China: 'cn', Bahrain: 'bh', Baku: 'az', Azerbaijan: 'az', Barcelona: 'es', Madring: 'es', Melbourne: 'au', Australia: 'au', Hungary: 'hu', Monza: 'it', Netherlands: 'nl', Silverstone: 'gb', 'Spa-Francorchamps': 'be', 'Las Vegas': 'us', Austin: 'us', Miami: 'us', Austria: 'at', 'Abu Dhabi': 'ae', Monaco: 'mc', Mexico: 'mx', Brazil: 'br', Qatar: 'qa', Japan: 'jp', Singapore: 'sg' };
   const tflag = e => { const c = TRACK_FLAGS[e]; return c ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12">' : ''; };
   const tLink = (team, s) => '<a class="hub-team" style="--tc:' + colour(team) + '" href="' + teamUrl(team, s) + '">' + logo(team) + '<i style="--c:' + colour(team) + '"></i>' + esc(normTeam(team)) + '</a>';

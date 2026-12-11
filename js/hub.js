@@ -39,6 +39,10 @@
   const chips = (items, active) => '<div class="hub-chips">' + items.map(([href, label]) => '<a href="' + href + '"' + (label === active ? ' aria-current="page"' : '') + '>' + label + '</a>').join('') + '</div>';
   const seasonChips = (base, s, extra = []) => chips([...seasons.map(x => ['#' + base + '/' + x, 'Season ' + x]), ...extra], 'Season ' + s);
   const tbl = (cls, head, rows) => '<div class="hub-tablewrap"><table class="hub-table ' + cls + '" data-mobile-audited="true"><thead><tr>' + head.map(h => '<th' + (['Starts', 'Wins', 'Podiums', 'Poles', 'Fastest laps', 'DOTD', 'Races', 'Best', 'Pts', 'Pos', 'Gap', 'Grid', 'Qual', 'Finish', '+/−', 'Best lap', 'Time'].includes(h) ? ' class="n"' : '') + '>' + h + '</th>').join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + head.length + '" class="muted">Nothing recorded yet.</td></tr>') + '</tbody></table></div>';
+  // wet sessions (Mark, 11 Dec 2026): a small raindrop where we know qualifying or the race was wet ("wet": "quali", "race" or "both" on the race)
+  const raceOf = r => r && (r.wet !== undefined || r.winner !== undefined ? r : DB.races.find(x => x.season === r.season && x.round === r.round));
+  const WET = (r, part) => { const rc = raceOf(r); return rc && (rc.wet === part || rc.wet === 'both') ? '<span class="d2-wet" title="Wet ' + (part === 'quali' ? 'qualifying' : 'race') + '" aria-label="Wet ' + (part === 'quali' ? 'qualifying' : 'race') + '"><svg viewBox="0 0 12 16" width="9" height="12" aria-hidden="true"><path d="M6 0C6 0 0 7 0 10.5A6 5.5 0 0 0 12 10.5C12 7 6 0 6 0Z" fill="#4FC3F7"/></svg></span>' : ''; };
+  const WETS = r => WET(r, 'quali') || WET(r, 'race') ? '<span class="d2-wettag">' + (WET(r, 'quali') && WET(r, 'race') ? WET(r, 'race') + 'Wet qualifying and race' : WET(r, 'quali') ? WET(r, 'quali') + 'Wet qualifying' : WET(r, 'race') + 'Wet race') + '</span>' : '';
   const card = (title, body, more) => '<section class="hub-card"><div class="hub-card-head"><h2>' + title + '</h2>' + (more || '') + '</div>' + body + '</section>';
   const more = (href, label) => '<a class="hub-more" href="' + href + '">' + label + ' →</a>';
   const articles = r => raceArticles[r.season + '-' + r.round] || {};
@@ -329,7 +333,7 @@
     const list = roundsOf(s), up = upcomingRaces.filter(u => u.season === s && !list.some(r => r.round === u.round)).sort((a, b) => a.round - b.round);
     const name = r => esc(articleRaceNames?.[r.season + '-' + r.round] || r.event);
     // just the track; tap to see the awards, then on to the full result (Mark, 10 Dec)
-    const done = list.map(r => '<li><details class="d2-race"><summary class="d2-race-top"><span class="d2-rd">R' + r.round + '</span><span class="d2-race-name">' + tflag(r.event) + name(r) + '</span>' + prov(r.provisional) + (r.date ? '<small>' + ukDate(r.date) + '</small>' : '') + '<i class="d2-open"></i></summary>' + raceAwards(r, true, mine) + '<div class="hub-actions d2-race-act"><a class="hub-btn primary" href="' + raceUrl(r) + '">Full result</a>' + articleLinks(r, true) + '</div></details></li>');
+    const done = list.map(r => '<li><details class="d2-race"><summary class="d2-race-top"><span class="d2-rd">R' + r.round + '</span><span class="d2-race-name">' + tflag(r.event) + name(r) + '</span>' + WET(r, 'quali') + WET(r, 'race') + prov(r.provisional) + (r.date ? '<small>' + ukDate(r.date) + '</small>' : '') + '<i class="d2-open"></i></summary>' + raceAwards(r, true, mine) + '<div class="hub-actions d2-race-act"><a class="hub-btn primary" href="' + raceUrl(r) + '">Full result</a>' + articleLinks(r, true) + '</div></details></li>');
     const next = up.map(u => '<li class="d2-race upcoming d2-upli" id="next"><div class="d2-race-top"><span class="d2-rd">R' + u.round + '</span><span class="d2-race-name">' + tflag(u.event) + esc(u.event) + '</span><small>' + ukTime(u.start) + '</small><span class="hub-art">' + articleLinks(u, true) + '</span></div><p class="d2-race-up">Upcoming · ' + countdown(u.start) + '</p></li>');
     const nx = up[0];
     return '<div class="hub-page-head"><h1>Calendar</h1>' + seasonChips('races', s) + '</div>' +
@@ -359,7 +363,7 @@
     const qrows = quali.map(x => rrow(x, x.qual, '<b class="qt">' + lapTime(x.qlap) + '</b>', x.qlap && best && x.qlap !== best ? '+' + (x.qlap - best).toFixed(3) : '', 'rq' + (x.qual === 1 ? ' pole' : '')));
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/' + season + '">Season ' + season + '</a> · Round ' + round + '</div><h1>' + tflag(r.event) + gp(r.event, r) + prov(r.provisional) + '</h1><p class="muted">' + [ukDate(r.date), r.distance ? esc(r.distance) + ' race' : '', r.entries + ' entries', r.provisional ? 'Provisional result, subject to stewarding' : ''].filter(Boolean).join(' · ') + '</p>' +
       '<div class="hub-actions">' + articleLinks(r) + '<a class="hub-btn" href="' + circuitUrl(r.event) + '">' + esc(r.event) + ' history</a><a class="hub-btn" href="#standings/' + season + '">Standings after this race</a></div></div>' +
-      '<div class="hub-awards">' + raceAwards(r, true) + '</div>' +
+      '<div class="hub-awards">' + raceAwards(r, true) + '</div>' + WETS(r) +
       // qualifying in the left column, race in the right (Mark, 11 Dec 2026); stacked on phones
       '<div class="d2-pair">' + card('Qualifying', '<div class="d2-rows full">' + qrows.join('') + '</div>') +
       card('Race classification', '<div class="d2-rows full">' + cls.join('') + '</div>') + '</div>' +
@@ -459,7 +463,7 @@
       const rows = raceRows(race), fl = race.fastestLapDriver || rows.filter(x => Number.isFinite(x.bestlap) && x.bestlap > 0).sort((a, b) => a.bestlap - b.bestlap)[0]?.driver;
       const won = [[me(race.pole), 'Pole', 'pole'], [me(fl), 'Fastest lap', 'fl'], [me(race.dotd || race.gameDotd), 'DOTD', 'dotd'], [me(race.cleanest), 'Cleanest', 'clean'], [me(race.mostOvertakes), 'Most overtakes', 'ot']].filter(x => x[0]).map(x => '<i class="d2-won ' + x[2] + '">' + x[1] + '</i>').join('');
       const pc = fin(r) && r.position <= 3 ? ' p' + r.position : '';
-      return '<tr style="--c:' + colour(r.team) + '"><td class="pos">R' + r.round + '</td><td>' + tflag(r.event) + rLink(race, esc(articleRaceNames?.[r.season + '-' + r.round] || r.event)) + prov(race.provisional) + (won ? '<span class="d2-wonrow">' + won + '</span>' : '') + '</td><td class="n">' + (r.qual ?? '-') + '</td><td class="n fin' + pc + '">' + (fin(r) ? 'P' + r.position : esc(r.status)) + '</td><td class="n ' + (gain > 0 ? 'up' : gain < 0 ? 'down' : '') + '">' + (gain == null ? '' : gain > 0 ? '▲' + gain : gain < 0 ? '▼' + (-gain) : '<span class="lvl">=</span>') + '</td><td class="n b">' + (r.points ?? 0) + '</td></tr>'; });
+      return '<tr style="--c:' + colour(r.team) + '"><td class="pos">R' + r.round + '</td><td>' + tflag(r.event) + rLink(race, esc(articleRaceNames?.[r.season + '-' + r.round] || r.event)) + prov(race.provisional) + (won ? '<span class="d2-wonrow">' + won + '</span>' : '') + '</td><td class="n">' + WET(race, 'quali') + (r.qual ?? '-') + '</td><td class="n fin' + pc + '">' + WET(race, 'race') + (fin(r) ? 'P' + r.position : esc(r.status)) + '</td><td class="n ' + (gain > 0 ? 'up' : gain < 0 ? 'down' : '') + '">' + (gain == null ? '' : gain > 0 ? '▲' + gain : gain < 0 ? '▼' + (-gain) : '<span class="lvl">=</span>') + '</td><td class="n b">' + (r.points ?? 0) + '</td></tr>'; });
     const career = mySeasons.map(y => { const t = stable(y), k = t.drivers.findIndex(d => d.name === name), d = t.drivers[k]; const rr = all.filter(r => r.season === y && r.round >= 1);
       return '<tr><td><a href="' + driverUrl(name) + '/' + y + '">Season ' + y + '</a></td><td>' + (d ? tLink(d.team, y) : '-') + '</td><td class="n">' + rr.length + '</td><td class="n">' + (d?.wins ?? 0) + '</td><td class="n">' + rr.filter(r => fin(r) && r.position <= 3).length + '</td><td class="n b">' + (d?.points ?? 0) + '</td><td class="n">' + (d ? 'P' + (k + 1) : '-') + '</td></tr>'; });
     const stat = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
@@ -560,7 +564,7 @@
     const list = Object.values(by).sort((a, b) => (a.best ?? 99) - (b.best ?? 99) || b.pts - a.pts); // best finish first (Mark, 10 Dec)
     if (!list.length) return '';
     return card('Best at each track', tbl('hub-tracks', ['Track', 'Races', 'Best', 'Pts'], list.map(t =>
-      '<tr><td>' + tflag(t.e) + '<a href="' + circuitUrl(t.e) + '">' + esc(t.e) + '</a></td><td class="n">' + t.n + '</td><td class="n fin' + (t.best && t.best <= 3 ? ' p' + t.best : '') + '">' + (t.best ? '<a href="' + raceUrl(t.race) + '">P' + t.best + '</a>' : t.last ? '<a href="' + raceUrl(t.last) + '">' + esc(t.last.status || 'DNF') + '</a>' : '-') + '</td><td class="n b">' + t.pts + '</td></tr>')));
+      '<tr><td>' + tflag(t.e) + '<a href="' + circuitUrl(t.e) + '">' + esc(t.e) + '</a></td><td class="n">' + t.n + '</td><td class="n fin' + (t.best && t.best <= 3 ? ' p' + t.best : '') + '">' + (t.best ? WET(t.race, 'race') + '<a href="' + raceUrl(t.race) + '">P' + t.best + '</a>' : t.last ? '<a href="' + raceUrl(t.last) + '">' + esc(t.last.status || 'DNF') + '</a>' : '-') + '</td><td class="n b">' + t.pts + '</td></tr>')));
   }
   // What's at stake (Mark, 10 Dec): rebuilt in the Home format. Facts only: the points table, the points still available,
   // and the countback rule (most wins, then most seconds, and so on). Nothing about who will race.
@@ -673,7 +677,7 @@
       const fast = rc.fastestLapDriver ? { driver: rc.fastestLapDriver, bestlap: rc.fastestLap } : rows.filter(x => x.bestlap > 0).sort((a, b) => a.bestlap - b.bestlap)[0];
       const pr = row(rc.pole), dd = row(rc.dotd || rc.gameDotd), fr = row(fast?.driver);
       const line = (k, r, extra, cls) => r ? '<div class="d2-cc-line"><small>' + k + '</small>' + who(r.driver, r.team, cls) + (extra ? '<b class="' + (cls || '') + '">' + extra + '</b>' : '') + '</div>' : '';
-      return '<div class="d2-cc"><div class="d2-cc-head"><span class="d2-tab">Season ' + rc.season + ' · Round ' + rc.round + '</span>' + (rc.date ? '<em>' + ukDate(rc.date) + '</em>' : '') + (rc.entries ? '<em>' + rc.entries + ' entries</em>' : '') + '</div>' +
+      return '<div class="d2-cc"><div class="d2-cc-head"><span class="d2-tab">Season ' + rc.season + ' · Round ' + rc.round + '</span>' + WETS(rc) + (rc.date ? '<em>' + ukDate(rc.date) + '</em>' : '') + (rc.entries ? '<em>' + rc.entries + ' entries</em>' : '') + '</div>' +
         line('Winner', w, '', 'gold') + line('Pole', pr, pr?.qlap ? lapTime(pr.qlap) : '', 'purple') + line('Fastest lap', fr, fast?.bestlap ? lapTime(fast.bestlap) : '', 'purple') + line('Driver of the Day', dd, '', '') + '<a class="d2-cc-more" href="' + raceUrl(rc) + '">Full result →</a></div>';
     };
     const stat = (k, v, n) => '<div><small>' + k + '</small><b>' + v + '</b>' + (n ? '<span class="d2-stat-who">' + nm(n) + '</span>' : '') + '</div>';

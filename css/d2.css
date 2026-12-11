@@ -1006,3 +1006,10 @@ body.d2 .hub-team{color:var(--d2-text)!important}
 @media (max-width:700px){.hub-circuits th:nth-child(5),.hub-circuits td:nth-child(5){display:none}}
 .d2-rr.vs .d2-rr-res>span{opacity:.6}.d2-rr.vs .d2-rr-res>span.ahead{opacity:1;font-weight:700}
 .d2-rr.vs .d2-rr-res>span.ahead::before{content:"▲ ";color:var(--lime);font-size:9px}
+/* Get involved (Mark, 11 Dec 2026) */
+.d2-gis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.d2-gi{display:block;padding:12px 14px;background:#141418;border-left:3px solid var(--lime);text-decoration:none;color:#F2EEE6}
+.d2-gi b{display:block;font-family:'Exo 2',sans-serif;font-style:italic;font-weight:800;font-size:15px;margin-bottom:3px}
+.d2-gi span{display:block;font-size:12.5px;color:var(--d2-mut);line-height:1.35}
+.d2-gi:hover{background:#1b1b21}.d2-gi:hover b{color:var(--lime)}
+.d2-subtabs{margin-top:6px}.d2-subtabs .hub-chips a{font-size:11px}

@@ -218,7 +218,7 @@
     const adj = (DB.championshipAdjustments || []).filter(a => a.season === season && normTeam(a.team) === team);
     const ahead = st.teams[pos - 2], behind = st.teams[pos];
     let html = head('Season ' + season + ' · Constructor', team, 'P' + pos + ' in the constructors\' championship on ' + t.points + ' points' + (ahead ? ', ' + (ahead.points - t.points) + ' behind ' + esc(ahead.name) : '') + (behind ? ', ' + (t.points - behind.points) + ' ahead of ' + esc(behind.name) : '') + '.') + links(season);
-    html += '<div class="panel"><h2>Driver contributions</h2>' + provNote(season) + archiveTable(['Driver', 'Points', 'Share', 'Starts', 'Best finish'], drivers.map(d => [navLink(driverUrl(d.n), d.n), d.pts, t.points ? Math.round((100 * d.pts) / t.points) + '%' : '—', d.rs.length, d.best < 99 ? 'P' + d.best : '—']))
+    html += '<div class="panel"><h2>Driver contributions</h2>' + provNote(season) + archiveTable(['Driver', 'Points', 'Share', 'Starts', 'Best finish'], drivers.map(d => [navLink(driverUrl(d.n), d.n), d.pts, t.points ? Math.round((100 * d.pts) / t.points) + '%' : '-', d.rs.length, d.best < 99 ? 'P' + d.best : '-']))
       + (adj.length ? '<p class="muted">Team total includes official standings adjustments of ' + adj.map(a => (a.points > 0 ? '+' : '') + a.points + ' (' + esc(dn(a.driver)) + ')').join(', ') + '.</p>' : '') + '</div>';
     if (drivers.length >= 2) {
       const [a, b] = drivers;
@@ -234,7 +234,7 @@
     const rounds = [...new Set(rows.map(r => r.round))].sort((x, y) => x - y);
     html += '<div class="panel"><h2>Points by round</h2>' + archiveTable(['Round', ...drivers.map(d => d.n), 'Team'], rounds.map(rd => {
       const race = DB.races.find(r => r.season === season && r.round === rd);
-      const cells = drivers.map(d => { const r = d.rs.find(x => x.round === rd); return r ? (classified(r) ? 'P' + r.position : r.status) + ' · ' + (r.points || 0) : '—'; });
+      const cells = drivers.map(d => { const r = d.rs.find(x => x.round === rd); return r ? (classified(r) ? 'P' + r.position : r.status) + ' · ' + (r.points || 0) : '-'; });
       return [race ? navLink(raceUrl(race), 'R' + rd + ' ' + race.event) : 'R' + rd, ...cells, rows.filter(r => r.round === rd).reduce((s, r) => s + (Number(r.points) || 0), 0)];
     })) + '</div>';
     return html;

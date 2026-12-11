@@ -198,7 +198,8 @@ const DRIVERS = {
     "GavBoi": {
       "display": "GavBoi",
       "number": null,
-      "aliases": []
+      "aliases": [],
+      "country": "gb"
     },
     "Jam": {
       "display": "Jam",

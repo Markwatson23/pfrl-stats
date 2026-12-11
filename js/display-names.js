@@ -1,3 +1,15 @@
+// Race names (Mark, 7 and 11 Dec 2026): the Shanghai circuit shows as "Shanghai" everywhere, never "China".
+// The stored data keeps its original name; this renames it once, before any page is drawn.
+(function () {
+  const RENAME = { China: 'Shanghai' };
+  const fix = list => (list || []).forEach(x => { if (x && RENAME[x.event]) x.event = RENAME[x.event]; });
+  if (typeof DB !== 'undefined') { fix(DB.races); fix(DB.results); }
+  if (typeof upcomingRaces !== 'undefined') fix(upcomingRaces);
+  if (typeof LIVE_RESULTS !== 'undefined') fix(LIVE_RESULTS);
+  const ev = typeof DRIVERS !== 'undefined' && DRIVERS.events;
+  if (ev) for (const [from, to] of Object.entries(RENAME)) if (ev[from] && !ev[to]) ev[to] = ev[from];
+  window.PFRL_EVENT_RENAME = RENAME;
+})();
 // Shows each driver under their agreed display name (data/drivers.js), e.g. "Wooley" -> "WOO13Y".
 // Race data, links and filters keep the stored name; only visible text changes.
 (function () {

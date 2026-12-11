@@ -557,7 +557,7 @@ const myDriverKey = 'pfrl.my-driver';
 
 const careerTeams = {
   // Approved PFRL team colours (Mark, 7 Dec 2026). Same codes in js/features.js and PFRL/TEAM-COLOURS.md.
-  'Cadillac':['CAD','#e6e9ee'], 'Mercedes':['MER','#00e0a0'], 'Racing Bulls':['VCARB','#4b50ff'],
+  'Cadillac':['CAD','#e6e9ee'], 'Mercedes':['MER','#00e0a0'], 'Racing Bulls':['VCARB','#6692ff'],
   'Ferrari':['FER','#cf0d2d'], 'Williams':['WIL','#1f95ff'], 'Red Bull':['RB','#3256e8'],
   'Alpine':['ALP','#28d0ff'], 'Aston Martin':['AM','#1c8a55'], 'Audi':['AUD','#ff2d00'],
   'McLaren':['MCL','#ffb81c'], 'Haas':['HAA','#b2a8a0'], 'Kick Sauber':['SAU','#c6f53c'], 'Sauber':['SAU','#c6f53c'],

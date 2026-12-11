@@ -554,10 +554,37 @@
     strip?.querySelectorAll('.form-tile strong').forEach(b => { const m = /^P([123])$/.exec(b.textContent.trim()); if (m) b.classList.add('p' + m[1]); });
     return (strip ? card('Last five races', strip.outerHTML) : '') +
       (form ? card('Qualifying and race form', bodyOf(form)) : '') +
-      trackBests(name);
+      wetDry(name) + trackBests(name);
     // the old green career card is gone (Mark, 10 Dec: "still shit"); driver cards are made in the Driver Studio
   }
   // Best at each track (Mark, 10 Dec): one compact row per track, with its flag
+  // Wet and dry (Mark, 11 Dec 2026): qualifying and race counted separately, so Shanghai is wet qualifying and a dry race.
+  // A session counts as wet only where a race is marked "wet"; a session with no qualifying times recorded (Miami S12) is left unclassified.
+  function wetDry(name) {
+    const rows = DB.results.filter(r => r.driver === name && r.round >= 1);
+    if (!rows.length) return '';
+    const rc = r => DB.races.find(x => x.season === r.season && x.round === r.round) || {};
+    const hasQ = r => DB.results.some(x => x.season === r.season && x.round === r.round && x.qlap > 0);
+    const qWet = r => ['quali', 'both'].includes(rc(r).wet), rWet = r => ['race', 'both'].includes(rc(r).wet);
+    const avg = (xs, d = 1) => xs.length ? (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(d) : '-';
+    const q = wet => rows.filter(r => Number.isFinite(r.qual) && hasQ(r) && qWet(r) === wet);
+    const r_ = wet => rows.filter(r => rWet(r) === wet);
+    const qs = [q(false), q(true)], rs = [r_(false), r_(true)];
+    const qRow = (k, f) => '<tr><td>' + k + '</td>' + qs.map(x => '<td class="n">' + (x.length ? f(x) : '-') + '</td>').join('') + '</tr>';
+    const rRow = (k, f) => '<tr><td>' + k + '</td>' + rs.map(x => '<td class="n">' + (x.length ? f(x) : '-') + '</td>').join('') + '</tr>';
+    const fins = x => x.filter(fin), gains = x => x.filter(r => fin(r) && Number.isFinite(r.grid) && r.grid > 0).map(r => r.grid - r.position);
+    const signed = v => v === '-' ? v : (v > 0 ? '+' : '') + v;
+    const head = (a, b) => '<thead><tr><th></th><th class="n">' + a + '</th><th class="n"><span class="d2-wet"><svg viewBox="0 0 12 16" width="9" height="12" aria-hidden="true"><path d="M6 0C6 0 0 7 0 10.5A6 5.5 0 0 0 12 10.5C12 7 6 0 6 0Z" fill="#4FC3F7"/></svg></span>' + b + '</th></tr></thead>';
+    const qt = '<table class="hub-table d2-wd">' + head('Dry qualifying', 'Wet qualifying') + '<tbody>' +
+      qRow('Sessions', x => x.length) + qRow('Pole positions', x => x.filter(r => r.qual === 1).length) + qRow('Top 3 starts', x => x.filter(r => r.qual <= 3).length) +
+      qRow('Average position', x => avg(x.map(r => r.qual))) + qRow('Best position', x => 'P' + Math.min(...x.map(r => r.qual))) + '</tbody></table>';
+    const rt = '<table class="hub-table d2-wd">' + head('Dry race', 'Wet race') + '<tbody>' +
+      rRow('Races', x => x.length) + rRow('Wins', x => x.filter(r => fin(r) && r.position === 1).length) + rRow('Podiums', x => x.filter(r => fin(r) && r.position <= 3).length) +
+      rRow('Average finish', x => avg(fins(x).map(r => r.position))) + rRow('Average points', x => avg(x.map(r => r.points || 0))) +
+      rRow('Average places gained', x => signed(avg(gains(x)))) + rRow('DNFs', x => x.filter(r => !fin(r)).length) + '</tbody></table>';
+    return card('Wet and dry', '<div class="d2-wd-pair"><div><h3 class="d2-wd-h">Qualifying</h3>' + qt + '</div><div><h3 class="d2-wd-h">Race</h3>' + rt + '</div></div>' +
+      '<p class="d2-note">Qualifying and race are counted separately: Shanghai (Season 12) was wet qualifying and a dry race. Miami (Season 12) qualifying has no times recorded, so it is left out. Round 0 is not counted.</p>');
+  }
   function trackBests(name) {
     const by = {};
     for (const r of DB.results.filter(x => x.driver === name)) { const t = by[r.event] ||= { e: r.event, n: 0, best: null, pts: 0, race: null }; t.n++; t.pts += r.points || 0; if (!t.last || r.season > t.last.season || (r.season === t.last.season && r.round > t.last.round)) t.last = r; if (fin(r) && (t.best == null || r.position < t.best)) { t.best = r.position; t.race = r; } }

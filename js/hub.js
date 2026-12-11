@@ -564,17 +564,25 @@
       // one block per team, two race seats each, in constructors' order; everyone else under Reserves (Mark, 11 Dec 2026)
       (() => {
         const pos = d => st.drivers.indexOf(d) + 1;
-        const drow = d => '<a class="d2-tm-d' + (d.name === mine ? ' me' : '') + '" href="' + driverUrl(d.name) + '"><span class="d2-tm-pos' + (pos(d) <= 3 ? ' p' + pos(d) : '') + '">P' + pos(d) + '</span><span class="d2-tm-name">' + flag(d.name) + esc(dn(d.name)) + (num(d.name) != null ? '<small>#' + num(d.name) + '</small>' : '') + '</span><b>' + d.points + '<i>pts</i></b></a>';
+        // each driver (Mark, 11 Dec 2026): helmet, name and number, wins and podiums, last three finishes, points; reserves show who they drove for
+        const rowsOf = n => DB.results.filter(r => r.driver === n && r.season === s && r.round >= 1).sort((a, b) => a.round - b.round);
+        const form = n => rowsOf(n).slice(-3).map(r => '<i class="' + (fin(r) ? (r.position <= 3 ? 'p' + r.position : r.points ? 'pts' : 'np') : 'dnf') + '" title="R' + r.round + '">' + (fin(r) ? r.position : 'R') + '</i>').join('');
+        const facts = d => { const rr = rowsOf(d.name), w = rr.filter(r => fin(r) && r.position === 1).length, pd = rr.filter(r => fin(r) && r.position <= 3).length;
+          const teams = d.reserve ? [...new Set(rr.map(r => normTeam(r.team)))].join(', ') : '';
+          return [rr.length + ' start' + (rr.length === 1 ? '' : 's'), w ? w + ' win' + (w === 1 ? '' : 's') : '', pd ? pd + ' podium' + (pd === 1 ? '' : 's') : '', teams ? 'drove for ' + esc(teams) : ''].filter(Boolean).join(' · '); };
+        const drow = d => '<a class="d2-tm-d' + (d.name === mine ? ' me' : '') + '" href="' + driverUrl(d.name) + '" data-name="' + esc(dn(d.name).toLowerCase()) + '"><span class="d2-tm-pos' + (pos(d) <= 3 ? ' p' + pos(d) : '') + '">P' + pos(d) + '</span><span class="d2-tm-hw"><img class="d2-tm-helm" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(d.name)) + '?top" alt="" loading="lazy" onerror="this.remove()"></span><span class="d2-tm-name">' + flag(d.name) + esc(dn(d.name)) + (num(d.name) != null ? '<small>#' + num(d.name) + '</small>' : '') + '<em><span class="d2-form-row d2-tm-form">' + form(d.name) + '</span>' + facts(d) + '</em></span><b>' + d.points + '<i>pts</i></b></a>';
+        // team-mates: races both finished or started together, the higher classified scores
+        const h2h = (a, b) => { let x = 0, y = 0; for (const r of rowsOf(a.name)) { const o = rowsOf(b.name).find(q => q.round === r.round && normTeam(q.team) === normTeam(r.team)); if (!o) continue; const pa = fin(r) ? r.position : 99, pb = fin(o) ? o.position : 99; if (pa === 99 && pb === 99) continue; pa < pb ? x++ : y++; } return x + y ? '<div class="d2-tm-h2h"><small>Race head-to-head</small><span>' + esc(dn(a.name)) + ' <b>' + x + '–' + y + '</b> ' + esc(dn(b.name)) + '</span></div>' : ''; };
         const used = new Set();
         const blocks = st.teams.filter(t => !/^reserve/i.test(t.name)).map((t, k) => {
           const seats = st.drivers.filter(d => !d.reserve && normTeam(d.team) === normTeam(t.name)).sort((a, b) => b.starts - a.starts || b.points - a.points).slice(0, 2).sort((a, b) => b.points - a.points);
           seats.forEach(d => used.add(d.name));
-          return '<section class="d2-tm" style="--c:' + colour(t.name) + '"><a class="d2-tm-head" href="' + teamUrl(t.name, s) + '"><span class="d2-tm-rank">P' + (k + 1) + '</span>' + logo(t.name) + '<span class="d2-tm-team">' + esc(t.name) + '</span><b>' + t.points + '<i>pts</i></b></a>' +
-            (seats.length ? seats.map(drow).join('') : '<span class="d2-tm-empty">No race seat filled</span>') + '</section>';
+          return '<section class="d2-tm' + (seats.some(d => d.name === mine) ? ' mine' : '') + '" style="--c:' + colour(t.name) + '"><a class="d2-tm-head" href="' + teamUrl(t.name, s) + '"><span class="d2-tm-rank">P' + (k + 1) + '</span>' + logo(t.name) + '<span class="d2-tm-team">' + esc(t.name) + '</span><b>' + t.points + '<i>pts</i></b></a>' +
+            (seats.length ? seats.map(drow).join('') : '<span class="d2-tm-empty">No race seat filled</span>') + (seats.length === 2 ? h2h(seats[0], seats[1]) : '') + '</section>';
         });
         const res = st.drivers.filter(d => !used.has(d.name)).sort((a, b) => b.points - a.points);
         const resBlock = res.length ? '<section class="d2-tm d2-tm-res" style="--c:#B2A8A0"><div class="d2-tm-head"><span class="d2-res"><b>R</b><i></i>Reserves</span></div>' + res.map(drow).join('') + '</section>' : '';
-        return '<div class="d2-tms">' + blocks.join('') + resBlock + '</div>';
+        return '<div class="d2-tmtools"><input type="search" class="d2-tm-search" placeholder="Find a driver" aria-label="Find a driver" oninput="const q=this.value.trim().toLowerCase();document.querySelectorAll(\'.d2-tm-d\').forEach(r=>r.style.display=!q||r.dataset.name.includes(q)?\'\':\'none\');document.querySelectorAll(\'.d2-tm\').forEach(t=>t.style.display=!q||[...t.querySelectorAll(\'.d2-tm-d\')].some(r=>r.style.display!==\'none\')?\'\':\'none\')"></div><div class="d2-tms">' + blocks.join('') + resBlock + '</div>';
       })() +
       ''; // no "other drivers" list (Mark, 10 Dec): anyone can still pick themselves under My driver on Home
   }

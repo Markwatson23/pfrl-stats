@@ -964,3 +964,29 @@ body.d2 .hub-team{color:var(--d2-text)!important}
   .d2-gapsw button{padding:4px 8px}
 }
 @media (max-width:820px){.d2-split{white-space:normal;overflow:visible}.d2-teamsplit .hub-team{white-space:nowrap}}
+/* Drivers page extras (Mark, 11 Dec 2026) */
+.d2-tmtools{margin:10px 0 0}
+.d2-tm-search{width:min(320px,100%);background:#111113;border:1px solid #2a2a30;color:var(--d2-text);padding:8px 10px;font:600 14px 'Exo 2',sans-serif}
+.d2-tm-search:focus{outline:none;border-color:var(--lime)}
+.d2-tm-d{grid-template-columns:38px auto minmax(0,1fr) auto auto!important}
+.d2-tm-helm{width:30px;height:30px;object-fit:contain}
+.d2-tm-name{flex-wrap:wrap;row-gap:0}
+.d2-tm-name em{flex-basis:100%;font-style:normal;font-size:11px;font-weight:600;color:var(--d2-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d2-tm-form{margin-top:0;gap:3px}
+.d2-tm-form i{min-width:20px;height:19px;font-size:11px}
+.d2-tm-h2h{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-top:1px solid var(--d2-line);font-size:12.5px;color:#c9c9d2;margin-top:auto}
+.d2-tm-h2h small{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--d2-mut)}
+.d2-tm-h2h b{font-style:italic;font-weight:900;color:var(--d2-text);margin:0 4px}
+.d2-tm.mine{box-shadow:0 0 0 2px var(--lime),0 0 18px rgba(99,255,0,.18)}
+@media (max-width:820px){.d2-tm-form{display:none}}
+.d2-tm-d{grid-template-columns:34px 30px minmax(0,1fr) auto auto!important;column-gap:8px}
+.d2-tm-hw{width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+.d2-tm-d b{min-width:58px;text-align:right}
+.d2-tm-res .d2-tm-d{display:grid!important}
+@media (max-width:820px){.d2-tm-d{grid-template-columns:34px 30px minmax(0,1fr) auto!important}}
+.d2-tm-d{grid-template-columns:34px 30px minmax(0,1fr) auto!important}
+.d2-tm-name{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px}
+.d2-tm-name em{display:flex;align-items:center;gap:6px;flex-basis:100%;margin-top:2px}
+.d2-tm-form{display:inline-flex!important;margin:0}
+.d2-tm-form i{min-width:17px;height:16px;font-size:10px;padding:0 2px}
+.d2-tm-res{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))!important}

@@ -162,12 +162,27 @@
     let myDriver = ''; try { myDriver = localStorage.getItem(myDriverKey) || ''; } catch { }
     const evName = r => esc(articleRaceNames?.[r.season + '-' + r.round] || r.event);
     const photos = (typeof racePhotos !== 'undefined' && racePhotos) || {};
+    // Latest result strip (Mark, 11 Dec 2026): flicks through the race's approved photos, hero first, one every 5 seconds
+    const stripHtml = ph => {
+      const shots = [ph.hero, ...(ph.media || []).filter(m => m.type === 'photo' && m.src && m.src !== ph.hero.src).map(m => ({ src: m.src, alt: m.caption, credit: m.credit }))];
+      return '<div class="d2-strip"' + (shots.length > 1 ? ' data-cycle' : '') + '>' + shots.map((x, i) => '<img' + (i ? ' class="d2-next" loading="lazy"' : ' class="on"') + ' src="' + esc(x.src) + '" alt="' + esc(x.alt || '') + '" data-credit="' + esc(x.credit || '') + '">').join('') +
+        (ph.hero.credit ? '<small class="d2-credit">Photo: ' + esc(ph.hero.credit) + '</small>' : '') + '</div>';
+    };
+    if (!window.__pfrlStrip) window.__pfrlStrip = setInterval(() => {
+      if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      for (const st of document.querySelectorAll('.d2-strip[data-cycle]')) {
+        const imgs = [...st.querySelectorAll('img')], i = imgs.findIndex(x => x.classList.contains('on')), n = imgs[(i + 1) % imgs.length];
+        if (!n.complete || !n.naturalWidth) { n.loading = 'eager'; continue; }
+        imgs[i]?.classList.remove('on'); n.classList.add('on');
+        const c = st.querySelector('.d2-credit'); if (c && n.dataset.credit) c.textContent = 'Photo: ' + n.dataset.credit;
+      }
+    }, 5000);
     const bg = (src, pos) => src ? '<img class="d2-bg" src="' + esc(src) + '" alt=""' + (pos ? ' style="object-position:' + pos + '"' : '') + '>' : '';
     let lastCard = '';
     if (last) {
       const ph = photos[last.season + '-' + last.round] || {};
       const podium = raceRows(last).filter(r => fin(r) && r.position <= 3);
-      lastCard = '<section class="hub-card d2-hero d2-result' + (ph.hero?.src ? ' has-photo' : '') + '">' + (ph.hero?.src ? '<div class="d2-strip"><img src="' + esc(ph.hero.src) + '" alt="' + esc(ph.hero.alt || '') + '">' + (ph.hero.credit ? '<small class="d2-credit">Photo: ' + esc(ph.hero.credit) + '</small>' : '') + '</div>' : '') + '<div class="d2-in">' +
+      lastCard = '<section class="hub-card d2-hero d2-result' + (ph.hero?.src ? ' has-photo' : '') + '">' + (ph.hero?.src ? stripHtml(ph) : '') + '<div class="d2-in">' +
         '<div class="d2-line"><span class="d2-tab o">Latest result</span><a class="d2-event" href="' + raceUrl(last) + '">' + tflag(last.event) + evName(last) + '</a>' + (last.provisional ? '<span class="d2-prov">Provisional</span>' : '') + '</div>' +
         '<ol class="d2-podium">' + podium.map(r => '<li style="--c:' + colour(r.team) + '"><b class="d2-p' + (r.position === 1 ? ' first' : '') + '">P' + r.position + '</b>' + flag(r.driver) + dLink(r.driver) + '<a class="d2-teamtxt" href="' + teamUrl(r.team, last.season) + '">' + esc(normTeam(r.team)) + '</a></li>').join('') + '</ol>' +
         (() => {

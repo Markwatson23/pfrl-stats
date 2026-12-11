@@ -559,12 +559,12 @@
   }
   // Best at each track (Mark, 10 Dec): one compact row per track, with its flag
   // Wet and dry (Mark, 11 Dec 2026): qualifying and race counted separately, so Shanghai is wet qualifying and a dry race.
-  // A session counts as wet only where a race is marked "wet"; a session with no qualifying times recorded (Miami S12) is left unclassified.
+  // A session counts as wet only where a race is marked "wet"; qualifying with no times and no recorded conditions is left unclassified.
   function wetDry(name) {
     const rows = DB.results.filter(r => r.driver === name && r.round >= 1);
     if (!rows.length) return '';
     const rc = r => DB.races.find(x => x.season === r.season && x.round === r.round) || {};
-    const hasQ = r => DB.results.some(x => x.season === r.season && x.round === r.round && x.qlap > 0);
+    const hasQ = r => !!rc(r).qualiConditions || DB.results.some(x => x.season === r.season && x.round === r.round && x.qlap > 0);
     const qWet = r => ['quali', 'both'].includes(rc(r).wet), rWet = r => ['race', 'both'].includes(rc(r).wet);
     const avg = (xs, d = 1) => xs.length ? (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(d) : '-';
     const q = wet => rows.filter(r => Number.isFinite(r.qual) && hasQ(r) && qWet(r) === wet);
@@ -583,7 +583,7 @@
       rRow('Average finish', x => avg(fins(x).map(r => r.position))) + rRow('Average points', x => avg(x.map(r => r.points || 0))) +
       rRow('Average places gained', x => signed(avg(gains(x)))) + rRow('DNFs', x => x.filter(r => !fin(r)).length) + '</tbody></table>';
     return card('Wet and dry', '<div class="d2-wd-pair"><div><h3 class="d2-wd-h">Qualifying</h3>' + qt + '</div><div><h3 class="d2-wd-h">Race</h3>' + rt + '</div></div>' +
-      '<p class="d2-note">Qualifying and race are counted separately: Shanghai (Season 12) was wet qualifying and a dry race. Miami (Season 12) qualifying has no times recorded, so it is left out. Round 0 is not counted.</p>');
+      '<p class="d2-note">Qualifying and race are counted separately: Shanghai (Season 12) was wet qualifying and a dry race. Miami (Season 12) was dry qualifying and a wet race; only the top ten qualifying places are recorded there. Round 0 is not counted.</p>');
   }
   function trackBests(name) {
     const by = {};

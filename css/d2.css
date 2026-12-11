@@ -120,6 +120,8 @@ body.d2 .hub-mine .hub-more{margin-left:auto}
 .d2-pts{font-style:italic;font-weight:900;font-size:14px;text-align:right}
 .d2-bar{height:6px;background:var(--d2-line)}.d2-bar i{display:block;height:100%;background:var(--c)}
 .d2-note{margin:6px 0 0;color:var(--d2-mut);font-size:11.5px}
+.d2-res{display:inline-flex;align-items:center;gap:6px;color:#B2A8A0;font-style:italic;font-weight:600}.d2-res b{display:inline-grid;place-items:center;width:20px;height:16px;border:1.5px solid #B2A8A0;font:italic 900 11px 'Exo 2';color:#B2A8A0}
+tr.res .hub-driver{color:var(--d2-text)!important}
 .d2-reserves{list-style:none;padding:0;margin:4px 0 0}.d2-reserves li{margin:2px 0;font-size:13px;color:var(--d2-text)}.d2-reserves li a{color:var(--d2-text)!important;font-weight:700}
 body.d2 .d2-photo{position:relative;padding:0;overflow:hidden;border-top-color:var(--lime)}
 .d2-photo img{display:block;width:100%;height:150px;object-fit:cover;object-position:50% 72%}

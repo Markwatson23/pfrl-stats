@@ -36,7 +36,12 @@
       if (T.has(normTeam(a.team))) T.get(normTeam(a.team)).points += a.points;
     }
     const order = (a, b) => b.points - a.points || cb(a, b) || a.name.localeCompare(b.name);
-    return { drivers: [...D.values()].sort(order), teams: [...T.values()].sort(order), rows };
+    // reserves (Mark, 11 Dec 2026): a driver whose every drive that season was a reserve drive shows as Reserve, not a team;
+    // reserves on 0 points who have left the league ('left' in data/drivers.js) don't appear in the standings
+    const reg = (typeof DRIVERS !== 'undefined' && DRIVERS.drivers) || {};
+    for (const d of D.values()) d.reserve = rows.filter(r => r.driver === d.name).every(r => r.constructorEligible === false);
+    const shown = [...D.values()].filter(d => !(d.reserve && d.points === 0 && reg[d.name]?.left));
+    return { drivers: shown.sort(order), teams: [...T.values()].sort(order), rows };
   }
 
   const head = (label, title, intro) => '<div class="archive-heading"><button class="archive-back" data-back>← Standings</button></div><div class="archive-hero"><div class="sectionlabel">' + esc(label) + '</div><h2>' + esc(title) + '</h2>' + (intro ? '<p>' + intro + '</p>' : '') + '</div>';

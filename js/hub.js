@@ -54,11 +54,13 @@
   const countdown = t => { const ms = Date.parse(t) - Date.now(); if (ms <= 0) return 'Racing now'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return d ? 'in ' + d + ' day' + (d > 1 ? 's' : '') + (h ? ' ' + h + ' h' : '') : 'in ' + h + ' h ' + Math.floor(ms % 36e5 / 6e4) + ' min'; };
   const ukTime = t => new Date(t).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK';
 
+  // reserve tag, as on the approved standings graphics: grey R mark and "Reserve" instead of a team
+  const RES = '<span class="d2-res"><b>R</b>Reserve</span>';
   function standingsTable(s, limit, compact) {
     const st = stable(s), lead = st.drivers[0]?.points || 0;
     return tbl(compact ? 'hub-standings' : 'hub-standings full', compact ? ['#', 'Driver', 'Pts', 'Gap'] : ['#', 'Driver', 'Team', 'Starts', 'Wins', 'Pts', 'Gap'],
-      st.drivers.slice(0, limit || 99).map((d, i) => '<tr><td class="pos">' + (i + 1) + '</td><td>' + flag(d.name) + dLink(d.name) + (compact ? '<small class="hub-sub">' + logo(d.team) + '<i style="--c:' + colour(d.team) + '"></i>' + esc(d.team) + '</small>' : '') + '</td>' +
-        (compact ? '' : '<td>' + tLink(d.team, s) + '</td><td class="n">' + d.starts + '</td><td class="n">' + d.wins + '</td>') +
+      st.drivers.slice(0, limit || 99).map((d, i) => '<tr' + (d.reserve ? ' class="res"' : '') + '><td class="pos">' + (i + 1) + '</td><td>' + flag(d.name) + dLink(d.name) + (compact ? '<small class="hub-sub">' + (d.reserve ? RES : logo(d.team) + '<i style="--c:' + colour(d.team) + '"></i>' + esc(d.team)) + '</small>' : '') + '</td>' +
+        (compact ? '' : '<td>' + (d.reserve ? RES : tLink(d.team, s)) + '</td><td class="n">' + d.starts + '</td><td class="n">' + d.wins + '</td>') +
         '<td class="n b">' + d.points + prov(d.prov) + '</td><td class="n muted" title="' + (i ? (lead - d.points) + ' behind the leader' : '') + '">' + (i ? (st.drivers[i - 1].points - d.points ? '−' + (st.drivers[i - 1].points - d.points) : '=') : 'Leader') + '</td></tr>'));
   }
   function teamsTable(s, limit) {
@@ -868,7 +870,7 @@
       const y = Number((location.hash.match(/^#(?:race|races|standings|stakes|progress|rankings|overtaking|teammate|team\/[^/]+|driver\/[^/]+)\/(\d+)/) || [])[1]) || current;
       const teamOf = n => { const r = DB.results.filter(x => x.driver === n && x.season <= y).sort((a, b) => b.season - a.season || b.round - a.round)[0]; return r && normTeam(r.team); };
       section.querySelectorAll('a[href^="#driver/"]').forEach(a => {
-        if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.style.color || a.closest('.d2-awards,.hub-page-head,.hub-mine,.d2-menu,.hub-actions,.archive-links,.d2-row,.hub-chips,.d2-tiles,.d2-others')) return;
+        if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.style.color || a.closest('tr.res,.d2-awards,.hub-page-head,.hub-mine,.d2-menu,.hub-actions,.archive-links,.d2-row,.hub-chips,.d2-tiles,.d2-others')) return;
         const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0];
         const row = a.closest('tr, li, details');
         const rowTeam = row?.querySelector('a[href^="#team/"]');

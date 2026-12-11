@@ -172,11 +172,13 @@ const DRIVERS = {
     },
     "KingExodus": {
       "display": "KingExodus",
+      "left": "2026-12",
       "number": null,
       "aliases": []
     },
     "N3XT": {
       "display": "N3XT",
+      "left": "2026-12",
       "number": null,
       "aliases": []
     },

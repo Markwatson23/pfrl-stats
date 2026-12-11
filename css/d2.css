@@ -811,3 +811,8 @@ body.d2 .d2-awards li .hub-driver{color:var(--d2-text)!important}
 .d2-tm-empty{padding:10px 12px;color:var(--d2-mut);font-size:13px}
 .hub-trk td.pu{color:#B99BFF;font-weight:800}.hub-trk td.go{color:#F5C542;font-weight:800}
 .hub-laps{max-width:640px}
+body.d2 .hub-team{color:var(--d2-text)!important}
+/* team blocks: team colour all the way round, team name in the team colour (Mark, 11 Dec 2026) */
+.d2-tm{border:2px solid var(--c)!important;border-top-width:3px!important}
+.d2-tm-team{color:var(--c)}
+.d2-tm-res .d2-tm-head span{color:#B2A8A0}

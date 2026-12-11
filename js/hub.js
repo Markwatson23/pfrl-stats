@@ -102,6 +102,7 @@
     box.hidden = false; show(i);
   }
   document.addEventListener('click', e => { const row = e.target.closest('[data-href]'); if (row && !e.target.closest('a,button')) location.hash = row.dataset.href.replace(/^#/, ''); });
+  document.addEventListener('click', e => { if (e.target.closest('a[data-card]')) { try { sessionStorage.setItem('pfrl.goCard', '1'); } catch { } } });
   document.addEventListener('click', e => { const t = e.target.closest('[data-media]'); if (t) { e.preventDefault(); openMedia(t.dataset.media, Number(t.dataset.i) || 0); } });
   document.addEventListener('keydown', e => { const t = e.target.closest?.('[data-media]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openMedia(t.dataset.media, Number(t.dataset.i) || 0); } });
 
@@ -262,7 +263,7 @@
         '<div class="d2-mb-id"><span class="d2-tab o">My driver</span><a href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(myDriver)) + '" target="_blank" rel="noopener" class="d2-helm-link" aria-label="' + esc(dn(myDriver)) + '\'s helmets"><img class="d2-myhelmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(myDriver)) + '?top" alt="' + esc(dn(myDriver)) + '\'s latest helmet" onerror="this.parentNode.remove()"></a>' +
         '<span class="d2-mb-who"><strong>' + flag(myDriver) + dLink(myDriver) + '</strong><span class="d2-mb-team">' + (d ? '<a href="' + teamUrl(d.team, s) + '">' + logo(d.team) + esc(d.reserve ? 'Reserve' : normTeam(d.team)) + '</a>' : '') + (num != null ? ' · #' + num : '') + '</span></span></div>' +
         (d ? box('#standings/' + s, 'Championship', 'P' + (i + 1), d.points + ' pts', 'champ') : '<span class="muted">No Season ' + s + ' starts yet</span>') +
-        (lrRace ? box(raceUrl(lrRace), 'Last race · ' + lrName, fin(lrRace) ? 'P' + lrRace.position : esc(lrRace.status), (Number.isFinite(lrRace.grid) ? 'from P' + lrRace.grid + ' ' : '') + gainTxt + ' · ' + (lrRace.points ? '+' + lrRace.points : '0') + ' pts', fin(lrRace) ? pc(lrRace.position) : 'dnf') : '') +
+        (lrRace ? box(raceUrl(lrRace) + '" data-card="1', 'Last race · ' + lrName, fin(lrRace) ? 'P' + lrRace.position : esc(lrRace.status), (Number.isFinite(lrRace.grid) ? 'from P' + lrRace.grid + ' ' : '') + gainTxt + ' · ' + (lrRace.points ? '+' + lrRace.points : '0') + ' pts', fin(lrRace) ? pc(lrRace.position) : 'dnf') : '') +
         (bestF ? box('#race/' + s + '/' + bestF.round, 'Season best', 'P' + bestF.position, rn(bestF) + (bestQ ? ' · quali P' + bestQ.qual + ' ' + rn(bestQ) : ''), pc(bestF.position)) : '') +
         (nxr ? box(circuitUrl(nxr.event), 'Next race', tflag(nxr.event) + esc(nxr.event), (() => { const ms = Date.parse(nxr.start) - Date.now(), dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5); return ms > 0 ? 'in ' + dd + ' days ' + hh + ' h' : 'racing now'; })(), 'next') : '') +
         '<span class="d2-mb-links"><a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></span></div>';
@@ -639,7 +640,7 @@
   const nm = n => driverNames.includes(n) ? flag(n) + dLink(n) : esc(n || '-');
   const pageHead = (crumb, title, sub, extra) => '<div class="hub-page-head">' + (crumb ? '<div class="hub-crumbs">' + crumb + '</div>' : '') + '<h1>' + title + '</h1>' + (sub ? '<p class="muted">' + sub + '</p>' : '') + (extra || '') + '</div>';
   // a list of rows like Home's driver list
-  const listRows = (items, cls) => '<div class="d2-rows full ' + (cls || '') + '">' + items.map(x => '<div class="d2-row lr' + (x.me ? ' me' : '') + '"' + (x.href ? ' data-href="' + x.href + '"' : '') + '><span class="d2-pos' + (x.pos === 1 ? ' g' : '') + '">' + (x.pos ?? '') + '</span><i style="--c:' + (x.c || 'var(--d2-edge)') + '"></i><span class="d2-name">' + x.name + (x.sub ? '<small>' + x.sub + '</small>' : '') + '</span><span class="d2-gap">' + (x.mid || '') + '</span><b class="d2-pts">' + (x.end ?? '') + '</b></div>').join('') + '</div>';
+  const listRows = (items, cls) => '<div class="d2-rows full ' + (cls || '') + '">' + items.map(x => '<div class="d2-row lr' + (x.t ? ' lgd' : '') + (x.me ? ' me' : '') + '"' + (x.href ? ' data-href="' + x.href + '"' : '') + '><span class="d2-pos' + (x.pos === 1 ? ' g' : '') + '">' + (x.pos ?? '') + '</span>' + (x.t ? '<span class="d2-lg">' + logo(x.t) + '</span>' : '') + '<i style="--c:' + (x.c || 'var(--d2-edge)') + '"></i><span class="d2-name">' + x.name + (x.sub ? '<small>' + x.sub + '</small>' : '') + '</span><span class="d2-gap">' + (x.mid || '') + '</span><b class="d2-pts">' + (x.end ?? '') + '</b></div>').join('') + '</div>';
   const myD = () => { try { return localStorage.getItem(myDriverKey) || ''; } catch { return ''; } };
 
   // Circuit
@@ -696,7 +697,7 @@
     for (const r of rows) { const d = by[r.driver] ||= { n: r.driver, races: 0, tot: 0, big: null }; const g = r.grid - r.position; d.races++; d.tot += g; if (!d.big || g > d.big.g) d.big = { g, r }; }
     const ds = Object.values(by).sort((a, b) => b.tot - a.tot || b.tot / b.races - a.tot / a.races);
     return pageHead('<a href="#explore">More</a>', 'Positions gained', 'Season ' + s + ' · places gained from grid to finish, classified finishes only', seasonChips('overtaking', s)) +
-      card('Season ' + s, listRows(ds.map((d, i) => ({ pos: i + 1, href: driverUrl(d.n), me: d.n === mine, c: colour(teamIn(d.n, s)), name: flag(d.n) + dLink(d.n), sub: d.races + ' races · avg ' + (d.tot / d.races >= 0 ? '+' : '') + (d.tot / d.races).toFixed(1), mid: d.big && d.big.g > 0 ? 'Best +' + d.big.g + ' · ' + tflag(d.big.r.event) + esc(articleRaceNames?.[s + '-' + d.big.r.round] || d.big.r.event) : '', end: (d.tot > 0 ? '+' : '') + d.tot }))) + '<p class="d2-note">Starting grid minus finishing position. DNFs and missing grids are left out. This is not a count of on-track overtakes.</p>');
+      card('Season ' + s, listRows(ds.map((d, i) => ({ pos: i + 1, href: driverUrl(d.n), me: d.n === mine, c: colour(teamIn(d.n, s)), t: teamIn(d.n, s), name: flag(d.n) + dLink(d.n), sub: d.races + ' races · avg ' + (d.tot / d.races >= 0 ? '+' : '') + (d.tot / d.races).toFixed(1), mid: d.big && d.big.g > 0 ? 'Best +' + d.big.g + ' · ' + tflag(d.big.r.event) + esc(articleRaceNames?.[s + '-' + d.big.r.round] || d.big.r.event) : '', end: (d.tot > 0 ? '+' : '') + d.tot }))) + '<p class="d2-note">Starting grid minus finishing position. DNFs and missing grids are left out. This is not a count of on-track overtakes.</p>');
   }
 
   // Rivalry: any two drivers
@@ -974,7 +975,12 @@
       });
     }
     // DNF, DSQ and DNS in red on every page (Mark, 10 Dec)
-    if (document.getElementById('d2-mrc')) window.pfrlMyRace();
+    if (document.getElementById('d2-mrc')) {
+      window.pfrlMyRace();
+      // from "Last race" in the My driver bar: open straight at your race card (Mark, 11 Dec 2026)
+      let go = false; try { go = sessionStorage.getItem('pfrl.goCard') === '1'; sessionStorage.removeItem('pfrl.goCard'); } catch { }
+      if (go) setTimeout(() => document.getElementById('d2-mrc')?.closest('.hub-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+    }
     section.querySelectorAll('.d2-pos, td.pos').forEach(e => { const m = /^([123])$/.exec(e.textContent.trim()); if (m) e.classList.add('p' + m[1]); });
     section.querySelectorAll('td, strong, .d2-pos, .pos, a').forEach(e => { if (!e.children.length && /^(DNF|DSQ|DNS|RET)$/i.test(e.textContent.trim())) e.classList.add('d2-dnf'); });
     // flags beside driver names on every page, like Home

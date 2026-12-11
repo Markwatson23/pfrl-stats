@@ -171,8 +171,8 @@
     svg += '<line class="prog-cross" x1="0" x2="0" y1="' + m.t + '" y2="' + (H - m.b) + '" style="display:none"/><rect class="prog-hit" x="' + m.l + '" y="' + m.t + '" width="' + (W - m.l - m.r) + '" height="' + (H - m.t - m.b) + '" fill="transparent"/></svg>';
     const toggle = '<div class="archive-links prog-toggle"><a href="#progress/' + season + '"' + (mode === 'drivers' ? ' aria-current="page"' : '') + '>Drivers</a><a href="#progress/' + season + '/teams"' + (mode === 'teams' ? ' aria-current="page"' : '') + '>Constructors</a>' + (mode === 'drivers' && hasExtra ? '<span class="prog-views" role="group" aria-label="Which drivers">' +
       // more ways to look at it (Mark, 11 Dec 2026): top 3, top 8, everyone, head-to-head, one team
-      [['top3', 'Top 3'], ['top8', 'Top 8'], ['all', 'Everyone (' + series.length + ')'], ['h2h', 'Head-to-head'], ['team', 'By team']].map(([k, t]) => '<button type="button" class="prog-view" data-view="' + k + '" aria-pressed="' + (k === 'top8') + '">' + t + '</button>').join('') +
-      '<span class="prog-pick prog-pick-h2h" hidden><select class="prog-a">' + series.map((x, i) => '<option value="' + i + '"' + (i === 0 ? ' selected' : '') + '>' + esc(x.label) + '</option>').join('') + '</select> v <select class="prog-b">' + series.map((x, i) => '<option value="' + i + '"' + (i === 1 ? ' selected' : '') + '>' + esc(x.label) + '</option>').join('') + '</select></span>' +
+      [['top3', 'Top 3'], ['top8', 'Top 8'], ['all', 'Everyone (' + series.length + ')'], ['pick', 'Choose drivers'], ['team', 'By team']].map(([k, t]) => '<button type="button" class="prog-view" data-view="' + k + '" aria-pressed="' + (k === 'top8') + '">' + t + '</button>').join('') +
+      '<span class="prog-pick prog-pick-pick" hidden>' + series.map((x, i) => '<button type="button" class="prog-chip" data-chip="' + i + '" aria-pressed="' + (i < 2) + '"><i style="background:' + x.color + '"></i>' + esc(x.label) + '</button>').join('') + '</span>' +
       '<span class="prog-pick prog-pick-team" hidden><select class="prog-t">' + [...new Set(series.map(x => x.reserve ? 'Reserve' : x.team))].map(t => '<option>' + esc(t) + '</option>').join('') + '</select></span></span>' : '') + '</div>';
     const legend = '<div class="prog-legend">' + series.map(s => '<span data-i="' + s.k + '"' + (s.extra ? ' class="prog-extra"' : '') + ' role="button" tabindex="0" title="Pick out this line"><i style="' + (s.dashed ? 'background:transparent;border-top:2px dashed ' + s.color + ';height:0;align-self:center' : 'background:' + s.color) + '"></i>' + esc(s.label) + '</span>').join('') + '</div>';
     const tbl = '<details class="prog-table"><summary>Show as a table</summary>' + archiveTable([mode === 'teams' ? 'Team' : 'Driver', ...rounds.map(r => 'R' + r.round)], series.map(s => [esc(s.label), ...s.values])) + '</details>';
@@ -192,8 +192,8 @@
     const applyView = v => {
       views.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
       box.querySelectorAll('.prog-pick').forEach(p => { p.hidden = !p.classList.contains('prog-pick-' + v); });
-      const n = data.series.length, A = +box.querySelector('.prog-a')?.value, B = +box.querySelector('.prog-b')?.value, T = box.querySelector('.prog-t')?.value;
-      const keep = new Set(v === 'top3' ? [0, 1, 2] : v === 'top8' ? [...Array(Math.min(8, n)).keys()] : v === 'h2h' ? [A, B] : v === 'team' ? data.series.map((x, i) => x.team === T ? i : -1).filter(i => i >= 0) : [...Array(n).keys()]);
+      const n = data.series.length, chosen = [...box.querySelectorAll('.prog-chip[aria-pressed="true"]')].map(c => +c.dataset.chip), T = box.querySelector('.prog-t')?.value;
+      const keep = new Set(v === 'top3' ? [0, 1, 2] : v === 'top8' ? [...Array(Math.min(8, n)).keys()] : v === 'pick' ? chosen : v === 'team' ? data.series.map((x, i) => x.team === T ? i : -1).filter(i => i >= 0) : [...Array(n).keys()]);
       box.classList.toggle('prog-show-all', v !== 'top8'); box.classList.toggle('prog-custom', v !== 'top8' && v !== 'all');
       box.querySelectorAll('[data-i]').forEach(el => el.classList.toggle('prog-off', !keep.has(+el.dataset.i)));
       // put each shown name level with the end of its own line, nudged apart only if they would overlap
@@ -203,6 +203,8 @@
       pick(null); box.dataset.view = v;
     };
     views.forEach(b => b.addEventListener('click', () => applyView(b.dataset.view)));
+    // choose any drivers you like (Mark, 11 Dec 2026)
+    box.querySelectorAll('.prog-chip').forEach(c => c.addEventListener('click', () => { c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true'); applyView('pick'); }));
     box.querySelectorAll('.prog-pick select').forEach(sel => sel.addEventListener('change', () => applyView(box.dataset.view || 'top8')));
     let picked = null;
     const pick = i => { picked = picked === i ? null : i; box.classList.toggle('prog-picking', picked !== null);

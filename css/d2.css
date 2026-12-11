@@ -831,3 +831,10 @@ body.d2 .hub-team{color:var(--d2-text)!important}
 .prog-pick[hidden]{display:none}
 .prog-off,.prog-show-all .prog-off,.prog-show-all g.prog-off,.prog-show-all .prog-legend span.prog-off,.prog-labels-all .prog-off{display:none!important}
 .d2-mb.pole b{color:#B99BFF}
+
+.prog-pick-pick{flex-basis:100%;flex-wrap:wrap;gap:6px;margin-top:8px}
+.prog-views:has(.prog-pick-pick:not([hidden])){flex-wrap:wrap}
+.prog-chip{display:inline-flex;align-items:center;gap:6px;background:#1b1b20;color:var(--d2-mut);border:1px solid #2a2a30;font:700 12px 'Exo 2',sans-serif;padding:4px 9px;cursor:pointer}
+.prog-chip i{width:8px;height:8px;border-radius:50%;opacity:.5}
+.prog-chip[aria-pressed="true"]{color:var(--d2-text);border-color:var(--d2-text)}
+.prog-chip[aria-pressed="true"] i{opacity:1}

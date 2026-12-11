@@ -330,6 +330,7 @@
     return items.length ? '<div class="d2-alist">' + items.join('') + '</div>' : '';
   }
   function races(s) {
+    if (s === 'all') return racesAll();
     s = Number(s) || current;
     let mine = ''; try { mine = localStorage.getItem(myDriverKey) || ''; } catch { }
     const list = roundsOf(s), up = upcomingRaces.filter(u => u.season === s && !list.some(r => r.round === u.round)).sort((a, b) => a.round - b.round);
@@ -338,8 +339,20 @@
     const done = list.map(r => '<li><details class="d2-race"><summary class="d2-race-top"><span class="d2-rd">R' + r.round + '</span><span class="d2-race-name">' + tflag(r.event) + name(r) + '</span>' + WET(r, 'quali') + WET(r, 'race') + prov(r.provisional) + (r.date ? '<small>' + ukDate(r.date) + '</small>' : '') + '<i class="d2-open"></i></summary>' + raceAwards(r, true, mine) + '<div class="hub-actions d2-race-act"><a class="hub-btn primary" href="' + raceUrl(r) + '">Full result</a>' + articleLinks(r, true) + '</div></details></li>');
     const next = up.map(u => '<li class="d2-race upcoming d2-upli" id="next"><div class="d2-race-top"><span class="d2-rd">R' + u.round + '</span><span class="d2-race-name">' + tflag(u.event) + esc(u.event) + '</span><small>' + ukTime(u.start) + '</small><span class="hub-art">' + articleLinks(u, true) + '</span></div><p class="d2-race-up">Upcoming · ' + countdown(u.start) + '</p></li>');
     const nx = up[0];
-    return '<div class="hub-page-head"><h1>Calendar</h1>' + seasonChips('races', s, [['#circuits', 'All-time records']]) + '</div>' +
+    return '<div class="hub-page-head"><h1>Calendar</h1>' + seasonChips('races', s, [['#races/all', 'All-time records']]) + '</div>' +
       card('Season ' + s, '<ol class="d2-racelist">' + next.join('') + done.slice().reverse().join('') + '</ol>', more('#circuits', 'Every circuit'));
+  }
+  // Calendar "All-time records" (Mark, 11 Dec 2026): every circuit in the same list as a season; tap one for every race held there
+  function racesAll() {
+    let mine = ''; try { mine = localStorage.getItem(myDriverKey) || ''; } catch { }
+    const by = {};
+    for (const r of DB.races.filter(x => x.round >= 1)) (by[r.event] ||= []).push(r);
+    const list = Object.entries(by).map(([e, rs]) => ({ e, rs: rs.sort((a, b) => b.season - a.season || b.round - a.round) })).sort((a, b) => b.rs.length - a.rs.length || b.rs[0].season - a.rs[0].season || b.rs[0].round - a.rs[0].round);
+    const rows = list.map(c => '<li><details class="d2-race"><summary class="d2-race-top"><span class="d2-rd">' + c.rs.length + '×</span><span class="d2-race-name">' + tflag(c.e) + esc(c.e) + '</span><small>last: Season ' + c.rs[0].season + ' R' + c.rs[0].round + '</small><i class="d2-open"></i></summary>' +
+      c.rs.map(r => '<div class="d2-allrace"><a class="d2-allrace-h" href="' + raceUrl(r) + '">Season ' + r.season + ' · Round ' + r.round + '</a>' + WET(r, 'quali') + WET(r, 'race') + raceAwards(r, true, mine) + '</div>').join('') +
+      '<div class="hub-actions d2-race-act"><a class="hub-btn primary" href="' + circuitUrl(c.e) + '">' + esc(c.e) + ' records</a></div></details></li>');
+    return '<div class="hub-page-head"><h1>Calendar</h1>' + seasonChips('races', -1, [['#races/all', 'All-time records']]).replace('href="#races/all"', 'href="#races/all" aria-current="page"') + '</div>' +
+      card('Every circuit', '<ol class="d2-racelist">' + rows.join('') + '</ol>');
   }
   const shortUk = t => new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK';
 
@@ -478,8 +491,9 @@
   }
 
   function standings(s, mode) {
+    if (s === 'all') return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', -1, [['#standings/all', 'All-time records']]).replace('href="#standings/all"', 'href="#standings/all" aria-current="page"') + '</div>' + records().replace(/^<div class="hub-page-head">[\s\S]*?<\/div>/, '');
     s = Number(s) || current;
-    return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s, [['#records', 'All-time records']]) + '</div>' + stakesPage(s, true) +
+    return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s, [['#standings/all', 'All-time records']]) + '</div>' + stakesPage(s, true) +
       (!DB.races.some(r => r.season === s && r.round >= 1) ? card('Season ' + s, '<p class="muted">The championship starts with the first race' + (u => u ? ': ' + esc(u.event) + ', ' + shortUk(u.start) : '')(upcomingRaces.filter(u => u.season === s).sort((a, b) => a.round - b.round)[0]) + '.</p>') : '') +
       (!DB.races.some(r => r.season === s && r.round >= 1) ? '' : '<div class="hub-grid wide">' + card('Drivers\' championship', standingsTable(s)) + card('Constructors\' championship', teamsTable(s)) + '</div><p class="muted small">Gap is to the one ahead. Hover over it for the gap to the leader.</p>' +
       (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">Includes provisional results, pending stewarding.</p>' : '') ) + progressCard(s, mode);
@@ -933,7 +947,7 @@
     }
     // anything that doesn't exist gets the friendly Not found page (visitors, old or mistyped links)
     if (!KNOWN_ROUTES.has(p[0])) return notFound();
-    if (['races', 'standings', 'drivers'].includes(p[0]) && p[1] && !seasons.includes(Number(p[1]))) return notFound('season');
+    if (['races', 'standings', 'drivers'].includes(p[0]) && p[1] && p[1] !== 'all' && !seasons.includes(Number(p[1]))) return notFound('season');
     if (p[0] === 'team' && p[1] && !DB.results.some(r => normTeam(r.team) === normTeam(p[1])) && !['Cadillac', 'Mercedes', 'Racing Bulls', 'Alpine', 'Red Bull', 'Ferrari', 'Williams', 'Aston Martin', 'Audi', 'McLaren', 'Haas'].includes(p[1])) return notFound('team');
     const oldName = p[0] === 'circuit' && Object.keys(window.PFRL_EVENT_RENAME || {}).find(k => k.toLowerCase() === String(p[1]).toLowerCase());
     if (oldName) return go('#circuit/' + encodeURIComponent(window.PFRL_EVENT_RENAME[oldName])); // old #circuit/China links

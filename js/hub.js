@@ -633,8 +633,8 @@
     const q = r => Number.isFinite(r.qual) && r.qual > 0 ? r.qual : null, f = r => fin(r) ? r.position : null;
     const dnfs = rows.map((r, i) => fin(r) ? '' : '<text x="' + x(i) + '" y="' + (T + ph + 15) + '" fill="#FF4D4D" font-size="11" font-weight="800" text-anchor="middle">' + esc(r.status || 'DNF') + '</text>').join('');
     const labels = rows.map((r, i) => '<a href="' + raceUrl(r) + '"><rect x="' + (x(i) - 16) + '" y="' + T + '" width="32" height="' + (H - T) + '" fill="transparent"/><text x="' + x(i) + '" y="' + (H - 24) + '" fill="#cfcfd6" font-size="11" font-weight="700" text-anchor="middle">R' + r.round + '</text><text x="' + x(i) + '" y="' + (H - 9) + '" fill="#8a8a94" font-size="9.5" text-anchor="middle">' + esc((r.event || '').slice(0, phone ? 3 : 6)) + '</text></a>').join('');
-    const svg = '<svg class="d2-form" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Qualifying and race positions, Season ' + s + '">' + grid + line(q, '#63FF00') + line(f, '#F37901') + dnfs + labels + '</svg>';
-    return card('Qualifying and race form · Season ' + s, svg + '<div class="d2-form-key"><span><i style="background:#63FF00"></i>Qualifying</span><span><i style="background:#F37901"></i>Race finish</span><span class="muted">Higher is better. Tap a round to open it.</span></div>');
+    const svg = '<svg class="d2-form" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Qualifying and race positions, Season ' + s + '">' + grid + line(q, '#F37901') + line(f, '#63FF00') + dnfs + labels + '</svg>';
+    return card('Qualifying and race form · Season ' + s, svg + '<div class="d2-form-key"><span><i style="background:#F37901"></i>Qualifying</span><span><i style="background:#63FF00"></i>Race finish</span><span class="muted">Higher is better. Tap a round to open it.</span></div>');
   }
   function careerExtras(name, s) {
     const box = legacy('#driver/' + encodeURIComponent(name));

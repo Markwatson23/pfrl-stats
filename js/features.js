@@ -37,9 +37,10 @@
     }
     const order = (a, b) => b.points - a.points || cb(a, b) || a.name.localeCompare(b.name);
     // reserves (Mark, 11 Dec 2026): a driver whose every drive that season was a reserve drive shows as Reserve, not a team;
+    // a driver marked 'reserve' in data/drivers.js (Mark: Phwew, 11 Dec 2026) also shows as Reserve; their points still count for their team
     // reserves on 0 points who have left the league ('left' in data/drivers.js) don't appear in the standings
     const reg = (typeof DRIVERS !== 'undefined' && DRIVERS.drivers) || {};
-    for (const d of D.values()) d.reserve = rows.filter(r => r.driver === d.name).every(r => r.constructorEligible === false);
+    for (const d of D.values()) d.reserve = Number(season) >= (reg[d.name]?.reserveFrom ?? Infinity) || rows.filter(r => r.driver === d.name).every(r => r.constructorEligible === false);
     const shown = [...D.values()].filter(d => !(d.reserve && d.points === 0 && reg[d.name]?.left));
     return { drivers: shown.sort(order), teams: [...T.values()].sort(order), rows };
   }

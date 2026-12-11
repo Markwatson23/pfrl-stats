@@ -102,6 +102,7 @@ const DRIVERS = {
     "Phwew": {
       "display": "Phwew",
       "number": 26,
+      "reserveFrom": 12,
       "aliases": [],
       "country": "gb"
     },

@@ -186,6 +186,7 @@
         if (!n.complete || !n.naturalWidth) { n.loading = 'eager'; continue; }
         imgs[i]?.classList.remove('on'); n.classList.add('on'); card.dataset.i = n.dataset.i;
         const cap = card.querySelector('.d2-capt'), cr = card.querySelector('.d2-cap small'), more = card.querySelector('.d2-more');
+        const tab = card.querySelector('.d2-cap .d2-tab'); if (tab) { const first = imgs.indexOf(n) === 0; tab.textContent = first ? 'Photo of the race' : 'Race photos'; tab.classList.toggle('gold', first); } // only the featured photo is "Photo of the race" (Mark, 11 Dec)
         if (cap) cap.textContent = n.dataset.caption || ''; if (cr) cr.textContent = n.dataset.credit ? 'Photo: ' + n.dataset.credit : '';
         if (more) more.textContent = (Number(n.dataset.i) + 1) + ' / ' + card.dataset.count + ' · View all';
       }
@@ -259,7 +260,7 @@
     const slides = ph ? [{ src: ph.src, alt: ph.alt, caption: ph.caption, credit: ph.credit, i: Math.max(0, fi) }, ...media.map((m, i) => ({ ...m, i })).filter(m => m.type === 'photo' && m.src && m.src !== ph.src).map(m => ({ src: m.src, alt: m.caption, caption: m.caption, credit: m.credit, i: m.i }))] : [];
     const photoCard = ph ? '<section class="hub-card d2-photo"' + (slides.length > 1 ? ' data-cycle' : '') + ' role="button" tabindex="0" data-media="' + mkey + '" data-i="' + slides[0].i + '" data-count="' + mcount + '" aria-label="Open the race photos">' +
       slides.map((x, k) => '<img' + (k ? ' class="d2-next" loading="lazy"' : ' class="on"') + ' src="' + esc(x.src) + '" alt="' + esc(x.alt || '') + '" data-i="' + x.i + '" data-caption="' + esc(x.caption || '') + '" data-credit="' + esc(x.credit || '') + '">').join('') +
-      (mcount > 1 ? '<span class="d2-more">' + (slides[0].i + 1) + ' / ' + mcount + ' · View all</span>' : '') + '<div class="d2-cap"><span class="d2-tab">Photo of the race</span><span class="d2-capt">' + esc(ph.caption || '') + '</span><small>' + (ph.credit ? 'Photo: ' + esc(ph.credit) : '') + '</small></div></section>' : '';
+      (mcount > 1 ? '<span class="d2-more">' + (slides[0].i + 1) + ' / ' + mcount + ' · View all</span>' : '') + '<div class="d2-cap"><span class="d2-tab gold">Photo of the race</span><span class="d2-capt">' + esc(ph.caption || '') + '</span><small>' + (ph.credit ? 'Photo: ' + esc(ph.credit) : '') + '</small></div></section>' : '';
     const latestArticles = DB.races.concat(upcomingRaces).filter(r => raceArticles[r.season + '-' + r.round]).sort((a, b) => b.season - a.season || b.round - a.round)
       .filter((r, i, a) => a.findIndex(x => x.season === r.season && x.round === r.round) === i).slice(0, 3);
     return '<section class="hub-card d2-mine">' + mine + '</section>' +

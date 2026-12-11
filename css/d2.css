@@ -689,3 +689,6 @@ body.d2 .d2-booth{color:var(--purple,#7A3CFF)!important}
 /* Join PFRL button */
 body.d2 .d2-join{background:#F37901!important;color:#050506!important}body.d2 .d2-join.off{background:#1d1d23!important;color:#8a8a94!important;cursor:default}
 .d2-info ol{margin:0 0 10px;padding-left:20px}.d2-info ol li{margin:4px 0}
+
+/* Photo of the race: gold tab for the featured photo only (Mark, 11 Dec 2026) */
+.d2-tab.gold{background:linear-gradient(100deg,#F6D365 0%,#E2B23C 45%,#C9921E 100%);color:#050506}

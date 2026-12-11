@@ -1028,7 +1028,7 @@
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.type === 'hello') { me = m.me; const b = box(); if (b) b.innerHTML = m.msgs.length ? '' : '<p class="muted">No messages yet. Say hello.</p>'; add(m.msgs.map(line).join(''), true); setRoom(m.room); people(m.people); live(m.live);
         if (me.muted) document.getElementById('lbErr').textContent = 'An admin has paused your messages for tonight.';
-        if (me.admin) document.getElementById('lbAdmin').innerHTML = card('Admin', '<p class="muted small">Only Mark and Col see this. Rooms open and close by themselves; switch here if the night runs late.</p><div class="hub-actions">' + [['auto', 'Automatic'], ['pre', 'Pre-race'], ['cool', 'Cooldown'], ['closed', 'Close']].map(([k, l]) => '<button class="hub-btn" type="button" data-room="' + k + '">' + l + '</button>').join('') + '</div>'); }
+        if (me.admin) document.getElementById('lbAdmin').innerHTML = card('Admin', '<p class="muted small">Only admins see this. Rooms open and close by themselves; switch here if the night runs late.</p><div class="hub-actions">' + [['auto', 'Automatic'], ['pre', 'Pre-race'], ['cool', 'Cooldown'], ['closed', 'Close']].map(([k, l]) => '<button class="hub-btn" type="button" data-room="' + k + '">' + l + '</button>').join('') + '</div>'); }
       else if (m.type === 'msg') add(line(m.m), atEnd() || m.m.uid === me.id);
       else if (m.type === 'del') document.querySelector('.d2-lb-m[data-id="' + m.id + '"]')?.remove();
       else if (m.type === 'people') people(m.people);

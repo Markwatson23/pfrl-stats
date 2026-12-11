@@ -1002,3 +1002,7 @@ body.d2 .hub-team{color:var(--d2-text)!important}
 .hub-statrow{flex-wrap:wrap}
 .hub-driver-head ~ .hub-statrow,.hub-statrow:has(> div:nth-child(8)){display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 @media (max-width:820px){.hub-statrow:has(> div:nth-child(8)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.d2-pc{font-style:italic;font-weight:900}.d2-pc.p1{color:#F5C542}.d2-pc.p2{color:#A9B6C6}.d2-pc.p3{color:#D9894A}
+@media (max-width:700px){.hub-circuits th:nth-child(5),.hub-circuits td:nth-child(5){display:none}}
+.d2-rr.vs .d2-rr-res>span{opacity:.6}.d2-rr.vs .d2-rr-res>span.ahead{opacity:1;font-weight:700}
+.d2-rr.vs .d2-rr-res>span.ahead::before{content:"▲ ";color:var(--lime);font-size:9px}

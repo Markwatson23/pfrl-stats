@@ -815,12 +815,19 @@
     const ca = colour(teamIn(a)), cb = colour(teamIn(b));
     const line = (k, va, vb, more) => '<div class="d2-vs"><b class="' + (va > vb ? 'w' : '') + '" style="--c:' + ca + '">' + va + '</b><span>' + k + '</span><b class="' + (vb > va ? 'w' : '') + '" style="--c:' + cb + '">' + vb + '</b></div>';
     const scopes = [['all', 'All seasons'], ...seasons.map(y => [String(y), 'Season ' + y])];
+    // wins, podiums, poles, DOTD and best finish in the races they shared (Mark, 11 Dec 2026)
+    const extra = () => { const cnt = (i, f) => pairs.filter(p => f(p[i], p)).length, rc = p => DB.races.find(r => r.season === p[0].season && r.round === p[0].round) || {};
+      const best = i => Math.min(99, ...pairs.filter(p => fin(p[i])).map(p => p[i].position)), ba = best(0), bb = best(1);
+      return line('Wins', cnt(0, x => fin(x) && x.position === 1), cnt(1, x => fin(x) && x.position === 1)) + line('Podiums', cnt(0, x => fin(x) && x.position <= 3), cnt(1, x => fin(x) && x.position <= 3)) +
+        line('Poles', cnt(0, (x, p) => rc(p).pole === a), cnt(1, (x, p) => rc(p).pole === b)) + line('Driver of the day', cnt(0, (x, p) => (rc(p).dotd || rc(p).gameDotd) === a), cnt(1, (x, p) => (rc(p).dotd || rc(p).gameDotd) === b)) +
+        '<div class="d2-vs"><b class="' + (ba < bb ? 'w' : '') + '" style="--c:' + ca + '">' + (ba < 99 ? 'P' + ba : '-') + '</b><span>Best finish</span><b class="' + (bb < ba ? 'w' : '') + '" style="--c:' + cb + '">' + (bb < 99 ? 'P' + bb : '-') + '</b></div>'; };
+    const ahead = (x, y) => fin(x) && (!fin(y) || x.position < y.position);
     const res = r => fin(r) ? '<b class="' + (r.position <= 3 ? 'p' + r.position : '') + '">P' + r.position + '</b>' : '<b class="d2-dnf">' + esc(r.status) + '</b>';
     const names = driverNames.slice().sort((x, y) => dn(x).localeCompare(dn(y))), opt = sel => names.map(n => '<option value="' + esc(n) + '"' + (n === sel ? ' selected' : '') + '>' + esc(dn(n)) + '</option>').join('');
     const picker = '<form class="d2-compare" onsubmit="event.preventDefault();location.hash=\'#rivalry/\'+encodeURIComponent(this.a.value)+\'/\'+encodeURIComponent(this.b.value)+\'/' + esc(String(scope)) + '\'"><select name="a" aria-label="First driver" onchange="this.form.requestSubmit()">' + opt(a) + '</select><span>vs</span><select name="b" aria-label="Second driver" onchange="this.form.requestSubmit()">' + opt(b) + '</select></form>';
     return pageHead('<a href="#explore">More</a>', 'Compare drivers', '', picker) + pageHead('', flag(a) + '<span style="color:' + ca + '">' + esc(dn(a)) + '</span> <small class="d2-vsx">vs</small> ' + flag(b) + '<span style="color:' + cb + '">' + esc(dn(b)) + '</span>', pairs.length + ' races together', chips(scopes.map(([k, l]) => ['#rivalry/' + encodeURIComponent(a) + '/' + encodeURIComponent(b) + '/' + k, l]), (scopes.find(x => x[0] === String(scope)) || scopes[0])[1])) +
-      (pairs.length ? '<div class="hub-grid two"><div>' + card('Head to head', line('Ahead in qualifying', aq, bq) + line('Ahead at the finish', ar, br) + line('Points in these races', ap, bp)) + '</div>' +
-      card('Race by race', '<div class="d2-rrs">' + pairs.map(([x, y]) => '<div class="d2-rr vs"><span class="d2-rd">S' + x.season + ' R' + x.round + '</span><a class="d2-rr-name" href="' + raceUrl(x) + '">' + tflag(x.event) + esc(articleRaceNames?.[x.season + '-' + x.round] || x.event) + '</a><span class="d2-rr-res"><span>' + esc(dn(a)) + ' ' + res(x) + '</span><span>' + esc(dn(b)) + ' ' + res(y) + '</span></span></div>').join('') + '</div>') + '</div>' : card('No races together', '<p class="muted">These two drivers have not raced each other' + (scope === 'all' ? '' : ' in this season') + '.</p>'));
+      (pairs.length ? '<div class="hub-grid two"><div>' + card('Head to head', line('Ahead in qualifying', aq, bq) + line('Ahead at the finish', ar, br) + line('Points in these races', ap, bp) + extra()) + '</div>' +
+      card('Race by race', '<div class="d2-rrs">' + pairs.map(([x, y]) => '<div class="d2-rr vs"><span class="d2-rd">S' + x.season + ' R' + x.round + '</span><a class="d2-rr-name" href="' + raceUrl(x) + '">' + tflag(x.event) + esc(articleRaceNames?.[x.season + '-' + x.round] || x.event) + '</a><span class="d2-rr-res"><span' + (ahead(x, y) ? ' class="ahead"' : '') + '>' + esc(dn(a)) + ' ' + res(x) + '</span><span' + (ahead(y, x) ? ' class="ahead"' : '') + '>' + esc(dn(b)) + ' ' + res(y) + '</span></span></div>').join('') + '</div>') + '</div>' : card('No races together', '<p class="muted">These two drivers have not raced each other' + (scope === 'all' ? '' : ' in this season') + '.</p>'));
   }
 
   // Pages whose numbers come from the older code: keep the numbers, show them in Home's rows
@@ -869,8 +876,14 @@
     const list = [...new Set(DB.races.map(r => r.event))].map(c => { const rr = DB.races.filter(r => r.event === c).sort((a, b) => b.season - a.season || b.round - a.round); return { c, n: rr.length, last: rr[0] }; })
       .sort((a, b) => b.last.season - a.last.season || b.last.round - a.last.round);
     return '<div class="hub-page-head"><h1>Circuits</h1><p class="muted">Winners, poles and driver records at every PFRL track.</p></div>' +
-      card('Every circuit', tbl('hub-circuits', ['Circuit', 'Races', 'Last held', 'Last winner'], list.map(x =>
-        '<tr><td>' + tflag(x.c) + '<a href="' + circuitUrl(x.c) + '">' + esc(x.c) + '</a></td><td class="n">' + x.n + '</td><td><a href="' + raceUrl(x.last) + '">S' + x.last.season + ' R' + x.last.round + '</a></td><td>' + (driverNames.includes(x.last.winner) ? flag(x.last.winner) + dLink(x.last.winner) : esc(x.last.winner || '-')) + '</td></tr>')));
+      (() => { let me_ = ''; try { me_ = localStorage.getItem(myDriverKey) || ''; } catch { }
+        const nxt = upcomingRaces.filter(u => !DB.races.some(r => r.season === u.season && r.round === u.round)).sort((a, b) => a.season - b.season || a.round - b.round)[0];
+        // most wins and your best result at each track (Mark, 11 Dec 2026)
+        const most = c => { const w = {}; DB.races.filter(r => r.event === c && r.winner).forEach(r => w[r.winner] = (w[r.winner] || 0) + 1); const t = Object.entries(w).sort((a, b) => b[1] - a[1]); return t.length && t[0][1] > 1 && !(t[1] && t[1][1] === t[0][1]) ? flag(t[0][0]) + dLink(t[0][0]) + ' <span class="muted">' + t[0][1] + '</span>' : '<span class="muted">-</span>'; };
+        const mine = c => { const b = DB.results.filter(r => r.driver === me_ && r.event === c && fin(r)).sort((a, b) => a.position - b.position)[0]; const pc = b && b.position <= 3 ? ' p' + b.position : ''; return b ? '<b class="d2-pc' + pc + '">P' + b.position + '</b>' : '<span class="muted">-</span>'; };
+        const heads = ['Circuit', 'Races', 'Last held', 'Last winner', 'Most wins'].concat(me_ ? ['Your best'] : []);
+        return card('Every circuit', tbl('hub-circuits', heads, list.map(x =>
+        '<tr' + (nxt && nxt.event === x.c ? ' class="me"' : '') + '><td>' + tflag(x.c) + '<a href="' + circuitUrl(x.c) + '">' + esc(x.c) + '</a>' + (nxt && nxt.event === x.c ? ' <i class="d2-won pole">Next race</i>' : '') + '</td><td class="n">' + x.n + '</td><td><a href="' + raceUrl(x.last) + '">S' + x.last.season + (x.last.round ? ' R' + x.last.round : ' pre-season') + '</a></td><td>' + (driverNames.includes(x.last.winner) ? flag(x.last.winner) + dLink(x.last.winner) : esc(x.last.winner || '-')) + '</td><td class="d2-hide-m">' + most(x.c) + '</td>' + (me_ ? '<td class="n">' + mine(x.c) + '</td>' : '') + '</tr>'))); })();
   }
   // More: one short list, nothing that's already in the menu
   // Commentary booth (Mark, 10 Dec: "a commentators section for them and admins"): everything for the commentary

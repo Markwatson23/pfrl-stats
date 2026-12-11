@@ -384,8 +384,21 @@
     g.fillText(where, W - 60, 104);
     if (tfl) g.drawImage(tfl, W - 60 - g.measureText(where).width - 40, 86, 28, 21);
     g.textAlign = 'left';
+    // awards this driver won in this race, stacked on the right (Mark, 11 Dec 2026)
+    const rr = D.r, rowOf = n => n && D.rows.find(y => y.driver === n || dn(y.driver) === n || y.driver.replace(/\d+$/, '') === n);
+    const fastest = rr.fastestLapDriver ? { driver: rr.fastestLapDriver, bestlap: rr.fastestLap } : D.rows.filter(y => Number.isFinite(y.bestlap) && y.bestlap > 0).sort((p, q) => p.bestlap - q.bestlap)[0];
+    const mine = n => rowOf(n)?.driver === name;
+    const won = [mine(rr.pole) && ['POLE POSITION', x.qlap ? lapTime(x.qlap) : '', '#B99BFF'], mine(rr.dotd || rr.gameDotd) && ['DRIVER OF THE DAY', '', '#F5C542'],
+      mine(rr.cleanest) && ['CLEANEST DRIVER', '', '#B6FF00'], mine(fastest?.driver) && ['FASTEST LAP', fastest.bestlap ? lapTime(fastest.bestlap) : '', '#B99BFF'],
+      mine(rr.mostOvertakes) && ['MOST OVERTAKES', '', '#F37901']].filter(Boolean);
+    won.forEach(([label, extra, col], i) => {
+      const y = 150 + i * 46, txt = label + (extra ? '  ' + extra : ''); g.font = F(900, 19); const w = g.measureText(txt).width + 44;
+      g.fillStyle = col; g.beginPath(); g.moveTo(W - 60 - w + 10, y); g.lineTo(W - 60, y); g.lineTo(W - 60 - 10, y + 34); g.lineTo(W - 60 - w, y + 34); g.closePath(); g.fill();
+      g.fillStyle = '#050506'; g.textAlign = 'right'; g.fillText(txt, W - 60 - 22, y + 24); g.textAlign = 'left';
+    });
+    let awW = 0; won.forEach(([l, e]) => { g.font = F(900, 19); awW = Math.max(awW, g.measureText(l + (e ? '  ' + e : '')).width + 64); }); // keep the name clear of the awards
     let nx = 60; if (fl) { g.drawImage(fl, 60, 214, 44, 33); nx = 120; }
-    g.fillStyle = '#fff'; g.font = F(900, 78); let nm = dn(name).toUpperCase(); while (g.measureText(nm).width > W - nx - 60 && g.font) { g.font = F(900, parseInt(g.font.match(/(\d+)px/)[1]) - 4); }
+    g.fillStyle = '#fff'; g.font = F(900, 78); let nm = dn(name).toUpperCase(); while (g.measureText(nm).width > W - nx - 60 - (won.length > 1 ? awW : 0) && g.font) { g.font = F(900, parseInt(g.font.match(/(\d+)px/)[1]) - 4); }
     g.fillText(nm, nx, 254);
     let ty = 300; if (tlogo) { const h = 30, w = Math.min(90, h * tlogo.width / tlogo.height); g.drawImage(tlogo, 60, ty - 2, w, h); g.fillStyle = tc; g.fillRect(60 + w + 14, ty, 4, 26); g.fillStyle = '#e6e6ea'; g.font = F(700, 26, false); g.fillText(team, 60 + w + 30, ty + 24); }
     else { g.fillStyle = tc; g.fillRect(60, ty, 4, 26); g.fillStyle = '#e6e6ea'; g.font = F(700, 26, false); g.fillText(team, 78, ty + 24); }

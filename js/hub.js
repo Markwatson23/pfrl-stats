@@ -531,6 +531,10 @@
     const rows = DB.results.filter(r => r.season === s && r.round >= 1 && normTeam(r.team) === team && r.constructorEligible !== false);
     const ds = [...t.drivers].map(n => { const rs = rows.filter(r => r.driver === n); const fins = rs.filter(fin).map(r => r.position); return { n, rs, pts: rs.reduce((a, r) => a + (Number(r.points) || 0), 0), best: fins.length ? Math.min(...fins) : null }; }).sort((a, b) => b.pts - a.pts || b.rs.length - a.rs.length);
     const podiums = rows.filter(r => fin(r) && r.position <= 3).length;
+    // reserve drives for this team (Mark, 11 Dec 2026): drivers' points only, not counted for the team
+    const resRows = DB.results.filter(r => r.season === s && r.round >= 1 && normTeam(r.team) === team && r.constructorEligible === false);
+    const reserves = [...new Set(resRows.map(r => r.driver))].map(n => { const rs = resRows.filter(r => r.driver === n).sort((a, b) => a.round - b.round); return '<li>' + flag(n) + dLink(n) + ' <span class="muted">' + rs.map(r => 'R' + r.round).join(', ') + ' · ' + rs.reduce((a, r) => a + (Number(r.points) || 0), 0) + ' pts</span></li>'; });
+    const resNote = reserves.length ? '<p class="d2-note"><b>Reserve drives</b> (drivers\' points only, not counted for the team):</p><ul class="d2-note d2-reserves">' + reserves.join('') + '</ul>' : '';
     const tSeasons = seasons.filter(y => stable(y).teams.some(x => x.name === team));
     const stat = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
     const drow = d => '<div class="d2-row tm" data-href="' + driverUrl(d.n) + '"><span class="d2-pos">' + (t.points ? Math.round(100 * d.pts / t.points) + '%' : '') + '</span><i style="--c:' + colour(team) + '"></i><span class="d2-name">' + flag(d.n) + dLink(d.n) + '<small>' + d.rs.length + ' starts</small></span><span class="d2-gap">' + (d.best ? 'Best P' + d.best : 'No finish') + '</span><b class="d2-pts">' + d.pts + '</b></div>';
@@ -546,7 +550,7 @@
       return '<div class="d2-rr"><span class="d2-rd">R' + rd + '</span><a class="d2-rr-name" href="' + raceUrl(race) + '">' + tflag(race.event) + esc(articleRaceNames?.[s + '-' + rd] || race.event) + '</a><span class="d2-rr-res">' + res.map(r => '<span>' + esc(dn(r.driver)) + ' <b class="' + (fin(r) ? (r.position <= 3 ? 'p' + r.position : '') : 'd2-dnf') + '">' + (fin(r) ? 'P' + r.position : esc(r.status)) + '</b></span>').join('') + '</span><b class="d2-pts">' + res.reduce((a, r) => a + (Number(r.points) || 0), 0) + '</b></div>'; });
     return '<div class="hub-page-head hub-driver-head" style="--c:' + colour(team) + '"><div class="hub-crumbs"><a href="#standings/' + s + '">Standings</a></div><h1>' + logo(team) + esc(team) + '</h1><p class="muted">P' + pos + ' in Season ' + s + ' · ' + t.points + ' pts' + (ahead ? ' · ' + (ahead.points - t.points) + ' behind ' + esc(ahead.name) : '') + (behind ? ' · ' + (t.points - behind.points) + ' ahead of ' + esc(behind.name) : '') + '</p>' + (tSeasons.length > 1 ? chips(tSeasons.map(y => [teamUrl(team, y), 'Season ' + y]), 'Season ' + s) : '') + '</div>' +
       '<div class="hub-statrow">' + stat('Position', 'P' + pos) + stat('Points', t.points) + stat('Wins', t.wins) + stat('Podiums', podiums) + stat('Drivers', ds.length) + stat('Starts', rows.length) + '</div>' +
-      '<div class="hub-grid two"><div>' + card('Drivers', '<div class="d2-rows full">' + ds.map(drow).join('') + '</div><p class="d2-note">% = share of the team\'s points.</p>') + h2h + '</div>' +
+      '<div class="hub-grid two"><div>' + card('Drivers', '<div class="d2-rows full">' + ds.map(drow).join('') + '</div><p class="d2-note">% = share of the team\'s points.</p>' + resNote) + h2h + '</div>' +
       card('Race by race', '<div class="d2-rrs">' + byRound.join('') + '</div>') + '</div>';
   }
   // ---------- the remaining pages in the Home format (Mark, 10 Dec) ----------

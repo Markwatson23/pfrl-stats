@@ -338,7 +338,7 @@
     const done = list.map(r => '<li><details class="d2-race"><summary class="d2-race-top"><span class="d2-rd">R' + r.round + '</span><span class="d2-race-name">' + tflag(r.event) + name(r) + '</span>' + WET(r, 'quali') + WET(r, 'race') + prov(r.provisional) + (r.date ? '<small>' + ukDate(r.date) + '</small>' : '') + '<i class="d2-open"></i></summary>' + raceAwards(r, true, mine) + '<div class="hub-actions d2-race-act"><a class="hub-btn primary" href="' + raceUrl(r) + '">Full result</a>' + articleLinks(r, true) + '</div></details></li>');
     const next = up.map(u => '<li class="d2-race upcoming d2-upli" id="next"><div class="d2-race-top"><span class="d2-rd">R' + u.round + '</span><span class="d2-race-name">' + tflag(u.event) + esc(u.event) + '</span><small>' + ukTime(u.start) + '</small><span class="hub-art">' + articleLinks(u, true) + '</span></div><p class="d2-race-up">Upcoming · ' + countdown(u.start) + '</p></li>');
     const nx = up[0];
-    return '<div class="hub-page-head"><h1>Calendar</h1>' + seasonChips('races', s) + '</div>' +
+    return '<div class="hub-page-head"><h1>Calendar</h1>' + seasonChips('races', s, [['#circuits', 'All-time records']]) + '</div>' +
       card('Season ' + s, '<ol class="d2-racelist">' + next.join('') + done.slice().reverse().join('') + '</ol>', more('#circuits', 'Every circuit'));
   }
   const shortUk = t => new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK';
@@ -479,7 +479,7 @@
 
   function standings(s, mode) {
     s = Number(s) || current;
-    return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s) + '<div class="hub-actions"><a class="hub-btn" href="#records">All-time records</a></div></div>' + stakesPage(s, true) +
+    return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s, [['#records', 'All-time records']]) + '</div>' + stakesPage(s, true) +
       (!DB.races.some(r => r.season === s && r.round >= 1) ? card('Season ' + s, '<p class="muted">The championship starts with the first race' + (u => u ? ': ' + esc(u.event) + ', ' + shortUk(u.start) : '')(upcomingRaces.filter(u => u.season === s).sort((a, b) => a.round - b.round)[0]) + '.</p>') : '') +
       (!DB.races.some(r => r.season === s && r.round >= 1) ? '' : '<div class="hub-grid wide">' + card('Drivers\' championship', standingsTable(s)) + card('Constructors\' championship', teamsTable(s)) + '</div><p class="muted small">Gap is to the one ahead. Hover over it for the gap to the leader.</p>' +
       (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">Includes provisional results, pending stewarding.</p>' : '') ) + progressCard(s, mode);

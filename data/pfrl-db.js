@@ -339,7 +339,7 @@ const DB = {
     {"season":12,"round":7,"event":"Singapore","driver":"Smokin Ash","team":"Racing Bulls","qual":7,"qlap":106.023,"grid":7,"position":6,"status":"Finished","points":10,"bestlap":100.697,"laps":null,"notes":null},
     {"season":12,"round":7,"event":"Singapore","driver":"Frobby","team":"Racing Bulls","qual":11,"qlap":106.691,"grid":11,"position":7,"status":"Finished","points":9,"bestlap":96.531,"laps":null,"notes":null},
     {"season":12,"round":7,"event":"Singapore","driver":"AngryGuns","team":"Alpine","qual":2,"qlap":104.463,"grid":2,"position":8,"status":"Finished","points":8,"bestlap":95.157,"laps":null,"notes":null},
-    {"season":12,"round":7,"event":"Singapore","driver":"Phwew","constructorEligible":false,"team":"Ferrari","qual":10,"qlap":106.647,"grid":10,"position":9,"status":"Finished","points":7,"bestlap":100.47,"laps":null,"notes":null},
+    {"season":12,"round":7,"event":"Singapore","driver":"Phwew","team":"Ferrari","qual":10,"qlap":106.647,"grid":10,"position":9,"status":"Finished","points":7,"bestlap":100.47,"laps":null,"notes":null},
     {"season":12,"round":7,"event":"Singapore","driver":"Lukasz","team":"Williams","qual":8,"qlap":106.546,"grid":8,"position":10,"status":"Finished","points":6,"bestlap":102.37,"laps":null,"notes":null},
     {"season":12,"round":7,"event":"Singapore","driver":"NastyHulk","constructorEligible":false,"team":"McLaren","qual":19,"qlap":117.314,"grid":18,"position":11,"status":"Finished","points":5,"bestlap":98.936,"laps":null,"notes":null},
     {"season":12,"round":7,"event":"Singapore","driver":"DeanSherman","team":"Audi","qual":15,"qlap":107.796,"grid":14,"position":12,"status":"Finished","points":4,"bestlap":100.317,"laps":null,"notes":null},
@@ -759,8 +759,7 @@ const DB = {
       },
       {
         "team": "Ferrari",
-        "points": 59,
-        "publishedPoints": 66,
+        "points": 66,
         "rank": 6,
         "wins": 0,
         "seconds": 0,

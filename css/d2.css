@@ -573,7 +573,7 @@ details.d2-race .d2-race-act .hub-btn{font-size:11px;padding:4px 14px 4px 9px!im
 .d2-tile b .d2-tl{height:14px}
 .d2-tile small{color:var(--c);font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:44px}
 .d2-tile em{font-style:normal;color:var(--d2-mut);font-size:12px}.d2-tile em strong{color:var(--d2-text);font-weight:800}
-.d2-tile-num{position:absolute;right:9px;top:6px;font-style:italic;font-weight:800;font-size:13px;color:var(--c);opacity:.85}.d2-tile-num i{font-size:.6em;margin-right:1px;vertical-align:.25em}
+.d2-tile-num{position:absolute;right:9px;top:6px;font-style:italic;font-weight:800;font-size:13px;color:var(--c);opacity:.85}.d2-tile-num i{font-size:.6em;margin-right:1px;vertical-align:.25em}.d2-tile-pts{font-size:19px!important;font-weight:900;opacity:1}.d2-tile-pts i{font-size:10px;margin:0 0 0 3px;vertical-align:.15em;text-transform:uppercase;opacity:.85}
 .d2-tile-helm{position:absolute;right:4px;bottom:2px;height:40px;opacity:.95}
 .d2-tile-helm+.d2-tile-num{top:4px;font-size:13px}
 .d2-tiles.teams small{color:var(--d2-mut);white-space:normal}

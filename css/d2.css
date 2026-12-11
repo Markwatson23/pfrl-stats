@@ -696,3 +696,9 @@ body.d2 .d2-join{background:#F37901!important;color:#050506!important}body.d2 .d
 /* race page: qualifying and race side by side (Mark, 11 Dec 2026) */
 .d2-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.d2-pair>*{margin-top:0}
 @media (max-width:820px){.d2-pair{grid-template-columns:minmax(0,1fr)}}
+
+/* race page (Mark, 11 Dec 2026): pole name and time in purple; race podium in gold, silver and bronze */
+.d2-row.pole .hub-driver,.d2-row.pole .qt{color:var(--purple-t)!important}
+.d2-row.pod1 .d2-pos,.d2-row.pod1 .hub-driver{color:#F5C542!important}
+.d2-row.pod2 .d2-pos,.d2-row.pod2 .hub-driver{color:#A9B6C6!important}
+.d2-row.pod3 .d2-pos,.d2-row.pod3 .hub-driver{color:#D98A4B!important}

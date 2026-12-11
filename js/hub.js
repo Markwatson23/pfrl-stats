@@ -380,8 +380,9 @@
     g.fillStyle = '#B6FF00'; g.fillRect(0, H - 10, W, 10);
     if (logo) g.drawImage(logo, 60, 44, 150, 150 * logo.height / logo.width);
     g.fillStyle = '#B6FF00'; g.font = F(900, 22); g.textAlign = 'right'; g.fillText('MY RACE', W - 60, 72);
-    g.fillStyle = '#9a9aa4'; g.font = F(600, 22, false); g.fillText(D.r.event.toUpperCase() + ' · ' + ukDate(D.r.date).toUpperCase(), W - 60 - (tfl ? 0 : 0), 104);
-    if (tfl) g.drawImage(tfl, W - 60 - g.measureText(D.r.event.toUpperCase() + ' · ' + ukDate(D.r.date).toUpperCase()).width - 40, 86, 28, 21);
+    g.fillStyle = '#9a9aa4'; g.font = F(600, 22, false); const where = String((typeof articleRaceNames !== 'undefined' && articleRaceNames[D.season + '-' + D.round]) || D.r.event).toUpperCase() + ' · ' + ukDate(D.r.date).toUpperCase();
+    g.fillText(where, W - 60, 104);
+    if (tfl) g.drawImage(tfl, W - 60 - g.measureText(where).width - 40, 86, 28, 21);
     g.textAlign = 'left';
     let nx = 60; if (fl) { g.drawImage(fl, 60, 214, 44, 33); nx = 120; }
     g.fillStyle = '#fff'; g.font = F(900, 78); let nm = dn(name).toUpperCase(); while (g.measureText(nm).width > W - nx - 60 && g.font) { g.font = F(900, parseInt(g.font.match(/(\d+)px/)[1]) - 4); }
@@ -389,8 +390,9 @@
     let ty = 300; if (tlogo) { const h = 30, w = Math.min(90, h * tlogo.width / tlogo.height); g.drawImage(tlogo, 60, ty - 2, w, h); g.fillStyle = tc; g.fillRect(60 + w + 14, ty, 4, 26); g.fillStyle = '#e6e6ea'; g.font = F(700, 26, false); g.fillText(team, 60 + w + 30, ty + 24); }
     else { g.fillStyle = tc; g.fillRect(60, ty, 4, 26); g.fillStyle = '#e6e6ea'; g.font = F(700, 26, false); g.fillText(team, 78, ty + 24); }
     const finished = fin(x), stats = [['GRID', Number.isFinite(x.grid) ? 'P' + x.grid : '–'], ['FINISH', finished ? 'P' + x.position : String(x.status || '–').toUpperCase()],
-      ['BEST LAP', x.bestlap ? lapTime(x.bestlap) : '–'], ['POINTS', String(x.points ?? 0)], ['CHAMPIONSHIP', now ? 'P' + now : '–'],
-      ['CHANGE', now && before ? (before - now > 0 ? '▲' + (before - now) : before - now < 0 ? '▼' + (now - before) : '=') : D.prev == null ? 'FIRST RACE' : '–']];
+      // CHANGE is places gained or lost in this race, grid to finish, shown straight after FINISH (Mark, 11 Dec 2026)
+      ['CHANGE', finished && Number.isFinite(x.grid) ? (x.grid - x.position > 0 ? '▲' + (x.grid - x.position) : x.grid - x.position < 0 ? '▼' + (x.position - x.grid) : '=') : '–'],
+      ['BEST LAP', x.bestlap ? lapTime(x.bestlap) : '–'], ['POINTS', String(x.points ?? 0)], ['CHAMPIONSHIP', now ? 'P' + now : '–']];
     const bw = (W - 120 - 5 * 16) / 6, by = 400, bh = 190;
     stats.forEach(([k, v], i) => {
       const bx = 60 + i * (bw + 16);

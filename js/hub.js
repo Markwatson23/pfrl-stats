@@ -340,8 +340,9 @@
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/' + season + '">Season ' + season + '</a> · Round ' + round + '</div><h1>' + tflag(r.event) + gp(r.event, r) + prov(r.provisional) + '</h1><p class="muted">' + [ukDate(r.date), r.distance ? esc(r.distance) + ' race' : '', r.entries + ' entries', r.provisional ? 'Provisional result, subject to stewarding' : ''].filter(Boolean).join(' · ') + '</p>' +
       '<div class="hub-actions">' + articleLinks(r) + '<a class="hub-btn" href="' + circuitUrl(r.event) + '">' + esc(r.event) + ' history</a><a class="hub-btn" href="#standings/' + season + '">Standings after this race</a></div></div>' +
       '<div class="hub-awards">' + raceAwards(r, true) + '</div>' +
-      card('Race classification', '<div class="d2-rows two full" style="--n:' + Math.ceil(cls.length / 2) + '">' + cls.join('') + '</div>') +
-      card('Qualifying', '<div class="d2-rows two full" style="--n:' + Math.ceil(qrows.length / 2) + '">' + qrows.join('') + '</div>') +
+      // qualifying in the left column, race in the right (Mark, 11 Dec 2026); stacked on phones
+      '<div class="d2-pair">' + card('Qualifying', '<div class="d2-rows full">' + qrows.join('') + '</div>') +
+      card('Race classification', '<div class="d2-rows full">' + cls.join('') + '</div>') + '</div>' +
       myRaceCard(r, rows, season, round, prev) +
       mediaGrid(season + '-' + round) +
       '<nav class="hub-prevnext">' + (prev ? '<a href="' + raceUrl(prev) + '">← R' + prev.round + ' ' + esc(prev.event) + '</a>' : '<span></span>') + (next ? '<a href="' + raceUrl(next) + '">R' + next.round + ' ' + esc(next.event) + ' →</a>' : '') + '</nav>';

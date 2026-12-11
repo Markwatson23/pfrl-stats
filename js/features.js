@@ -143,19 +143,23 @@
     const series = list.map((x, i) => { const team = mode === 'teams' ? x.name : x.team; const dashed = mode === 'drivers' && (seenTeam.has(team) || team === 'Reserve'); seenTeam.add(team); return { name: x.name, team, reserve: !!x.reserve, label: mode === 'teams' ? x.name : dn(x.name), color: teamColour(team), dashed, extra: i >= TOP, values: rounds.map(r => { const t = table(season, r.round); const e = (mode === 'teams' ? t.teams : t.drivers).find(y => y.name === x.name); return e ? e.points : 0; }) }; });
     const narrow = window.innerWidth < 600;
     const W = narrow ? 400 : 900, H = narrow ? 300 : 420, m = { l: narrow ? 34 : 48, r: narrow ? 10 : 150, t: 16, b: narrow ? 30 : 40 };
-    const maxY = Math.max(10, ...series.flatMap(s => s.values));
+    // rounds still to run: a dotted line to the most each driver or team can still reach (Mark, 11 Dec 2026)
+    const extra = Math.max(0, seasonLength(season) - (rounds.length ? rounds[rounds.length - 1].round : 0)), perRound = mode === 'teams' ? 47 : 26;
+    const maxY = Math.max(10, ...series.flatMap(s => s.values), ...series.filter(s => !s.extra).map(s => s.values[s.values.length - 1] + perRound * extra));
     const step = maxY > 200 ? 50 : maxY > 80 ? 25 : 10;
     const top = Math.ceil(maxY / step) * step;
-    const x = i => m.l + (rounds.length > 1 ? (i * (W - m.l - m.r)) / (rounds.length - 1) : 0);
+    const x = i => m.l + (rounds.length + extra > 1 ? (i * (W - m.l - m.r)) / (rounds.length - 1 + extra) : 0);
     const y = v => m.t + (H - m.t - m.b) * (1 - v / top);
     let svg = '<svg class="prog-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Cumulative points by round, ' + (mode === 'teams' ? 'top constructors' : 'top drivers') + '">';
     for (let v = 0; v <= top; v += step) svg += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" class="prog-grid"/><text x="' + (m.l - 8) + '" y="' + (y(v) + 4) + '" class="prog-axis" text-anchor="end">' + v + '</text>';
     rounds.forEach((r, i) => { if (narrow && i % 2 && i !== rounds.length - 1) return; svg += '<text x="' + x(i) + '" y="' + (H - m.b + 18) + '" class="prog-axis" text-anchor="middle">R' + r.round + '</text>'; });
+    for (let k = 1; k <= extra; k++) { const rn = rounds.length ? rounds[rounds.length - 1].round + k : k; svg += '<line x1="' + x(rounds.length - 1 + k) + '" x2="' + x(rounds.length - 1 + k) + '" y1="' + m.t + '" y2="' + (H - m.b) + '" class="prog-grid" stroke-dasharray="3 4"/><text x="' + x(rounds.length - 1 + k) + '" y="' + (H - m.b + 18) + '" class="prog-axis prog-future" text-anchor="middle">R' + rn + '</text>'; }
     series.forEach((s, k) => { s.k = k; });
     for (const s of series.slice().reverse()) {
       const d = s.values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
       svg += '<g class="prog-s' + (s.extra ? ' prog-extra' : '') + '" data-i="' + s.k + '">';
       svg += '<path d="' + d + '" fill="none" stroke="#181a1f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"' + (s.dashed ? ' stroke-dasharray="7 5"' : '') + '/>';
+      if (extra) { const v0 = s.values[s.values.length - 1], i0 = s.values.length - 1, vmax = v0 + perRound * extra; svg += '<path class="prog-max" d="M' + x(i0).toFixed(1) + ' ' + y(v0).toFixed(1) + ' L' + x(i0 + extra).toFixed(1) + ' ' + y(vmax).toFixed(1) + '" fill="none" stroke="' + s.color + '" stroke-width="1.5" stroke-dasharray="2 4" opacity=".7"/><circle cx="' + x(i0 + extra).toFixed(1) + '" cy="' + y(vmax).toFixed(1) + '" r="3.5" fill="#181a1f" stroke="' + s.color + '" stroke-width="1.5"><title>' + esc(s.label) + ': ' + vmax + ' at most</title></circle>'; }
       s.values.forEach((v, i) => { svg += s.dashed ? '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="3" fill="#181a1f" stroke="' + s.color + '" stroke-width="1.5"/>' : '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="3" fill="' + s.color + '" stroke="#181a1f" stroke-width="2"/>'; });
       svg += '</g>';
     }
@@ -174,7 +178,8 @@
       [['top3', 'Top 3'], ['top8', 'Top 8'], ['all', 'Everyone (' + series.length + ')'], ['pick', 'Choose drivers'], ['team', 'By team']].map(([k, t]) => '<button type="button" class="prog-view" data-view="' + k + '" aria-pressed="' + (k === 'top8') + '">' + t + '</button>').join('') +
       '<span class="prog-pick prog-pick-pick" hidden>' + series.map((x, i) => '<button type="button" class="prog-chip" data-chip="' + i + '" aria-pressed="' + (i < 2) + '"><i style="background:' + x.color + '"></i>' + esc(x.label) + '</button>').join('') + '</span>' +
       '<span class="prog-pick prog-pick-team" hidden><select class="prog-t">' + [...new Set(series.map(x => x.reserve ? 'Reserve' : x.team))].map(t => '<option>' + esc(t) + '</option>').join('') + '</select></span></span>' : '') + '</div>';
-    const legend = '<div class="prog-legend">' + series.map(s => '<span data-i="' + s.k + '"' + (s.extra ? ' class="prog-extra"' : '') + ' role="button" tabindex="0" title="Pick out this line"><i style="' + (s.dashed ? 'background:transparent;border-top:2px dashed ' + s.color + ';height:0;align-self:center' : 'background:' + s.color) + '"></i>' + esc(s.label) + '</span>').join('') + '</div>';
+    // the driver buttons above the chart show each colour, so the legend is only for constructors (Mark, 11 Dec 2026)
+    const legend = mode === 'drivers' && hasExtra ? '' : '<div class="prog-legend">' + series.map(s => '<span data-i="' + s.k + '"' + (s.extra ? ' class="prog-extra"' : '') + ' role="button" tabindex="0" title="Pick out this line"><i style="' + (s.dashed ? 'background:transparent;border-top:2px dashed ' + s.color + ';height:0;align-self:center' : 'background:' + s.color) + '"></i>' + esc(s.label) + '</span>').join('') + '</div>';
     const tbl = '<details class="prog-table"><summary>Show as a table</summary>' + archiveTable([mode === 'teams' ? 'Team' : 'Driver', ...rounds.map(r => 'R' + r.round)], series.map(s => [esc(s.label), ...s.values])) + '</details>';
     const data = JSON.stringify({ rounds: rounds.map(r => 'R' + r.round + ' ' + r.event), series: series.map(s => ({ label: s.label, color: s.color, values: s.values, extra: !!s.extra, team: s.reserve ? 'Reserve' : s.team })), x: rounds.map((r, i) => x(i)), W });
     return head('Season ' + season + ' · Championship', 'Points progression', 'Cumulative ' + (mode === 'teams' ? 'constructor' : 'driver') + ' points after each round' + (hasExtra ? ', top eight to start: "Show everyone" adds the rest' : '') + '. Tap a name to pick out its line; hover or tap the chart for each round.') + links(season)

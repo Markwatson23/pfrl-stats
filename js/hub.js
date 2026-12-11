@@ -55,7 +55,7 @@
   const ukTime = t => new Date(t).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK';
 
   // reserve tag, as on the approved standings graphics: grey R mark and "Reserve" instead of a team
-  const RES = '<span class="d2-res"><b>R</b>Reserve</span>';
+  const RES = '<span class="d2-res"><b>R</b><i></i>Reserve</span>'; // R box in the logo slot and a grey bar, so "Reserve" lines up with the team names (Mark, 11 Dec)
   function standingsTable(s, limit, compact) {
     const st = stable(s), lead = st.drivers[0]?.points || 0;
     return tbl(compact ? 'hub-standings' : 'hub-standings full', compact ? ['#', 'Driver', 'Pts', 'Gap'] : ['#', 'Driver', 'Team', 'Starts', 'Wins', 'Pts', 'Gap'],

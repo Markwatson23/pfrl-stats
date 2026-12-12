@@ -431,6 +431,14 @@
       '<p class="d2-note">Your race as a picture for Discord or social media. Idea from Brad\'s Race Hub (Bradley White).' + (r.provisional ? ' Points are provisional, pending stewarding.' : '') + '</p></div>');
   }
   const img = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  const hexAlpha = (h, a) => { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+  // [main colour, all the flag's colours] by country code: the same colours as the results graphics
+  const RACE_COLOURS = { cn: ['#EE1C25', ['#EE1C25', '#FFDE00']], az: ['#00B5E2', ['#00B5E2', '#EF3340', '#509E2F']], us: ['#1B2F6E', ['#3C3B6E', '#FFFFFF', '#B22234']],
+    au: ['#1B2F6E', ['#012169', '#FFFFFF', '#E4002B']], jp: ['#BC002D', ['#FFFFFF', '#BC002D']], sg: ['#EF3340', ['#EF3340', '#FFFFFF']], mc: ['#CE1126', ['#CE1126', '#FFFFFF']],
+    gb: ['#1B2F6E', ['#012169', '#FFFFFF', '#C8102E']], it: ['#009246', ['#009246', '#FFFFFF', '#CE2B37']], be: ['#FDDA24', ['#2B2B2B', '#FDDA24', '#EF3340']],
+    br: ['#009C3B', ['#009C3B', '#FFDF00', '#002776']], ae: ['#00732F', ['#00732F', '#FFFFFF', '#2B2B2B', '#FF0000']], qa: ['#8A1538', ['#8A1538', '#FFFFFF']],
+    sa: ['#006C35', ['#006C35', '#FFFFFF']], bh: ['#CE1126', ['#CE1126', '#FFFFFF']], mx: ['#006847', ['#006847', '#FFFFFF', '#CE1126']], es: ['#F1BF00', ['#AA151B', '#F1BF00', '#AA151B']],
+    nl: ['#21468B', ['#AE1C28', '#FFFFFF', '#21468B']], hu: ['#477050', ['#CE2939', '#FFFFFF', '#477050']], at: ['#EF3340', ['#EF3340', '#FFFFFF', '#EF3340']], ca: ['#FF0000', ['#FF0000', '#FFFFFF', '#FF0000']] };
   window.pfrlMyRace = async driverName => {
     const c = document.getElementById('d2-mrc'), D = window.pfrlMyRaceData; if (!c || !D) return;
     const name = driverName || c.dataset.driver; c.dataset.driver = name;
@@ -445,6 +453,12 @@
     const W = 1200, H = 675, F = (w, sz, it = true) => (it ? 'italic ' : '') + w + ' ' + sz + 'px "Exo 2", sans-serif';
     g.fillStyle = '#0b0b0d'; g.fillRect(0, 0, W, H);
     if (bg) { g.globalAlpha = .22; g.drawImage(bg, 0, 0, W, H); g.globalAlpha = 1; }
+    // the race's own colours, like the results graphics (Mark, 12 Dec 2026): a glow in the flag's main colour (red only where
+    // the flag is mainly red) and a thin line in all the flag's colours
+    const RC = RACE_COLOURS[tcode] || null;
+    if (RC) { const glow = (x0, y0, r, a) => { const q = g.createRadialGradient(x0, y0, 0, x0, y0, r); q.addColorStop(0, hexAlpha(RC[0], a)); q.addColorStop(1, hexAlpha(RC[0], 0)); g.fillStyle = q; g.fillRect(0, 0, W, H); };
+      glow(W, 0, 760, .5); glow(0, H, 520, .2);
+      const ln = g.createLinearGradient(0, 0, W, 0); RC[1].forEach((col, i) => ln.addColorStop(RC[1].length > 1 ? i / (RC[1].length - 1) : 0, col)); g.fillStyle = ln; g.fillRect(0, H - 16, W, 6); }
     g.fillStyle = tc; g.fillRect(0, 0, 14, H);
     g.fillStyle = '#B6FF00'; g.fillRect(0, H - 10, W, 10);
     if (logo) g.drawImage(logo, 60, 44, 150, 150 * logo.height / logo.width);

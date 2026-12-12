@@ -177,3 +177,4 @@ a.teamchip:hover{text-decoration:underline}
 .prog-show-all .prog-labels-all{display:inline}.prog-show-all .prog-labels-top{display:none}.prog-labels-all .prog-label{font-size:11px}
 .prog-legend span{cursor:pointer}.prog-picking .prog-s:not(.prog-on){opacity:.12}.prog-picking .prog-label:not(.prog-on){opacity:.25}.prog-picking .prog-legend span:not(.prog-on){opacity:.4}
 .prog-s.prog-on path:last-of-type{stroke-width:3.5}
+@media (max-width:640px){.prog-tip{font-size:11px;min-width:0;max-width:62%;padding:6px 8px}.prog-tip div{margin-top:1px}}

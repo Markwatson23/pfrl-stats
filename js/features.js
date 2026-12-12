@@ -220,15 +220,20 @@
       const p = pt.matrixTransform(svg.getScreenCTM().inverse());
       let i = 0; data.x.forEach((xv, k) => { if (Math.abs(xv - p.x) < Math.abs(data.x[i] - p.x)) i = k; });
       cross.setAttribute('x1', data.x[i]); cross.setAttribute('x2', data.x[i]); cross.style.display = '';
-      const all = box.classList.contains('prog-show-all'); const off = new Set([...box.querySelectorAll('.prog-legend .prog-off')].map(el => +el.dataset.i)); const rows = data.series.map((s, k) => ({ ...s, k, v: s.values[i] })).filter(s => (all || !s.extra) && !off.has(s.k)).sort((a, b) => b.v - a.v);
+      const all = box.classList.contains('prog-show-all'); const off = new Set([...box.querySelectorAll('[data-i].prog-off')].map(el => +el.dataset.i)); /* only the drivers on the chart (Top 3 shows 3) */ const rows = data.series.map((s, k) => ({ ...s, k, v: s.values[i] })).filter(s => (all || !s.extra) && !off.has(s.k)).sort((a, b) => b.v - a.v);
       tip.innerHTML = '<strong>' + esc(data.rounds[i]) + '</strong>' + rows.map(r => '<div><i style="background:' + r.color + '"></i>' + esc(r.label) + '<b>' + r.v + '</b></div>').join('');
       tip.hidden = false;
       const left = (data.x[i] / data.W) * wrap.clientWidth;
       tip.style.left = Math.min(Math.max(left + 12, 0), wrap.clientWidth - tip.offsetWidth) + 'px';
     };
     const hit = svg.querySelector('.prog-hit');
-    hit.addEventListener('mousemove', show); hit.addEventListener('touchstart', show, { passive: true });
-    hit.addEventListener('mouseleave', () => { tip.hidden = true; cross.style.display = 'none'; });
+    // on a phone the box follows your finger and goes away when you let go or scroll (Mark, 12 Dec 2026: "always in the way")
+    let gone = 0; const hide = () => { clearTimeout(gone); tip.hidden = true; cross.style.display = 'none'; };
+    let touched = 0; hit.addEventListener('mousemove', e => { if (Date.now() - touched > 800) show(e); }); hit.addEventListener('mouseleave', () => { if (Date.now() - touched > 1500) hide(); });
+    hit.addEventListener('touchstart', e => { touched = Date.now(); clearTimeout(gone); show(e); }, { passive: true });
+    hit.addEventListener('touchmove', show, { passive: true });
+    hit.addEventListener('touchend', () => { touched = Date.now(); clearTimeout(gone); gone = setTimeout(hide, 1500); }, { passive: true });
+    addEventListener('scroll', hide, { passive: true });
   }
 
   // ---------- Team page ----------

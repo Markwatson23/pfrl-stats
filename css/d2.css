@@ -1083,3 +1083,12 @@ body.d2 .hub-top nav a.d2-lb-nav{color:#fff!important}
 body.d2 .hub-statrow b{white-space:nowrap}
 @media(max-width:760px){body.d2 .hub-statrow:not(:has(> div:nth-child(8))){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}
 body.d2 .hub-statrow:has(> div:nth-child(8)){grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+/* phone pass (12 Dec 2026): nothing cut off with "…" on phones; short labels may take two lines instead */
+@media(max-width:760px){
+body.d2 .hub-statrow small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}
+.d2-tm-name em{white-space:normal;overflow:visible;text-overflow:clip}
+.d2-who .hub-driver,.d2-stat-who .hub-driver{overflow:visible;text-overflow:clip}
+}
+@media(max-width:390px){.d2-who .hub-driver,.d2-stat-who .hub-driver{font-size:13px;letter-spacing:-.1px}}
+body.d2 .hub-driver{overflow-wrap:normal;word-break:keep-all}
+body.d2 a.hub-driver{white-space:nowrap}

@@ -1075,7 +1075,7 @@
   function driverLinks(name) {
     if (!ONE_SITE) return '';
     setTimeout(() => { (window.pfrlLinks ??= fetch('/data/driver-links.json').then(r => r.ok ? r.json() : {}).catch(() => ({})));
-      window.pfrlLinks.then(all => { const el = document.querySelector('.d2-dlinks[data-d="' + CSS.escape(name) + '"]'), l = all?.[name]; if (!el || !l) return;
+      window.pfrlLinks.then(all => { const el = document.querySelector('.d2-dlinks[data-d="' + CSS.escape(name) + '"]'), l = all?.[name] || all?.[String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')]; if (!el || !l) return;
         el.innerHTML = LINK_SITES.filter(([k]) => l[k] && /^https:\/\/(twitch\.tv|youtube\.com|kick\.com|tiktok\.com|instagram\.com|x\.com)\//.test(l[k])).map(([k, t]) => '<a class="hub-btn d2-dl ' + k + '" href="' + esc(l[k]) + '" target="_blank" rel="noopener nofollow">' + t + '</a>').join(''); }); }, 0);
     return '<div class="hub-actions d2-dlinks" data-d="' + esc(name) + '"></div>';
   }

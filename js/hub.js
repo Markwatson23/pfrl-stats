@@ -310,7 +310,8 @@
     // one line on where the season is (Mark, 11 Dec 2026)
     const doneRounds = DB.races.filter(r => r.season === s && r.round >= 1).length, allRounds = Math.max(doneRounds, ...upcomingRaces.filter(u => u.season === s).map(u => u.round));
     const seasonLine = '<p class="d2-seasonline"><b>Season ' + s + '</b> · Round ' + doneRounds + ' of ' + allRounds + ' complete' + (nx ? ' · ' + (nx.round === allRounds ? 'Finale' : 'Next') + ' in ' + esc(nx.event) + ' ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) : '') + '</p>';
-    return seasonLine + '<section class="hub-card d2-mine">' + mine + '</section>' +
+    setTimeout(() => fillWeek(nx), 0);
+    return seasonLine + '<section class="hub-card d2-mine">' + mine + '</section>' + '<div id="d2-week"></div>' +
       '<div class="d2-top">' + lastCard + nextCard + '</div>' + stakesPage(s, 'home') +
       '<div class="d2-main"><div class="d2-side">' +
       card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + (drows.length > 10 ? '<button type="button" class="hub-btn d2-showall" onclick="this.closest(\'.hub-card\').classList.toggle(\'all-rows\');this.textContent=this.closest(\'.hub-card\').classList.contains(\'all-rows\')?\'Show top 10\':\'Show all ' + drows.length + '\'">Show all ' + drows.length + '</button>' : '') + '<p class="d2-note">Gap is to the driver ahead.' + (anyProv ? ' Includes provisional points, pending stewarding.' : '') + '</p>', more('#standings/' + s, 'Full standings')) +
@@ -1080,6 +1081,38 @@
     return '<div class="hub-actions d2-dlinks" data-d="' + esc(name) + '"></div>';
   }
   // Get involved (Mark, 11 Dec 2026): "there must be opportunities to contribute, and they must be clear and obvious"
+  // "Your race week" (Mark, 12 Dec 2026: drivers must be able to see what they can do and when). Signed-in members only:
+  // the season setup (helmet and signature, kept all season for the graphics) with a tick when done, then this week in order,
+  // each with what's open right now. Only check-in and the race itself are required.
+  async function fillWeek(nx) {
+    const box = document.getElementById('d2-week'); if (!box || !ONE_SITE) return;
+    const me = await (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)); if (!me) return;
+    const who = await fetch('/api/whoami').then(r => r.ok ? r.json() : null).catch(() => null), id = who?.driver || who?.id || who;
+    const [helmet, sig] = await Promise.all([typeof id === 'string' ? fetch('/p/helmet/' + encodeURIComponent(id) + '?top').then(r => r.ok).catch(() => false) : false,
+      fetch('/api/driver-signature').then(r => r.ok ? r.json() : null).catch(() => null)]);
+    if (!document.body.contains(box)) return;
+    const S = nx ? Date.parse(nx.start) : NaN, now = Date.now(), day = t => new Date(t).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    const lobbyFrom = S - 20.25 * 3600e3, coolTo = S + 16 * 3600e3, raceEnd = S + 100 * 60e3;
+    const set = (done, title, why, href, btn) => '<li class="d2-wk-i' + (done ? ' done' : '') + '"><span class="d2-wk-tick">' + (done ? '✓' : '') + '</span><span class="d2-wk-t"><b>' + title + '</b><small>' + why + '</small></span>' +
+      (done ? '<a class="d2-wk-go ghost" href="' + href + '">Change</a>' : '<a class="d2-wk-go" href="' + href + '">' + btn + '</a>') + '</li>';
+    const row = (when, title, why, state, href, btn, must) => '<li class="d2-wk-r' + (state === 'now' ? ' now' : state === 'past' ? ' past' : '') + '"><span class="d2-wk-when">' + when + '</span><span class="d2-wk-t"><b>' + title + (must ? ' <em>Required</em>' : '') + '</b><small>' + why + '</small></span>' +
+      (state === 'now' && href ? '<a class="d2-wk-go" href="' + href + '">' + btn + '</a>' : state === 'now' ? '<span class="d2-wk-open">Open now</span>' : '') + '</li>';
+    const st = (a, b) => now >= a && now < b ? 'now' : now >= b ? 'past' : '';
+    const week = nx ? [
+      row('Race day', 'Check in on Discord', 'Say you are racing, as usual', '', '', '', true),
+      row('From midnight', 'Race lobby', 'Chat before qualifying, see who is streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join the lobby'),
+      row(new Date(S).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), 'Qualifying and the race', day(S), st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby', true),
+      row('After the race', 'Cooldown room', 'Talk about the race, until the next morning', st(raceEnd, coolTo), '#lobby', 'Join the cooldown'),
+      row('Next day', 'Your race card and photos', 'Download your race card, add your photos from the race', '', '', ''),
+      row('All week', 'Helmet of the week', 'Vote for the best helmet in the gallery', 'now', STUDIO + '/gallery', 'Vote'),
+      row('Thursday 20:00', 'Race review', 'The full story of the race, with your quotes if you were interviewed', '', '', '')] : [];
+    box.innerHTML = card('Your race week',
+      '<p class="d2-wk-lead">Only two things are required: check in, and race. Everything else is there if you want it.</p>' +
+      '<h3 class="d2-wk-h">Your season setup</h3><ul class="d2-wk-set">' +
+      set(helmet, 'Your helmet', 'Shows beside your name, on your award cards and in the gallery, all season', STUDIO + '/studio', 'Design your helmet') +
+      set(!!sig, 'Your signature', 'Goes on your award cards all season', STUDIO + '/studio', 'Add your signature') + '</ul>' +
+      (nx ? '<h3 class="d2-wk-h">' + esc(nx.event) + ' race week</h3><ol class="d2-wk-list">' + week.join('') + '</ol>' : ''));
+  }
   function involved(where) {
     const it = (href, title, text, ext) => '<a class="d2-gi" href="' + href + '"' + (ext && !ONE_SITE ? ' target="_blank" rel="noopener"' : '') + '><b>' + title + '</b><span>' + text + '</span></a>';
     return card('Get involved', '<div class="d2-gis">' +

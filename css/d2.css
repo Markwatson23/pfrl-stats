@@ -1050,3 +1050,22 @@ body.d2 .hub-top nav a.d2-lb-nav{color:#fff!important}
 .d2-form a:hover text{fill:#fff}
 .d2-form-key{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12.5px;margin-top:6px}
 .d2-form-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* Your race week (12 Dec 2026) */
+#d2-week .hub-card{margin-top:12px}
+.d2-wk-lead{margin:0 0 10px;color:var(--d2-mut,#a9a9b3)}
+.d2-wk-h{margin:14px 0 6px;font:italic 900 14px 'Exo 2',sans-serif;text-transform:uppercase;color:var(--lime)}
+.d2-wk-set,.d2-wk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.d2-wk-i,.d2-wk-r{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.04);padding:8px 10px;border-left:3px solid #2a2a30}
+.d2-wk-i.done{border-left-color:var(--lime)}
+.d2-wk-tick{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;border:2px solid #3a3a42;color:#050506;font-weight:900}
+.d2-wk-i.done .d2-wk-tick{background:var(--lime);border-color:var(--lime)}
+.d2-wk-t{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.d2-wk-t b{font-weight:800}.d2-wk-t small{color:var(--d2-mut,#a9a9b3)}
+.d2-wk-t em{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--orange);margin-left:6px}
+.d2-wk-when{flex:0 0 108px;font:italic 800 13px 'Exo 2',sans-serif;color:#cfcfd6;text-transform:uppercase}
+.d2-wk-r.now{border-left-color:var(--lime);background:rgba(99,255,0,.08)}
+.d2-wk-r.past{opacity:.5}
+.d2-wk-go{flex:0 0 auto;background:var(--lime);color:#050506;font:italic 900 12px 'Exo 2',sans-serif;text-transform:uppercase;text-decoration:none;padding:7px 14px 7px 10px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.d2-wk-go.ghost{background:#2a2a30;color:#fff}
+.d2-wk-open{font:italic 900 12px 'Exo 2',sans-serif;color:var(--lime);text-transform:uppercase}
+@media(max-width:640px){.d2-wk-r{flex-wrap:wrap}.d2-wk-when{flex-basis:100%}}

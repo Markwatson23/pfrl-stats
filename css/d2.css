@@ -1079,3 +1079,7 @@ body.d2 .hub-top nav a.d2-lb-nav{color:#fff!important}
 .d2-yours-i.ok{background:#22232a;color:#cfcfd6}.d2-yours-i.ok i{color:var(--lime)}
 .d2-yours-n{font:italic 800 12px 'Exo 2',sans-serif;color:#cfcfd6;text-transform:uppercase;margin-left:4px}
 .d2-signedin{align-self:center;color:#cfcfd6;font-size:14px;font-weight:600}
+/* stat tiles on phones (Mark, 12 Dec 2026: team page tiles were squashed into thin columns): three across, numbers on one line */
+body.d2 .hub-statrow b{white-space:nowrap}
+@media(max-width:760px){body.d2 .hub-statrow:not(:has(> div:nth-child(8))){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}
+body.d2 .hub-statrow:has(> div:nth-child(8)){grid-template-columns:repeat(4,minmax(0,1fr))!important}}

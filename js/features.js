@@ -232,8 +232,9 @@
     let touched = 0; hit.addEventListener('mousemove', e => { if (Date.now() - touched > 800) show(e); }); hit.addEventListener('mouseleave', () => { if (Date.now() - touched > 1500) hide(); });
     hit.addEventListener('touchstart', e => { touched = Date.now(); clearTimeout(gone); show(e); }, { passive: true });
     hit.addEventListener('touchmove', show, { passive: true });
-    hit.addEventListener('touchend', () => { touched = Date.now(); clearTimeout(gone); gone = setTimeout(hide, 1500); }, { passive: true });
-    addEventListener('scroll', hide, { passive: true });
+    const phone = matchMedia('(max-width: 640px)'); /* on a phone the box sits under the chart, so it can stay */
+    hit.addEventListener('touchend', () => { touched = Date.now(); clearTimeout(gone); if (!phone.matches) gone = setTimeout(hide, 1500); }, { passive: true });
+    addEventListener('scroll', () => { if (!phone.matches) hide(); }, { passive: true });
   }
 
   // ---------- Team page ----------

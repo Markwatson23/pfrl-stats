@@ -1069,3 +1069,12 @@ body.d2 .hub-top nav a.d2-lb-nav{color:#fff!important}
 .d2-wk-go.ghost{background:#2a2a30;color:#fff}
 .d2-wk-open{font:italic 900 12px 'Exo 2',sans-serif;color:var(--lime);text-transform:uppercase}
 @media(max-width:640px){.d2-wk-r{flex-wrap:wrap}.d2-wk-when{flex-basis:100%}}
+/* Make it yours strip (12 Dec 2026) */
+.d2-yours{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;background:linear-gradient(90deg,rgba(99,255,0,.14),rgba(122,60,255,.12));border:1px solid rgba(99,255,0,.45)}
+.d2-yours.all{background:rgba(255,255,255,.04);border-color:#2a2a30}
+.d2-yours-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.d2-yours-l b{font-weight:700}
+.d2-yours-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.d2-yours-i{display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 8px;background:var(--lime);color:#050506;font:italic 900 13px 'Exo 2',sans-serif;text-transform:uppercase;text-decoration:none;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.d2-yours-i i{font-style:normal;font-weight:900}
+.d2-yours-i.ok{background:#22232a;color:#cfcfd6}.d2-yours-i.ok i{color:var(--lime)}
+.d2-yours-n{font:italic 800 12px 'Exo 2',sans-serif;color:#cfcfd6;text-transform:uppercase;margin-left:4px}

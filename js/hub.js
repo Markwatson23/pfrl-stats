@@ -311,7 +311,7 @@
     const doneRounds = DB.races.filter(r => r.season === s && r.round >= 1).length, allRounds = Math.max(doneRounds, ...upcomingRaces.filter(u => u.season === s).map(u => u.round));
     const seasonLine = '<p class="d2-seasonline"><b>Season ' + s + '</b> · Round ' + doneRounds + ' of ' + allRounds + ' complete' + (nx ? ' · ' + (nx.round === allRounds ? 'Finale' : 'Next') + ' in ' + esc(nx.event) + ' ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) : '') + '</p>';
     setTimeout(() => fillWeek(nx), 0);
-    return seasonLine + '<section class="hub-card d2-mine">' + mine + '</section>' + '<div id="d2-week"></div>' +
+    return seasonLine + '<div id="d2-yours"></div>' + '<section class="hub-card d2-mine">' + mine + '</section>' + '<div id="d2-week"></div>' +
       '<div class="d2-top">' + lastCard + nextCard + '</div>' + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
       '<div class="d2-main"><div class="d2-side">' +
       card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + (drows.length > 10 ? '<button type="button" class="hub-btn d2-showall" onclick="this.closest(\'.hub-card\').classList.toggle(\'all-rows\');this.textContent=this.closest(\'.hub-card\').classList.contains(\'all-rows\')?\'Show top 10\':\'Show all ' + drows.length + '\'">Show all ' + drows.length + '</button>' : '') + '<p class="d2-note">Gap is to the driver ahead.' + (anyProv ? ' Includes provisional points, pending stewarding.' : '') + '</p>', more('#standings/' + s, 'Full standings')) +
@@ -1087,9 +1087,14 @@
     const box = document.getElementById('d2-week'); if (!box || !ONE_SITE) return;
     const me = await (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)); if (!me) return;
     const who = await fetch('/api/whoami').then(r => r.ok ? r.json() : null).catch(() => null), id = who?.driver || who?.id || who;
-    const [helmet, sig] = await Promise.all([typeof id === 'string' ? fetch('/p/helmet/' + encodeURIComponent(id) + '?top').then(r => r.ok).catch(() => false) : false,
-      fetch('/api/driver-signature').then(r => r.ok ? r.json() : null).catch(() => null)]);
+    const [helmet, sig, links] = await Promise.all([typeof id === 'string' ? fetch('/p/helmet/' + encodeURIComponent(id) + '?top').then(r => r.ok).catch(() => false) : false,
+      fetch('/api/driver-signature').then(r => r.ok ? r.json() : null).catch(() => null), fetch('/api/my-links').then(r => r.ok ? r.json() : null).catch(() => null)]);
     if (!document.body.contains(box)) return;
+    // "Make it yours" strip at the very top (Mark, 12 Dec 2026: something near the top that makes people want to add their bits)
+    const top = document.getElementById('d2-yours');
+    if (top) { const items = [['Helmet', helmet, STUDIO + '/studio'], ['Signature', !!sig, STUDIO + '/studio'], ['Stream and socials', Object.keys(links?.links || {}).length > 0, '#links']], done = items.filter(i => i[1]).length;
+      top.innerHTML = '<section class="d2-yours' + (done === items.length ? ' all' : '') + '"><div class="d2-yours-l"><span class="d2-tab">Make it yours</span><b>' + (done === items.length ? 'All set. Your helmet and signature are on your cards all season.' : 'Add your helmet, signature and stream. They show on your driver page and award cards all season.') + '</b></div>' +
+        '<div class="d2-yours-r">' + items.map(([t, ok, href]) => '<a class="d2-yours-i' + (ok ? ' ok' : '') + '" href="' + href + '"><i>' + (ok ? '✓' : '+') + '</i>' + t + '</a>').join('') + '<span class="d2-yours-n">' + done + ' of ' + items.length + '</span></div></section>'; }
     const S = nx ? Date.parse(nx.start) : NaN, now = Date.now(), day = t => new Date(t).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     const lobbyFrom = S - 20.25 * 3600e3, coolTo = S + 16 * 3600e3, raceEnd = S + 100 * 60e3;
     const set = (done, title, why, href, btn) => '<li class="d2-wk-i' + (done ? ' done' : '') + '"><span class="d2-wk-tick">' + (done ? '✓' : '') + '</span><span class="d2-wk-t"><b>' + title + '</b><small>' + why + '</small></span>' +
@@ -1107,9 +1112,7 @@
       row('Thursday 20:00', 'Race review', 'The full story of the race, with your quotes if you were interviewed', '', '', '')] : [];
     box.innerHTML = card('Your race week',
       '<p class="d2-wk-lead">Only two things are required: check in, and race. Everything else is there if you want it.</p>' +
-      '<h3 class="d2-wk-h">Your season setup</h3><ul class="d2-wk-set">' +
-      set(helmet, 'Your helmet', 'Shows beside your name, on your award cards and in the gallery, all season', STUDIO + '/studio', 'Design your helmet') +
-      set(!!sig, 'Your signature', 'Goes on your award cards all season', STUDIO + '/studio', 'Add your signature') + '</ul>' +
+      /* the season setup lives in the Make it yours strip at the top, so it isn't shown twice */
       (nx ? '<h3 class="d2-wk-h">' + esc(nx.event) + ' race week</h3><ol class="d2-wk-list">' + week.join('') + '</ol>' : ''));
   }
   function involved(where) {

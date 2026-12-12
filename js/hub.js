@@ -1086,7 +1086,12 @@
   async function fillWeek(nx) {
     const box = document.getElementById('d2-week'); if (!box || !ONE_SITE) return;
     const me = await (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)); if (!me) return;
+    // already signed in: no Sign in button (Mark, 12 Dec 2026), just who you're signed in as
+    document.querySelectorAll('.d2-welcome .d2-discord').forEach(a => { const t = document.createElement('span'); t.className = 'd2-signedin'; t.textContent = 'Signed in as ' + (me.name || 'a PFRL member'); a.replaceWith(t); });
     const who = await fetch('/api/whoami').then(r => r.ok ? r.json() : null).catch(() => null), id = who?.driver || who?.id || who;
+    // signed in but this device doesn't know your driver yet: pick it up from your account, once (shows your own Home)
+    let stored = ''; try { stored = localStorage.getItem(myDriverKey) || ''; } catch { }
+    if (!stored && who?.driver && location.hash.replace('#', '') in { '': 1, home: 1 }) { location.hash = '#me/' + encodeURIComponent(who.driver) + '/' + encodeURIComponent(who.name || ''); return; }
     const [helmet, sig, links] = await Promise.all([typeof id === 'string' ? fetch('/p/helmet/' + encodeURIComponent(id) + '?top').then(r => r.ok).catch(() => false) : false,
       fetch('/api/driver-signature').then(r => r.ok ? r.json() : null).catch(() => null), fetch('/api/my-links').then(r => r.ok ? r.json() : null).catch(() => null)]);
     if (!document.body.contains(box)) return;

@@ -1104,4 +1104,32 @@ summary.d2-race-top .d2-race-right{justify-self:end;margin:0}
  summary.d2-race-top .d2-race-right{grid-column:3;grid-row:2}summary.d2-race-top .d2-open{grid-column:4;grid-row:1/3}
  summary.d2-race-top .d2-race-name{grid-column:2;grid-row:1}summary.d2-race-top .d2-rd{grid-row:1/3}}
 .d2-wetslot{display:grid!important;grid-template-columns:24px 24px;gap:6px}
-.d2-wetslot .d2-wet[title="Wet race"]{grid-column:2}
+.d2-wetslot .d2-wet[title="Wet qualifying"]+.d2-wet[title="Wet race"]{grid-column:2} /* wet race only: on the left (Mark, 13 Dec 2026) */
+
+/* Computers (Mark, 13 Dec 2026: "much more compact on pc") */
+/* the form blocks are a box in the My driver bar, not the full-width form chart */
+.d2-mb.d2-form{width:auto;display:flex}
+@media (min-width:821px){
+  .d2-mybar{flex-wrap:nowrap;align-items:center}
+  .d2-mb{padding:2px 14px}
+  .d2-mb b{font-size:22px}
+  .d2-mb-links{flex-direction:column;align-items:flex-end;gap:4px}
+}
+@media (min-width:900px){
+  /* race week: one row of tiles instead of a long list */
+  .d2-wk-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .d2-wk-r{flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border-left:0;border-top:3px solid #2a2a30}
+  .d2-wk-r.now{border-top-color:var(--lime)}
+  .d2-wk-when{flex:none;font-size:11px;color:var(--d2-mut,#a9a9b3)}
+  .d2-wk-t b{font-size:14px}.d2-wk-t small{font-size:12px;line-height:1.3}
+  .d2-wk-r .d2-wk-go,.d2-wk-r .d2-wk-open{margin-top:4px}
+  .d2-wk-lead{margin-bottom:6px}.d2-wk-h{margin:8px 0 6px}
+}
+@media (min-width:900px){
+  /* Make it yours: one line */
+  .d2-yours{flex-wrap:nowrap;padding:8px 12px}
+  .d2-yours-l{flex-wrap:nowrap;min-width:0}.d2-yours-l b{font-size:13px;line-height:1.3}
+  .d2-yours-r{flex-wrap:nowrap;flex:none}
+  .d2-yours-i{padding:6px 10px 6px 8px;font-size:12px}
+}
+@media (min-width:821px){.d2-yours .d2-tab,.d2-mybar .d2-tab{white-space:nowrap;flex:none}}

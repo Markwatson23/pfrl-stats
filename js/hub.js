@@ -1112,6 +1112,7 @@
       row('From midnight', 'Race lobby', 'Chat before qualifying, see who is streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join the lobby'),
       row(new Date(S).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), 'Qualifying and the race', day(S), st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby', true),
       row('After the race', 'Cooldown room', 'Talk about the race, until the next morning', st(raceEnd, coolTo), '#lobby', 'Join the cooldown'),
+      row('After the race', 'Incidents', 'Report something to the stewards, give your side, or appeal a decision', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Incidents'),
       row('Next day', 'Your race card and photos', 'Download your race card, add your photos from the race', '', '', ''),
       row('All week', 'Helmet of the week', 'Vote for the best helmet in the gallery', 'now', STUDIO + '/gallery', 'Vote'),
       row('Thursday 20:00', 'Race review', 'The full story of the race, with your quotes if you were interviewed', '', '', '')] : [];

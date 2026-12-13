@@ -889,12 +889,13 @@
   // Records (Mark, 10 Dec): one page, three tabs
   function recordsPage(tab, y) {
     const box = document.createElement('div');
-    box.innerHTML = tab === 'gained' ? gainedHub(y) : tab === 'achievements' ? (leaderboardHub() || '') : records();
+    if (tab === 'sheet') setTimeout(fillSheet, 0);
+    box.innerHTML = tab === 'sheet' ? '<div class="hub-page-head"></div><div id="sheetBox"><p class="muted">Loading…</p></div>' : tab === 'gained' ? gainedHub(y) : tab === 'achievements' ? (leaderboardHub() || '') : records();
     const head = box.querySelector('.hub-page-head'), seasonsRow = tab === 'gained' ? head?.querySelector('.hub-chips')?.outerHTML || '' : '';
     head?.remove();
     box.querySelectorAll('.hub-chips a').forEach(a => { const m = /^#overtaking\/(\d+)/.exec(a.getAttribute('href') || ''); if (m) a.setAttribute('href', '#records/gained/' + m[1]); });
-    const tabs = [['#standings/all', 'Career totals', 'career'], ['#records/gained', 'Positions gained', 'gained'], ['#records/achievements', 'Achievements', 'achievements']];
-    const sub = { career: 'Career totals for every PFRL driver, across every recorded season.', gained: 'Places gained from grid to finish, classified finishes only.', achievements: 'Medals collected across every recorded season. All 51 count equally.' }[tab];
+    const tabs = [['#standings/all', 'Career totals', 'career'], ['#records/gained', 'Positions gained', 'gained'], ['#records/achievements', 'Achievements', 'achievements'], ['#records/sheet', 'League sheet', 'sheet']];
+    const sub = { career: 'Career totals for every PFRL driver, across every recorded season.', gained: 'Places gained from grid to finish, classified finishes only.', achievements: 'Medals collected across every recorded season. All 51 count equally.', sheet: 'Every PFRL driver ever, from the league\'s own sheet, going back before Season 10.' }[tab];
     // navigation (Mark, 11 Dec 2026): records live under Standings, as its All-time records tab
     return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', -1, [['#standings/all', 'All-time records']]).replace('href="#standings/all"', 'href="#standings/all" aria-current="page"') + '<div class="d2-subtabs">' + chips(tabs.map(t => [t[0], t[1]]), (tabs.find(t => t[2] === tab) || tabs[0])[1]) + '</div><p class="muted">' + sub + '</p>' + seasonsRow.replace(/#overtaking\//g, '#records/gained/') + '</div>' + box.innerHTML;
   }
@@ -957,7 +958,7 @@
       ['Who runs this site', '<p>The PFRL Stats Centre and Driver Studio are run by the staff of PFRL (Pure F1 Racing League), an independent online racing league. If you have a question about your information, see <a href="#contact">Contact and removals</a>.</p>'],
       ['If you just read the site', '<p>You can read the stats, races, standings and driver pages without signing in. We don\'t use advertising, tracking or analytics cookies, and we don\'t sell or share anything about visitors.</p><p>If you choose your driver or use the team draw, your choice is saved <b>in your own browser only</b>, so the site remembers it next time. Clearing your browser data removes it.</p>'],
       ['If you sign in with Discord', '<p>Signing in is for PFRL members (helmets, your season, staff tools). When you sign in, Discord tells us your <b>Discord user ID</b>, your <b>name on the PFRL server</b> and your <b>roles on the server</b>. We use these to check you\'re a member, to show the right name and to give staff and commentators their pages. We never see your Discord password or email address.</p><p>A sign-in cookie keeps you signed in for up to 7 days. It is needed for sign-in to work, so there is no cookie banner. Signing out removes it.</p>'],
-      ['What members\' accounts keep', '<ul><li>The helmets you design and post, and any artwork you upload for them.</li><li>Your signature, if you add one.</li><li>Likes and votes on helmets.</li><li>Your race lobby messages, with your Discord and driver name, kept with that race night. Admins can delete messages.</li><li>The stream and social links you choose to add, shown on your driver page.</li><li>Name change requests you make.</li><li>Your season entry, set by staff: race number, country flag, team and role (driver, reserve or commentator).</li></ul>'],
+      ['What members\' accounts keep', '<ul><li>The helmets you design and post, and any artwork you upload for them.</li><li>Your signature, if you add one.</li><li>Likes and votes on helmets.</li><li>Your race lobby messages, with your Discord and driver name, kept with that race night. Admins can delete messages.</li><li>The stream and social links you choose to add, shown on your driver page.</li><li>Community posts you make (rig photos, hot lap screenshots, clip and video links), shown with your Discord name once an admin approves them.</li><li>Incident reports, your side of an incident and appeals, seen by the stewards and the drivers involved.</li><li>Name change requests you make.</li><li>Your season entry, set by staff: race number, country flag, team and role (driver, reserve or commentator).</li></ul>'],
       ['Race results and stats', '<p>Results, standings and records come from PFRL races and show each driver\'s league name, team, country flag and results. They are part of the league\'s public record.</p>'],
       ['Race check-ins', '<p>When you sign up for a race in Discord, the check-in bot shows your server name in the check-in post. The website may show how many drivers have signed up and their server names for the next race. Names are kept for up to a day for this; Discord user IDs are never shown on the site.</p>'],
       ['Who else is involved', '<ul><li><b>Discord</b> runs the sign-in.</li><li><b>Cloudflare</b> hosts the site and stores members\' helmets and season entries.</li><li>Race videos, and their preview pictures, come from <b>YouTube</b> (played in its privacy-enhanced mode). YouTube has its own privacy policy.</li></ul><p>Everything else, including fonts, flags and logos, is served by this site itself.</p>'],
@@ -990,17 +991,96 @@
     const seats = typeof currentSeats !== 'undefined' ? currentSeats : 22, teams = Math.round(seats / 2);
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · About PFRL</div><h1>Join PFRL</h1><p class="muted">Pure F1 Racing League. Race fair, race clean, be respectful.</p><div class="hub-actions">' + joinBtn() + '</div></div>' +
       card('What PFRL is', '<div class="d2-info"><p>PFRL is an independent online Formula 1 racing league. Every race result, standing and record is on this site, open to anyone.</p></div>') +
-      card('How a season works', '<div class="d2-info"><ul><li><b>' + teams + ' teams, ' + seats + ' race seats:</b> two drivers per team, decided by the team draw before the season.</li><li><b>Race nights:</b> Tuesday evenings, lights out at 20:15 UK time.</li><li><b>Reserves</b> step into a free seat when a full-time driver can\'t race.</li><li><b>Commentators</b> call the races.</li><li>Every driver gets their own page, stats, helmet designs and a race card to share.</li></ul></div>') +
-      card('How to join', '<div class="d2-info"><ol><li>Press <b>Join PFRL</b>, log in with Discord when the form asks, and fill it in.</li><li>Join the PFRL Discord server; that\'s where check-ins, race news and the team draw happen.</li><li>Once you\'re in, sign in on this site with Discord to see your own season and design your helmet.</li></ol><p>' + joinBtn() + '</p></div>') +
+      card('How a season works', '<div class="d2-info"><ul><li><b>' + teams + ' teams, ' + seats + ' race seats:</b> two drivers per team, decided by the team draw before the season.</li><li><b>Race nights:</b> Tuesday evenings, 50% races with equal performance, lights out at 20:15 UK time. See the <a href="#league/raceday">League guide</a>.</li><li><b>Reserves</b> step into a free seat when a full-time driver can\'t race.</li><li><b>Commentators</b> call the races.</li><li>Every driver gets their own page, stats, helmet designs and a race card to share.</li></ul></div>') +
+      card('How to join', '<div class="d2-info"><ol><li>Press <b>Join PFRL</b>, log in with Discord when the form asks, and fill it in. You can sign up for a full-time seat (if one is free) or as a reserve.</li><li>Join the PFRL Discord server and message in Welcome Chat to arrange your <b>trial</b>.</li><li><b>The trial:</b> three 5-lap races, on two random tracks and one of your choice, so we can see your race pace and driving etiquette, then a 5-minute chat.</li><li>Read the <a href="#league">racing rules</a> before your first race.</li><li>Once you\'re in, sign in on this site with Discord to see your own season and design your helmet.</li></ol><p>' + joinBtn() + '</p></div>') +
       card('Watch and follow', '<div class="d2-info"><p>Results, previews and reviews of every race are on the <a href="#races">Calendar</a>. The current table is on <a href="#standings">Standings</a>.</p></div>');
   }
 
+  // ---------- League guide (Mark, 13 Dec 2026: the Discord rules, race day times, lobby settings, penalty system and staff,
+  // written down as the league posts them; see DISCORD-REFERENCE.md) ----------
+  const DATA = (ONE_SITE ? '' : STUDIO) + '/data/';
+  const LEAGUE_TABS = [['rules', 'Racing rules'], ['raceday', 'Race day'], ['lobby', 'Lobby settings'], ['penalties', 'Penalty points'], ['staff', 'Staff']];
+  const kv = rows => '<div class="hub-tablewrap"><table class="hub-table d2-kv" data-mobile-audited="true"><tbody>' + rows.map(([k, v]) => '<tr><td>' + esc(k) + '</td><td class="b">' + esc(v) + '</td></tr>').join('') + '</tbody></table></div>';
+  function leaguePage(tab) {
+    tab = LEAGUE_TABS.some(t => t[0] === tab) ? tab : 'rules';
+    const head = '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · About PFRL</div><h1>League guide</h1>' + chips(LEAGUE_TABS.map(([k, l]) => ['#league/' + k, l]), LEAGUE_TABS.find(t => t[0] === tab)[1]) + '</div>';
+    const info = (t, body) => card(t, '<div class="d2-info">' + body + '</div>');
+    if (tab === 'rules') return head +
+      info('Assists', '<p><b>You can race with assists or without them.</b> The lobby settings show which assists are allowed.</p>') +
+      info('On race night', '<ul><li>Be in <b>Tue Race Day VC</b> 15 minutes before the event.</li><li>In league races, pick your <b>assigned team and race number</b>.</li><li>Check in on Discord before every race, even if you can\'t make it: just press decline.</li><li>Don\'t ready up in the lobby or for the race until the race organiser says go.</li><li>Mics on in league lobbies. Keep chatter to a minimum while racing, and use push to talk if there is a lot of noise behind you.</li><li>Voice chat in qualifying is a must; in the race it isn\'t.</li></ul>') +
+      info('On track', '<ul><li><b>No retiring on track.</b></li><li>No ramming on purpose.</li><li>Respect each other\'s space when going for an overtake.</li><li>Leave room for anyone on a flying lap if you aren\'t on one.</li><li>You can\'t win the race on lap 1, turn 1. Keep it clean and calm, and be nice to new drivers.</li></ul>') +
+      info('Incidents', '<ul><li>Crashes happen, and no hard feelings: it\'s part of racing.</li><li>Record your races (Twitch or any capture) and keep your highlights or the full race. <b>The stewards can only go off the footage they have.</b></li><li>Report an incident on the <a href="' + STUDIO + '/incidents">Incidents page</a> or with a ticket in Create-A-Report on Discord. Your POV is required.</li><li>No arguing in general chat after the race: report it, or talk to the driver privately.</li><li>Penalties follow the <a href="#league/penalties">PFRL Penalty Points System</a>. Appeals: Thursday 22:00 to Friday 22:00 after the race.</li></ul>') +
+      info('Respect', '<ul><li>No racism or abuse. Banter is fine.</li><li>If you have a problem, talk to an admin. Don\'t hesitate: we\'re all here to have fun and race.</li><li>Problems in direct messages between members: report them to Discord\'s Trust and Safety and block the user.</li></ul>');
+    if (tab === 'raceday') return head +
+      info('Race night', '<ul><li><b>Tuesdays</b>, UK time.</li><li><b>50% race, equal performance</b>, short qualifying.</li><li>Check in on Discord before the race. <b>Check-in closes 4 hours before the race.</b></li></ul>') +
+      card('Times (UK)', kv([['Practice lobby up', '18:30'], ['Practice lights out', '18:45 (prompt)'], ['Qualifying and race lobby up', '20:00'], ['Lights out', '20:15 (prompt)']]) + '<p class="d2-note">Be in Tue Race Day VC 15 minutes before. Friday practice, when there is one, is 20:00 for 20:15 in Practice VC.</p>') +
+      card('Points', kv([[1, 26], [2, 21], [3, 17], [4, 14], [5, 12], [6, 10], [7, 9], [8, 8], [9, 7], [10, 6], [11, 5], [12, 4], [13, 3], [14, 2], [15, 1]].map(([p, n]) => ['P' + p, n + ' pts'])) + '<p class="d2-note">No point for fastest lap. Reserves score for themselves in the drivers\' championship, not for the team. Ties: most wins, then most second places, and so on.</p>') +
+      info('After the race', '<ul><li>Results, standings and race pages update once the race is signed off.</li><li>Incident reports on the <a href="' + STUDIO + '/incidents">Incidents page</a>. Appeals: <b>Thursday 22:00 to Friday 22:00</b>; later appeals are not accepted.</li><li><b>Qualifying bans and race bans must be served at the next race you attend.</b></li><li>The race review comes out on Thursday at 20:00.</li></ul>');
+    if (tab === 'lobby') return head + '<p class="muted">The settings for the Tuesday lobby, as posted in TUE-Lobby-Settings.</p>' +
+      card('Lobby options', kv([['Car', 'F1 2026'], ['Car setup', 'Custom']])) +
+      card('Assist restrictions', kv([['Steering assist', 'Off'], ['Braking assist', 'Off'], ['Anti-lock brakes', 'Any'], ['Traction control', 'Any'], ['Racing line', 'Any'], ['Gearbox', 'Any'], ['Pit assist', 'Off'], ['Pit release assist', 'Off'], ['ERS assist', 'Off'], ['DRS assist', 'Off'], ['Force cockpit cam', 'Off']])) +
+      card('Weekend structure', kv([['Qualifying format', 'Short'], ['Session length', 'Long (50%)']])) +
+      card('Weather and time of day', kv([['Weather', 'Realistic'], ['Session start', 'Realistic'], ['Forecast', 'Perfect']])) +
+      card('Rules and flags', kv([['Corner cutting', 'Strict'], ['Parc fermé', 'On'], ['Pit stop', 'Immersive'], ['Safety car', 'Standard / Immersive'], ['Formation lap', 'Off'], ['Red flags', 'Off'], ['Affects licence level', 'Off']])) +
+      card('Simulation settings', kv([['Equal cars', 'On'], ['Recovery mode', 'None'], ['Surface type', 'Realistic'], ['Low fuel mode', 'Hard'], ['Race starts', 'Manual'], ['Tyre temperature', 'Surface and carcass'], ['Pit lane tyre sim', 'On'], ['Unsafe pit release', 'Off'], ['Car damage', 'Standard'], ['Car damage rate', 'Standard'], ['Collisions', 'On'], ['Off for griefing', 'On']]));
+    if (tab === 'penalties') { setTimeout(fillPenalties, 0); return head + '<p class="muted">The PFRL Penalty Points System. The stewards use it as a guide and can change a penalty to fit what happened.</p><div id="ppBox"><p class="muted">Loading…</p></div>'; }
+    const who = (role, names) => '<div class="d2-staff"><span class="d2-tab">' + role + '</span><b>' + names.join(', ') + '</b></div>';
+    return head + '<p class="muted">PFRL staff, as posted on Discord on 16 November 2026. For anything about the league, message an admin on Discord.</p>' +
+      card('Staff', '<div class="d2-staffs">' + who('Owners', ['Ash #20', 'Anxst #86']) + who('Head admin', ['Watson #29']) + who('Head steward', ['Frobby #34']) + who('Stewards', ['Schumi #85', 'FreshOJ #66']) + who('Appeal stewards', ['Ash #20', 'Watson #29']) + who('Comms', ['Vexed Sloth #21']) + who('Trial runs', ['Big Wootz #46']) + '</div>') +
+      info('Who does what', '<ul><li><b>Stewards</b> look at incident reports and decide penalties. A steward never decides an incident they were part of.</li><li><b>Appeal stewards</b> hear appeals, never the steward who made the decision.</li><li><b>Trial runs</b>: new drivers race a trial before joining. See <a href="#join">Join PFRL</a>.</li></ul>');
+  }
+  async function fillPenalties() {
+    const box = document.getElementById('ppBox'); if (!box) return;
+    const j = await fetch(DATA + 'ppcodes.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!j?.codes?.length) { box.innerHTML = '<p class="muted">The penalty table could not be loaded. Try again later.</p>'; return; }
+    const pen = c => [c.points ? c.points + ' pts' : '', c.seconds ? '+' + c.seconds + 's' : '', c.action || ''].filter(Boolean).join(', ') || 'Stewards decide';
+    box.innerHTML = card('Offences', tbl('d2-pp', ['Code', 'Offence', 'Penalty'], j.codes.map(c => '<tr><td class="b">' + esc(c.code) + '</td><td>' + esc(c.offence) + '</td><td>' + esc(pen(c)) + '</td></tr>'))) +
+      card('Limits', kv((j.thresholds || []).map(t => [t.points + ' penalty points', t.action])) + '<p class="d2-note">Qualifying bans and race bans must be served at the next race you attend. Penalty points never change championship points.</p>');
+  }
+
+  // ---------- Community (Mark, 13 Dec 2026: rig setups, hot laps, clips and race VODs, as on Discord). Members post in the
+  // Driver Studio; admins approve before anything shows here. Videos are links only. ----------
+  const C_KINDS = [['all', 'Everything'], ['rig', 'Rig setups'], ['hotlap', 'Hot laps'], ['clip', 'Clips'], ['vod', 'Race VODs']];
+  function communityPage(kind) {
+    kind = C_KINDS.some(k => k[0] === kind) ? kind : 'all';
+    setTimeout(() => fillCommunity(kind), 0);
+    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a></div><h1>Community</h1>' + chips(C_KINDS.map(([k, l]) => ['#community/' + k, l]), C_KINDS.find(k => k[0] === kind)[1]) +
+      '<div class="hub-actions"><a class="hub-btn primary" href="' + STUDIO + '/community">Post yours</a></div><p class="muted">Rigs, hot laps, clips and race VODs from PFRL drivers. Every post is checked by an admin first.</p></div><div id="comBox"><p class="muted">Loading…</p></div>';
+  }
+  async function fillCommunity(kind) {
+    const box = document.getElementById('comBox'); if (!box) return;
+    const j = await fetch(DATA + 'community.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!j) { box.innerHTML = '<p class="muted">Community posts could not be loaded. Try again later.</p>'; return; }
+    const posts = j.posts.filter(p => kind === 'all' || p.kind === kind), NAME = { rig: 'Rig setup', hotlap: 'Hot lap', clip: 'Clip', vod: 'Race VOD' };
+    if (!posts.length) { box.innerHTML = card('Nothing here yet', '<p class="muted">Be the first: <a href="' + STUDIO + '/community">post yours</a>.</p>'); return; }
+    const when = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const item = p => '<div class="d2-post">' + (p.image ? '<img loading="lazy" alt="" src="' + (ONE_SITE ? '' : STUDIO) + '/cimg/' + p.id + '">' : '') + '<span class="d2-tab' + (p.kind === 'hotlap' ? ' p' : '') + '">' + NAME[p.kind] + '</span><b>' + esc(p.title) + '</b>' +
+      (p.kind === 'hotlap' ? '<span class="d2-post-lap">' + esc(p.track) + ' <b>' + esc(p.time) + '</b></span>' : '') +
+      (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener nofollow">Watch ↗</a>' : '') +
+      '<small>' + esc(p.by) + (p.season ? ' · Season ' + p.season + (p.round != null ? ' round ' + p.round : '') : '') + ' · ' + when(p.at) + '</small></div>';
+    const laps = posts.filter(p => p.kind === 'hotlap'), sec = t => { const m = /^(?:(\d+):)?(\d+\.\d+)$/.exec(t || ''); return m ? (+m[1] || 0) * 60 + +m[2] : 1e9; };
+    const lapTable = laps.length && kind === 'hotlap' ? card('Fastest by track', tbl('d2-laps', ['Track', 'Driver', 'Time'], [...new Set(laps.map(p => p.track.toLowerCase()))].map(t => laps.filter(p => p.track.toLowerCase() === t).sort((a, b) => sec(a.time) - sec(b.time))[0]).sort((a, b) => a.track.localeCompare(b.track))
+      .map(p => '<tr><td>' + esc(p.track) + '</td><td>' + esc(p.by) + '</td><td class="n b">' + esc(p.time) + '</td></tr>'))) : '';
+    box.innerHTML = lapTable + '<div class="d2-posts">' + posts.map(item).join('') + '</div>';
+  }
+
+  // ---------- The league's all-time sheet (Mark, 13 Dec 2026): every PFRL driver ever, from before Season 10, as the league
+  // keeps it. Shown as given; the site's own records only go back to Season 10, so the two are never mixed. ----------
+  async function fillSheet() {
+    const box = document.getElementById('sheetBox'); if (!box) return;
+    const j = await fetch(DATA + 'alltime.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!j?.rows?.length) { box.innerHTML = card('Coming soon', '<p class="muted">The league\'s all-time sheet will be here once an admin adds it.</p>'); return; }
+    const L = [['races', 'Races'], ['wins', 'Wins'], ['second', '2nd'], ['third', '3rd'], ['fastest', 'Fastest laps'], ['poles', 'Poles'], ['titles', 'Titles'], ['constructors', 'Team titles']].filter(([k]) => j.columns.includes(k));
+    const cur = j.columns.includes('current'), rows = j.rows.slice().sort((a, b) => (b.titles || 0) - (a.titles || 0) || (b.wins || 0) - (a.wins || 0) || (b.races || 0) - (a.races || 0) || a.driver.localeCompare(b.driver));
+    box.innerHTML = card('Every PFRL driver', tbl('d2-sheet', ['#', 'Driver', ...L.map(x => x[1])], rows.map((r, i) => '<tr' + (cur && !r.current ? ' class="d2-past"' : '') + '><td class="pos">' + (i + 1) + '</td><td>' + (cur && r.current ? '<b>' + esc(r.driver) + '</b>' : esc(r.driver)) + '</td>' + L.map(([k]) => '<td class="n">' + (r[k] || 0) + '</td>').join('') + '</tr>')) +
+      '<p class="d2-note">The league\'s own sheet, from before Season 10, as kept by PFRL staff' + (j.asOf ? ' (up to date as of ' + esc(j.asOf) + ')' : '') + '.' + (cur ? ' Current drivers in bold.' : '') + ' Career totals on the other tabs come from the Stats Centre, from Season 10.</p>');
+  }
   // A friendly page for anything that doesn't exist (visitors follow old or mistyped links): no old-style pages
   function notFound(what) {
     const text = { driver: 'We couldn\'t find that driver.', race: 'We couldn\'t find that race.', team: 'We couldn\'t find that team.', circuit: 'We couldn\'t find that circuit.', season: 'There\'s no season with that number.' }[what] || 'That page doesn\'t exist, or it has moved.';
     return '<div class="hub-page-head"><div class="hub-crumbs">Not found</div><h1>Page not found</h1><p class="muted">' + text + ' Try one of these:</p><div class="hub-actions"><a class="hub-btn primary" href="#home">Home</a><a class="hub-btn" href="#races">Calendar</a><a class="hub-btn" href="#standings">Standings</a><a class="hub-btn" href="#drivers">Drivers</a></div></div>';
   }
-  const KNOWN_ROUTES = new Set(['', 'home', 'mypaddock', 'races', 'race', 'standings', 'stakes', 'progress', 'team', 'teams', 'drivers', 'driver', 'profile', 'teammate', 'circuit', 'circuits', 'compare', 'rivalry', 'records', 'overtaking', 'leaderboard', 'achievements', 'explore', 'lobby', 'links', 'practice', 'booth', 'join', 'about', 'privacy', 'rules', 'contact', 'me', 'section', 'paddock', 'rankings', 'articles']);
+  const KNOWN_ROUTES = new Set(['', 'home', 'mypaddock', 'races', 'race', 'standings', 'stakes', 'progress', 'team', 'teams', 'drivers', 'driver', 'profile', 'teammate', 'circuit', 'circuits', 'compare', 'rivalry', 'records', 'overtaking', 'leaderboard', 'achievements', 'explore', 'lobby', 'links', 'practice', 'booth', 'join', 'about', 'league', 'community', 'privacy', 'rules', 'contact', 'me', 'section', 'paddock', 'rankings', 'articles']);
 
 
   // ---------- race lobbies (Mark, 11 Dec 2026): pre-race lobby and post-race cooldown room ----------
@@ -1131,6 +1211,7 @@
       it(STUDIO + '/gallery', 'Vote on helmets', 'Like the best in the gallery', 1) +
       it('#lobby', 'Race night lobby', 'Chat before and after the race') +
       it('#links', 'Stream and socials', 'On your driver page and in the lobby') +
+      it(STUDIO + '/community', 'Rig, hot laps, clips', 'Share them on the Community page', 1) +
       (where === 'more' ? it('#join', 'Race with us', 'How to sign up') : '') +
       it('#contact', 'Spotted a mistake?', 'Tell us and we will check it') + '</div>' +
       '<p class="d2-note">Interview questions come on Discord: answer them and you are in the article.</p>');
@@ -1139,7 +1220,7 @@
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
     return '<div class="hub-page-head"><h1>More</h1></div>' + involved('more') +
       card('Find it fast', '<div class="d2-menu">' + item('#races/all', 'Every circuit', 'In the Calendar: winners and records at every track') + item('#standings/all', 'All-time records', 'In Standings: career totals, positions gained and achievements') + item('#compare', 'Compare drivers', 'In Drivers: any two drivers, head to head') + '</div>') +
-      card('PFRL', '<div class="d2-menu">' + item('#join', 'Join PFRL', 'How the league works and how to sign up') + item('#rules', 'Site rules', 'Not official F1, results, uploads and credits') + item('#privacy', 'Privacy', 'What the site keeps and how to remove it') + item('#contact', 'Contact', 'Questions, corrections and removals') + '</div>') +
+      card('PFRL', '<div class="d2-menu">' + item('#join', 'Join PFRL', 'How the league works, the trial and how to sign up') + item('#league', 'League guide', 'Racing rules, race day times, points, lobby settings, penalties and staff') + item('#community', 'Community', 'Rig setups, hot laps, clips and race VODs') + item('#standings/all', 'All-time records', 'Including the league sheet from before Season 10') + item('#rules', 'Site rules', 'Not official F1, results, uploads and credits') + item('#privacy', 'Privacy', 'What the site keeps and how to remove it') + item('#contact', 'Contact', 'Questions, corrections and removals') + '</div>') +
       (DEMO ? card('Demo only', '<div class="d2-menu">' + item('admin.html', 'Admin (League office)', 'What admins see once the site is live') + item('results.html', 'Race results', 'Enter or import a race (Brad\'s template); admins only on the live site') + item('draw.html', 'Team draw', 'Brad\'s draw room by Bradley White, with the Season 13 drivers (admins only on the live site)') + item('#booth', 'Commentary booth', 'For commentators and admins (on the live site only they see it)') + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
   }
   // Older pages: a small Provisional line instead of the big notice
@@ -1171,12 +1252,14 @@
     if (h === 'links') return linksPage();
     if (h === 'booth') return boothPage();
     if (h === 'join' || h === 'about') return joinPage();
+    if (p[0] === 'league') return leaguePage(p[1]);
+    if (p[0] === 'community') return communityPage(p[1]);
     if (h === 'privacy') return privacyPage();
     if (h === 'rules') return rulesPage();
     if (h === 'contact') return contactPage();
     if (h === 'practice' && !DEMO) return go('#explore');
     if (h === 'records' || h === 'circuits') return go(h === 'records' ? '#standings/all' : '#races/all');
-    if (p[0] === 'records') return recordsPage(p[1] === 'gained' || p[1] === 'achievements' ? p[1] : 'career', p[2]);
+    if (p[0] === 'records') return recordsPage(['gained', 'achievements', 'sheet'].includes(p[1]) ? p[1] : 'career', p[2]);
     if (h === 'section/compare') return go('#compare');
     if (p[0] === 'compare') { // one page now (Mark, 10 Dec): Compare opens the head-to-head with two drivers chosen
       const st = stable(current).drivers, mine = driverNames.includes(p[1]) ? p[1] : myD(), i = st.findIndex(d => d.name === mine);
@@ -1212,7 +1295,7 @@
   };
 
   // ---------- one header and menu on every page ----------
-  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit|lobby)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress|team|teams|records|leaderboard|overtaking)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate|compare|rivalry|section\/compare)\b/], ['#explore', 'More', /^#(explore|practice|paddock|join|about|privacy|rules|contact|booth|links)\b/]];
+  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit|lobby)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress|team|teams|records|leaderboard|overtaking)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate|compare|rivalry|section\/compare)\b/], ['#explore', 'More', /^#(explore|practice|paddock|join|about|league|community|privacy|rules|contact|booth|links)\b/]];
   const TABS = [['#home', 'Home'], ['#races', 'Calendar'], ['#standings', 'Standings'], ['#drivers', 'Drivers'], ['#explore', 'More']];
   // Back (Mark, 11 Dec 2026): goes to the page before on this site; someone who came straight from Discord goes up to the section page instead of leaving the site
   let navCount = 0; try { navCount = Number(sessionStorage.getItem('pfrl.navs')) || 0; } catch { }

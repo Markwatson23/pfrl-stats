@@ -473,7 +473,7 @@
     const mine = n => rowOf(n)?.driver === name;
     const won = [mine(rr.pole) && ['POLE POSITION', x.qlap ? lapTime(x.qlap) : '', '#B99BFF'], mine(rr.dotd || rr.gameDotd) && ['DRIVER OF THE DAY', '', '#F5C542'],
       mine(rr.cleanest) && ['CLEANEST DRIVER', '', '#B6FF00'], mine(fastest?.driver) && ['FASTEST LAP', fastest.bestlap ? lapTime(fastest.bestlap) : '', '#B99BFF'],
-      mine(rr.mostOvertakes) && ['MOST OVERTAKES', '', '#F37901']].filter(Boolean);
+      mine(rr.mostOvertakes) && ['MOST OVERTAKES', '', '#FF5F00']].filter(Boolean);
     won.forEach(([label, extra, col], i) => {
       const y = 150 + i * 46, txt = label + (extra ? '  ' + extra : ''); g.font = F(900, 19); const w = g.measureText(txt).width + 44;
       g.fillStyle = col; g.beginPath(); g.moveTo(W - 60 - w + 10, y); g.lineTo(W - 60, y); g.lineTo(W - 60 - 10, y + 34); g.lineTo(W - 60 - w, y + 34); g.closePath(); g.fill();
@@ -647,8 +647,8 @@
     const q = r => Number.isFinite(r.qual) && r.qual > 0 ? r.qual : null, f = r => fin(r) ? r.position : null;
     const dnfs = rows.map((r, i) => fin(r) ? '' : '<text x="' + x(i) + '" y="' + (T + ph + 15) + '" fill="#FF4D4D" font-size="11" font-weight="800" text-anchor="middle">' + esc(r.status || 'DNF') + '</text>').join('');
     const labels = rows.map((r, i) => '<a href="' + raceUrl(r) + '"><rect x="' + (x(i) - 16) + '" y="' + T + '" width="32" height="' + (H - T) + '" fill="transparent"/><text x="' + x(i) + '" y="' + (H - 24) + '" fill="#cfcfd6" font-size="11" font-weight="700" text-anchor="middle">R' + r.round + '</text><text x="' + x(i) + '" y="' + (H - 9) + '" fill="#8a8a94" font-size="9.5" text-anchor="middle">' + esc((r.event || '').slice(0, phone ? 3 : 6)) + '</text></a>').join('');
-    const svg = '<svg class="d2-form" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Qualifying and race positions, Season ' + s + '">' + grid + line(q, '#F37901') + line(f, '#63FF00') + dnfs + labels + '</svg>';
-    return card('Qualifying and race form · Season ' + s, svg + '<div class="d2-form-key"><span><i style="background:#F37901"></i>Qualifying</span><span><i style="background:#63FF00"></i>Race finish</span><span class="muted">Higher is better. Tap a round to open it.</span></div>');
+    const svg = '<svg class="d2-form" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Qualifying and race positions, Season ' + s + '">' + grid + line(q, '#FF5F00') + line(f, '#39FF00') + dnfs + labels + '</svg>';
+    return card('Qualifying and race form · Season ' + s, svg + '<div class="d2-form-key"><span><i style="background:#FF5F00"></i>Qualifying</span><span><i style="background:#39FF00"></i>Race finish</span><span class="muted">Higher is better. Tap a round to open it.</span></div>');
   }
   function careerExtras(name, s) {
     const box = legacy('#driver/' + encodeURIComponent(name));

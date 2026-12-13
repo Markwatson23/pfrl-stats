@@ -1107,10 +1107,13 @@
     const row = (when, title, why, state, href, btn, must) => '<li class="d2-wk-r' + (state === 'now' ? ' now' : state === 'past' ? ' past' : '') + '"><span class="d2-wk-when">' + when + '</span><span class="d2-wk-t"><b>' + title + (must ? ' <em>Required</em>' : '') + '</b><small>' + why + '</small></span>' +
       (state === 'now' && href ? '<a class="d2-wk-go" href="' + href + '">' + btn + '</a>' : state === 'now' ? '<span class="d2-wk-open">Open now</span>' : '') + '</li>';
     const st = (a, b) => now >= a && now < b ? 'now' : now >= b ? 'past' : '';
+    const hm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     const week = nx ? [
-      row('Race day', 'Check in on Discord', 'Say you are racing, as usual', '', '', '', true),
+      // race day times from the league's Race-Day-Times-and-Info post (Mark, 13 Dec 2026)
+      row('Race day', 'Check in on Discord', 'Say you are racing, or hit decline. Check-in closes ' + new Date(S - 4 * 36e5).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ', 4 hours before the race', st(S - 3 * 864e5, S - 4 * 36e5), '', '', true),
       row('From midnight', 'Race lobby', 'Chat before qualifying, see who is streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join the lobby'),
-      row(new Date(S).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), 'Qualifying and the race', day(S), st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby', true),
+      row(hm(S - 105 * 60e3), 'Practice', 'Lobby up ' + hm(S - 105 * 60e3) + ', lights out ' + hm(S - 90 * 60e3) + '. React on Discord for an invite', st(S - 105 * 60e3, S - 30 * 60e3), '', '', false),
+      row(hm(S - 15 * 60e3), 'Qualifying and the race', day(S) + ': be in Race Day VC by ' + hm(S - 15 * 60e3) + ', lobby up ' + hm(S - 15 * 60e3) + ', lights out ' + hm(S) + '. Short qualifying, 50% race', st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby', true),
       row('After the race', 'Cooldown room', 'Talk about the race, until the next morning', st(raceEnd, coolTo), '#lobby', 'Join the cooldown'),
       row('After the race', 'Incidents', 'Report something to the stewards, give your side, or appeal a decision', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Incidents'),
       row('Next day', 'Your race card and photos', 'Download your race card, add your photos from the race', '', '', ''),

@@ -690,7 +690,7 @@
   function trackBests(name) {
     const by = {};
     for (const r of DB.results.filter(x => x.driver === name)) { const t = by[r.event] ||= { e: r.event, n: 0, best: null, pts: 0, race: null }; t.n++; t.pts += r.points || 0; if (!t.last || r.season > t.last.season || (r.season === t.last.season && r.round > t.last.round)) t.last = r; if (fin(r) && (t.best == null || r.position < t.best)) { t.best = r.position; t.race = r; } }
-    const list = Object.values(by).sort((a, b) => (a.best ?? 99) - (b.best ?? 99) || b.pts - a.pts); // best finish first (Mark, 10 Dec)
+    const list = Object.values(by).sort((a, b) => (a.best ?? 99) - (b.best ?? 99) || b.pts - a.pts || a.n - b.n); // best finish first (Mark, 10 Dec); same points: fewer races first (Mark, 13 Dec)
     if (!list.length) return '';
     return card('Best at each track', top10(list.length) + tbl('hub-tracks top10', ['Track', 'Races', 'Best', 'Pts'], list.map(t =>
       '<tr><td>' + tflag(t.e) + '<a href="' + circuitUrl(t.e) + '">' + esc(t.e) + '</a></td><td class="n">' + t.n + '</td><td class="n fin' + (t.best && t.best <= 3 ? ' p' + t.best : '') + '">' + (t.best ? WET(t.race, 'race') + '<a href="' + raceUrl(t.race) + '">P' + t.best + '</a>' : t.last ? '<a href="' + raceUrl(t.last) + '">' + esc(t.last.status || 'DNF') + '</a>' : '-') + '</td><td class="n b">' + t.pts + '</td></tr>')));

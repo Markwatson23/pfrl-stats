@@ -1146,3 +1146,4 @@ summary.d2-race-top .d2-race-right{justify-self:end;margin:0}
 .d2-post img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;border:1px solid #2a2a30}
 .d2-post a{color:var(--lime,#39FF00);font-weight:700}.d2-post small{color:#8a8a94}.d2-post-lap b{font-style:italic;color:#B99BFF}
 .d2-sheet tr.d2-past td{color:#8a8a94}
+.d2-sheet th:nth-child(n+3){text-align:right}

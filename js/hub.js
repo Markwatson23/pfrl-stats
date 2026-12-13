@@ -1071,8 +1071,8 @@
     const j = await fetch(DATA + 'alltime.json').then(r => r.ok ? r.json() : null).catch(() => null);
     if (!j?.rows?.length) { box.innerHTML = card('Coming soon', '<p class="muted">The league\'s all-time sheet will be here once an admin adds it.</p>'); return; }
     const L = [['races', 'Races'], ['wins', 'Wins'], ['second', '2nd'], ['third', '3rd'], ['fastest', 'Fastest laps'], ['poles', 'Poles'], ['titles', 'Titles'], ['constructors', 'Team titles']].filter(([k]) => j.columns.includes(k));
-    const cur = j.columns.includes('current'), rows = j.rows.slice().sort((a, b) => (b.titles || 0) - (a.titles || 0) || (b.wins || 0) - (a.wins || 0) || (b.races || 0) - (a.races || 0) || a.driver.localeCompare(b.driver));
-    box.innerHTML = card('Every PFRL driver', tbl('d2-sheet', ['#', 'Driver', ...L.map(x => x[1])], rows.map((r, i) => '<tr' + (cur && !r.current ? ' class="d2-past"' : '') + '><td class="pos">' + (i + 1) + '</td><td>' + (cur && r.current ? '<b>' + esc(r.driver) + '</b>' : esc(r.driver)) + '</td>' + L.map(([k]) => '<td class="n">' + (r[k] || 0) + '</td>').join('') + '</tr>')) +
+    const cur = j.columns.includes('current'), rows = j.rows; /* the sheet's own order, as given */
+    box.innerHTML = card('Every PFRL driver', tbl('d2-sheet', ['#', 'Driver', ...L.map(x => x[1])], rows.map((r, i) => '<tr' + (cur && !r.current ? ' class="d2-past"' : '') + '><td class="pos">' + (i + 1) + '</td><td>' + (cur && r.current ? '<b>' + esc(r.driver) + '</b>' : esc(r.driver)) + '</td>' + L.map(([k]) => '<td class="n">' + (r[k] || (k === 'races' ? 0 : '')) + '</td>').join('') + '</tr>')) +
       '<p class="d2-note">The league\'s own sheet, from before Season 10, as kept by PFRL staff' + (j.asOf ? ' (up to date as of ' + esc(j.asOf) + ')' : '') + '.' + (cur ? ' Current drivers in bold.' : '') + ' Career totals on the other tabs come from the Stats Centre, from Season 10.</p>');
   }
   // A friendly page for anything that doesn't exist (visitors follow old or mistyped links): no old-style pages

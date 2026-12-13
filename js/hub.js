@@ -1110,31 +1110,30 @@
     const hm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     const week = nx ? [
       // race day times from the league's Race-Day-Times-and-Info post (Mark, 13 Dec 2026)
-      row('Race day', 'Check in on Discord', 'Say you are racing, or hit decline. Check-in closes ' + new Date(S - 4 * 36e5).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ', 4 hours before the race', st(S - 3 * 864e5, S - 4 * 36e5), '', '', true),
-      row('From midnight', 'Race lobby', 'Chat before qualifying, see who is streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join the lobby'),
-      row(hm(S - 105 * 60e3), 'Practice', 'Lobby up ' + hm(S - 105 * 60e3) + ', lights out ' + hm(S - 90 * 60e3) + '. React on Discord for an invite', st(S - 105 * 60e3, S - 30 * 60e3), '', '', false),
-      row(hm(S - 15 * 60e3), 'Qualifying and the race', day(S) + ': be in Race Day VC by ' + hm(S - 15 * 60e3) + ', lobby up ' + hm(S - 15 * 60e3) + ', lights out ' + hm(S) + '. Short qualifying, 50% race', st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby', true),
-      row('After the race', 'Cooldown room', 'Talk about the race, until the next morning', st(raceEnd, coolTo), '#lobby', 'Join the cooldown'),
-      row('After the race', 'Incidents', 'Report something to the stewards, give your side, or appeal a decision', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Incidents'),
-      row('Next day', 'Your race card and photos', 'Download your race card, add your photos from the race', '', '', ''),
-      row('All week', 'Helmet of the week', 'Vote for the best helmet in the gallery', 'now', STUDIO + '/gallery', 'Vote'),
-      row('Thursday 20:00', 'Race review', 'The full story of the race, with your quotes if you were interviewed', '', '', '')] : [];
+      row('Race day', 'Check in on Discord', 'Closes ' + hm(S - 4 * 36e5) + ', 4 hours before', st(S - 3 * 864e5, S - 4 * 36e5), '', '', true),
+      row('From midnight', 'Race lobby', 'Chat, see who is streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join'),
+      row(hm(S - 105 * 60e3), 'Practice', 'Lights out ' + hm(S - 90 * 60e3) + ', react on Discord', st(S - 105 * 60e3, S - 30 * 60e3), '', ''),
+      row(hm(S - 15 * 60e3), 'Qualifying and race', 'In Race Day VC, lights out ' + hm(S), st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby'),
+      row('After the race', 'Cooldown room', 'Chat until the next morning', st(raceEnd, coolTo), '#lobby', 'Join'),
+      row('After the race', 'Incidents', 'Report, give your side, appeal', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Open'),
+      row('Next day', 'Race card and photos', 'Download your card, add photos', '', '', ''),
+      row('All week', 'Helmet of the week', 'Vote in the gallery', 'now', STUDIO + '/gallery', 'Vote'),
+      row('Thursday 20:00', 'Race review', 'The full story, with your quotes', '', '', '')] : [];
     box.innerHTML = card('Your race week',
-      '<p class="d2-wk-lead">Only two things are required: check in, and race. Everything else is there if you want it.</p>' +
       /* the season setup lives in the Make it yours strip at the top, so it isn't shown twice */
-      (nx ? '<h3 class="d2-wk-h">' + esc(nx.event) + ' race week</h3><ol class="d2-wk-list">' + week.join('') + '</ol>' : ''));
+      (nx ? '<h3 class="d2-wk-h">' + esc(nx.event) + ' race week <small>Only check-in is required</small></h3><ol class="d2-wk-list">' + week.join('') + '</ol>' : ''));
   }
   function involved(where) {
     const it = (href, title, text, ext) => '<a class="d2-gi" href="' + href + '"' + (ext && !ONE_SITE ? ' target="_blank" rel="noopener"' : '') + '><b>' + title + '</b><span>' + text + '</span></a>';
     return card('Get involved', '<div class="d2-gis">' +
-      it(STUDIO + '/photos', 'Share your race photos', 'Screenshots and clips from your race. Approved ones go on the race page, credited to you', 1) +
-      it(STUDIO + '/studio', 'Design your helmet', 'Make your helmet in the Driver Studio. It shows beside your name everywhere', 1) +
-      it(STUDIO + '/gallery', 'Vote on helmets', 'Like the best designs in the gallery', 1) +
-      it('#lobby', 'Race night lobby', 'Talk about the race: the pre-race lobby on race day, then the cooldown room after the flag') +
-      it('#links', 'Add your stream and socials', 'Twitch, YouTube and your socials, on your driver page and in the lobby') +
-      (where === 'more' ? it('#join', 'Race with us', 'How the league works and how to sign up') : '') +
-      it('#contact', 'Spotted a mistake?', 'Tell us and we will check it against the results') + '</div>' +
-      '<p class="d2-note">Interviews for the race previews and reviews are sent to drivers on the PFRL Discord. Answer them and you are in the article.</p>');
+      it(STUDIO + '/photos', 'Race photos', 'Approved shots go on the race page', 1) +
+      it(STUDIO + '/studio', 'Your helmet', 'Shows beside your name everywhere', 1) +
+      it(STUDIO + '/gallery', 'Vote on helmets', 'Like the best in the gallery', 1) +
+      it('#lobby', 'Race night lobby', 'Chat before and after the race') +
+      it('#links', 'Stream and socials', 'On your driver page and in the lobby') +
+      (where === 'more' ? it('#join', 'Race with us', 'How to sign up') : '') +
+      it('#contact', 'Spotted a mistake?', 'Tell us and we will check it') + '</div>' +
+      '<p class="d2-note">Interview questions come on Discord: answer them and you are in the article.</p>');
   }
   function morePage() {
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';

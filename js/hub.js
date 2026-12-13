@@ -1013,7 +1013,7 @@
       info('Respect', '<ul><li>No racism or abuse. Banter is fine.</li><li>If you have a problem, talk to an admin. Don\'t hesitate: we\'re all here to have fun and race.</li><li>Problems in direct messages between members: report them to Discord\'s Trust and Safety and block the user.</li></ul>');
     if (tab === 'raceday') return head +
       info('Race night', '<ul><li><b>Tuesdays</b>, UK time.</li><li><b>50% race, equal performance</b>, short qualifying.</li><li>Check in on Discord before the race. <b>Check-in closes 4 hours before the race.</b></li></ul>') +
-      card('Times (UK)', kv([['Practice lobby up', '18:30'], ['Practice lights out', '18:45 (prompt)'], ['Qualifying and race lobby up', '20:00'], ['Lights out', '20:15 (prompt)']]) + '<p class="d2-note">Be in Tue Race Day VC 15 minutes before. Friday practice, when there is one, is 20:00 for 20:15 in Practice VC.</p>') +
+      card('Times (UK)', kv([['Qualifying and race lobby up', '20:00'], ['Lights out', '20:15 (prompt)']]) + '<p class="d2-note">Be in Tue Race Day VC 15 minutes before. Practice sessions are arranged on Discord as and when.</p>') +
       card('Points', kv([[1, 26], [2, 21], [3, 17], [4, 14], [5, 12], [6, 10], [7, 9], [8, 8], [9, 7], [10, 6], [11, 5], [12, 4], [13, 3], [14, 2], [15, 1]].map(([p, n]) => ['P' + p, n + ' pts'])) + '<p class="d2-note">No point for fastest lap. Reserves score for themselves in the drivers\' championship, not for the team. Ties: most wins, then most second places, and so on.</p>') +
       info('After the race', '<ul><li>Results, standings and race pages update once the race is signed off.</li><li>Incident reports on the <a href="' + STUDIO + '/incidents">Incidents page</a>. Appeals: <b>Thursday 22:00 to Friday 22:00</b>; later appeals are not accepted.</li><li><b>Qualifying bans and race bans must be served at the next race you attend.</b></li><li>The race review comes out on Thursday at 20:00.</li></ul>');
     if (tab === 'lobby') return head + '<p class="muted">The settings for the Tuesday lobby, as posted in TUE-Lobby-Settings.</p>' +
@@ -1192,7 +1192,7 @@
       // race day times from the league's Race-Day-Times-and-Info post (Mark, 13 Dec 2026)
       row('Race day', 'Check in on Discord', 'Closes ' + hm(S - 4 * 36e5) + ', 4 hours before', st(S - 3 * 864e5, S - 4 * 36e5), '', '', true),
       row('From midnight', 'Race lobby', 'Chat, see who is streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join'),
-      row(hm(S - 105 * 60e3), 'Practice', 'Lights out ' + hm(S - 90 * 60e3) + ', react on Discord', st(S - 105 * 60e3, S - 30 * 60e3), '', ''),
+      /* no standard practice session: practice is arranged on Discord as and when (Mark, 13 Dec 2026) */
       row(hm(S - 15 * 60e3), 'Qualifying and race', 'In Race Day VC, lights out ' + hm(S), st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby'),
       row('After the race', 'Cooldown room', 'Chat until the next morning', st(raceEnd, coolTo), '#lobby', 'Join'),
       row('After the race', 'Incidents', 'Report, give your side, appeal', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Open'),

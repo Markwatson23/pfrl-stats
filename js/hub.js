@@ -1229,6 +1229,7 @@
         '<div><dt>Career</dt><dd>' + f.c.starts + ' starts · ' + f.c.wins + 'W · ' + f.c.podiums + ' pod</dd></div>' +
         (f.h2h ? '<div><dt>vs ' + esc(dn(f.h2h.mate)) + '</dt><dd>' + f.h2h.a + '-' + f.h2h.b + ' in races</dd></div>' : '') +
         '<div class="bx-pp" data-pp="' + esc(n) + '"></div></dl>' +
+        '<div class="bx-streams" data-sn="' + esc(n) + '" hidden></div>' +
         // this driver's talking points on his own card (Mark, 14 Dec 2026)
         ((m => m.length ? '<ul class="bx-cardtp">' + m.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '')(tp.filter(x => x.includes('<b>' + esc(dn(n)) + '</b>')))) + '</article>'; };
     // ---- penalty points and bans, after the page shows ----
@@ -1356,6 +1357,7 @@
       const racing = f => !lines.length || lines.some(l => flat(l).startsWith(flat(dn(f.d.name))) || flat(l).startsWith(flat(f.d.name)) || (num(f.d.name) != null && new RegExp('-\\s*#?' + num(f.d.name) + '\\s*$').test(l)));
       const ids = new Set(facts.filter(racing).map(f => studioId(f.d.name))), list = [...ids].map(id => [id, mine(id)]).filter(x => x[1]);
       box.innerHTML = list.length ? list.map(([id, c]) => '<figure class="bx-hw"><img src="' + esc(c.links['3q'] || c.links.front) + '" alt="" loading="lazy"><figcaption><b>' + esc(c.displayName) + '</b><small class="bx-hw-' + (c.kind === 'special' ? 'sp">Special' : c.auto ? 'ti">Team issue' : 'own">Own design') + '</small>' + (c.name && !/^official helmet$/i.test(c.name) ? '<em>' + esc(c.name) + '</em>' : '') + '</figcaption></figure>').join('') : '<p class="muted">No helmets posted yet.</p>'; }).catch(() => { }); }, 0);
+    setTimeout(() => { if (ONE_SITE) fillStreams(); }, 0);
     // ---- driver cards: only the drivers signed up on the Discord check-in, kept live (every minute) (Mark, 14 Dec 2026) ----
     setTimeout(() => { if (!ONE_SITE || !nx) return; const page = document.getElementById('bxPage'), grid = page?.querySelector('.bx-grid'); if (!grid) return;
       const note = document.createElement('p'); note.className = 'bx-cinote'; grid.before(note);
@@ -1603,6 +1605,16 @@
   // Twitch has the lowest delay, so it is the one used; it starts muted and doesn't play until pressed
   const STREAM_CHANNEL = ''; // official_pfrl is Mark's own POV channel, not the league stream (Mark, 14 Dec 2026): off until Mark gives the stream channel
   const streamCard = (title = 'Official PFRL stream') => card(title, '<div class="d2-stream"><iframe src="https://player.twitch.tv/?channel=' + STREAM_CHANNEL + '&parent=' + encodeURIComponent(location.hostname) + '&muted=true&autoplay=false" title="PFRL on Twitch" allowfullscreen loading="lazy" allow="autoplay; fullscreen; picture-in-picture"></iframe></div><p class="d2-note">If it says offline, the stream hasn\'t started yet. <a href="https://www.twitch.tv/' + STREAM_CHANNEL + '" target="_blank" rel="noopener">Open on Twitch ↗</a></p>');
+  // drivers' own stream links (Twitch, YouTube, Kick) for the Comms box and the race lobby (Mark, 14 Dec 2026)
+  const STREAM_SITES = [['twitch', 'Twitch'], ['youtube', 'YouTube'], ['kick', 'Kick']];
+  const streamLinksOf = (all, name) => { const l = all?.[name] || all?.[String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')] || all?.[studioId(name)]; if (!l) return [];
+    return STREAM_SITES.filter(([k]) => l[k] && /^https:\/\/(twitch\.tv|youtube\.com|kick\.com)\//.test(l[k])).map(([k, t]) => [k, t, l[k]]); };
+  const streamButtons = xs => xs.map(([k, t, u]) => '<a class="bx-sl ' + k + '" href="' + esc(u) + '" target="_blank" rel="noopener nofollow">▶ ' + t + '</a>').join('');
+  function fillStreams() { (window.pfrlLinks ??= fetch('/data/driver-links.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(all => {
+    document.querySelectorAll('[data-sn]').forEach(el => { const xs = streamLinksOf(all, el.dataset.sn); el.innerHTML = streamButtons(xs); el.hidden = !xs.length; });
+    const box = document.getElementById('lbStreams'); if (box) { const names = (typeof stable === 'function' ? stable(current).drivers.map(d => d.name) : []);
+      const rows = names.map(n => [n, streamLinksOf(all, n)]).filter(x => x[1].length);
+      box.innerHTML = rows.length ? rows.map(([n, xs]) => '<div class="lb-sr">' + flag(n) + '<b>' + esc(dn(n)) + '</b>' + streamButtons(xs) + '</div>').join('') : '<p class="muted">No drivers have added a stream link yet. <a href="#links">Add yours</a></p>'; } }); }
   function lobbyPage(key) {
     const u = key ? upcomingRaces.find(r => r.season + '-' + r.round === key) : lobbyRace();
     if (!u) return '<div class="hub-page-head"><h1>Race lobby</h1><p class="muted">No race night coming up yet. The lobby opens at 12:00 on race day.</p></div>';
@@ -1611,9 +1623,9 @@
     const intro = '<p class="d2-note">Talk about the race with the rest of the grid. The pre-race lobby opens at 12:00 on race day and stays open through qualifying and the race (helmet of the week voting opens at the same time); after the flag it becomes the cooldown room until the next morning. Keep it friendly: Race fair. Race clean. Be respectful.</p>';
     if (!ONE_SITE) return head + card('Race lobby', intro + '<p class="muted">The lobby is live on the members site, where you sign in with Discord.</p>');
     if (!lobbyOpen(u)) return head + card('Race lobby', intro + '<p class="muted">Opens at 12:00 on race day, ' + new Date(u.start).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }) + '.</p><div class="hub-actions"><a class="hub-btn" href="#links">Add your stream and socials</a></div>');
-    setTimeout(() => lobbyConnect(u), 0);
+    setTimeout(() => { lobbyConnect(u); fillStreams(); }, 0);
     return head + (ONE_SITE && STREAM_CHANNEL ? streamCard() : '') + '<div class="d2-lobby"><div class="d2-lb-chat">' + card('Chat', '<div id="lbMsgs" class="d2-lb-msgs" aria-live="polite"><p class="muted">Connecting…</p></div><form id="lbForm" class="d2-lb-form"><input id="lbText" maxlength="280" autocomplete="off" placeholder="Say something about the race" aria-label="Message"><button class="hub-btn primary" type="submit">Send</button></form><p id="lbErr" class="d2-lb-err" role="status"></p>') + '</div>' +
-      '<div class="d2-lb-side">' + card('Streaming now', '<div id="lbLive" class="d2-lb-live"><p class="muted">No one yet.</p></div><div class="hub-actions"><button class="hub-btn" type="button" id="lbStream">I\'m streaming</button><a class="hub-btn" href="#links">My links</a></div>') +
+      '<div class="d2-lb-side">' + card('Driver streams', '<div id="lbStreams" class="lb-streams"><p class="muted">Loading…</p></div>') + card('Streaming now', '<div id="lbLive" class="d2-lb-live"><p class="muted">No one yet.</p></div><div class="hub-actions"><button class="hub-btn" type="button" id="lbStream">I\'m streaming</button><a class="hub-btn" href="#links">My links</a></div>') +
       card('Helmet of the week', '<p class="muted">Voting opens with the lobby and closes at 17:00 the day after the race. One vote each.</p><div class="hub-actions"><a class="hub-btn primary" href="/gallery">Vote helmet of the week</a></div>') + card('In the lobby', '<ul id="lbPeople" class="d2-lb-people"></ul>') + '<div id="lbAdmin"></div>' + card('About the lobby', intro) + '</div></div>';
   }
   function lobbyConnect(u) {

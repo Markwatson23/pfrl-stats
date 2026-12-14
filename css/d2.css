@@ -1391,3 +1391,7 @@ body.d2 table.tc-grid{min-width:0!important;width:100%!important;display:table!i
 @media(min-width:900px){#bxSecs .bx-sec.wide .booth-list{columns:380px 3;column-gap:32px}#bxSecs .bx-sec.wide .booth-list li{break-inside:avoid}
 #bxSecs .bx-sec.wide .bx-cardtp{columns:auto}#bxSecs .bx-sec.wide .booth-list li.booth-title{column-span:all}}
 .bx-fnote{color:#ff8a5c;font-size:12px}
+.bx-streams{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}.bx-streams[hidden]{display:none}
+.bx-sl{font:800 11px "Exo 2",sans-serif;text-transform:uppercase;padding:3px 8px;text-decoration:none;color:#fff;background:#1c1c22;border:1px solid #3a3a42}
+.bx-sl.twitch{border-color:#9146FF;color:#c9a6ff}.bx-sl.youtube{border-color:#ff3b3b;color:#ff9a9a}.bx-sl.kick{border-color:#53fc18;color:#53fc18}
+.lb-streams{display:flex;flex-direction:column;gap:6px}.lb-sr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}.lb-sr b{margin-right:4px}

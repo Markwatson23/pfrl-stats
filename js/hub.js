@@ -714,6 +714,42 @@
     return card('Best at each track', top10(list.length) + tbl('hub-tracks top10', ['Track', 'Races', 'Best', 'Pts'], list.map(t =>
       '<tr><td>' + tflag(t.e) + '<a href="' + circuitUrl(t.e) + '">' + esc(t.e) + '</a></td><td class="n">' + t.n + '</td><td class="n fin' + (t.best && t.best <= 3 ? ' p' + t.best : '') + '">' + (t.best ? WET(t.race, 'race') + '<a href="' + raceUrl(t.race) + '">P' + t.best + '</a>' : t.last ? '<a href="' + raceUrl(t.last) + '">' + esc(t.last.status || 'DNF') + '</a>' : '-') + '</td><td class="n b">' + t.pts + '</td></tr>')));
   }
+  // title permutations for the Booth (Mark, 14 Dec 2026: "commentators will need to know permutations, particularly in the last races of a season"):
+  // what each contender needs (from What's at stake) and a calculator: pick where each contender finishes, see who is champion.
+  // Same points as the standings (P1 26 … P15 1), level on points settled on countback (most wins, then seconds, and so on).
+  function titleCalc(s) {
+    const left = upcomingRaces.filter(u => u.season === s && !DB.races.some(r => r.season === s && r.round === u.round)).length;
+    if (!left) return '';
+    const st = stable(s), data = {}, groups = [['d', 'Drivers', st.drivers || [], 1, 26 * left, 26], ['t', 'Teams', st.teams || [], 2, 47 * left, 47]];
+    const opts = '<option value="">–</option>' + Array.from({ length: 15 }, (_, i) => '<option value="' + (i + 1) + '">P' + (i + 1) + '</option>').join('') + '<option value="0">P16+ / DNF</option>';
+    const html = groups.map(([k, label, list, slots, max, per]) => {
+      const L = list[0]; if (!L) return '';
+      const con = [L, ...list.slice(1).filter(x => x.points + max >= L.points)];
+      if (con.length < 2) return '';
+      data[k] = { left, per, slots, con: con.map(c => ({ name: c.name, label: k === 'd' ? dn(c.name) : c.name, points: c.points, f: { ...(c.finishes || {}) } })) };
+      return '<div class="tc-grp" data-g="' + k + '"><h3 class="d2-wd-h">' + label + '</h3>' + data[k].con.map((c, i) => '<div class="tc-row"><span class="tc-name">' + (k === 'd' ? flag(c.name) : '') + '<b>' + esc(c.label) + '</b> <em>' + c.points + ' pts</em></span>' +
+        Array.from({ length: slots }, (_, j) => '<select class="tc-sel" data-g="' + k + '" data-i="' + i + '" aria-label="' + esc(c.label) + (slots > 1 ? ' car ' + (j + 1) : '') + ' finishes">' + opts + '</select>').join('') + '</div>').join('') +
+        '<p class="tc-out" id="tcOut' + k + '">Pick where each ' + (k === 'd' ? 'driver' : 'team\'s two cars') + ' finish' + (k === 'd' ? 'es' : '') + '.</p></div>';
+    }).join('');
+    if (!html) return '';
+    window.__pfrlTc = data;
+    if (!window.__pfrlTcOn) { window.__pfrlTcOn = true; document.addEventListener('change', e => { if (e.target.classList?.contains('tc-sel')) tcWork(e.target.dataset.g); }); }
+    return card('If it finished like this', html + '<p class="d2-note">' + (left === 1 ? 'Final race: ' : 'After this race, with ' + (left - 1) + ' more to go: ') + 'points as in the standings (P1 26 down to P15 1). Level on points is settled on countback: most wins, then most second places, and so on.</p>');
+  }
+  function tcWork(k) {
+    const g = window.__pfrlTc?.[k], out = document.getElementById('tcOut' + k); if (!g || !out) return;
+    const P = [26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], sels = [...document.querySelectorAll('.tc-sel[data-g="' + k + '"]')];
+    if (sels.some(x => x.value === '')) { out.textContent = 'Pick a finish for every ' + (k === 'd' ? 'driver' : 'car') + '.'; return; }
+    const taken = sels.map(x => +x.value).filter(Boolean); if (new Set(taken).size !== taken.length) { out.textContent = 'Two cars can\'t finish in the same place.'; return; }
+    const res = g.con.map((c, i) => { const f = { ...c.f }; let pts = c.points; sels.filter(x => +x.dataset.i === i).forEach(x => { const p = +x.value; if (p) { pts += P[p - 1]; f[p] = (f[p] || 0) + 1; } }); return { ...c, pts, f }; });
+    const cb = (a, b) => { for (let p = 1; p <= 30; p++) { const d = (b.f[p] || 0) - (a.f[p] || 0); if (d) return d; } return 0; };
+    res.sort((a, b) => b.pts - a.pts || cb(a, b));
+    const [A, B] = res, gap = A.pts - B.pts, they = k === 'd' ? '' : '', still = g.per * (g.left - 1);
+    const why = gap ? 'by ' + gap + (gap === 1 ? ' point' : ' points') : 'level on ' + A.pts + ' points, ahead on countback (' + (() => { for (let p = 1; p <= 30; p++) if ((A.f[p] || 0) !== (B.f[p] || 0)) return (A.f[p] || 0) + ' to ' + (B.f[p] || 0) + ' ' + (p === 1 ? 'wins' : 'P' + p + ' finishes'); return 'every place level'; })() + ')';
+    out.innerHTML = g.left === 1 || gap > still
+      ? '<b>' + esc(A.label) + (k === 'd' ? ' is' : ' are') + ' champion' + (k === 'd' ? '' : 's') + '</b>, ' + why + (g.left > 1 ? ', with ' + (g.left - 1) + ' race' + (g.left > 2 ? 's' : '') + ' to spare' : '') + '. ' + res.map(r => esc(r.label) + ' ' + r.pts).join(' · ')
+      : '<b>' + esc(A.label) + (k === 'd' ? ' leads' : ' lead') + '</b> ' + why + ', with ' + still + ' points still to win. ' + res.map(r => esc(r.label) + ' ' + r.pts).join(' · ');
+  }
   // championship fights lead "Fights to watch" in the Booth (Mark, 14 Dec 2026: "why isn't the championships the main things to watch")
   function titleFights(s, st) {
     const left = upcomingRaces.filter(u => u.season === s && !DB.races.some(r => r.season === s && r.round === u.round)).length;
@@ -1228,6 +1264,7 @@
       '<div class="bx-tools"><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button><span class="muted bx-keys">Keys: <b>/</b> find · type <b>29</b> then Enter to jump · <b>29 20</b> then Enter for a battle</span></div>' +
       '<div class="bx-custom" id="bxCustomBox" hidden></div>' +
       '<div class="bx-secs" id="bxSecs">' +
+      (nx ? (() => { const tc = titleCalc(s), sk = stakesPage(s, 'home'); return tc || sk ? sec('perms', 'Title permutations', 'wide', '<div class="hub-grid two bx-perms">' + sk + tc + '</div>') : ''; })() : '') +
       sec('battle', 'Battle', 'wide', card('Battle', '<div class="bt-pick"><select id="btA" aria-label="First driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select><button type="button" class="hub-btn" id="btSwap" aria-label="Swap">⇄</button><select id="btB" aria-label="Second driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select></div><p class="d2-note">Or tap two driver cards, or type two numbers in Find.</p><div id="bxBattle"><p class="muted">Pick two drivers.</p></div>')) +
       sec('talking', 'Talking points', '', card('Talking points', tp.length ? '<ul class="booth-list bx-tp">' + tp.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="muted">Nothing stands out yet.</p>')) +
       sec('fights', 'Fights to watch', '', card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights.</p>')) +

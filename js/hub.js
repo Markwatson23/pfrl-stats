@@ -1326,6 +1326,18 @@
     const main = document.querySelector('main');
     const top = document.createElement('header'); top.id = 'hubTop'; top.className = 'hub-top';
     top.innerHTML = '<a class="hub-logo" href="#home" aria-label="PFRL home"><img src="assets/pfrl-logo.png" alt="PFRL"></a><nav aria-label="Main">' + MENU.map(([h, l]) => '<a href="' + h + '">' + l + '</a>').join('') + '<a class="d2-helmets" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a></nav><a class="d2-helmets d2-helmets-phone" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a>';
+    // More drop-down with quick links (Mark, 14 Dec 2026), on a computer; "More" itself still opens the More page
+    { const more = top.querySelector('nav a[href="#explore"]');
+      if (more) { const L = [['#league', 'League guide'], ['#join', 'Join PFRL'], ['#community', 'Community'], ['#standings/all', 'All-time records'], ['#compare', 'Compare drivers'], ['#races/all', 'Every circuit']]
+          .concat(ONE_SITE ? [['/gallery', 'Helmet gallery'], ['/studio', 'Design your helmet'], ['/incidents', 'Report an incident'], ['#links', 'Your stream and socials']] : []).concat([['#contact', 'Contact']]);
+        const wrap = document.createElement('span'); wrap.className = 'd2-more';
+        more.replaceWith(wrap); wrap.appendChild(more);
+        wrap.insertAdjacentHTML('beforeend', '<button type="button" class="d2-more-btn" aria-expanded="false" aria-label="More links">▾</button><div class="d2-more-menu" role="menu">' + L.map(([h, l]) => '<a role="menuitem" href="' + h + '">' + l + '</a>').join('') + '</div>');
+        const btn = wrap.querySelector('.d2-more-btn'), set = on => { wrap.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); };
+        btn.onclick = e => { e.stopPropagation(); set(!wrap.classList.contains('open')); };
+        wrap.querySelector('.d2-more-menu').onclick = () => set(false);
+        document.addEventListener('click', e => { if (!wrap.contains(e.target)) set(false); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); } }
     // League office link for admins only (one site): asks the Studio who is signed in; nothing shows for anyone else
     // First visit (Mark, 14 Dec 2026: "I want the sign up to be really clear, maybe even a pop up"): once per device, for anyone not signed in
     if (ONE_SITE) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => {

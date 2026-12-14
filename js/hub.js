@@ -772,7 +772,11 @@
     const beat = rows.every(r => r.kind !== 'needs' || (r.from === r.to && r.worst === r.from - 1)) && rows.filter(r => r.kind === 'needs').length > 1;
     if (beat) { const safeFrom = rows.find(r => r.kind === 'safe'); return '<p class="tc-one">' + nA + ' stays ahead ' + when + ' by finishing ahead of ' + esc(dn(B.name)) + (safeFrom ? ', or if ' + esc(dn(B.name)) + ' finishes ' + (safeFrom.to === 0 && safeFrom.from === 0 ? 'out of the points' : lab(safeFrom.from) + ' or lower') : '') + '.</p>'; }
     const range = r => r.from === r.to ? lab(r.from) : r.to === 0 ? lab(r.from) + ' or lower' : lab(r.from) + '–' + lab(r.to);
-    return '<div class="tc-chips"><span class="tc-h">' + esc(dn(A.name)) + ' needs, ' + when + ', if ' + esc(dn(B.name)) + ' finishes:</span>' + rows.map(r => '<span class="tc-c ' + r.kind + '"><b>' + range(r) + '</b> ' + (r.kind === 'safe' ? 'anything' : r.kind === 'passed' ? 'can\'t stay ahead' : lab(r.worst) + ' or higher') + '</span>').join('') + '</div>';
+    // a two-row grid: where the chaser finishes on top, what the driver ahead needs underneath (Mark, 14 Dec 2026: "doesn't read easily")
+    const cell = r => r.kind === 'safe' ? '<td class="safe">Any</td>' : r.kind === 'passed' ? '<td class="passed">Passed</td>' : '<td>' + (r.worst ? 'P' + r.worst + '+' : 'Any') + '</td>';
+    const head = r => '<th>' + (r.from === r.to ? lab(r.from).replace('out of the points', 'No pts') : r.to === 0 ? 'P' + r.from + '+' : 'P' + r.from + '–' + r.to) + '</th>';
+    const chunks = []; const per = innerWidth < 600 ? 3 : 6; for (let k = 0; k < rows.length; k += per) chunks.push(rows.slice(k, k + per)); // six to a line, so it never needs scrolling
+    return '<div class="tc-gridwrap">' + chunks.map(ch => '<table class="tc-grid"><tr><td class="tc-lab">' + esc(dn(B.name)) + ' finishes</td>' + ch.map(head).join('') + '</tr><tr><td class="tc-lab">' + esc(dn(A.name)) + ' needs</td>' + ch.map(cell).join('') + '</tr></table>').join('') + '</div><p class="tc-h">' + (left === 1 ? 'Final standings.' : 'After this race.') + ' "P5+" means P5 or higher.</p>';
   }
   // championship fights lead "Fights to watch" in the Booth (Mark, 14 Dec 2026: "why isn't the championships the main things to watch")
   function titleFights(s, st) {
@@ -1284,6 +1288,9 @@
       document.getElementById('bxTicks')?.addEventListener('change', e => { const k = e.target.dataset.tick; if (k) openSec(k, e.target.checked); });
       const showSec = k => { const m = new Set(L.min || all().map(x => x.dataset.sec)); m.delete(k); L.min = [...m]; openSec(k); }; // on and not minimised
       document.getElementById('bxFind')?.addEventListener('input', e => { if (e.target.value.trim()) { const x = secs.querySelector('[data-sec="drivers"]'); if (!x || x.hidden || x.classList.contains('min')) showSec('drivers'); } });
+      // open or close every part at once (Mark, 14 Dec 2026)
+      document.getElementById('bxOpenAll').onclick = () => { L.min = []; L.cmin = []; save(); apply(); };
+      document.getElementById('bxCloseAll').onclick = () => { L.min = all().map(x => x.dataset.sec); save(); apply(); };
       document.getElementById('bxCustom').onclick = () => { box.hidden = !box.hidden; const tk = document.getElementById('bxTicks'); if (tk) tk.hidden = box.hidden; if (!box.hidden) draw(); };
       document.getElementById('bxSmaller').onclick = () => { L.scale = Math.max(.8, +((L.scale || 1) - .1).toFixed(1)); save(); apply(); };
       document.getElementById('bxBigger').onclick = () => { L.scale = Math.min(1.6, +((L.scale || 1) + .1).toFixed(1)); save(); apply(); };
@@ -1385,7 +1392,7 @@
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Comms box</h1></div>' +
       '<div id="bxPage">' +
       '<section class="hub-card bx-top" style="--c:#7A3CFF"><div><span class="d2-tab p">' + (nx ? 'Next race' : 'Last race') + '</span><p class="booth-big">' + tflag(ev) + esc(ev || '') + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + s + ' · Round ' + nx.round + (nx.format ? ' · ' + esc(nx.format) : '') + (roundsLeft === 1 ? ' · Season finale' : '') : '') + '</p></div>' +
-      '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find: name or car number" title="Type a car number and press Enter to jump to that driver. Two numbers (29 20) and Enter opens a battle." aria-label="Find a driver by name or car number"><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></section>' +
+      '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find: name or car number" title="Type a car number and press Enter to jump to that driver. Two numbers (29 20) and Enter opens a battle." aria-label="Find a driver by name or car number"><button type="button" class="hub-btn" id="bxOpenAll">Open all</button><button type="button" class="hub-btn" id="bxCloseAll">Close all</button><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></section>' +
       // every section can be hidden, moved and resized by each commentator, saved in their browser (Mark, 14 Dec 2026:
       // "it needs to be fully customisable for them so they can do what they need on it")
       '<div class="bx-ticks" id="bxTicks" aria-label="What to show" hidden></div>' +

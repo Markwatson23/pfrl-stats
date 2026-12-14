@@ -1246,3 +1246,4 @@ body.d2 .d2-grp-rh{border-left:6px solid var(--c)!important;background:color-mix
 body.d2 .d2-grp{table-layout:fixed;width:100%}body.d2 .d2-grp thead th:first-child,body.d2 .d2-grp tbody th{width:170px}
 body.d2 .d2-grp th.d2-grp-h,body.d2 .d2-grp th.d2-grp-h *{color:#fff}
 @media(max-width:700px){body.d2 .d2-grp{table-layout:auto;min-width:640px}}
+.d2-none{margin:8px 0 0;padding:10px 14px;background:#2a1215;border-left:3px solid #ff5a5a;color:#fff;font-weight:700}

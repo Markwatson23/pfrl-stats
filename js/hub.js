@@ -1330,9 +1330,7 @@
     };
     setTimeout(() => { const a = document.getElementById('btA'), b = document.getElementById('btB'), out = document.getElementById('bxBattle'); if (!a || !b || !out) return;
       const go = () => { if (a.value && b.value && a.value !== b.value) { out.innerHTML = battle(a.value, b.value); document.dispatchEvent(new Event('pfrl-booth-refresh')); } else out.innerHTML = '<p class="muted">Pick two drivers.</p>'; };
-      a.onchange = b.onchange = go; document.getElementById('btSwap').onclick = () => { [a.value, b.value] = [b.value, a.value]; go(); };
-      // tap two driver cards to fill it
-      document.getElementById('bxPage')?.addEventListener('click', e => { const c = e.target.closest('.bx-card'); if (!c || e.target.closest('a,.bx-open')) return; const n = c.dataset.name; if (!n) return; if (!a.value || (a.value && b.value)) { a.value = n; b.value = ''; } else b.value = n; go(); out.scrollIntoView({ behavior: 'smooth', block: 'center' }); }); }, 0);
+      a.onchange = b.onchange = go; document.getElementById('btSwap').onclick = () => { [a.value, b.value] = [b.value, a.value]; go(); }; }, 0); // tapping driver cards no longer picks a battle (Mark, 14 Dec 2026)
     // ---- this week's helmets (Mark, 14 Dec 2026: "this week's helmet gallery should be on the commentators board") ----
     // each driver's helmet for this race: their special for it, else their default; shown on the cards and as a strip
     setTimeout(() => { if (!ONE_SITE || !nx) return; fetch('/api/gallery').then(r => r.ok ? r.json() : null).then(async j => { if (!j) return;
@@ -1385,7 +1383,7 @@
       '<div class="bx-custom" id="bxCustomBox" hidden></div>' +
       '<div class="bx-secs" id="bxSecs">' +
       (nx && !start ? (() => { const tc = titleCalc(s), sk = stakesPage(s, 'home'); return tc || sk ? sec('perms', 'Title permutations', 'wide', '<div class="hub-grid two bx-perms">' + sk + tc + '</div>') : ''; })() : '') +
-      sec('battle', 'Battle', 'wide', card('Battle', '<div class="bt-pick"><select id="btA" aria-label="First driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select><button type="button" class="hub-btn" id="btSwap" aria-label="Swap">⇄</button><select id="btB" aria-label="Second driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select></div><p class="d2-note">Or tap two driver cards, or type two numbers in Find.</p><div id="bxBattle"><p class="muted">Pick two drivers.</p></div>')) +
+      sec('battle', 'Battle', 'wide', card('Battle', '<div class="bt-pick"><select id="btA" aria-label="First driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select><button type="button" class="hub-btn" id="btSwap" aria-label="Swap">⇄</button><select id="btB" aria-label="Second driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select></div><p class="d2-note">Or type two car numbers in Find (29 20) and press Enter.</p><div id="bxBattle"><p class="muted">Pick two drivers.</p></div>')) +
       (ONE_SITE && STREAM_CHANNEL ? sec('stream', 'Stream', 'wide', streamCard('Stream')) : '') +
       sec('talking', 'Talking points', '', card('Talking points', tp.length ? '<ul class="booth-list bx-tp">' + tp.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="muted">Nothing stands out yet.</p>')) +
       sec('fights', 'Fights to watch', '', card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights.</p>')) +

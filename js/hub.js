@@ -1359,6 +1359,14 @@
       fetch('/api/driver-signature').then(r => r.ok ? r.json() : null).catch(() => null), fetch('/api/my-links').then(r => r.ok ? r.json() : null).catch(() => null)]);
     if (!document.body.contains(box)) return;
     // "Make it yours" strip at the very top (Mark, 12 Dec 2026: something near the top that makes people want to add their bits)
+    // "Since you were last here" (Mark, 14 Dec 2026): new fires and star ratings on your helmets
+    fetch('/api/my-activity').then(r => r.ok ? r.json() : null).then(a => { const box = document.getElementById('d2-yours'); if (!a?.driver || !box) return;
+      let seen = null; try { seen = JSON.parse(localStorage.getItem('pfrl.seen') || 'null'); } catch { }
+      const nf = seen ? Math.max(0, a.fires - seen.fires) : a.fires, nr = seen ? Math.max(0, a.ratings - seen.ratings) : a.ratings;
+      try { localStorage.setItem('pfrl.seen', JSON.stringify({ fires: a.fires, ratings: a.ratings })); } catch { }
+      if (!nf && !nr) return;
+      const bits = [nf ? '<img src="/assets/brand/pfrl-fire.gif" alt="" width="22" height="22"> <b>' + nf + '</b> new fire' + (nf === 1 ? '' : 's') : '', nr ? '<span class="d2-act-star">★</span> <b>' + nr + '</b> new star rating' + (nr === 1 ? '' : 's') : ''].filter(Boolean).join(' and ');
+      box.insertAdjacentHTML('afterbegin', '<a class="d2-activity" href="/gallery?mine=1">' + (seen ? 'Since you were last here: ' : 'Your helmets so far: ') + bits + ' on your helmets. See them →</a>'); }).catch(() => { });
     const top = document.getElementById('d2-yours');
     if (top) { const items = [['Helmet', helmet, STUDIO + '/studio'], ['Signature', !!sig, STUDIO + '/studio'], ['Stream and socials', Object.keys(links?.links || {}).length > 0, '#links']], done = items.filter(i => i[1]).length;
       top.innerHTML = '<section class="d2-yours' + (done === items.length ? ' all' : '') + '"><div class="d2-yours-l"><span class="d2-tab">Make it yours</span><b>' + (done === items.length ? 'All set. Your helmet and signature are on your cards all season.' : 'Add your helmet, signature and stream. They show on your driver page and award cards all season.') + '</b></div>' +

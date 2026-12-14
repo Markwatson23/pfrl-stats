@@ -1373,8 +1373,12 @@
       try { localStorage.removeItem('pfrl.boothLive'); } catch { } // Live mode removed (Mark, 14 Dec 2026): A− and A+ do the same job
       }, 0);
     const fights = titleFights(s, st) + st.drivers.slice(0, 12).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level' : plural(a[i - 1].points - d.points, 'point') + ' apart') + (roundsLeft ? pairNeeds(a[i - 1], d, roundsLeft) : '') + '</li>' : '').join('');
+    // team-mate battles: the ones that can still swap at this race are highlighted, closest first (Mark, 14 Dec 2026: "highlight if important or changeable")
     const teams = [...new Set(st.drivers.map(d => d.team))].map(t => facts.filter(f => f.d.team === t)).filter(x => x.length === 2).map(([a, b]) => { const [x, y] = a.d.points >= b.d.points ? [a, b] : [b, a];
-      return '<tr><td>' + tLink(x.d.team, s) + '</td><td>' + flag(x.d.name) + esc(dn(x.d.name)) + '</td><td class="n b">' + x.d.points + '</td><td class="n">' + (x.h2h ? x.h2h.a + '-' + x.h2h.b : '') + '</td><td class="n b">' + y.d.points + '</td><td>' + flag(y.d.name) + esc(dn(y.d.name)) + '</td></tr>'; }).join('');
+      const gap = x.d.points - y.d.points, live = roundsLeft && gap <= 26, close = live && gap <= 10;
+      const tag = !roundsLeft ? '' : gap === 0 ? '<span class="tm-tag hot">Level</span>' : close ? '<span class="tm-tag hot">' + gap + ' pts: can swap</span>' : live ? '<span class="tm-tag">' + gap + ' pts: can swap</span>' : '<span class="tm-tag off">Decided' + (roundsLeft > 1 ? ' this race' : '') + '</span>';
+      return { gap, live, html: '<tr class="' + (close ? 'tm-hot' : live ? 'tm-live' : 'tm-off') + '"><td>' + tLink(x.d.team, s) + '</td><td>' + flag(x.d.name) + esc(dn(x.d.name)) + '</td><td class="n b">' + x.d.points + '</td><td class="n">' + (x.h2h ? x.h2h.a + '-' + x.h2h.b : '') + '</td><td class="n b">' + y.d.points + '</td><td>' + flag(y.d.name) + esc(dn(y.d.name)) + '</td><td>' + tag + '</td></tr>' }; })
+      .sort((p, q) => (q.live - p.live) || p.gap - q.gap).map(r => r.html).join('');
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Comms box</h1></div>' +
       '<div id="bxPage">' +
       '<section class="hub-card bx-top" style="--c:#7A3CFF"><div><span class="d2-tab p">' + (nx ? 'Next race' : 'Last race') + '</span><p class="booth-big">' + tflag(ev) + esc(ev || '') + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + s + ' · Round ' + nx.round + (nx.format ? ' · ' + esc(nx.format) : '') + (roundsLeft === 1 ? ' · Season finale' : '') : '') + '</p></div>' +
@@ -1393,7 +1397,7 @@
       (ONE_SITE ? sec('bans', 'Bans to serve', '', card('Bans to serve', '<ul class="booth-list" id="bxBans"><li class="muted">Loading…</li></ul>')) : '') +
       (ONE_SITE && nx ? sec('helmets', 'This week\'s helmets', 'wide', card('This week\'s helmets', '<div class="bx-hws" id="bxHelmets"><p class="muted">Loading…</p></div><p class="d2-note">What each driver wears at ' + esc(ev || 'this race') + '. Specials are one-off designs for this race. <a href="/gallery">Helmet gallery</a></p>')) : '') +
       sec('drivers', 'Standings and drivers', 'wide', card(start ? 'Every driver · Season ' + s + ' line-up' : 'Every driver · Season ' + s + ' order', '<div class="bx-grid">' + facts.map(cardOf).join('') + '</div><p class="d2-note">Form is newest first. "vs" is races finished ahead of the team-mate when both raced. Penalty points are active points this season. Tap ☆ to pin a driver to the top.</p>')) +
-      (teams ? sec('mates', 'Team-mate battles', 'wide', card('Team-mate battles', '<div class="hub-table-wrap"><table class="hub-table"><thead><tr><th>Team</th><th>Ahead</th><th>Pts</th><th>Races</th><th>Pts</th><th>Behind</th></tr></thead><tbody>' + teams + '</tbody></table></div>')) : '') +
+      (teams ? sec('mates', 'Team-mate battles', 'wide', card('Team-mate battles', '<div class="hub-table-wrap"><table class="hub-table"><thead><tr><th>Team</th><th>Ahead</th><th>Pts</th><th>Races</th><th>Pts</th><th>Behind</th><th>This race</th></tr></thead><tbody>' + teams + '</tbody></table></div>')) : '') +
       '</div>' +
       '</div>';
   }

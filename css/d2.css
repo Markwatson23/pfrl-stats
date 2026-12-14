@@ -1369,3 +1369,9 @@ body.d2 .bx-cmin{margin-left:10px;width:26px;height:24px!important;min-height:0!
 body.d2 .bx-cmin:hover{border-color:#63FF00;color:#63FF00}body.d2 .bx-sec .hub-card.bx-multi .hub-card-head{display:flex;align-items:center;justify-content:flex-start;gap:0}
 body.d2 .bx-sec .hub-card.bx-multi .hub-card-head>a{margin-left:auto}
 body.d2 .d2-stream{position:relative;width:100%;aspect-ratio:16/9;background:#000}body.d2 .d2-stream iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.bx-card .bx-dmin{order:20;margin-left:6px;width:24px;height:22px!important;min-height:0!important;padding:0;background:#1c1c22;color:#c9c9d1;border:1px solid #3a3a42;font:900 14px/20px "Exo 2",sans-serif;cursor:pointer}
+.bx-card .bx-dmin:hover{border-color:#63FF00;color:#63FF00}
+.bx-card.dmin{opacity:.75}.bx-card.dmin>:not(header){display:none!important}.bx-card.dmin .bx-name small,.bx-card.dmin .bx-helm{display:none}
+.bx-card.dmin header{flex-wrap:nowrap}.bx-card.dmin .bx-name{order:3;flex:1 1 auto}.bx-card.dmin .bx-no{font-size:20px}
+.bx-card header{cursor:pointer}
+.bx-card.dmin .bx-pts{order:4;margin-left:auto}.bx-card.dmin .bx-pts small{display:none}.bx-card.dmin .bx-name{min-width:0}.bx-card.dmin .bx-name b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}

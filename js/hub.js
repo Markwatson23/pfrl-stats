@@ -1239,8 +1239,8 @@
     setTimeout(() => { const secs = document.getElementById('bxSecs'), box = document.getElementById('bxCustomBox'), page = document.getElementById('bxPage'); if (!secs || !box) return;
       const KEY = 'pfrl.boothLayout'; let L = {}; try { L = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { }
       // saved on this device and with the commentator's account, so each one has his own Booth on any device (Mark, 14 Dec 2026)
-      let sendT; const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { } if (ONE_SITE) { clearTimeout(sendT); sendT = setTimeout(() => fetch('/api/booth-layout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(L) }).catch(() => { }), 600); } };
-      if (ONE_SITE) fetch('/api/booth-layout').then(r => r.ok ? r.json() : null).then(j => { if (j && Object.keys(j).length) { L = j; try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { } apply(); } else if (Object.keys(L).length) save(); }).catch(() => { });
+      let sendT, dirty = false; const save = () => { dirty = true; try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { } if (ONE_SITE) { clearTimeout(sendT); sendT = setTimeout(() => fetch('/api/booth-layout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(L) }).catch(() => { }), 600); } };
+      if (ONE_SITE) fetch('/api/booth-layout').then(r => r.ok ? r.json() : null).then(j => { if (dirty) return; if (j && Object.keys(j).length) { L = j; try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { } apply(); } else if (Object.keys(L).length) save(); }).catch(() => { });
       const all = () => [...secs.children];
       const apply = () => { const order = L.order || all().map(x => x.dataset.sec);
         all().forEach(x => { const k = x.dataset.sec, i = order.indexOf(k); x.style.order = i < 0 ? 99 : i; x.classList.toggle('wide', (L.wide || {})[k] ?? x.classList.contains('wide')); });
@@ -1250,7 +1250,7 @@
         all().forEach(x => { x.hidden = !(L.open || DEF).includes(x.dataset.sec); const m = (L.min || KEYS).includes(x.dataset.sec); x.classList.toggle('min', m); const b = x.querySelector(':scope > .bx-min'); if (b) { b.textContent = m ? '+' : '–'; b.title = m ? 'Show' : 'Minimise'; } });
         const tk = document.getElementById('bxTicks'); if (tk) tk.innerHTML = '<b>' + ((L.open || DEF).length ? 'Open:' : 'Tap to open:') + '</b>' + [...all()].sort((a, b) => order.indexOf(a.dataset.sec) - order.indexOf(b.dataset.sec)).map(x => '<label><input type="checkbox" data-tick="' + x.dataset.sec + '"' + (x.hidden ? '' : ' checked') + '> ' + x.dataset.label + '</label>').join('');
         page.style.setProperty('--bx-scale', L.scale || 1);
-        const pins = L.pins || []; document.querySelectorAll('.bx-card').forEach(c => { const on = pins.includes(c.dataset.name); c.classList.toggle('pinned', on); c.style.order = on ? -1 : 0; const st = c.querySelector('.bx-pin'); if (st) st.textContent = on ? '★' : '☆'; }); };
+        const pins = L.pins || [], dm = L.dmin || []; document.querySelectorAll('.bx-card').forEach(c => { const on = pins.includes(c.dataset.name), small = dm.includes(c.dataset.name); c.classList.toggle('pinned', on); c.classList.toggle('dmin', small); c.style.order = on ? -1 : small ? 1 : 0; const hd = c.querySelector('header'); if (hd) hd.title = small ? 'Tap to show this driver in full' : 'Tap to shrink this driver'; const st = c.querySelector('.bx-pin'); if (st) st.textContent = on ? '★' : '☆'; }); };
       const draw = () => { const order = L.order || all().map(x => x.dataset.sec);
         const rows = [...all()].sort((a, b) => order.indexOf(a.dataset.sec) - order.indexOf(b.dataset.sec));
         box.innerHTML = '<p class="muted">Move each part up or down, and make it full width or half. Tick what to show in the box above. Saved with your account, so it is the same on any device.</p>' + rows.map(x => { const k = x.dataset.sec, shown = !(L.hide || []).includes(k), wide = x.classList.contains('wide');
@@ -1285,6 +1285,8 @@
       document.getElementById('bxCustom').onclick = () => { box.hidden = !box.hidden; const tk = document.getElementById('bxTicks'); if (tk) tk.hidden = box.hidden; if (!box.hidden) draw(); };
       document.getElementById('bxSmaller').onclick = () => { L.scale = Math.max(.8, +((L.scale || 1) - .1).toFixed(1)); save(); apply(); };
       document.getElementById('bxBigger').onclick = () => { L.scale = Math.min(1.6, +((L.scale || 1) + .1).toFixed(1)); save(); apply(); };
+      // tap the top of a driver's card to shrink him to one line, moved to the end; tap it again to bring him back (Mark, 14 Dec 2026: "click the top of card only")
+      page.addEventListener('click', e => { const b = e.target.closest('.bx-card header'); if (!b || e.target.closest('.bx-pin, a, .bx-open')) return; e.stopPropagation(); const n = b.closest('.bx-card').dataset.name, m = new Set(L.dmin || []); m.has(n) ? m.delete(n) : m.add(n); L.dmin = [...m]; save(); apply(); }, true);
       page.addEventListener('click', e => { const p = e.target.closest('.bx-pin'); if (!p) return; e.stopPropagation(); const n = p.closest('.bx-card').dataset.name, pins = new Set(L.pins || []); pins.has(n) ? pins.delete(n) : pins.add(n); L.pins = [...pins]; save(); apply(); }, true);
       // keys: "/" finds; a number + Enter jumps to that car; two numbers + Enter open a battle
       const find = document.getElementById('bxFind');

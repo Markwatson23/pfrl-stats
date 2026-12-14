@@ -1241,6 +1241,8 @@
         save(); apply(); draw(); });
       box.addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; const h = new Set(L.hide || []); e.target.checked ? h.delete(k) : h.add(k); L.hide = [...h]; save(); apply(); });
       const openSec = (k, on = true) => { const o = new Set(L.open || all().map(x => x.dataset.sec)); on ? o.add(k) : o.delete(k); L.open = [...o]; save(); apply(); };
+      // tapping an open part's title bar closes it again, the same as the – button (Mark, 14 Dec 2026)
+      secs.addEventListener('click', e => { const hd = e.target.closest('.hub-card-head'); if (hd && !e.target.closest('a,button,select,input')) { const sc = hd.closest('.bx-sec'); if (sc && sc.parentElement === secs) sc.querySelector(':scope > .bx-min')?.click(); } });
       secs.addEventListener('click', e => { const b = e.target.closest('.bx-min, .bx-minbar'); if (!b || b.parentElement.parentElement !== secs) return; const k = b.parentElement.dataset.sec, m = new Set(L.min || all().map(x => x.dataset.sec)); m.has(k) ? m.delete(k) : m.add(k); L.min = [...m]; save(); apply(); });
       // drag a part by its ⠿ handle to move it up or down; half-width parts sit side by side (Mark, 14 Dec 2026)
       secs.addEventListener('pointerdown', e => { const h = e.target.closest('.bx-drag'); if (!h || h.parentElement.parentElement !== secs) return; e.preventDefault();

@@ -1345,3 +1345,4 @@ body.d2 .booth-list li .tc-tab.sm{margin-left:0}
 body.d2 .tc-one{margin:4px 0 2px;font-size:13px;color:#d7d7de}
 body.d2 .tc-chips{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 3px;align-items:center}body.d2 .tc-chips .tc-h{width:100%;margin:0;font-size:12px;color:#a9a9b3}
 body.d2 .tc-c{font-size:12px;padding:3px 7px;background:#16161b;border-left:3px solid #63FF00}body.d2 .tc-c b{color:#63FF00;font-style:italic}body.d2 .tc-c.passed{border-left-color:#ff5a5a}body.d2 .tc-c.safe{border-left-color:#7A3CFF}
+body.d2 .bx-sec:not(.min) .hub-card-head{cursor:pointer}body.d2 .bx-sec:not(.min) .hub-card-head:hover h2{filter:brightness(1.15)}

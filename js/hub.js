@@ -1189,7 +1189,9 @@
     // ---- customise: show, hide, move and resize sections; pin drivers; text size; keys (saved per browser) ----
     setTimeout(() => { const secs = document.getElementById('bxSecs'), box = document.getElementById('bxCustomBox'), page = document.getElementById('bxPage'); if (!secs || !box) return;
       const KEY = 'pfrl.boothLayout'; let L = {}; try { L = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { }
-      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { } };
+      // saved on this device and with the commentator's account, so each one has his own Booth on any device (Mark, 14 Dec 2026)
+      let sendT; const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { } if (ONE_SITE) { clearTimeout(sendT); sendT = setTimeout(() => fetch('/api/booth-layout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(L) }).catch(() => { }), 600); } };
+      if (ONE_SITE) fetch('/api/booth-layout').then(r => r.ok ? r.json() : null).then(j => { if (j && Object.keys(j).length) { L = j; try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { } apply(); } else if (Object.keys(L).length) save(); }).catch(() => { });
       const all = () => [...secs.children];
       const apply = () => { const order = L.order || all().map(x => x.dataset.sec);
         all().forEach(x => { const k = x.dataset.sec, i = order.indexOf(k); x.style.order = i < 0 ? 99 : i; x.classList.toggle('wide', (L.wide || {})[k] ?? x.classList.contains('wide')); });
@@ -1201,7 +1203,7 @@
         const pins = L.pins || []; document.querySelectorAll('.bx-card').forEach(c => { const on = pins.includes(c.dataset.name); c.classList.toggle('pinned', on); c.style.order = on ? -1 : 0; const st = c.querySelector('.bx-pin'); if (st) st.textContent = on ? '★' : '☆'; }); };
       const draw = () => { const order = L.order || all().map(x => x.dataset.sec);
         const rows = [...all()].sort((a, b) => order.indexOf(a.dataset.sec) - order.indexOf(b.dataset.sec));
-        box.innerHTML = '<p class="muted">Move each part up or down, and make it full width or half. Tick what to show in the box above. Saved on this device.</p>' + rows.map(x => { const k = x.dataset.sec, shown = !(L.hide || []).includes(k), wide = x.classList.contains('wide');
+        box.innerHTML = '<p class="muted">Move each part up or down, and make it full width or half. Tick what to show in the box above. Saved with your account, so it is the same on any device.</p>' + rows.map(x => { const k = x.dataset.sec, shown = !(L.hide || []).includes(k), wide = x.classList.contains('wide');
           return '<div class="bx-row"><label>' + x.dataset.label + '</label><button type="button" data-up="' + k + '" aria-label="Move up">▲</button><button type="button" data-down="' + k + '" aria-label="Move down">▼</button><button type="button" data-wide="' + k + '">' + (wide ? 'Full width' : 'Half width') + '</button></div>'; }).join('') +
           '<button type="button" class="hub-btn" id="bxReset">Reset to standard</button>'; };
       box.addEventListener('click', e => { const t = e.target, order = L.order || all().map(x => x.dataset.sec);

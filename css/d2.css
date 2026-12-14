@@ -1358,3 +1358,13 @@ body.d2 .tk-meta{font-size:13px;color:#c9c9d1;margin:4px 0}body.d2 .tk-race smal
 .bx-card .bx-name small{white-space:normal}
 #bxPage.ci-on:not(.finding) .bx-card.ci-out{display:none}
 .bx-cinote{margin:0 0 8px;font-size:13px;color:#c9c9d1}.bx-ciall{background:none;border:0;color:#63FF00;text-decoration:underline;cursor:pointer;font:inherit;padding:0;min-height:0}
+body.d2 .bx-sec .hub-card.bx-multi .hub-card-head{cursor:pointer}
+body.d2 .bx-sec .hub-card.bx-multi .hub-card-head h2::after{content:" ▾";color:#63FF00;font-style:normal}
+body.d2 .bx-sec .hub-card.bx-multi.cmin .hub-card-head h2::after{content:" ▸"}
+body.d2 .bx-sec .hub-card.bx-multi.cmin>:not(.hub-card-head){display:none}
+body.d2 .bx-sec .hub-card.bx-multi.cmin{align-self:start}
+body.d2 .bx-sec:not(.min) .hub-card-head h2::after{content:none}
+body.d2 .bx-sec .hub-card.bx-multi .hub-card-head h2::after{content:none}
+body.d2 .bx-cmin{margin-left:10px;width:26px;height:24px!important;min-height:0!important;padding:0;background:#1c1c22;color:#fff;border:1px solid #3a3a42;font:900 16px/22px "Exo 2",sans-serif;cursor:pointer;vertical-align:middle}
+body.d2 .bx-cmin:hover{border-color:#63FF00;color:#63FF00}body.d2 .bx-sec .hub-card.bx-multi .hub-card-head{display:flex;align-items:center;justify-content:flex-start;gap:0}
+body.d2 .bx-sec .hub-card.bx-multi .hub-card-head>a{margin-left:auto}

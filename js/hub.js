@@ -1178,7 +1178,7 @@
     facts.filter(f => f.c.podiums > 0 && f.c.wins === 0).slice(0, 4).forEach(f => tp.push(L(f.d.name) + ' is still chasing a first PFRL win (' + plural(f.c.podiums, 'podium') + ' so far).'));
     here.filter(r => r.winner).forEach(r => tp.push(L(r.winner) + ' won here in Season ' + r.season + (r.pole && r.pole !== r.winner ? ' (pole: ' + esc(dn(r.pole)) + ')' : r.pole === r.winner ? ' from pole' : '') + '.'));
     const firstHere = facts.filter(f => !f.hereRs.length).map(f => f.d.name);
-    if (here.length && firstHere.length && firstHere.length <= 8) tp.push('First PFRL race at ' + esc(ev) + ' for ' + firstHere.map(n => esc(dn(n))).join(', ') + '.');
+    if (false) tp.push('First PFRL race at ' + esc(ev) + ' for ' + firstHere.map(n => esc(dn(n))).join(', ') + '.');
     [25, 50, 75, 100].forEach(m => facts.filter(f => f.c.starts === m - 1).forEach(f => tp.push(L(f.d.name) + ' would start PFRL race number ' + m + ' at ' + esc(ev) + '.')));
     [100, 250, 500, 750, 1000].forEach(m => facts.filter(f => f.c.points < m && f.c.points + 26 >= m).forEach(f => tp.push(L(f.d.name) + ' is ' + plural(m - f.c.points, 'point') + ' from ' + m + ' career points.')));
     const bigGain = facts.filter(f => f.gainedTotal > 0).sort((a, b) => b.gainedTotal - a.gainedTotal)[0];
@@ -1278,7 +1278,7 @@
     const general = () => tp.filter(x => !facts.some(f => x.includes('<b>' + esc(dn(f.d.name)) + '</b>')));
     // talking points: a list of drivers in order; tap a name to open everything about him (Mark, 14 Dec 2026)
     const tpHtml = () => '<div class="bx-story-list">' + (general().length ? '<details class="bx-story" open><summary><b>Around the grid</b><small>' + general().length + '</small></summary><ul class="booth-list">' + general().map(x => '<li>' + x + '</li>').join('') + '</ul></details>' : '') +
-      facts.map(f => { const l = mine(f), no = num(f.d.name) ?? f.d.rosterNo; return '<details class="bx-story" style="--c:' + colour(f.d.team) + '"><summary>' + (start ? '' : '<span class="bx-pos">P' + (f.i + 1) + '</span>') + (no != null ? '<span class="bx-no">' + no + '</span>' : '') + flag(f.d.name) + '<b>' + esc(dn(f.d.name)) + '</b><small>' + l.length + '</small></summary>' +
+      facts.map(f => { const l = mine(f), no = num(f.d.name) ?? f.d.rosterNo; return '<details class="bx-story" data-ci="' + esc(f.d.name) + '" data-no="' + (no ?? '') + '" style="--c:' + colour(f.d.team) + '"><summary>' + (start ? '' : '<span class="bx-pos">P' + (f.i + 1) + '</span>') + (no != null ? '<span class="bx-no">' + no + '</span>' : '') + flag(f.d.name) + '<b>' + esc(dn(f.d.name)) + '</b><small>' + l.length + '</small></summary>' +
         (l.length ? '<ul class="booth-list">' + l.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="muted">Nothing from the results yet.</p>') + '</details>'; }).join('') + '</div>';
     // talking points in driver order: each line goes with the first driver it names, in championship order (Mark, 14 Dec 2026)
     const tpOrdered = () => tp.map((x, k) => { let at = 999; facts.forEach((f, i) => { const p = x.indexOf('<b>' + esc(dn(f.d.name)) + '</b>'); if (p >= 0 && (at === 999 || p < x.indexOf('<b>' + esc(dn(facts[at].d.name)) + '</b>'))) at = i; }); return { x, at, k }; }).sort((a, b) => a.at - b.at || a.k - b.k).map(o => o.x);
@@ -1299,10 +1299,10 @@
       const wins = count(x => fin(x) && x.position === 1), pods = count(x => fin(x) && x.position <= 3);
       const top = (list, w) => list.length ? list.filter(x => x[1] === list[0][1]).map(x => who(x[0])).join(', ') + ' (' + list[0][1] + ' ' + w + (list[0][1] === 1 ? '' : 's') + ')' : '';
       const recs = [bq ? 'Fastest qualifying lap: ' + who(bq.driver) + ' ' + lapTime(bq.qlap) + ' (S' + bq.season + ')' : '', bl ? 'Fastest race lap: ' + who(bl.driver) + ' ' + lapTime(bl.bestlap) + ' (S' + bl.season + ')' : '', wins.length ? 'Most wins here: ' + top(wins, 'win') : '', pods.length ? 'Most podiums here: ' + top(pods, 'podium') : ''].filter(Boolean);
-      const grid = facts.filter(f => f.bestHere).sort((a, b) => a.bestHere.position - b.bestHere.position).slice(0, 6).map(f => who(f.d.name) + ' P' + f.bestHere.position);
-      const fresh = facts.filter(f => !f.hereRs.length).map(f => esc(dn(f.d.name)));
+      const grid = facts.filter(f => f.bestHere).sort((a, b) => a.bestHere.position - b.bestHere.position).slice(0, 6).map(f => '<span data-ci="' + esc(f.d.name) + '" data-no="' + (num(f.d.name) ?? '') + '">' + who(f.d.name) + ' P' + f.bestHere.position + '</span>');
+      const fresh = facts.filter(f => !f.hereRs.length).map(f => '<span data-ci="' + esc(f.d.name) + '" data-no="' + (num(f.d.name) ?? '') + '">' + esc(dn(f.d.name)) + '</span>');
       return '<div class="tk-wrap">' + races + '</div>' + (recs.length ? '<h3 class="d2-wd-h">Track records</h3><ul class="booth-list">' + recs.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') +
-        (grid.length ? '<h3 class="d2-wd-h">Best here on this grid</h3><p class="tk-meta">' + grid.join(' · ') + '</p>' : '') + (fresh.length ? '<h3 class="d2-wd-h">First time here</h3><p class="tk-meta">' + fresh.join(', ') + '</p>' : '');
+        (grid.length ? '<h3 class="d2-wd-h">Best here on this grid</h3><p class="tk-meta">' + grid.join('') + '</p>' : '') + (fresh.length ? '<h3 class="d2-wd-h">First time here</h3><p class="tk-meta">' + fresh.join('') + '</p>' : '');
     };
     // ---- driver card ----
     const cardOf = f => { const d = f.d, n = d.name, no = num(n) ?? d.rosterNo;
@@ -1465,6 +1465,7 @@
           const one = li.querySelector('.bx-fone'), det = li.querySelector('details'); const msg = !showAll && ob && !oa ? li.dataset.onlyA : !showAll && oa && !ob ? li.dataset.onlyB : ''; if (one) { one.innerHTML = msg; one.hidden = !msg; } if (det) det.classList.toggle('one', !!msg); });
         page.querySelectorAll('tr[data-a]').forEach(tr => { const outA = !isIn(tr.dataset.a, tr.dataset.noA), outB = !isIn(tr.dataset.b, tr.dataset.noB), t = tr.lastElementChild; if (!tr.dataset.tag) tr.dataset.tag = t.innerHTML;
           tr.classList.toggle('tm-out', outA || outB); t.innerHTML = outA && outB ? '<span class="tm-tag off">Neither signed up</span>' : outB ? '<span class="tm-tag off">' + esc(dn(tr.dataset.b)) + ' not signed up</span>' : outA ? tr.dataset.tag + ' <span class="tm-tag off">' + esc(dn(tr.dataset.a)) + ' not signed up</span>' : tr.dataset.tag; });
+        page.querySelectorAll('[data-ci]').forEach(el => el.classList.toggle('ci-out', !isIn(el.dataset.ci, el.dataset.no)));
         page.classList.toggle('ci-on', !showAll);
         note.innerHTML = (showAll ? 'Showing everyone. ' : 'Showing the <b>' + n + '</b> drivers signed up on Discord (updates every minute). ') + '<button type="button" class="bx-ciall">' + (showAll ? 'Only signed up' : 'Show everyone') + '</button>'; };
       note.addEventListener('click', e => { if (e.target.closest('.bx-ciall')) { showAll = !showAll; tick(); } });

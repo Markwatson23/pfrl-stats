@@ -1415,3 +1415,7 @@ body.d2 .bx-cardstory{margin:8px 0 0;border-top:1px solid rgba(255,255,255,.1)}
 body.d2 .bx-cardstory>summary{cursor:pointer;padding:8px 0 0;font-size:13px;font-weight:700;color:#F37901}
 body.d2 .bx-cardstory>summary small{color:#aaa;font-weight:400}
 body.d2 .bx-cardstory .bx-cardtp{border-top:0;padding-top:4px}
+
+/* everything in the Comms box follows the check-in (Mark, 14 Dec 2026) */
+#bxPage.ci-on [data-ci].ci-out{display:none}
+body.d2 .tk-meta:has(>span[data-ci]){display:flex;flex-wrap:wrap;gap:4px 16px}

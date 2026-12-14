@@ -1390,3 +1390,4 @@ body.d2 table.tc-grid{min-width:0!important;width:100%!important;display:table!i
 /* a part made full width flows its list into columns, so it takes less height (Mark, 14 Dec 2026) */
 @media(min-width:900px){#bxSecs .bx-sec.wide .booth-list{columns:380px 3;column-gap:32px}#bxSecs .bx-sec.wide .booth-list li{break-inside:avoid}
 #bxSecs .bx-sec.wide .bx-cardtp{columns:auto}#bxSecs .bx-sec.wide .booth-list li.booth-title{column-span:all}}
+.bx-fnote{color:#ff8a5c;font-size:12px}

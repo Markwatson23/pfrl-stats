@@ -1550,7 +1550,16 @@
   }
   function morePage() {
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
-    return '<div class="hub-page-head"><h1>More</h1></div>' + involved('more') +
+    // phones have no top menu, so staff pages go at the top of More (Mark, 14 Dec 2026: Lynx couldn't find the Booth)
+    if (ONE_SITE) setTimeout(() => (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => {
+      const el = document.getElementById('d2MoreStaff'); if (!el || !me) return;
+      const L = [];
+      if (me.commentator || me.helmetAdmin) L.push(item('#booth', 'Commentary booth', 'Stories, battles, helmets and stats for the commentary'));
+      if (me.steward || me.helmetAdmin) L.push(item(STUDIO + '/stewards', "Stewards' room", 'Incident reports and decisions'));
+      if (me.helmetAdmin) L.push(item('/admin', 'Admin (League office)', 'Results, helmets, photos, ideas and messages'));
+      if (L.length) el.innerHTML = card('Staff', '<div class="d2-menu">' + L.join('') + '</div>');
+    }), 0);
+    return '<div class="hub-page-head"><h1>More</h1></div><div id="d2MoreStaff"></div>' + involved('more') +
       card('Find it fast', '<div class="d2-menu">' + item('#races/all', 'Every circuit', 'In the Calendar: winners and records at every track') + item('#standings/all', 'All-time records', 'In Standings: career totals, positions gained and achievements') + item('#compare', 'Compare drivers', 'In Drivers: any two drivers, head to head') + '</div>') +
       card('PFRL', '<div class="d2-menu">' + item('#join', 'Join PFRL', 'How the league works, the trial and how to sign up') + item('#league', 'League guide', 'Racing rules, race day times, points, lobby settings, penalties and staff') + item('#community', 'Community', 'Rig setups, hot laps, clips and race VODs') + item('#standings/all', 'All-time records', 'Career totals, positions gained and achievements') + item('#rules', 'Site rules', 'Not official F1, results, uploads and credits') + item('#privacy', 'Privacy', 'What the site keeps and how to remove it') + item('#contact', 'Contact', 'Questions, corrections and removals') + '</div>') +
       (DEMO ? card('Demo only', '<div class="d2-menu">' + item('admin.html', 'Admin (League office)', 'What admins see once the site is live') + item('results.html', 'Race results', 'Enter or import a race (Brad\'s template); admins only on the live site') + item('draw.html', 'Team draw', 'Brad\'s draw room by Bradley White, with the Season 13 drivers (admins only on the live site)') + item('#booth', 'Commentary booth', 'For commentators and admins (on the live site only they see it)') + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');

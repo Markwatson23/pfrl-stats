@@ -1179,3 +1179,11 @@ body.d2 .d2-dl.kick{background:#53FC18!important;border-color:#53FC18!important;
 body.d2 .d2-dl.tiktok{background:#111!important;border-color:#25F4EE!important;color:#fff!important}
 body.d2 .d2-dl.instagram{background:#D62976!important;border-color:#D62976!important;color:#fff!important}
 body.d2 .d2-dl.x{background:#000!important;border-color:#555!important;color:#fff!important}
+/* Your race week: every tile in one row on a computer (Mark, 14 Dec 2026) */
+@media (min-width:1100px){
+  body.d2 .d2-wk-list{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+  body.d2 .d2-wk-r{padding:7px 8px}
+  body.d2 .d2-wk-t b{font-size:13px;line-height:1.2}
+  body.d2 .d2-wk-t small{font-size:11.5px}
+  body.d2 .d2-wk-t em{display:block;margin:2px 0 0}
+}

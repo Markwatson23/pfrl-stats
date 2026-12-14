@@ -236,7 +236,6 @@
       '<div class="d2-sub">' + shortTime(nx.start) + ' · Round ' + nx.round + (upcomingRaces.every(u => u.season !== nx.season || u.round <= nx.round) ? ' · Season finale' : '') + (nx.format ? ' · ' + esc(nx.format) : '') + '</div>' +
       '<a href="' + circuitUrl(nx.event) + '" class="d2-map-link" aria-label="' + esc(nx.event) + ' track history"><img class="d2-map" src="assets/tracks/' + esc(nx.event.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '.png" alt="' + esc(nx.event) + ' track map" onerror="this.remove()"></a>' +
       // sign-ups from the Discord check-in (Mark, 14 Dec 2026: "a number of drivers signed up currently")
-      (ONE_SITE ? (setTimeout(fillCheckin, 0), '<div class="d2-ci" id="d2Checkin" hidden></div>') : '') +
       (lobbyOpen(nx) ? '<div class="hub-actions"><a class="hub-btn primary d2-lb-go" href="#lobby"><i></i>Join the race lobby</a></div>' : '') +
       (articleLinks(nx) ? '<div class="hub-actions">' + articleLinks(nx) + '</div>' : '<p class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + ' at 17:00</p>') + '</div></section>'
       : champions() || '<section class="hub-card d2-hero d2-next">' + bg('assets/brand/streaks.jpg') + '<div class="d2-in"><div class="d2-line"><span class="d2-tab p">Next race</span></div><p class="muted">The next season\'s calendar is coming soon.</p></div></section>';
@@ -1279,21 +1278,17 @@
     const rounds = DB.results.filter(x => x.season === current).map(x => x.round), last = Math.max(...rounds);
     const regulars = [...new Set(DB.results.filter(x => x.season === current && x.round >= last - 1).map(x => x.driver))];
     const lines = [...c.teams.flatMap(t => t.drivers), ...c.reserves, ...c.commentators, ...c.declined];
-    const nums = new Set(lines.map(l => (/-(\d{1,2})\s*$/.exec(l) || [])[1]).filter(Boolean).map(Number));
+    const nums = new Set(lines.map(l => (/-\s*#?(\d{1,2})\s*$/.exec(l) || [])[1]).filter(Boolean).map(Number)); // "Frobby-34" or "Frobby-#34"
     const flat = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
     const names = lines.map(flat);
     const waiting = regulars.filter(n => !(num(n) != null && nums.has(+num(n))) && !names.some(l => l.startsWith(flat(dn(n))))).sort((x, y) => dn(x).localeCompare(dn(y)));
-    return waiting.length ? '<p class="d2-ci-wait"><b>Waiting for</b> ' + waiting.map(n => '<a href="' + driverUrl(n) + '">' + esc(dn(n)) + '</a>').join(', ') + '</p>' : '<p class="d2-ci-wait">Everyone has answered.</p>';
+    return waiting.length ? '<span class="d2-ci-wait"><b>Waiting for</b> ' + waiting.map(n => '<a href="' + driverUrl(n) + '">' + esc(dn(n)) + '</a>').join(', ') + '</span>' : '<span class="d2-ci-wait">Everyone has answered</span>';
   }
   async function fillCheckin() {
     const j = await fetch('/p/checkin').then(r => r.ok ? r.json() : null).catch(() => null), el = document.getElementById('d2Checkin'), c = j?.checkin;
     if (!el || !c?.counts) return;
-    const n = c.counts, team = c.teams.filter(t => t.drivers.length);
-    el.innerHTML = '<div class="d2-ci-nums"><b>' + n.racing + '</b><span>signed up</span><b>' + n.seatsFree + '</b><span>seats free</span>' + (n.reserves ? '<b>' + n.reserves + '</b><span>reserve' + (n.reserves === 1 ? '' : 's') + '</span>' : '') + '<b>' + n.declined + '</b><span>declined</span></div>' +
-      '<p class="d2-ci-note">' + (c.closed ? 'Check-in closed.' : 'Check in on Discord, closes ' + new Date(c.close * 1000).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK.') + '</p>' +
-      waitingFor(c) +
-      (team.length ? '<details class="d2-ci-list"><summary>Who\'s in</summary><ul>' + team.map(t => '<li><b>' + esc(t.name) + '</b> ' + t.drivers.map(esc).join(', ') + '</li>').join('') + (c.reserves.length ? '<li><b>Reserve</b> ' + c.reserves.map(esc).join(', ') + '</li>' : '') + '</ul></details>' : '');
-    el.hidden = false;
+    const n = c.counts;
+    el.innerHTML = '<b class="d2-ci-n">' + n.racing + '</b> in · ' + n.seatsFree + ' free · ' + n.declined + ' out' + (c.closed ? ' · closed' : ' · closes ' + new Date(c.close * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })) + waitingFor(c);
   }
   let hotwCache = null;
   const hotwData = () => hotwCache ||= fetch('/p/hotw').then(r => r.ok ? r.json() : null).catch(() => null);
@@ -1421,7 +1416,7 @@
       top.innerHTML = '<section class="d2-yours' + (done === items.length ? ' all' : '') + '"><div class="d2-yours-l"><span class="d2-tab">Make it yours</span><b>' + (done === items.length ? 'All set. Your helmet and signature are on your cards all season.' : 'Add your helmet, signature and stream. They show on your driver page and award cards all season.') + '</b></div>' +
         '<div class="d2-yours-r">' + items.map(([t, ok, href]) => '<a class="d2-yours-i' + (ok ? ' ok' : '') + '" href="' + href + '"><i>' + (ok ? '✓' : '+') + '</i>' + t + '</a>').join('') + '<span class="d2-yours-n">' + done + ' of ' + items.length + '</span></div></section>'; }
     const S = nx ? Date.parse(nx.start) : NaN, now = Date.now(), day = t => new Date(t).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-    const lobbyFrom = S - 20.25 * 3600e3, coolTo = S + 16 * 3600e3, raceEnd = S + 100 * 60e3;
+    const lobbyFrom = nx ? ukNoon(nx.start) : NaN, coolTo = S + 16 * 3600e3, raceEnd = S + 100 * 60e3;
     const set = (done, title, why, href, btn) => '<li class="d2-wk-i' + (done ? ' done' : '') + '"><span class="d2-wk-tick">' + (done ? '✓' : '') + '</span><span class="d2-wk-t"><b>' + title + '</b><small>' + why + '</small></span>' +
       (done ? '<a class="d2-wk-go ghost" href="' + href + '">Change</a>' : '<a class="d2-wk-go" href="' + href + '">' + btn + '</a>') + '</li>';
     const row = (when, title, why, state, href, btn, must) => '<li class="d2-wk-r' + (state === 'now' ? ' now' : state === 'past' ? ' past' : '') + '"><span class="d2-wk-when">' + when + '</span><span class="d2-wk-t"><b>' + title + (must ? ' <em>Required</em>' : '') + '</b><small>' + why + '</small></span>' +
@@ -1430,18 +1425,20 @@
     const hm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     const week = nx ? [
       // race day times from the league's Race-Day-Times-and-Info post (Mark, 13 Dec 2026)
-      row('Race day', 'Check in on Discord', 'Closes ' + hm(S - 4 * 36e5) + ', 4 hours before', st(S - 3 * 864e5, S - 4 * 36e5), '', '', true),
-      row('From midnight', 'Race lobby', 'Chat, see who is streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join'),
+      // check-in numbers and Waiting for sit in this row (Mark, 14 Dec 2026), filled from the Discord check-in
+      row('Race day', 'Check in on Discord', '<span id="d2Checkin">Closes ' + hm(S - 4 * 36e5) + ', 4 hours before</span>', st(S - 3 * 864e5, S - 4 * 36e5), '', '', true),
+      row('12:00', 'Race lobby', 'Chat, see who is streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join'),
       /* no standard practice session: practice is arranged on Discord as and when (Mark, 13 Dec 2026) */
       row(hm(S - 15 * 60e3), 'Qualifying and race', 'In Race Day VC, lights out ' + hm(S), st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby'),
       row('After the race', 'Cooldown room', 'Chat until the next morning', st(raceEnd, coolTo), '#lobby', 'Join'),
-      row('After the race', 'Incidents', 'Report, give your side, appeal', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Open'),
+      row('22:00', 'Incidents', 'Reports open 22:00, close Wed 22:00', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Open'),
       row('Next day', 'Race card and photos', 'Download your card, add photos', '', '', ''),
-      row('All week', 'Helmet of the week', 'Vote in the gallery', 'now', STUDIO + '/gallery', 'Vote'),
+      row('12:00 to next day 17:00', 'Helmet of the week', 'Vote in the gallery', st(lobbyFrom, S + 20.75 * 3600e3), STUDIO + '/gallery', 'Vote'),
       row('Thursday 20:00', 'Race review', 'The full story, with your quotes', '', '', '')] : [];
     box.innerHTML = card('Your race week',
       /* the season setup lives in the Make it yours strip at the top, so it isn't shown twice */
       (nx ? '<h3 class="d2-wk-h">' + esc(nx.event) + ' race week <small>Only check-in is required</small></h3><ol class="d2-wk-list">' + week.join('') + '</ol>' : ''));
+    if (nx && ONE_SITE) fillCheckin();
   }
   function involved(where) {
     const it = (href, title, text, ext) => '<a class="d2-gi" href="' + href + '"' + (ext && !ONE_SITE ? ' target="_blank" rel="noopener"' : '') + '><b>' + title + '</b><span>' + text + '</span></a>';

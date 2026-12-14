@@ -1272,3 +1272,12 @@ body.d2 .d2-grp th.d2-grp-h,body.d2 .d2-grp th.d2-grp-h *{color:#fff}
 .d2-hotw-name a{color:#fff;text-decoration:none}
 .d2-hotw-home .muted{margin:0 0 8px}
 .d2-ci-wait{display:block;margin-top:2px}.d2-ci-n{color:#fff}
+/* booth: this week's helmets (14 Dec 2026) */
+.bx-hws{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.bx-hw{margin:0;background:#15151a;border:1px solid #26262d;padding:6px;text-align:center}
+.bx-hw img{width:100%;aspect-ratio:1.2;object-fit:contain}
+.bx-hw figcaption{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.bx-hw b{font:italic 800 13px 'Exo 2',sans-serif;text-transform:uppercase}
+.bx-hw small{font-weight:800;font-size:10px;text-transform:uppercase;padding:1px 4px;align-self:center}
+.bx-hw-sp{background:#7A3CFF;color:#fff}.bx-hw-own{background:#63FF00;color:#050506}.bx-hw-ti{background:#3a3a42;color:#e6e6ea}
+.bx-hw em{color:#a9a9b3;font-style:normal;font-size:11px}

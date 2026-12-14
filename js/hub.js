@@ -1327,6 +1327,21 @@
     const top = document.createElement('header'); top.id = 'hubTop'; top.className = 'hub-top';
     top.innerHTML = '<a class="hub-logo" href="#home" aria-label="PFRL home"><img src="assets/pfrl-logo.png" alt="PFRL"></a><nav aria-label="Main">' + MENU.map(([h, l]) => '<a href="' + h + '">' + l + '</a>').join('') + '<a class="d2-helmets" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a></nav><a class="d2-helmets d2-helmets-phone" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a>';
     // League office link for admins only (one site): asks the Studio who is signed in; nothing shows for anyone else
+    // First visit (Mark, 14 Dec 2026: "I want the sign up to be really clear, maybe even a pop up"): once per device, for anyone not signed in
+    if (ONE_SITE) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => {
+      let seen = true; try { seen = !!(localStorage.getItem('pfrl.welcomed') || localStorage.getItem(myDriverKey)); } catch { }
+      if (me || seen || /^#(join|privacy)/.test(location.hash) || document.getElementById('d2Welcome')) return;
+      const box = document.createElement('div'); box.id = 'd2Welcome'; box.className = 'd2-modal';
+      box.innerHTML = '<div class="d2-modal-box" role="dialog" aria-modal="true" aria-labelledby="d2WelcomeT"><img src="assets/pfrl-logo.png" alt="" class="d2-modal-logo"><h2 id="d2WelcomeT">Welcome to PFRL</h2><p>Pure F1 Racing League: F1 sim racing on Discord, every Tuesday evening.</p>' +
+        '<div class="d2-modal-opt"><b>Already a PFRL driver?</b><span>Sign in with Discord to see your own season, design your helmet and join the race night lobby.</span><a class="hub-btn d2-discord" href="/stats">Sign in with Discord</a></div>' +
+        '<div class="d2-modal-opt"><b>New here and want to race?</b><span>Fill in the sign-up form, join our Discord and we\'ll arrange a short trial.</span><span class="d2-modal-btns">' + joinBtn('primary') + discordBtn() + '</span><a href="#join" class="d2-modal-more">How joining works</a></div>' +
+        '<button type="button" class="d2-modal-close">Just looking</button></div>';
+      const close = () => { try { localStorage.setItem('pfrl.welcomed', '1'); } catch { } box.remove(); removeEventListener('keydown', esc_); };
+      const esc_ = e => { if (e.key === 'Escape') close(); };
+      box.addEventListener('click', e => { if (e.target === box || e.target.closest('.d2-modal-close, a')) close(); });
+      addEventListener('keydown', esc_);
+      document.body.appendChild(box); box.querySelector('.d2-modal-box a')?.focus();
+    });
     if (ONE_SITE) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => { const nav = top.querySelector('nav'); if ((me?.commentator || me?.helmetAdmin) && !top.querySelector('.d2-booth')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-booth" href="#booth">Booth</a>'); if (me?.helmetAdmin && !top.querySelector('.d2-admin')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-admin" href="/admin">Admin</a>'); });
     // race nights: a Lobby link in the menu, from midnight on race day until the cooldown room closes
     if (lobbyOpen(lobbyRace())) { top.querySelector('nav')?.insertAdjacentHTML('beforeend', '<a class="d2-lb-nav" href="#lobby"><i></i>Lobby</a>'); top.insertAdjacentHTML('beforeend', '<a class="d2-lb-nav d2-lb-phone" href="#lobby"><i></i>Lobby</a>'); }

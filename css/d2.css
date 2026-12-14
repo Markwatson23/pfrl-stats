@@ -1260,3 +1260,4 @@ body.d2 .d2-grp th.d2-grp-h,body.d2 .d2-grp th.d2-grp-h *{color:#fff}
 .d2-ci-list summary{cursor:pointer;color:var(--lime,#63FF00);font-size:13px;margin-top:4px}
 .d2-ci-list ul{list-style:none;padding:0;margin:6px 0 0;font-size:13px;color:#ddd}
 .d2-ci-list li{padding:2px 0}
+.d2-ci-wait{margin:6px 0 0;font-size:13px;color:#ddd}.d2-ci-wait b{color:#FF5F00;margin-right:4px}.d2-ci-wait a{color:#fff}

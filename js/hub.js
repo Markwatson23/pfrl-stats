@@ -1272,12 +1272,26 @@
 
   // ---------- race lobbies (Mark, 11 Dec 2026): pre-race lobby and post-race cooldown room ----------
   // Which race night: the race whose cooldown is still open (up to 16 hours after the start), else the next race.
+  // "Waiting for" (Mark, 14 Dec 2026): this season's regular drivers (raced in either of the last two rounds) who haven't
+  // signed up or declined yet. Matched by the race number at the end of their Discord name ("FreshOJ-66"), else by name.
+  function waitingFor(c) {
+    if (c.closed) return '';
+    const rounds = DB.results.filter(x => x.season === current).map(x => x.round), last = Math.max(...rounds);
+    const regulars = [...new Set(DB.results.filter(x => x.season === current && x.round >= last - 1).map(x => x.driver))];
+    const lines = [...c.teams.flatMap(t => t.drivers), ...c.reserves, ...c.commentators, ...c.declined];
+    const nums = new Set(lines.map(l => (/-(\d{1,2})\s*$/.exec(l) || [])[1]).filter(Boolean).map(Number));
+    const flat = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const names = lines.map(flat);
+    const waiting = regulars.filter(n => !(num(n) != null && nums.has(+num(n))) && !names.some(l => l.startsWith(flat(dn(n))))).sort((x, y) => dn(x).localeCompare(dn(y)));
+    return waiting.length ? '<p class="d2-ci-wait"><b>Waiting for</b> ' + waiting.map(n => '<a href="' + driverUrl(n) + '">' + esc(dn(n)) + '</a>').join(', ') + '</p>' : '<p class="d2-ci-wait">Everyone has answered.</p>';
+  }
   async function fillCheckin() {
     const j = await fetch('/p/checkin').then(r => r.ok ? r.json() : null).catch(() => null), el = document.getElementById('d2Checkin'), c = j?.checkin;
     if (!el || !c?.counts) return;
     const n = c.counts, team = c.teams.filter(t => t.drivers.length);
     el.innerHTML = '<div class="d2-ci-nums"><b>' + n.racing + '</b><span>signed up</span><b>' + n.seatsFree + '</b><span>seats free</span>' + (n.reserves ? '<b>' + n.reserves + '</b><span>reserve' + (n.reserves === 1 ? '' : 's') + '</span>' : '') + '<b>' + n.declined + '</b><span>declined</span></div>' +
       '<p class="d2-ci-note">' + (c.closed ? 'Check-in closed.' : 'Check in on Discord, closes ' + new Date(c.close * 1000).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK.') + '</p>' +
+      waitingFor(c) +
       (team.length ? '<details class="d2-ci-list"><summary>Who\'s in</summary><ul>' + team.map(t => '<li><b>' + esc(t.name) + '</b> ' + t.drivers.map(esc).join(', ') + '</li>').join('') + (c.reserves.length ? '<li><b>Reserve</b> ' + c.reserves.map(esc).join(', ') + '</li>' : '') + '</ul></details>' : '');
     el.hidden = false;
   }

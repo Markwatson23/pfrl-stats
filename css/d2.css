@@ -1378,3 +1378,4 @@ body.d2 .d2-stream{position:relative;width:100%;aspect-ratio:16/9;background:#00
 /* a # in front of car numbers everywhere (Mark, 14 Dec 2026) */.bx-no:not(:empty)::before,.d2-tile-num:not(:empty)::before{content:"#";font-size:.7em;margin-right:1px;opacity:.85}
 body.d2 tr.tm-hot td{background:rgba(99,255,0,.08)}body.d2 tr.tm-hot td:first-child{box-shadow:inset 3px 0 0 #63FF00}body.d2 tr.tm-off td{opacity:.55}
 body.d2 .tm-tag{font:800 11px "Exo 2",sans-serif;text-transform:uppercase;padding:2px 6px;background:#1c1c22;border:1px solid #3a3a42;white-space:nowrap}body.d2 .tm-tag.hot{background:#63FF00;color:#050506;border-color:#63FF00}body.d2 .tm-tag.off{color:#a9a9b3}
+body.d2 tr.tm-out td{opacity:.55;background:none}body.d2 tr.tm-out td:first-child{box-shadow:none}

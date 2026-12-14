@@ -1144,7 +1144,7 @@
       const q = rs.filter(x => Number.isFinite(x.qual)).map(x => x.qual);
       const hereRs = DB.results.filter(x => x.driver === d.name && x.event === ev);
       const bestHere = hereRs.filter(fin).sort((a, b) => a.position - b.position)[0];
-      const mate = start ? null : st.drivers.find(o => o.name !== d.name && o.team === d.team);
+      const mate = start || d.reserve ? null : st.drivers.find(o => o.name !== d.name && o.team === d.team && !o.reserve); // reserves aren't team-mates (Mark, 14 Dec 2026: Phwew)
       let h2h = null;
       if (mate) { const mr = sres(mate.name); let a = 0, b = 0; rs.forEach(x => { const y = mr.find(z => z.round === x.round); if (!y) return; const xp = fin(x) ? x.position : 99, yp = fin(y) ? y.position : 99; if (xp < yp) a++; else if (yp < xp) b++; }); h2h = { mate: mate.name, a, b }; }
       let streak = 0; for (let k = rs.length - 1; k >= 0 && fin(rs[k]) && rs[k].points > 0; k--) streak++;
@@ -1360,6 +1360,9 @@
         if (!lines.length) { page.classList.remove('ci-on'); note.textContent = ''; return; }
         let n = 0; grid.querySelectorAll('.bx-card').forEach(c => { const name = c.dataset.name, no = c.dataset.no;
           const inn = lines.some(l => flat(l).startsWith(flat(dn(name))) || flat(l).startsWith(flat(name)) || (no && new RegExp('-\\s*#?' + no + '\\s*$').test(l))); c.classList.toggle('ci-out', !inn); if (inn) n++; });
+        const isIn = (name, no) => lines.some(l => flat(l).startsWith(flat(dn(name))) || flat(l).startsWith(flat(name)) || (no && new RegExp('-\\s*#?' + no + '\\s*$').test(l)));
+        page.querySelectorAll('tr[data-a]').forEach(tr => { const outA = !isIn(tr.dataset.a, tr.dataset.noA), outB = !isIn(tr.dataset.b, tr.dataset.noB), t = tr.lastElementChild; if (!tr.dataset.tag) tr.dataset.tag = t.innerHTML;
+          tr.classList.toggle('tm-out', outA || outB); t.innerHTML = outA && outB ? '<span class="tm-tag off">Neither signed up</span>' : outB ? '<span class="tm-tag off">' + esc(dn(tr.dataset.b)) + ' not signed up</span>' : outA ? tr.dataset.tag + ' <span class="tm-tag off">' + esc(dn(tr.dataset.a)) + ' not signed up</span>' : tr.dataset.tag; });
         page.classList.toggle('ci-on', !showAll);
         note.innerHTML = (showAll ? 'Showing everyone. ' : 'Showing the <b>' + n + '</b> drivers signed up on Discord (updates every minute). ') + '<button type="button" class="bx-ciall">' + (showAll ? 'Only signed up' : 'Show everyone') + '</button>'; };
       note.addEventListener('click', e => { if (e.target.closest('.bx-ciall')) { showAll = !showAll; tick(); } });
@@ -1374,10 +1377,10 @@
       }, 0);
     const fights = titleFights(s, st) + st.drivers.slice(0, 12).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level' : plural(a[i - 1].points - d.points, 'point') + ' apart') + (roundsLeft ? pairNeeds(a[i - 1], d, roundsLeft) : '') + '</li>' : '').join('');
     // team-mate battles: the ones that can still swap at this race are highlighted, closest first (Mark, 14 Dec 2026: "highlight if important or changeable")
-    const teams = [...new Set(st.drivers.map(d => d.team))].map(t => facts.filter(f => f.d.team === t)).filter(x => x.length === 2).map(([a, b]) => { const [x, y] = a.d.points >= b.d.points ? [a, b] : [b, a];
+    const teams = [...new Set(st.drivers.map(d => d.team))].map(t => facts.filter(f => f.d.team === t && !f.d.reserve)).filter(x => x.length === 2).map(([a, b]) => { const [x, y] = a.d.points >= b.d.points ? [a, b] : [b, a];
       const gap = x.d.points - y.d.points, live = roundsLeft && gap <= 26, close = live && gap <= 10;
       const tag = !roundsLeft ? '' : gap === 0 ? '<span class="tm-tag hot">Level</span>' : close ? '<span class="tm-tag hot">' + gap + ' pts: can swap</span>' : live ? '<span class="tm-tag">' + gap + ' pts: can swap</span>' : '<span class="tm-tag off">Decided' + (roundsLeft > 1 ? ' this race' : '') + '</span>';
-      return { gap, live, html: '<tr class="' + (close ? 'tm-hot' : live ? 'tm-live' : 'tm-off') + '"><td>' + tLink(x.d.team, s) + '</td><td>' + flag(x.d.name) + esc(dn(x.d.name)) + '</td><td class="n b">' + x.d.points + '</td><td class="n">' + (x.h2h ? x.h2h.a + '-' + x.h2h.b : '') + '</td><td class="n b">' + y.d.points + '</td><td>' + flag(y.d.name) + esc(dn(y.d.name)) + '</td><td>' + tag + '</td></tr>' }; })
+      return { gap, live, html: '<tr class="' + (close ? 'tm-hot' : live ? 'tm-live' : 'tm-off') + '" data-a="' + esc(x.d.name) + '" data-b="' + esc(y.d.name) + '" data-no-a="' + (num(x.d.name) ?? '') + '" data-no-b="' + (num(y.d.name) ?? '') + '"><td>' + tLink(x.d.team, s) + '</td><td>' + flag(x.d.name) + esc(dn(x.d.name)) + '</td><td class="n b">' + x.d.points + '</td><td class="n">' + (x.h2h ? x.h2h.a + '-' + x.h2h.b : '') + '</td><td class="n b">' + y.d.points + '</td><td>' + flag(y.d.name) + esc(dn(y.d.name)) + '</td><td>' + tag + '</td></tr>' }; })
       .sort((p, q) => (q.live - p.live) || p.gap - q.gap).map(r => r.html).join('');
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Comms box</h1></div>' +
       '<div id="bxPage">' +

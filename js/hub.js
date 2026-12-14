@@ -1185,7 +1185,8 @@
       fillPP(); document.addEventListener('pfrl-booth-refresh', fillPP);
       const pb = document.getElementById('bxBans'); if (pb) pb.innerHTML = j.bans.length ? j.bans.map(x => '<li><b>' + esc(x.driver) + '</b>: ' + (x.type === 'race' ? 'race ban' : 'qualifying ban') + ' to serve</li>').join('') : '<li class="muted">No bans to serve.</li>'; }).catch(() => { }); }, 0);
     // a tick box at the top: each commentator ticks the parts he wants; saved on this device (Mark, 14 Dec 2026: "a simple box at the top… battles tick, standings tick")
-    const sec = (key, label, size, html) => '<div class="bx-sec' + (size ? ' ' + size : '') + '" data-sec="' + key + '" data-label="' + esc(label) + '">' + html + '</div>';
+    // once open, each part can be minimised to a thin bar and opened again (Mark, 14 Dec 2026)
+    const sec = (key, label, size, html) => '<div class="bx-sec' + (size ? ' ' + size : '') + '" data-sec="' + key + '" data-label="' + esc(label) + '"><button type="button" class="bx-min" aria-label="Minimise ' + esc(label) + '" title="Minimise">–</button><button type="button" class="bx-minbar">' + esc(label) + '</button>' + html + '</div>';
     // ---- customise: show, hide, move and resize sections; pin drivers; text size; keys (saved per browser) ----
     setTimeout(() => { const secs = document.getElementById('bxSecs'), box = document.getElementById('bxCustomBox'), page = document.getElementById('bxPage'); if (!secs || !box) return;
       const KEY = 'pfrl.boothLayout'; let L = {}; try { L = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { }
@@ -1197,7 +1198,7 @@
         all().forEach(x => { const k = x.dataset.sec, i = order.indexOf(k); x.style.order = i < 0 ? 99 : i; x.classList.toggle('wide', (L.wide || {})[k] ?? x.classList.contains('wide')); });
         // until a commentator chooses, the parts that matter open by themselves: the title fight (when it's live), fights, talking points and battle (Mark, 14 Dec 2026: "we don't want him to have to open too many boxes")
         const DEF = []; // nothing open to start: tap a part's tab to open it (Mark, 14 Dec 2026)
-        all().forEach(x => { x.hidden = !(L.open || DEF).includes(x.dataset.sec); });
+        all().forEach(x => { x.hidden = !(L.open || DEF).includes(x.dataset.sec); const m = (L.min || []).includes(x.dataset.sec); x.classList.toggle('min', m); const b = x.querySelector(':scope > .bx-min'); if (b) { b.textContent = m ? '+' : '–'; b.title = m ? 'Show' : 'Minimise'; } });
         const tk = document.getElementById('bxTicks'); if (tk) tk.innerHTML = '<b>' + ((L.open || DEF).length ? 'Open:' : 'Tap to open:') + '</b>' + [...all()].sort((a, b) => order.indexOf(a.dataset.sec) - order.indexOf(b.dataset.sec)).map(x => '<label><input type="checkbox" data-tick="' + x.dataset.sec + '"' + (x.hidden ? '' : ' checked') + '> ' + x.dataset.label + '</label>').join('');
         page.style.setProperty('--bx-scale', L.scale || 1);
         const pins = L.pins || []; document.querySelectorAll('.bx-card').forEach(c => { const on = pins.includes(c.dataset.name); c.classList.toggle('pinned', on); c.style.order = on ? -1 : 0; const st = c.querySelector('.bx-pin'); if (st) st.textContent = on ? '★' : '☆'; }); };
@@ -1214,6 +1215,7 @@
         save(); apply(); draw(); });
       box.addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; const h = new Set(L.hide || []); e.target.checked ? h.delete(k) : h.add(k); L.hide = [...h]; save(); apply(); });
       const openSec = (k, on = true) => { const o = new Set(L.open || []); on ? o.add(k) : o.delete(k); L.open = [...o]; save(); apply(); };
+      secs.addEventListener('click', e => { const b = e.target.closest('.bx-min, .bx-minbar'); if (!b || b.parentElement.parentElement !== secs) return; const k = b.parentElement.dataset.sec, m = new Set(L.min || []); m.has(k) ? m.delete(k) : m.add(k); L.min = [...m]; save(); apply(); });
       document.getElementById('bxTicks')?.addEventListener('change', e => { const k = e.target.dataset.tick; if (k) openSec(k, e.target.checked); });
       document.getElementById('bxFind')?.addEventListener('input', e => { if (e.target.value.trim() && !(L.open || []).includes('drivers')) openSec('drivers'); });
       document.getElementById('bxCustom').onclick = () => { box.hidden = !box.hidden; if (!box.hidden) draw(); };

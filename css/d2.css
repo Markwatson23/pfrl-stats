@@ -1327,3 +1327,10 @@ body.d2 .bx-ticks input{position:absolute;opacity:0;width:1px;height:1px;pointer
 body.d2 .bx-ticks label{position:relative;padding:8px 12px;font-size:14px;text-transform:uppercase;font-style:italic;font-weight:900;color:#c9c9d1}
 body.d2 .bx-ticks label:has(input:checked){background:#63FF00;color:#050506;border-color:#63FF00}
 body.d2 .bx-ticks label:has(input:focus-visible){outline:2px solid #fff;outline-offset:2px}
+body.d2 .bx-sec{position:relative}
+body.d2 .bx-min{position:absolute;top:8px;right:8px;z-index:3;width:30px;height:28px;padding:0;background:#1c1c22;color:#fff;border:1px solid #3a3a42;font:900 18px/1 "Exo 2",sans-serif;cursor:pointer}
+body.d2 .bx-min:hover{border-color:#63FF00;color:#63FF00}
+body.d2 .bx-sec .hub-card-head{padding-right:40px}
+body.d2 .bx-minbar{display:none;width:100%;text-align:left;background:#121216;color:#fff;border:1px solid #26262d;border-left:4px solid #63FF00;padding:10px 48px 10px 14px;font:italic 900 15px "Exo 2",sans-serif;text-transform:uppercase;cursor:pointer}
+body.d2 .bx-sec.min>:not(.bx-min):not(.bx-minbar){display:none!important}body.d2 .bx-sec.min .bx-minbar{display:block}
+body.d2 .bx-min{min-height:0!important;height:28px!important;line-height:26px}

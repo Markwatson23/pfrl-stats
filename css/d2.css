@@ -1399,3 +1399,19 @@ li.bx-fight details>summary{cursor:pointer;list-style:none}li.bx-fight details>s
 li.bx-fight details>summary::after{content:" ▸";color:#63FF00}li.bx-fight details[open]>summary::after{content:" ▾"}
 li.bx-fight details.one>summary::after{content:""}li.bx-fight details.one>:not(summary){display:none}
 .bx-fone{margin:2px 0 0;font-size:13px;color:#d7d7de}
+
+/* talking points: one row per driver, tap to open (Mark, 14 Dec 2026) */
+body.d2 .bx-story{border-left:3px solid var(--c,#F37901);background:rgba(255,255,255,.03);border-radius:6px;margin:0 0 6px;break-inside:avoid}
+body.d2 .bx-story>summary{display:flex;align-items:center;gap:8px;padding:9px 10px;cursor:pointer;list-style:none;min-height:40px}
+body.d2 .bx-story>summary::-webkit-details-marker{display:none}
+body.d2 .bx-story>summary::after{content:'+';margin-left:auto;color:#aaa;font-weight:700}
+body.d2 .bx-story[open]>summary::after{content:'–'}
+body.d2 .bx-story>summary small{background:rgba(255,255,255,.1);border-radius:10px;padding:1px 7px;font-size:12px;color:#ccc}
+body.d2 .bx-story .bx-pos,body.d2 .bx-story .bx-no{font-size:12px;color:#aaa;min-width:24px}
+body.d2 .bx-story>ul,body.d2 .bx-story>p{padding:0 12px 10px 28px;margin:0}
+body.d2 .bx-story img{display:none}body.d2 .bx-story summary img{display:inline}
+@media(min-width:900px){#bxSecs .bx-sec.wide .bx-story-list{columns:380px 3;column-gap:16px}}
+body.d2 .bx-cardstory{margin:8px 0 0;border-top:1px solid rgba(255,255,255,.1)}
+body.d2 .bx-cardstory>summary{cursor:pointer;padding:8px 0 0;font-size:13px;font-weight:700;color:#F37901}
+body.d2 .bx-cardstory>summary small{color:#aaa;font-weight:400}
+body.d2 .bx-cardstory .bx-cardtp{border-top:0;padding-top:4px}

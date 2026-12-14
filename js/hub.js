@@ -1175,8 +1175,6 @@
     }
     const L = n => flag(n) + '<b>' + esc(dn(n)) + '</b>';
     if (st.drivers[1]) { const g = lead - st.drivers[1].points, max = roundsLeft * 26; tp.push(L(st.drivers[0].name) + ' leads ' + L(st.drivers[1].name) + ' by ' + plural(g, 'point') + (roundsLeft ? ' with ' + plural(roundsLeft, 'race') + ' left (' + max + ' points still to win)' : '') + '.'); }
-    facts.filter(f => f.streak >= 3).sort((a, b) => b.streak - a.streak).slice(0, 4).forEach(f => tp.push(L(f.d.name) + ' has scored points in ' + f.streak + ' races in a row.'));
-    facts.filter(f => f.pod >= 2).forEach(f => tp.push(L(f.d.name) + ' is on ' + f.pod + ' podiums in a row.'));
     facts.filter(f => f.c.podiums > 0 && f.c.wins === 0).slice(0, 4).forEach(f => tp.push(L(f.d.name) + ' is still chasing a first PFRL win (' + plural(f.c.podiums, 'podium') + ' so far).'));
     here.filter(r => r.winner).forEach(r => tp.push(L(r.winner) + ' won here in Season ' + r.season + (r.pole && r.pole !== r.winner ? ' (pole: ' + esc(dn(r.pole)) + ')' : r.pole === r.winner ? ' from pole' : '') + '.'));
     const firstHere = facts.filter(f => !f.hereRs.length).map(f => f.d.name);
@@ -1191,6 +1189,97 @@
     if (mostDnf) tp.push(L(mostDnf.d.name) + ' has not finished ' + plural(mostDnf.dnfs, 'race') + ' this season.');
     const closeMates = facts.filter(f => f.h2h && f.d.points >= (st.drivers.find(o => o.name === f.h2h.mate)?.points || 0)).map(f => ({ f, gap: f.d.points - (st.drivers.find(o => o.name === f.h2h.mate)?.points || 0) })).sort((a, b) => a.gap - b.gap)[0];
     if (closeMates && closeMates.gap <= 15) tp.push('Closest team-mates: ' + L(closeMates.f.d.name) + ' and ' + L(closeMates.f.h2h.mate) + ' (' + esc(closeMates.f.d.team) + '), ' + (closeMates.gap ? plural(closeMates.gap, 'point') + ' apart' : 'level on points') + '.');
+    // ---- each driver's own story (Mark, 14 Dec 2026: "each driver to feel recognised… finished between P6 and P10 for the last 8 races…
+    // he's improved, he's done this"). Only real results; a line shows only when it's true. Short, so it can be read out.
+    const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+    const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const at = x => ' at ' + esc(x.event) + ' (S' + x.season + ' R' + x.round + ')';
+    const awardOf = r => r.dotd || (r.gameDotd && !r.gameDotdExcluded ? r.gameDotd : null);
+    const story = f => { const n = f.d.name, out = [];
+      const seq = DB.results.filter(x => x.driver === n && x.round >= 1).sort((a, b) => a.season - b.season || a.round - b.round);
+      const rs = f.rs, fins = rs.filter(fin);
+      // streaks over his last starts, across seasons
+      const back = w => w[0].season < s ? ' (back to Season ' + w[0].season + ')' : '';
+      const run = ok => { let k = 0; for (let j = seq.length - 1; j >= 0 && ok(seq[j]); j--) k++; return k; };
+      const top3 = run(x => fin(x) && x.position <= 3), top5 = run(x => fin(x) && x.position <= 5), top10 = run(x => fin(x) && x.position <= 10), pts = run(x => fin(x) && x.points > 0), fn = run(fin);
+      let band = null; for (let k = seq.length; k >= 4; k--) { const w = seq.slice(-k); if (!w.every(fin)) continue; const ps = w.map(x => x.position), lo = Math.min(...ps), hi = Math.max(...ps); if (hi - lo <= 4) { band = { k, lo, hi, w }; break; } }
+      if (band && band.hi <= 3 && top3 >= band.k) band = null;
+      if (band) out.push(band.lo === band.hi ? 'P' + band.lo + ' in each of his last ' + band.k + ' starts' + back(band.w) + '.' : 'Finished between P' + band.lo + ' and P' + band.hi + ' in each of his last ' + band.k + ' starts' + back(band.w) + '.');
+      const w_ = k => seq.slice(-k);
+      if (top3 >= 2) out.push('On the podium in each of his last ' + top3 + ' starts' + back(w_(top3)) + '.');
+      else if (top5 >= 3) out.push('Top five in each of his last ' + top5 + ' starts' + back(w_(top5)) + '.');
+      else if (top10 >= 3 && (!band || top10 > band.k)) out.push('Top ten in each of his last ' + top10 + ' starts' + back(w_(top10)) + '.');
+      if (pts >= 3 && pts > Math.max(top10, band ? band.k : 0)) out.push('Points in each of his last ' + pts + ' starts' + back(w_(pts)) + '.');
+      if (fn >= 5 && fn > Math.max(pts, top10, band ? band.k : 0)) out.push(fn + ' finishes in a row, no retirements' + back(w_(fn)) + '.');
+      if (rs.length >= 3 && rs.every(fin)) out.push('Has finished every race this season (' + rs.length + ' of ' + rs.length + ').');
+      else if (rs.length >= 4) { const sc = rs.filter(x => fin(x) && x.points > 0).length; if (sc >= rs.length - 1 && sc >= 3) out.push('Scored points in ' + sc + ' of his ' + rs.length + ' races this season.'); }
+      // last time out
+      const last = seq[seq.length - 1];
+      if (last && fin(last)) out.push('Last time out: P' + last.position + at(last) + (Number.isFinite(last.grid) && last.grid - last.position >= 2 ? ', up ' + (last.grid - last.position) + ' places from P' + last.grid + ' on the grid' : '') + '.');
+      // this season
+      if (fins.length) { const b = fins.slice().sort((a, c) => a.position - c.position || a.round - c.round)[0], cb = Math.min(...seq.filter(fin).map(x => x.position));
+        const earlier = seq.filter(x => fin(x) && (x.season < s || (x.season === s && x.round < b.round)));
+        const prevBest = earlier.length ? Math.min(...earlier.map(x => x.position)) : null;
+        out.push('Best result this season: P' + b.position + at(b) + (b.position > 1 && b.position === cb && prevBest != null && prevBest > b.position ? ', his best PFRL finish' : b.position > 1 && b.position === cb && prevBest === b.position ? ', equal to his best PFRL finish' : '') + '.'); }
+      const wins = fins.filter(x => x.position === 1).length, pods = fins.filter(x => x.position <= 3).length;
+      if (wins) out.push(plural(wins, 'win') + (pods > wins ? ' and ' + plural(pods, 'podium') : '') + ' this season.'); else if (pods) out.push(plural(pods, 'podium') + ' this season.');
+      // firsts this season
+      const firstOf = ok => seq.find(ok);
+      [[x => fin(x) && x.position === 1, 'win'], [x => fin(x) && x.position <= 3, 'podium'], [x => fin(x) && x.points > 0, 'points']].some(([ok, w]) => { const x = firstOf(ok); if (x && x.season === s && seq.indexOf(x) > 0) { out.push('Scored his first PFRL ' + w + ' this season: P' + x.position + at(x) + '.'); return true; } return false; });
+      const fp = DB.races.filter(r => r.pole === n && r.round >= 1).sort((a, b) => a.season - b.season || a.round - b.round)[0];
+      if (fp && fp.season === s) out.push('Took his first PFRL pole this season' + at(fp) + '.');
+      // awards this season
+      const sr = DB.races.filter(r => r.season === s && r.round >= 1);
+      const aw = (pick, w) => { const l = sr.filter(r => pick(r) === n); if (l.length) out.push(w + (l.length > 1 ? ' ' + l.length + ' times' : '') + ' this season (' + l.map(r => esc(r.event)).join(', ') + ').'); };
+      aw(awardOf, 'Driver of the day'); aw(r => r.fastestLapDriver, 'Fastest lap'); aw(r => r.mostOvertakes, 'Most overtakes'); aw(r => r.cleanest, 'Cleanest driver'); aw(r => r.pole, 'Pole');
+      // climbing
+      const climbs = rs.filter(x => fin(x) && Number.isFinite(x.grid)).map(x => ({ x, g: x.grid - x.position })).sort((a, b) => b.g - a.g);
+      if (climbs[0] && climbs[0].g >= 4) out.push('Biggest climb this season: P' + climbs[0].x.grid + ' to P' + climbs[0].x.position + at(climbs[0].x) + ' (' + climbs[0].g + ' places).');
+      if (f.gainedTotal >= 6) out.push('Has gained ' + f.gainedTotal + ' places from grid to flag this season.');
+      // improving
+      const fpos = fins.map(x => x.position);
+      if (fpos.length >= 6) { const k = Math.min(4, Math.floor(fpos.length / 2)), a = avg(fpos.slice(0, k)), b = avg(fpos.slice(-k)); if (a - b >= 1.5) out.push('Improving: averaged P' + a.toFixed(1) + ' in his first ' + k + ' races this season, P' + b.toFixed(1) + ' in his last ' + k + '.'); }
+      const ps = DB.results.filter(x => x.driver === n && x.season === s - 1 && x.round >= 1);
+      const pf = ps.filter(fin).map(x => x.position), pq = ps.filter(x => Number.isFinite(x.qual)).map(x => x.qual);
+      if (fpos.length >= 3 && pf.length >= 3 && avg(pf) - avg(fpos) >= 1) out.push('Averaging P' + avg(fpos).toFixed(1) + ' at the finish this season, up from P' + avg(pf).toFixed(1) + ' in Season ' + (s - 1) + '.');
+      const q = rs.filter(x => Number.isFinite(x.qual)).map(x => x.qual);
+      if (q.length >= 3 && pq.length >= 3 && avg(pq) - avg(q) >= 1) out.push('Qualifying P' + avg(q).toFixed(1) + ' on average this season, up from P' + avg(pq).toFixed(1) + ' in Season ' + (s - 1) + '.');
+      // best season yet
+      if (!start && rs.length) { const pastS = []; for (let y = s - 1; y >= 1; y--) { const t = stable(y), i = t.drivers.findIndex(d => d.name === n); if (i >= 0) pastS.push({ y, pos: i + 1, pts: t.drivers[i].points }); }
+        if (pastS.length) { const bp = pastS.slice().sort((a, b) => a.pos - b.pos)[0], mp = pastS.slice().sort((a, b) => b.pts - a.pts)[0];
+          if (!f.d.reserve && f.i + 1 < bp.pos) out.push('Running P' + (f.i + 1) + ' in the championship: better than his best season so far (P' + bp.pos + ' in Season ' + bp.y + ').');
+          if (f.d.points > mp.pts) out.push('Already his most points in a PFRL season: ' + f.d.points + ' (before this, ' + mp.pts + ' in Season ' + mp.y + ').'); } }
+      // wet and dry (Mark, 14 Dec 2026: "my only 4 podiums have come from wet races… things like that should be picked up on")
+      const raceOf = x => DB.races.find(r => r.season === x.season && r.round === x.round) || {};
+      const wetR = x => ['race', 'both'].includes(raceOf(x).wet), wetQ = x => ['quali', 'both'].includes(raceOf(x).wet);
+      const cw = seq.filter(wetR), cd = seq.filter(x => !wetR(x));
+      const list = a => a.map(x => esc(x.event) + ' S' + x.season).join(', ');
+      const wPods = cw.filter(x => fin(x) && x.position <= 3), dPods = cd.filter(x => fin(x) && x.position <= 3);
+      const wWins = wPods.filter(x => x.position === 1), dWins = dPods.filter(x => x.position === 1);
+      if (wWins.length >= 2 && !dWins.length) out.push((wWins.length === 2 ? 'Both' : 'All ' + wWins.length) + ' of his PFRL wins came in wet races (' + list(wWins) + ').');
+      else if (wWins.length === 1 && !dWins.length) out.push('His only PFRL win came in the wet (' + list(wWins) + ').');
+      if (wPods.length >= 2 && !dPods.length) out.push((wPods.length === 2 ? 'Both' : 'All ' + wPods.length) + ' of his PFRL podiums came in wet races (' + list(wPods) + ').');
+      else if (wPods.length === 1 && !dPods.length && !wWins.length) out.push('His only PFRL podium came in the wet (' + list(wPods) + ').');
+      else if (wPods.length && dPods.length && wPods.length > dPods.length) out.push(wPods.length + ' of his ' + (wPods.length + dPods.length) + ' PFRL podiums came in wet races.');
+      const wf = cw.filter(fin).map(x => x.position), df = cd.filter(fin).map(x => x.position);
+      if (wf.length >= 2 && df.length >= 3 && avg(df) - avg(wf) >= 2) out.push('Quicker in the wet: averages P' + avg(wf).toFixed(1) + ' in wet races (' + wf.length + '), P' + avg(df).toFixed(1) + ' in the dry.');
+      const wq = seq.filter(x => wetQ(x) && Number.isFinite(x.qual)).map(x => x.qual), dq = seq.filter(x => !wetQ(x) && Number.isFinite(x.qual)).map(x => x.qual);
+      if (wq.length >= 2 && dq.length >= 3 && avg(dq) - avg(wq) >= 2) out.push('Qualifies better in the wet: P' + avg(wq).toFixed(1) + ' on average in wet qualifying (' + wq.length + '), P' + avg(dq).toFixed(1) + ' in the dry.');
+      const cbest = seq.filter(fin).sort((a, b) => a.position - b.position)[0];
+      if (cbest && wetR(cbest) && seq.filter(x => fin(x) && x.position === cbest.position).every(wetR) && !wPods.length) out.push('His best PFRL finish, P' + cbest.position + ', came in the wet' + at(cbest) + '.');
+      // team-mate
+      if (f.h2h && f.h2h.a > f.h2h.b) out.push('Ahead of team-mate ' + esc(dn(f.h2h.mate)) + ' in ' + (f.h2h.b ? f.h2h.a + ' of their ' : 'all ') + (f.h2h.a + f.h2h.b) + ' races together.');
+      // career
+      const seasons = [...new Set(seq.map(x => x.season))];
+      if (seasons.length > 1) out.push(ord(seasons.length + (start && !seasons.includes(s) ? 1 : 0)) + ' PFRL season (raced in ' + seasons.map(y => 'S' + y).join(', ') + ').');
+      if (f.c.starts) out.push('Career: ' + plural(f.c.starts, 'start') + ', ' + f.c.points + ' points' + (f.c.wins ? ', ' + plural(f.c.wins, 'win') : '') + (f.c.podiums ? ', ' + plural(f.c.podiums, 'podium') : '') + '.');
+      return out; };
+    const mine = f => { const k = '<b>' + esc(dn(f.d.name)) + '</b>'; return story(f).concat(tp.filter(x => x.includes(k))); };
+    const general = () => tp.filter(x => !facts.some(f => x.includes('<b>' + esc(dn(f.d.name)) + '</b>')));
+    // talking points: a list of drivers in order; tap a name to open everything about him (Mark, 14 Dec 2026)
+    const tpHtml = () => '<div class="bx-story-list">' + (general().length ? '<details class="bx-story" open><summary><b>Around the grid</b><small>' + general().length + '</small></summary><ul class="booth-list">' + general().map(x => '<li>' + x + '</li>').join('') + '</ul></details>' : '') +
+      facts.map(f => { const l = mine(f), no = num(f.d.name) ?? f.d.rosterNo; return '<details class="bx-story" style="--c:' + colour(f.d.team) + '"><summary>' + (start ? '' : '<span class="bx-pos">P' + (f.i + 1) + '</span>') + (no != null ? '<span class="bx-no">' + no + '</span>' : '') + flag(f.d.name) + '<b>' + esc(dn(f.d.name)) + '</b><small>' + l.length + '</small></summary>' +
+        (l.length ? '<ul class="booth-list">' + l.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="muted">Nothing from the results yet.</p>') + '</details>'; }).join('') + '</div>';
     // talking points in driver order: each line goes with the first driver it names, in championship order (Mark, 14 Dec 2026)
     const tpOrdered = () => tp.map((x, k) => { let at = 999; facts.forEach((f, i) => { const p = x.indexOf('<b>' + esc(dn(f.d.name)) + '</b>'); if (p >= 0 && (at === 999 || p < x.indexOf('<b>' + esc(dn(facts[at].d.name)) + '</b>'))) at = i; }); return { x, at, k }; }).sort((a, b) => a.at - b.at || a.k - b.k).map(o => o.x);
     // ---- at this track (Mark, 14 Dec 2026: "only contains the winners from that race"): every past race here with podium,
@@ -1231,7 +1320,7 @@
         '<div class="bx-pp" data-pp="' + esc(n) + '"></div></dl>' +
         '<div class="bx-streams" data-sn="' + esc(n) + '" hidden></div>' +
         // this driver's talking points on his own card (Mark, 14 Dec 2026)
-        ((m => m.length ? '<ul class="bx-cardtp">' + m.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '')(tp.filter(x => x.includes('<b>' + esc(dn(n)) + '</b>')))) + '</article>'; };
+        ((m => m.length ? '<details class="bx-cardstory"><summary>Talking points <small>' + m.length + '</small></summary><ul class="bx-cardtp">' + m.map(x => '<li>' + x + '</li>').join('') + '</ul></details>' : '')(mine(f))) + '</article>'; };
     // ---- penalty points and bans, after the page shows ----
     setTimeout(() => { if (!ONE_SITE) return; fetch('/api/booth?season=' + s).then(r => r.ok ? r.json() : null).then(j => { if (!j) return;
       const key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -1416,7 +1505,7 @@
       (nx && !start ? (() => { const tc = titleCalc(s), sk = stakesPage(s, 'home'); return tc || sk ? sec('perms', 'Title permutations', 'wide', '<div class="hub-grid two bx-perms">' + sk + tc + '</div>') : ''; })() : '') +
       sec('battle', 'Battle', 'wide', card('Battle', '<div class="bt-pick"><select id="btA" aria-label="First driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select><button type="button" class="hub-btn" id="btSwap" aria-label="Swap">⇄</button><select id="btB" aria-label="Second driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select></div><p class="d2-note">Or type two car numbers in Find (29 20) and press Enter.</p><div id="bxBattle"><p class="muted">Pick two drivers.</p></div>')) +
       (ONE_SITE && STREAM_CHANNEL ? sec('stream', 'Stream', 'wide', streamCard('Stream')) : '') +
-      sec('talking', 'Talking points', '', card('Talking points', tp.length ? '<ul class="booth-list bx-tp">' + tpOrdered().map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="muted">Nothing stands out yet.</p>')) +
+      sec('talking', 'Talking points', '', card('Talking points', '<p class="tk-meta">Tap a driver to see everything about him.</p>' + tpHtml())) +
       sec('fights', 'Fights to watch', '', card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights.</p>')) +
       sec('track', 'At this track', '', card('At ' + esc(ev || 'this track'), trackHtml())) +
       (ONE_SITE ? sec('bans', 'Bans to serve', '', card('Bans to serve', '<ul class="booth-list" id="bxBans"><li class="muted">Loading…</li></ul>')) : '') +

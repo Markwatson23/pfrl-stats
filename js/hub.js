@@ -1342,7 +1342,9 @@
       addEventListener('keydown', esc_);
       document.body.appendChild(box); box.querySelector('.d2-modal-box a')?.focus();
     });
-    if (ONE_SITE) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => { const nav = top.querySelector('nav'); if ((me?.commentator || me?.helmetAdmin) && !top.querySelector('.d2-booth')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-booth" href="#booth">Booth</a>'); if (me?.helmetAdmin && !top.querySelector('.d2-admin')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-admin" href="/admin">Admin</a>'); });
+    if (ONE_SITE) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => { const nav = top.querySelector('nav'); if ((me?.commentator || me?.helmetAdmin) && !top.querySelector('.d2-booth')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-booth" href="#booth">Booth</a>'); if (me?.helmetAdmin && !top.querySelector('.d2-admin')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-admin" href="/admin">Admin</a>');
+      // Sign out (Mark, 14 Dec 2026), for anyone signed in, on phone and computer
+      if (me && !top.querySelector('.d2-signout')) top.insertAdjacentHTML('beforeend', '<a class="d2-signout" href="/auth/logout">Sign out</a>'); });
     // race nights: a Lobby link in the menu, from midnight on race day until the cooldown room closes
     if (lobbyOpen(lobbyRace())) { top.querySelector('nav')?.insertAdjacentHTML('beforeend', '<a class="d2-lb-nav" href="#lobby"><i></i>Lobby</a>'); top.insertAdjacentHTML('beforeend', '<a class="d2-lb-nav d2-lb-phone" href="#lobby"><i></i>Lobby</a>'); }
     main.prepend(top);

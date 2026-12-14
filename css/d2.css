@@ -1162,3 +1162,7 @@ summary.d2-race-top .d2-race-right{justify-self:end;margin:0}
 .d2-modal-more{color:#39FF00;font-size:14px}
 .d2-modal-close{background:none;border:0;color:#a3a3ad;font:inherit;text-decoration:underline;cursor:pointer;padding:8px;min-height:44px}
 .d2-modal a:focus-visible,.d2-modal button:focus-visible{outline:2px solid #39FF00;outline-offset:2px}
+
+/* Sign out (14 Dec 2026) */
+body.d2 .hub-top .d2-signout{align-self:center;margin-left:10px;padding:6px 10px;color:#c9c9d1;font-size:12.5px;font-weight:700;font-style:italic;text-transform:uppercase;text-decoration:none;border:1px solid #3a3a42;white-space:nowrap}
+body.d2 .hub-top .d2-signout:hover{color:#fff;border-color:#8a8a94}

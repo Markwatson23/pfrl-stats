@@ -314,7 +314,7 @@
     const seasonLine = '<p class="d2-seasonline"><b>Season ' + s + '</b> · Round ' + doneRounds + ' of ' + allRounds + ' complete' + (nx ? ' · ' + (nx.round === allRounds ? 'Finale' : 'Next') + ' in ' + esc(nx.event) + ' ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) : '') + '</p>';
     setTimeout(() => fillWeek(nx), 0);
     return seasonLine + '<div id="d2-yours"></div>' + '<section class="hub-card d2-mine">' + mine + '</section>' + /* race cards above Your race week (Mark, 14 Dec 2026) */
-      '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2-week"></div>' + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
+      '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2-week"></div>' + (ONE_SITE ? (setTimeout(fillHotwHome, 0), '<div id="d2HotwHome" hidden></div>') : '') + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
       '<div class="d2-main"><div class="d2-side">' +
       card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + (drows.length > 10 ? '<button type="button" class="hub-btn d2-showall" onclick="this.closest(\'.hub-card\').classList.toggle(\'all-rows\');this.textContent=this.closest(\'.hub-card\').classList.contains(\'all-rows\')?\'Show top 10\':\'Show all ' + drows.length + '\'">Show all ' + drows.length + '</button>' : '') + '<p class="d2-note">Gap is to the driver ahead.' + (anyProv ? ' Includes provisional points, pending stewarding.' : '') + '</p>', more('#standings/' + s, 'Full standings')) +
       card('Latest articles', '<ul class="hub-list">' + (nx && !raceArticles[nx.season + '-' + nx.round] ? '<li class="d2-art-soon"><a href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '<small>' + new Date(nx.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) + '</small></a><span class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + '</span></li>' : '') + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + (r.date ? '<small>' + new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</small>' : '') + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#races', 'Calendar')) + '</div>' +
@@ -1297,6 +1297,17 @@
   }
   let hotwCache = null;
   const hotwData = () => hotwCache ||= fetch('/p/hotw').then(r => r.ok ? r.json() : null).catch(() => null);
+  // Helmet of the week on Home until the next race (Mark, 14 Dec 2026)
+  async function fillHotwHome() {
+    const j = await hotwData(), el = document.getElementById('d2HotwHome'), w = j?.latest;
+    if (!el || !w) return;
+    const race = DB.races.find(r => r.season === w.season && r.round === w.round) || upcomingRaces.find(r => r.season === w.season && r.round === w.round);
+    const who = driverNames.find(n => n.toLowerCase().replace(/[^a-z0-9]/g, '') === w.driver.replace(/[^a-z0-9]/g, '')) || null;
+    el.innerHTML = '<section class="hub-card d2-hotw-home"><a href="/gallery"><img src="' + esc(w.image) + '" alt="' + esc(w.name) + '\'s helmet"></a><div><span class="d2-hotw-badge">Helmet of the week</span>' +
+      '<b class="d2-hotw-name">' + (who ? '<a href="' + driverUrl(who) + '">' + esc(w.name) + '</a>' : esc(w.name)) + '</b><p class="muted">' + (race ? esc(race.event) + ' · ' : '') + 'Season ' + w.season + ', Round ' + w.round + ' · ' + w.votes + ' vote' + (w.votes === 1 ? '' : 's') + '</p>' +
+      '<div class="hub-actions"><a class="hub-btn" href="/gallery">See every helmet</a><a class="hub-btn" href="/studio?make=special">Make a special for the next race</a></div></div></section>';
+    el.hidden = false;
+  }
   async function fillHotw(id) {
     const j = await hotwData(), el = document.getElementById('d2Hotw'), w = j?.wins?.[id];
     if (!el || !w?.length) return;

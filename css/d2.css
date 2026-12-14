@@ -1172,3 +1172,10 @@ body.d2 .hub-dres td.n .d2-wet svg{width:15px;height:15px}
 body.d2 .hub-dres td:nth-child(3),body.d2 .hub-dres td:nth-child(4){white-space:nowrap}
 body.d2 .hub-top .d2-signin{background:#5865F2;border-color:#5865F2;color:#fff}
 body.d2 .hub-top .d2-signin:hover{background:#4752c4;border-color:#4752c4}
+/* driver links in each site's own colour (Mark, 14 Dec 2026) */
+body.d2 .d2-dl.twitch{background:#9146FF!important;border-color:#9146FF!important;color:#fff!important}
+body.d2 .d2-dl.youtube{background:#FF0000!important;border-color:#FF0000!important;color:#fff!important}
+body.d2 .d2-dl.kick{background:#53FC18!important;border-color:#53FC18!important;color:#050506!important}
+body.d2 .d2-dl.tiktok{background:#111!important;border-color:#25F4EE!important;color:#fff!important}
+body.d2 .d2-dl.instagram{background:#D62976!important;border-color:#D62976!important;color:#fff!important}
+body.d2 .d2-dl.x{background:#000!important;border-color:#555!important;color:#fff!important}

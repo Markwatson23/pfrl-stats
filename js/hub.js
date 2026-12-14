@@ -718,37 +718,36 @@
   // what each contender needs (from What's at stake) and a calculator: pick where each contender finishes, see who is champion.
   // Same points as the standings (P1 26 … P15 1), level on points settled on countback (most wins, then seconds, and so on).
   function titleCalc(s) {
+    // ready-made title scenarios, no picking (Mark, 14 Dec 2026: "automatic table"): for each place a challenger could finish,
+    // where the leader needs to finish. Points as the standings (P1 26 … P15 1); level on points goes to countback (wins, then seconds…)
     const left = upcomingRaces.filter(u => u.season === s && !DB.races.some(r => r.season === s && r.round === u.round)).length;
     if (!left) return '';
-    const st = stable(s), data = {}, groups = [['d', 'Drivers', st.drivers || [], 1, 26 * left, 26], ['t', 'Teams', st.teams || [], 2, 47 * left, 47]];
-    const opts = '<option value="">–</option>' + Array.from({ length: 15 }, (_, i) => '<option value="' + (i + 1) + '">P' + (i + 1) + '</option>').join('') + '<option value="0">P16+ / DNF</option>';
-    const html = groups.map(([k, label, list, slots, max, per]) => {
-      const L = list[0]; if (!L) return '';
-      const con = [L, ...list.slice(1).filter(x => x.points + max >= L.points)];
-      if (con.length < 2) return '';
-      data[k] = { left, per, slots, con: con.map(c => ({ name: c.name, label: k === 'd' ? dn(c.name) : c.name, points: c.points, f: { ...(c.finishes || {}) } })) };
-      return '<div class="tc-grp" data-g="' + k + '"><h3 class="d2-wd-h">' + label + '</h3>' + data[k].con.map((c, i) => '<div class="tc-row"><span class="tc-name">' + (k === 'd' ? flag(c.name) : '') + '<b>' + esc(c.label) + '</b> <em>' + c.points + ' pts</em></span>' +
-        Array.from({ length: slots }, (_, j) => '<select class="tc-sel" data-g="' + k + '" data-i="' + i + '" aria-label="' + esc(c.label) + (slots > 1 ? ' car ' + (j + 1) : '') + ' finishes">' + opts + '</select>').join('') + '</div>').join('') +
-        '<p class="tc-out" id="tcOut' + k + '">Pick where each ' + (k === 'd' ? 'driver' : 'team\'s two cars') + ' finish' + (k === 'd' ? 'es' : '') + '.</p></div>';
+    const P = [26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], st = stable(s), D = st.drivers || [], L = D[0];
+    if (!L) return '';
+    const rivals = D.slice(1).filter(d => d.points + 26 * left >= L.points);
+    if (!rivals.length) return '';
+    const still = 26 * (left - 1), ptsOf = p => p ? P[p - 1] : 0, lab = p => p ? 'P' + p : 'out of the points';
+    const cb = (a, b) => { for (let p = 1; p <= 30; p++) { const d = (a[p] || 0) - (b[p] || 0); if (d) return d; } return 0; };
+    const add = (f, p) => { const g = { ...(f || {}) }; if (p) g[p] = (g[p] || 0) + 1; return g; };
+    const nameL = '<b>' + esc(dn(L.name)) + '</b>';
+    const blocks = rivals.map(C => {
+      const nameC = '<b>' + esc(dn(C.name)) + '</b>';
+      const safe = (lp, rp) => { const a = L.points + ptsOf(lp), b = C.points + ptsOf(rp); if (left > 1) return a - b > still; return a > b || (a === b && cb(add(L.finishes, lp), add(C.finishes, rp)) > 0); };
+      const rows = [];
+      for (const rp of [...Array.from({ length: 15 }, (_, k) => k + 1), 0]) {
+        const ok = [...Array.from({ length: 15 }, (_, k) => k + 1), 0].filter(lp => lp !== rp || lp === 0).filter(lp => safe(lp, rp));
+        let worst = null; for (const lp of [...Array.from({ length: 15 }, (_, k) => k + 1), 0]) { if (lp === rp && lp) continue; if (safe(lp, rp)) worst = lp; else break; }
+        const all = ok.length && worst === 0, none = !ok.length;
+        const txt = left === 1
+          ? (all ? nameL + ' is champion whatever he does' : none ? nameC + ' is champion whatever ' + esc(dn(L.name)) + ' does' : nameL + ' needs ' + lab(worst) + ' or higher, otherwise ' + nameC + ' is champion')
+          : (all ? nameL + ' wins the title this race whatever he does' : none ? 'The title can\'t be decided this race' : nameL + ' wins the title this race with ' + lab(worst) + ' or higher');
+        const last = rows[rows.length - 1];
+        if (last && last.txt === txt) last.to = rp; else rows.push({ from: rp, to: rp, txt });
+      }
+      const range = r => r.from === r.to ? lab(r.from) : r.to === 0 ? lab(r.from) + ' or lower' : lab(r.from) + ' to ' + lab(r.to);
+      return '<h3 class="d2-wd-h">If ' + flag(C.name) + esc(dn(C.name)) + ' finishes…</h3><div class="tc-tab">' + rows.map(r => '<div class="tc-r"><b>' + range(r) + '</b><span>' + r.txt + '.</span></div>').join('') + '</div>';
     }).join('');
-    if (!html) return '';
-    window.__pfrlTc = data;
-    if (!window.__pfrlTcOn) { window.__pfrlTcOn = true; document.addEventListener('change', e => { if (e.target.classList?.contains('tc-sel')) tcWork(e.target.dataset.g); }); }
-    return card('If it finished like this', html + '<p class="d2-note">' + (left === 1 ? 'Final race: ' : 'After this race, with ' + (left - 1) + ' more to go: ') + 'points as in the standings (P1 26 down to P15 1). Level on points is settled on countback: most wins, then most second places, and so on.</p>');
-  }
-  function tcWork(k) {
-    const g = window.__pfrlTc?.[k], out = document.getElementById('tcOut' + k); if (!g || !out) return;
-    const P = [26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], sels = [...document.querySelectorAll('.tc-sel[data-g="' + k + '"]')];
-    if (sels.some(x => x.value === '')) { out.textContent = 'Pick a finish for every ' + (k === 'd' ? 'driver' : 'car') + '.'; return; }
-    const taken = sels.map(x => +x.value).filter(Boolean); if (new Set(taken).size !== taken.length) { out.textContent = 'Two cars can\'t finish in the same place.'; return; }
-    const res = g.con.map((c, i) => { const f = { ...c.f }; let pts = c.points; sels.filter(x => +x.dataset.i === i).forEach(x => { const p = +x.value; if (p) { pts += P[p - 1]; f[p] = (f[p] || 0) + 1; } }); return { ...c, pts, f }; });
-    const cb = (a, b) => { for (let p = 1; p <= 30; p++) { const d = (b.f[p] || 0) - (a.f[p] || 0); if (d) return d; } return 0; };
-    res.sort((a, b) => b.pts - a.pts || cb(a, b));
-    const [A, B] = res, gap = A.pts - B.pts, they = k === 'd' ? '' : '', still = g.per * (g.left - 1);
-    const why = gap ? 'by ' + gap + (gap === 1 ? ' point' : ' points') : 'level on ' + A.pts + ' points, ahead on countback (' + (() => { for (let p = 1; p <= 30; p++) if ((A.f[p] || 0) !== (B.f[p] || 0)) return (A.f[p] || 0) + ' to ' + (B.f[p] || 0) + ' ' + (p === 1 ? 'wins' : 'P' + p + ' finishes'); return 'every place level'; })() + ')';
-    out.innerHTML = g.left === 1 || gap > still
-      ? '<b>' + esc(A.label) + (k === 'd' ? ' is' : ' are') + ' champion' + (k === 'd' ? '' : 's') + '</b>, ' + why + (g.left > 1 ? ', with ' + (g.left - 1) + ' race' + (g.left > 2 ? 's' : '') + ' to spare' : '') + '. ' + res.map(r => esc(r.label) + ' ' + r.pts).join(' · ')
-      : '<b>' + esc(A.label) + (k === 'd' ? ' leads' : ' lead') + '</b> ' + why + ', with ' + still + ' points still to win. ' + res.map(r => esc(r.label) + ' ' + r.pts).join(' · ');
+    return card(left === 1 ? 'Title scenarios' : 'Can it be decided this race?', blocks + (rivals.length > 1 ? '<p class="d2-note">Each table assumes the other challengers don\'t pass ' + esc(dn(L.name)) + '.</p>' : '') + '<p class="d2-note">Points as in the standings (P1 26 down to P15 1). Level on points is settled on countback: most wins, then most second places, and so on. Teams: see the left.</p>');
   }
   // championship fights lead "Fights to watch" in the Booth (Mark, 14 Dec 2026: "why isn't the championships the main things to watch")
   function titleFights(s, st) {
@@ -1176,7 +1175,9 @@
         '<div><dt>At ' + esc(ev || 'this track') + '</dt><dd>' + (f.bestHere ? 'best P' + f.bestHere.position + ' (' + plural(f.hereRs.length, 'race') + ')' : f.hereRs.length ? plural(f.hereRs.length, 'race') + ', no finish' : 'first time') + '</dd></div>' +
         '<div><dt>Career</dt><dd>' + f.c.starts + ' starts · ' + f.c.wins + 'W · ' + f.c.podiums + ' pod</dd></div>' +
         (f.h2h ? '<div><dt>vs ' + esc(dn(f.h2h.mate)) + '</dt><dd>' + f.h2h.a + '-' + f.h2h.b + ' in races</dd></div>' : '') +
-        '<div class="bx-pp" data-pp="' + esc(n) + '"></div></dl></article>'; };
+        '<div class="bx-pp" data-pp="' + esc(n) + '"></div></dl>' +
+        // this driver's talking points on his own card (Mark, 14 Dec 2026)
+        ((m => m.length ? '<ul class="bx-cardtp">' + m.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '')(tp.filter(x => x.includes('<b>' + esc(dn(n)) + '</b>')))) + '</article>'; };
     // ---- penalty points and bans, after the page shows ----
     setTimeout(() => { if (!ONE_SITE) return; fetch('/api/booth?season=' + s).then(r => r.ok ? r.json() : null).then(j => { if (!j) return;
       const key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');

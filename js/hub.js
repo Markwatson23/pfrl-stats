@@ -1095,6 +1095,16 @@
   function boothNew() {
     const nx = nextRace(), s = nx ? nx.season : current, ev = nx ? nx.event : DB.races.filter(r => r.season === s).sort((a, b) => b.round - a.round)[0]?.event;
     const st = stable(s), lead = st.drivers[0]?.points || 0;
+    // season start (Mark, 14 Dec 2026: "when the new season starts… records of previous seasons, new drivers, what numbers they chose"):
+    // before the first race the drivers come from the season roster (data/current.js), with each one's PFRL history
+    const start = !st.drivers.length;
+    const rkey = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const D = !start ? st.drivers : (typeof currentRoster !== 'undefined' ? currentRoster : []).filter(r => r.role !== 'commentator')
+      .map(r => { const n = driverNames.find(x => rkey(x) === rkey(r.id) || rkey(dn(x)) === rkey(r.id) || rkey(x) === rkey(r.name)) || r.name;
+        const team = r.team ? normTeam(String(r.team).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())) : /reserve/.test(r.role) ? 'Reserve' : 'Team after the draw';
+        return { name: n, team, points: 0, wins: 0, rosterNo: r.number, reserve: /reserve/.test(r.role) }; })
+      .sort((a, b) => (a.reserve - b.reserve) || String(a.team).localeCompare(String(b.team)) || (a.rosterNo ?? 99) - (b.rosterNo ?? 99));
+    const past = n => { const out = []; for (let y = s - 1; y >= 1; y--) { const t = stable(y), i = t.drivers.findIndex(d => d.name === n); if (i >= 0) out.push({ season: y, pos: i + 1, pts: t.drivers[i].points, team: t.drivers[i].team, wins: t.drivers[i].wins }); } return out; };
     const sres = n => DB.results.filter(x => x.driver === n && x.season === s && x.round >= 1).sort((a, b) => a.round - b.round);
     const all = n => DB.results.filter(x => x.driver === n && (x.round !== 0 || x.season === 12));
     const champRaces = DB.races.filter(x => x.round !== 0);
@@ -1105,12 +1115,12 @@
     const pc = x => fin(x) && x.position <= 3 ? ' p' + x.position : !fin(x) ? ' d2-dnf' : '';
     const roundsLeft = nx ? upcomingRaces.filter(u => u.season === s && !DB.races.some(r => r.season === s && r.round === u.round)).length : 0;
     // ---- per driver facts ----
-    const facts = st.drivers.map((d, i) => {
+    const facts = D.map((d, i) => {
       const rs = sres(d.name), c = career(d.name), fins = rs.filter(fin);
       const q = rs.filter(x => Number.isFinite(x.qual)).map(x => x.qual);
       const hereRs = DB.results.filter(x => x.driver === d.name && x.event === ev);
       const bestHere = hereRs.filter(fin).sort((a, b) => a.position - b.position)[0];
-      const mate = st.drivers.find(o => o.name !== d.name && o.team === d.team);
+      const mate = start ? null : st.drivers.find(o => o.name !== d.name && o.team === d.team);
       let h2h = null;
       if (mate) { const mr = sres(mate.name); let a = 0, b = 0; rs.forEach(x => { const y = mr.find(z => z.round === x.round); if (!y) return; const xp = fin(x) ? x.position : 99, yp = fin(y) ? y.position : 99; if (xp < yp) a++; else if (yp < xp) b++; }); h2h = { mate: mate.name, a, b }; }
       let streak = 0; for (let k = rs.length - 1; k >= 0 && fin(rs[k]) && rs[k].points > 0; k--) streak++;
@@ -1118,10 +1128,23 @@
       const gained = rs.filter(x => fin(x) && Number.isFinite(x.grid)).map(x => x.grid - x.position);
       return { d, i, rs, c, fins, avgQ: q.length ? q.reduce((x, y) => x + y, 0) / q.length : null, bestQ: q.length ? Math.min(...q) : null, hereRs, bestHere, h2h, streak, pod,
         dnfs: rs.filter(x => !fin(x)).length, best: fins.length ? Math.min(...fins.map(x => x.position)) : null, gainedTotal: gained.reduce((x, y) => x + y, 0),
-        poles: DB.races.filter(r => r.season === s && r.pole === d.name).length };
+        poles: DB.races.filter(r => r.season === s && r.pole === d.name).length, past: start ? past(d.name) : [] };
     });
     // ---- talking points: every line from the data ----
     const tp = [];
+    if (start) {
+      const Lx = n => flag(n) + '<b>' + esc(dn(n)) + '</b>';
+      const prev = stable(s - 1), champ = prev.drivers[0], tchamp = prev.teams[0];
+      if (champ) tp.push(Lx(champ.name) + ' starts as reigning champion (Season ' + (s - 1) + ', ' + champ.points + ' points).' + (D.some(d => d.name === champ.name) ? '' : ' He is not on the Season ' + s + ' roster.'));
+      if (tchamp) tp.push(esc(tchamp.name) + ' are the reigning teams\' champions.');
+      const fresh = facts.filter(f => !f.c.starts).map(f => f.d.name);
+      if (fresh.length) tp.push('New to PFRL this season: ' + fresh.map(n => '<b>' + esc(dn(n)) + '</b>' + (num(n) != null || D.find(d => d.name === n)?.rosterNo != null ? ' (#' + (num(n) ?? D.find(d => d.name === n).rosterNo) + ')' : '')).join(', ') + '.');
+      facts.filter(f => f.past[0] && f.d.team && !/Reserve|after the draw/.test(f.d.team) && normTeam(f.past[0].team) !== f.d.team).forEach(f => tp.push(Lx(f.d.name) + ' moves from ' + esc(f.past[0].team) + ' to ' + esc(f.d.team) + '.'));
+      facts.filter(f => f.past.length && f.past[0].season < s - 1).forEach(f => tp.push(Lx(f.d.name) + ' is back: last raced in Season ' + f.past[0].season + '.'));
+      const titles = facts.map(f => ({ f, n: f.past.filter(p => p.pos === 1).length })).filter(x => x.n).sort((a, b) => b.n - a.n);
+      titles.forEach(x => tp.push(Lx(x.f.d.name) + ' has won ' + plural(x.n, 'PFRL title') + ' (Season ' + x.f.past.filter(p => p.pos === 1).map(p => p.season).reverse().join(', ') + ').'));
+      const mostW = facts.filter(f => f.c.wins).sort((a, b) => b.c.wins - a.c.wins)[0]; if (mostW) tp.push(Lx(mostW.d.name) + ' has the most PFRL wins on the grid: ' + mostW.c.wins + '.');
+    }
     const L = n => flag(n) + '<b>' + esc(dn(n)) + '</b>';
     if (st.drivers[1]) { const g = lead - st.drivers[1].points, max = roundsLeft * 26; tp.push(L(st.drivers[0].name) + ' leads ' + L(st.drivers[1].name) + ' by ' + plural(g, 'point') + (roundsLeft ? ' with ' + plural(roundsLeft, 'race') + ' left (' + max + ' points still to win)' : '') + '.'); }
     facts.filter(f => f.streak >= 3).sort((a, b) => b.streak - a.streak).slice(0, 4).forEach(f => tp.push(L(f.d.name) + ' has scored points in ' + f.streak + ' races in a row.'));
@@ -1141,12 +1164,14 @@
     const closeMates = facts.filter(f => f.h2h && f.d.points >= (st.drivers.find(o => o.name === f.h2h.mate)?.points || 0)).map(f => ({ f, gap: f.d.points - (st.drivers.find(o => o.name === f.h2h.mate)?.points || 0) })).sort((a, b) => a.gap - b.gap)[0];
     if (closeMates && closeMates.gap <= 15) tp.push('Closest team-mates: ' + L(closeMates.f.d.name) + ' and ' + L(closeMates.f.h2h.mate) + ' (' + esc(closeMates.f.d.team) + '), ' + (closeMates.gap ? plural(closeMates.gap, 'point') + ' apart' : 'level on points') + '.');
     // ---- driver card ----
-    const cardOf = f => { const d = f.d, n = d.name, no = num(n);
+    const cardOf = f => { const d = f.d, n = d.name, no = num(n) ?? d.rosterNo;
       const last5 = f.rs.slice(-5).reverse().map(x => '<b class="bx-r' + pc(x) + '" title="R' + x.round + ' ' + esc(x.event) + '">' + pos(x) + '</b>').join('');
       return '<article class="bx-card" style="--c:' + colour(d.team) + '" data-name="' + esc(n) + '" data-find="' + esc((dn(n) + ' ' + (no ?? '') + ' ' + d.team).toLowerCase()) + '" data-no="' + (no ?? '') + '">' +
-        '<header><button type="button" class="bx-pin" aria-label="Pin to the top">☆</button><span class="bx-pos">P' + (f.i + 1) + '</span><span class="bx-no">' + (no ?? '') + '</span><img class="bx-helm" data-hid="' + esc(studioId(n)) + '" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(n)) + '?top" alt="" loading="lazy" onerror="this.remove()"><div class="bx-name"><b>' + flag(n) + esc(dn(n)) + '</b><small>' + esc(d.team) + ' · <span class="bx-open" data-href="' + driverUrl(n) + '">profile</span></small></div><b class="bx-pts">' + d.points + '<small>' + (f.i ? '−' + (lead - d.points) : 'leader') + '</small></b></header>' +
-        '<div class="bx-form">' + (last5 || '<span class="muted">No races yet</span>') + '</div>' +
-        '<dl class="bx-stats"><div><dt>Season</dt><dd>' + d.wins + 'W · ' + f.rs.filter(x => fin(x) && x.position <= 3).length + ' pod · ' + f.poles + ' pole' + (f.poles === 1 ? '' : 's') + '</dd></div>' +
+        '<header><button type="button" class="bx-pin" aria-label="Pin to the top">☆</button>' + (start ? '' : '<span class="bx-pos">P' + (f.i + 1) + '</span>') + '<span class="bx-no">' + (no ?? d.rosterNo ?? '') + '</span><img class="bx-helm" data-hid="' + esc(studioId(n)) + '" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(n)) + '?top" alt="" loading="lazy" onerror="this.remove()"><div class="bx-name"><b>' + flag(n) + esc(dn(n)) + '</b><small>' + esc(d.team) + ' · <span class="bx-open" data-href="' + driverUrl(n) + '">profile</span></small></div>' + (start ? '' : '<b class="bx-pts">' + d.points + '<small>' + (f.i ? '−' + (lead - d.points) : 'leader') + '</small></b>') + '</header>' +
+        (start ? '<div class="bx-form">' + (f.c.starts ? f.past.slice(0, 5).map(p => '<b class="bx-r' + (p.pos <= 3 ? ' p' + p.pos : '') + '" title="Season ' + p.season + ': ' + p.pts + ' pts, ' + esc(p.team) + '">S' + p.season + ' P' + p.pos + '</b>').join('') : '<span class="bx-new">New to PFRL</span>') + '</div>' :
+        '<div class="bx-form">' + (last5 || '<span class="muted">No races yet</span>') + '</div>') +
+        '<dl class="bx-stats">' + (start ? '<div><dt>Season ' + s + '</dt><dd>' + esc(d.team) + '</dd></div>' + (f.past[0] ? '<div><dt>Last season raced</dt><dd>S' + f.past[0].season + ': P' + f.past[0].pos + ', ' + f.past[0].pts + ' pts, ' + esc(f.past[0].team) + '</dd></div>' + '<div><dt>Best season</dt><dd>' + (b => 'P' + b.pos + ' in S' + b.season)(f.past.slice().sort((a, c) => a.pos - c.pos)[0]) + (f.past.some(p => p.pos === 1) ? ' · ' + plural(f.past.filter(p => p.pos === 1).length, 'title') : '') + '</dd></div>' : '') :
+        '<div><dt>Season</dt><dd>' + d.wins + 'W · ' + f.rs.filter(x => fin(x) && x.position <= 3).length + ' pod · ' + f.poles + ' pole' + (f.poles === 1 ? '' : 's') + '</dd></div>') +
         '<div><dt>Best / avg quali</dt><dd>' + (f.best ? 'P' + f.best : '-') + ' · ' + (f.avgQ != null ? f.avgQ.toFixed(1) : '-') + '</dd></div>' +
         '<div><dt>At ' + esc(ev || 'this track') + '</dt><dd>' + (f.bestHere ? 'best P' + f.bestHere.position + ' (' + plural(f.hereRs.length, 'race') + ')' : f.hereRs.length ? plural(f.hereRs.length, 'race') + ', no finish' : 'first time') + '</dd></div>' +
         '<div><dt>Career</dt><dd>' + f.c.starts + ' starts · ' + f.c.wins + 'W · ' + f.c.podiums + ' pod</dd></div>' +
@@ -1273,14 +1298,14 @@
       '<div class="bx-tools"><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button><span class="muted bx-keys">Keys: <b>/</b> find · type <b>29</b> then Enter to jump · <b>29 20</b> then Enter for a battle</span></div>' +
       '<div class="bx-custom" id="bxCustomBox" hidden></div>' +
       '<div class="bx-secs" id="bxSecs">' +
-      (nx ? (() => { const tc = titleCalc(s), sk = stakesPage(s, 'home'); return tc || sk ? sec('perms', 'Title permutations', 'wide', '<div class="hub-grid two bx-perms">' + sk + tc + '</div>') : ''; })() : '') +
+      (nx && !start ? (() => { const tc = titleCalc(s), sk = stakesPage(s, 'home'); return tc || sk ? sec('perms', 'Title permutations', 'wide', '<div class="hub-grid two bx-perms">' + sk + tc + '</div>') : ''; })() : '') +
       sec('battle', 'Battle', 'wide', card('Battle', '<div class="bt-pick"><select id="btA" aria-label="First driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select><button type="button" class="hub-btn" id="btSwap" aria-label="Swap">⇄</button><select id="btB" aria-label="Second driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select></div><p class="d2-note">Or tap two driver cards, or type two numbers in Find.</p><div id="bxBattle"><p class="muted">Pick two drivers.</p></div>')) +
       sec('talking', 'Talking points', '', card('Talking points', tp.length ? '<ul class="booth-list bx-tp">' + tp.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="muted">Nothing stands out yet.</p>')) +
       sec('fights', 'Fights to watch', '', card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights.</p>')) +
       sec('track', 'At this track', '', card('At ' + esc(ev || 'this track'), here.length ? '<ul class="booth-list">' + here.map(r => '<li><a href="' + raceUrl(r) + '">S' + r.season + ' R' + r.round + '</a>: ' + (r.winner ? flag(r.winner) + esc(dn(r.winner)) + ' won' : 'no result') + (r.pole ? ', pole ' + esc(dn(r.pole)) : '') + '</li>').join('') + '</ul>' : '<p class="muted">First time PFRL races here.</p>')) +
       (ONE_SITE ? sec('bans', 'Bans to serve', '', card('Bans to serve', '<ul class="booth-list" id="bxBans"><li class="muted">Loading…</li></ul>')) : '') +
       (ONE_SITE && nx ? sec('helmets', 'This week\'s helmets', 'wide', card('This week\'s helmets', '<div class="bx-hws" id="bxHelmets"><p class="muted">Loading…</p></div><p class="d2-note">What each driver wears at ' + esc(ev || 'this race') + '. Specials are one-off designs for this race. <a href="/gallery">Helmet gallery</a></p>')) : '') +
-      sec('drivers', 'Standings and drivers', 'wide', card('Every driver · Season ' + s + ' order', '<div class="bx-grid">' + facts.map(cardOf).join('') + '</div><p class="d2-note">Form is newest first. "vs" is races finished ahead of the team-mate when both raced. Penalty points are active points this season. Tap ☆ to pin a driver to the top.</p>')) +
+      sec('drivers', 'Standings and drivers', 'wide', card(start ? 'Every driver · Season ' + s + ' line-up' : 'Every driver · Season ' + s + ' order', '<div class="bx-grid">' + facts.map(cardOf).join('') + '</div><p class="d2-note">Form is newest first. "vs" is races finished ahead of the team-mate when both raced. Penalty points are active points this season. Tap ☆ to pin a driver to the top.</p>')) +
       (teams ? sec('mates', 'Team-mate battles', 'wide', card('Team-mate battles', '<div class="hub-table-wrap"><table class="hub-table"><thead><tr><th>Team</th><th>Ahead</th><th>Pts</th><th>Races</th><th>Pts</th><th>Behind</th></tr></thead><tbody>' + teams + '</tbody></table></div>')) : '') +
       '</div>' +
       '</div>';

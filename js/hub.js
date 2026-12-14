@@ -1197,8 +1197,8 @@
       const apply = () => { const order = L.order || all().map(x => x.dataset.sec);
         all().forEach(x => { const k = x.dataset.sec, i = order.indexOf(k); x.style.order = i < 0 ? 99 : i; x.classList.toggle('wide', (L.wide || {})[k] ?? x.classList.contains('wide')); });
         // until a commentator chooses, the parts that matter open by themselves: the title fight (when it's live), fights, talking points and battle (Mark, 14 Dec 2026: "we don't want him to have to open too many boxes")
-        const DEF = []; // nothing open to start: tap a part's tab to open it (Mark, 14 Dec 2026)
-        all().forEach(x => { x.hidden = !(L.open || DEF).includes(x.dataset.sec); const m = (L.min || []).includes(x.dataset.sec); x.classList.toggle('min', m); const b = x.querySelector(':scope > .bx-min'); if (b) { b.textContent = m ? '+' : '–'; b.title = m ? 'Show' : 'Minimise'; } });
+        const KEYS = all().map(x => x.dataset.sec), DEF = KEYS; // to start, every part is on but minimised to a bar: tap + to show it (Mark, 14 Dec 2026: "make it like this as standard")
+        all().forEach(x => { x.hidden = !(L.open || DEF).includes(x.dataset.sec); const m = (L.min || KEYS).includes(x.dataset.sec); x.classList.toggle('min', m); const b = x.querySelector(':scope > .bx-min'); if (b) { b.textContent = m ? '+' : '–'; b.title = m ? 'Show' : 'Minimise'; } });
         const tk = document.getElementById('bxTicks'); if (tk) tk.innerHTML = '<b>' + ((L.open || DEF).length ? 'Open:' : 'Tap to open:') + '</b>' + [...all()].sort((a, b) => order.indexOf(a.dataset.sec) - order.indexOf(b.dataset.sec)).map(x => '<label><input type="checkbox" data-tick="' + x.dataset.sec + '"' + (x.hidden ? '' : ' checked') + '> ' + x.dataset.label + '</label>').join('');
         page.style.setProperty('--bx-scale', L.scale || 1);
         const pins = L.pins || []; document.querySelectorAll('.bx-card').forEach(c => { const on = pins.includes(c.dataset.name); c.classList.toggle('pinned', on); c.style.order = on ? -1 : 0; const st = c.querySelector('.bx-pin'); if (st) st.textContent = on ? '★' : '☆'; }); };
@@ -1214,10 +1214,11 @@
         else if (t.id === 'bxReset') { L = {}; } else return;
         save(); apply(); draw(); });
       box.addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; const h = new Set(L.hide || []); e.target.checked ? h.delete(k) : h.add(k); L.hide = [...h]; save(); apply(); });
-      const openSec = (k, on = true) => { const o = new Set(L.open || []); on ? o.add(k) : o.delete(k); L.open = [...o]; save(); apply(); };
-      secs.addEventListener('click', e => { const b = e.target.closest('.bx-min, .bx-minbar'); if (!b || b.parentElement.parentElement !== secs) return; const k = b.parentElement.dataset.sec, m = new Set(L.min || []); m.has(k) ? m.delete(k) : m.add(k); L.min = [...m]; save(); apply(); });
+      const openSec = (k, on = true) => { const o = new Set(L.open || all().map(x => x.dataset.sec)); on ? o.add(k) : o.delete(k); L.open = [...o]; save(); apply(); };
+      secs.addEventListener('click', e => { const b = e.target.closest('.bx-min, .bx-minbar'); if (!b || b.parentElement.parentElement !== secs) return; const k = b.parentElement.dataset.sec, m = new Set(L.min || all().map(x => x.dataset.sec)); m.has(k) ? m.delete(k) : m.add(k); L.min = [...m]; save(); apply(); });
       document.getElementById('bxTicks')?.addEventListener('change', e => { const k = e.target.dataset.tick; if (k) openSec(k, e.target.checked); });
-      document.getElementById('bxFind')?.addEventListener('input', e => { if (e.target.value.trim() && !(L.open || []).includes('drivers')) openSec('drivers'); });
+      const showSec = k => { const m = new Set(L.min || all().map(x => x.dataset.sec)); m.delete(k); L.min = [...m]; openSec(k); }; // on and not minimised
+      document.getElementById('bxFind')?.addEventListener('input', e => { if (e.target.value.trim()) { const x = secs.querySelector('[data-sec="drivers"]'); if (!x || x.hidden || x.classList.contains('min')) showSec('drivers'); } });
       document.getElementById('bxCustom').onclick = () => { box.hidden = !box.hidden; if (!box.hidden) draw(); };
       document.getElementById('bxSmaller').onclick = () => { L.scale = Math.max(.8, +((L.scale || 1) - .1).toFixed(1)); save(); apply(); };
       document.getElementById('bxBigger').onclick = () => { L.scale = Math.min(1.6, +((L.scale || 1) + .1).toFixed(1)); save(); apply(); };
@@ -1227,7 +1228,7 @@
       document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== find && !/input|select|textarea/i.test(document.activeElement?.tagName || '')) { e.preventDefault(); find?.focus(); find?.select(); } });
       find?.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const nums = find.value.match(/\d{1,2}/g) || [];
         const byNo = n => facts.find(f => String(num(f.d.name)) === n)?.d.name;
-        if (nums.length >= 2) { const a = byNo(nums[0]), b = byNo(nums[1]); if (a && b) { openSec('battle'); document.getElementById('btA').value = a; document.getElementById('btB').value = b; document.getElementById('btA').dispatchEvent(new Event('change')); find.value = ''; find.dispatchEvent(new Event('input')); document.getElementById('bxBattle').scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
+        if (nums.length >= 2) { const a = byNo(nums[0]), b = byNo(nums[1]); if (a && b) { showSec('battle'); document.getElementById('btA').value = a; document.getElementById('btB').value = b; document.getElementById('btA').dispatchEvent(new Event('change')); find.value = ''; find.dispatchEvent(new Event('input')); document.getElementById('bxBattle').scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
         const c = [...document.querySelectorAll('.bx-card')].find(c => !c.hidden); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1500); } });
       apply(); }, 0);
     // ---- battle card (Mark, 14 Dec 2026: "Watson and Ash are battling. What does the commentator need to know?") ----
@@ -1286,8 +1287,8 @@
     setTimeout(() => { const box = document.getElementById('bxFind'), page = document.getElementById('bxPage'); if (!box || !page) return;
       page.addEventListener('click', e => { const o = e.target.closest('.bx-open'); if (o) location.hash = o.dataset.href; });
       box.oninput = () => { const v = box.value.trim().toLowerCase(); page.querySelectorAll('.bx-card').forEach(c => { c.hidden = !!v && !(c.dataset.no === v || c.dataset.find.includes(v)); }); };
-      document.getElementById('bxLive').onclick = e => { const on = page.classList.toggle('bx-live'); e.target.textContent = on ? 'Normal view' : 'Live mode'; try { localStorage.setItem('pfrl.boothLive', on ? '1' : ''); } catch { } };
-      try { if (localStorage.getItem('pfrl.boothLive')) { page.classList.add('bx-live'); document.getElementById('bxLive').textContent = 'Normal view'; } } catch { } }, 0);
+      try { localStorage.removeItem('pfrl.boothLive'); } catch { } // Live mode removed (Mark, 14 Dec 2026): A− and A+ do the same job
+      }, 0);
     const fights = titleFights(s, st) + st.drivers.slice(0, 12).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level' : plural(a[i - 1].points - d.points, 'point') + ' apart') + '</li>' : '').join('');
     const teams = [...new Set(st.drivers.map(d => d.team))].map(t => facts.filter(f => f.d.team === t)).filter(x => x.length === 2).map(([a, b]) => { const [x, y] = a.d.points >= b.d.points ? [a, b] : [b, a];
       return '<tr><td>' + tLink(x.d.team, s) + '</td><td>' + flag(x.d.name) + esc(dn(x.d.name)) + '</td><td class="n b">' + x.d.points + '</td><td class="n">' + (x.h2h ? x.h2h.a + '-' + x.h2h.b : '') + '</td><td class="n b">' + y.d.points + '</td><td>' + flag(y.d.name) + esc(dn(y.d.name)) + '</td></tr>'; }).join('');
@@ -1295,7 +1296,7 @@
       '<p class="muted">The story behind every driver, worked out from PFRL results. Keep it open next to Brad\'s Commentator app (live timing).</p></div>' +
       '<div id="bxPage">' +
       '<section class="hub-card bx-top" style="--c:#7A3CFF"><div><span class="d2-tab p">' + (nx ? 'Next race' : 'Last race') + '</span><p class="booth-big">' + tflag(ev) + esc(ev || '') + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + s + ' · Round ' + nx.round + (nx.format ? ' · ' + esc(nx.format) : '') + (roundsLeft === 1 ? ' · Season finale' : '') : '') + '</p></div>' +
-      '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find a driver: name or car number" aria-label="Find a driver by name or car number"><button type="button" class="hub-btn primary" id="bxLive">Live mode</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></section>' +
+      '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find a driver: name or car number" aria-label="Find a driver by name or car number">' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></section>' +
       // every section can be hidden, moved and resized by each commentator, saved in their browser (Mark, 14 Dec 2026:
       // "it needs to be fully customisable for them so they can do what they need on it")
       '<div class="bx-ticks" id="bxTicks" aria-label="What to show"></div>' +

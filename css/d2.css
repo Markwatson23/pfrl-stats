@@ -1348,3 +1348,13 @@ body.d2 .tc-c{font-size:12px;padding:3px 7px;background:#16161b;border-left:3px 
 body.d2 .bx-sec:not(.min) .hub-card-head{cursor:pointer}body.d2 .bx-sec:not(.min) .hub-card-head:hover h2{filter:brightness(1.15)}
 body.d2 .bx-ticks[hidden]{display:none}body.d2 .bx-top{padding-top:10px;padding-bottom:10px}body.d2 .bx-top .booth-big{margin:2px 0}
 body.d2 .bx-top .hub-actions input{min-width:200px}
+body.d2 .tk-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-bottom:8px}
+body.d2 .tk-race{background:#16161b;border-left:3px solid #7A3CFF;padding:8px 10px}body.d2 .tk-race p{margin:4px 0;font-size:13px;line-height:1.5}
+body.d2 .tk-when{font:italic 900 13px "Exo 2",sans-serif;text-transform:uppercase;color:#63FF00}body.d2 .tk-p{font-weight:900;font-style:italic}body.d2 .tk-p.p1{color:#ffd24a}body.d2 .tk-p.p2{color:#d7d7de}body.d2 .tk-p.p3{color:#e0915a}
+body.d2 .tk-meta{font-size:13px;color:#c9c9d1;margin:4px 0}body.d2 .tk-race small{color:#a9a9b3}
+/* driver cards: the name gets its own full-width line so it is never cut off (Mark, 14 Dec 2026) */
+.bx-card header{flex-wrap:wrap;row-gap:4px}.bx-card .bx-pts{margin-left:auto}
+.bx-card .bx-name{order:10;flex:1 1 100%;min-width:0}.bx-card .bx-name b{white-space:normal;overflow:visible;font-size:17px}
+.bx-card .bx-name small{white-space:normal}
+#bxPage.ci-on:not(.finding) .bx-card.ci-out{display:none}
+.bx-cinote{margin:0 0 8px;font-size:13px;color:#c9c9d1}.bx-ciall{background:none;border:0;color:#63FF00;text-decoration:underline;cursor:pointer;font:inherit;padding:0;min-height:0}

@@ -1187,6 +1187,28 @@
     if (mostDnf) tp.push(L(mostDnf.d.name) + ' has not finished ' + plural(mostDnf.dnfs, 'race') + ' this season.');
     const closeMates = facts.filter(f => f.h2h && f.d.points >= (st.drivers.find(o => o.name === f.h2h.mate)?.points || 0)).map(f => ({ f, gap: f.d.points - (st.drivers.find(o => o.name === f.h2h.mate)?.points || 0) })).sort((a, b) => a.gap - b.gap)[0];
     if (closeMates && closeMates.gap <= 15) tp.push('Closest team-mates: ' + L(closeMates.f.d.name) + ' and ' + L(closeMates.f.h2h.mate) + ' (' + esc(closeMates.f.d.team) + '), ' + (closeMates.gap ? plural(closeMates.gap, 'point') + ' apart' : 'level on points') + '.');
+    // ---- at this track (Mark, 14 Dec 2026: "only contains the winners from that race"): every past race here with podium,
+    // pole, fastest lap and driver of the day; track records; this season's drivers' best here and who races here for the first time
+    const trackHtml = () => {
+      if (!here.length) return '<p class="muted">First time PFRL races here.</p>';
+      const rows = r => DB.results.filter(x => x.season === r.season && x.round === r.round);
+      const who = n => flag(n) + '<b>' + esc(dn(n)) + '</b>';
+      const races = here.slice().reverse().map(r => { const rs = rows(r), pod = rs.filter(x => fin(x) && x.position <= 3).sort((a, b) => a.position - b.position);
+        const fl = rs.filter(x => x.bestlap > 0).sort((a, b) => a.bestlap - b.bestlap)[0], pq = rs.find(x => x.qual === 1);
+        return '<div class="tk-race"><a href="' + raceUrl(r) + '" class="tk-when">Season ' + r.season + ' · Round ' + r.round + '</a>' +
+          '<p>' + (pod.length ? pod.map(x => '<span class="tk-p p' + x.position + '">P' + x.position + '</span> ' + who(x.driver) + ' <small>' + esc(normTeam(x.team)) + '</small>').join('<br>') : 'No result saved') + '</p>' +
+          '<p class="tk-meta">' + [r.pole ? 'Pole: ' + who(r.pole) + (pq?.qlap ? ' ' + lapTime(pq.qlap) : '') : '', fl ? 'Fastest lap: ' + who(fl.driver) + ' ' + lapTime(fl.bestlap) : '', r.dotd ? 'Driver of the day: ' + who(r.dotd) : '', r.entries ? r.finished + ' of ' + r.entries + ' finished' : ''].filter(Boolean).join(' · ') + '</p></div>'; }).join('');
+      const all = here.flatMap(rows);
+      const bq = all.filter(x => x.qlap > 0).sort((a, b) => a.qlap - b.qlap)[0], bl = all.filter(x => x.bestlap > 0).sort((a, b) => a.bestlap - b.bestlap)[0];
+      const count = f => { const m = new Map(); all.filter(f).forEach(x => m.set(x.driver, (m.get(x.driver) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1]); };
+      const wins = count(x => fin(x) && x.position === 1), pods = count(x => fin(x) && x.position <= 3);
+      const top = (list, w) => list.length ? list.filter(x => x[1] === list[0][1]).map(x => who(x[0])).join(', ') + ' (' + list[0][1] + ' ' + w + (list[0][1] === 1 ? '' : 's') + ')' : '';
+      const recs = [bq ? 'Fastest qualifying lap: ' + who(bq.driver) + ' ' + lapTime(bq.qlap) + ' (S' + bq.season + ')' : '', bl ? 'Fastest race lap: ' + who(bl.driver) + ' ' + lapTime(bl.bestlap) + ' (S' + bl.season + ')' : '', wins.length ? 'Most wins here: ' + top(wins, 'win') : '', pods.length ? 'Most podiums here: ' + top(pods, 'podium') : ''].filter(Boolean);
+      const grid = facts.filter(f => f.bestHere).sort((a, b) => a.bestHere.position - b.bestHere.position).slice(0, 6).map(f => who(f.d.name) + ' P' + f.bestHere.position);
+      const fresh = facts.filter(f => !f.hereRs.length).map(f => esc(dn(f.d.name)));
+      return '<div class="tk-wrap">' + races + '</div>' + (recs.length ? '<h3 class="d2-wd-h">Track records</h3><ul class="booth-list">' + recs.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') +
+        (grid.length ? '<h3 class="d2-wd-h">Best here on this grid</h3><p class="tk-meta">' + grid.join(' · ') + '</p>' : '') + (fresh.length ? '<h3 class="d2-wd-h">First time here</h3><p class="tk-meta">' + fresh.join(', ') + '</p>' : '');
+    };
     // ---- driver card ----
     const cardOf = f => { const d = f.d, n = d.name, no = num(n) ?? d.rosterNo;
       const last5 = f.rs.slice(-5).reverse().map(x => '<b class="bx-r' + pc(x) + '" title="R' + x.round + ' ' + esc(x.event) + '">' + pos(x) + '</b>').join('');
@@ -1321,6 +1343,23 @@
       const racing = f => !lines.length || lines.some(l => flat(l).startsWith(flat(dn(f.d.name))) || flat(l).startsWith(flat(f.d.name)) || (num(f.d.name) != null && new RegExp('-\\s*#?' + num(f.d.name) + '\\s*$').test(l)));
       const ids = new Set(facts.filter(racing).map(f => studioId(f.d.name))), list = [...ids].map(id => [id, mine(id)]).filter(x => x[1]);
       box.innerHTML = list.length ? list.map(([id, c]) => '<figure class="bx-hw"><img src="' + esc(c.links['3q'] || c.links.front) + '" alt="" loading="lazy"><figcaption><b>' + esc(c.displayName) + '</b><small class="bx-hw-' + (c.kind === 'special' ? 'sp">Special' : c.auto ? 'ti">Team issue' : 'own">Own design') + '</small>' + (c.name && !/^official helmet$/i.test(c.name) ? '<em>' + esc(c.name) + '</em>' : '') + '</figcaption></figure>').join('') : '<p class="muted">No helmets posted yet.</p>'; }).catch(() => { }); }, 0);
+    // ---- driver cards: only the drivers signed up on the Discord check-in, kept live (every minute) (Mark, 14 Dec 2026) ----
+    setTimeout(() => { if (!ONE_SITE || !nx) return; const page = document.getElementById('bxPage'), grid = page?.querySelector('.bx-grid'); if (!grid) return;
+      const note = document.createElement('p'); note.className = 'bx-cinote'; grid.before(note);
+      let showAll = false;
+      const flat = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const tick = async () => { if (!document.body.contains(grid)) return clearInterval(timer);
+        const ci = await fetch('/p/checkin', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(x => x?.checkin).catch(() => null);
+        const lines = ci ? [...(ci.teams || []).flatMap(t => t.drivers), ...(ci.reserves || [])] : [];
+        if (!lines.length) { page.classList.remove('ci-on'); note.textContent = ''; return; }
+        let n = 0; grid.querySelectorAll('.bx-card').forEach(c => { const name = c.dataset.name, no = c.dataset.no;
+          const inn = lines.some(l => flat(l).startsWith(flat(dn(name))) || flat(l).startsWith(flat(name)) || (no && new RegExp('-\\s*#?' + no + '\\s*$').test(l))); c.classList.toggle('ci-out', !inn); if (inn) n++; });
+        page.classList.toggle('ci-on', !showAll);
+        note.innerHTML = (showAll ? 'Showing everyone. ' : 'Showing the <b>' + n + '</b> drivers signed up on Discord (updates every minute). ') + '<button type="button" class="bx-ciall">' + (showAll ? 'Only signed up' : 'Show everyone') + '</button>'; };
+      note.addEventListener('click', e => { if (e.target.closest('.bx-ciall')) { showAll = !showAll; tick(); } });
+      const timer = setInterval(tick, 60000); tick();
+      document.getElementById('bxFind')?.addEventListener('input', e => page.classList.toggle('finding', !!e.target.value.trim()));
+    }, 0);
     // ---- finder and live mode ----
     setTimeout(() => { const box = document.getElementById('bxFind'), page = document.getElementById('bxPage'); if (!box || !page) return;
       page.addEventListener('click', e => { const o = e.target.closest('.bx-open'); if (o) location.hash = o.dataset.href; });
@@ -1343,7 +1382,7 @@
       sec('battle', 'Battle', 'wide', card('Battle', '<div class="bt-pick"><select id="btA" aria-label="First driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select><button type="button" class="hub-btn" id="btSwap" aria-label="Swap">⇄</button><select id="btB" aria-label="Second driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select></div><p class="d2-note">Or tap two driver cards, or type two numbers in Find.</p><div id="bxBattle"><p class="muted">Pick two drivers.</p></div>')) +
       sec('talking', 'Talking points', '', card('Talking points', tp.length ? '<ul class="booth-list bx-tp">' + tp.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="muted">Nothing stands out yet.</p>')) +
       sec('fights', 'Fights to watch', '', card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights.</p>')) +
-      sec('track', 'At this track', '', card('At ' + esc(ev || 'this track'), here.length ? '<ul class="booth-list">' + here.map(r => '<li><a href="' + raceUrl(r) + '">S' + r.season + ' R' + r.round + '</a>: ' + (r.winner ? flag(r.winner) + esc(dn(r.winner)) + ' won' : 'no result') + (r.pole ? ', pole ' + esc(dn(r.pole)) : '') + '</li>').join('') + '</ul>' : '<p class="muted">First time PFRL races here.</p>')) +
+      sec('track', 'At this track', '', card('At ' + esc(ev || 'this track'), trackHtml())) +
       (ONE_SITE ? sec('bans', 'Bans to serve', '', card('Bans to serve', '<ul class="booth-list" id="bxBans"><li class="muted">Loading…</li></ul>')) : '') +
       (ONE_SITE && nx ? sec('helmets', 'This week\'s helmets', 'wide', card('This week\'s helmets', '<div class="bx-hws" id="bxHelmets"><p class="muted">Loading…</p></div><p class="d2-note">What each driver wears at ' + esc(ev || 'this race') + '. Specials are one-off designs for this race. <a href="/gallery">Helmet gallery</a></p>')) : '') +
       sec('drivers', 'Standings and drivers', 'wide', card(start ? 'Every driver · Season ' + s + ' line-up' : 'Every driver · Season ' + s + ' order', '<div class="bx-grid">' + facts.map(cardOf).join('') + '</div><p class="d2-note">Form is newest first. "vs" is races finished ahead of the team-mate when both raced. Penalty points are active points this season. Tap ☆ to pin a driver to the top.</p>')) +

@@ -770,13 +770,13 @@
     const when = left === 1 ? 'in the final standings' : 'after this race';
     // the usual close fight: the one ahead just has to finish ahead (or both outside the points)
     const beat = rows.every(r => r.kind !== 'needs' || (r.from === r.to && r.worst === r.from - 1)) && rows.filter(r => r.kind === 'needs').length > 1;
-    if (beat) { const safeFrom = rows.find(r => r.kind === 'safe'); return '<p class="tc-one">' + nA + ' stays ahead ' + when + ' by finishing ahead of ' + esc(dn(B.name)) + (safeFrom ? ', or if ' + esc(dn(B.name)) + ' finishes ' + (safeFrom.to === 0 && safeFrom.from === 0 ? 'out of the points' : lab(safeFrom.from) + ' or lower') : '') + '.</p>'; }
+    const summary = beat ? (() => { const safeFrom = rows.find(r => r.kind === 'safe'); return '<p class="tc-one">' + nA + ' stays ahead ' + when + ' by finishing ahead of ' + esc(dn(B.name)) + (safeFrom ? ', or if ' + esc(dn(B.name)) + ' finishes ' + (safeFrom.to === 0 && safeFrom.from === 0 ? 'out of the points' : lab(safeFrom.from) + ' or lower') : '') + '.</p>'; })() : ''; // every fight also gets the grid, so they all read the same (Mark, 14 Dec 2026)
     const range = r => r.from === r.to ? lab(r.from) : r.to === 0 ? lab(r.from) + ' or lower' : lab(r.from) + '–' + lab(r.to);
     // a two-row grid: where the chaser finishes on top, what the driver ahead needs underneath (Mark, 14 Dec 2026: "doesn't read easily")
-    const cell = r => r.kind === 'safe' ? '<td class="safe">Any</td>' : r.kind === 'passed' ? '<td class="passed">Passed</td>' : '<td>' + (r.worst ? 'P' + r.worst + '+' : 'Any') + '</td>';
+    const cell = r => r.kind === 'safe' ? '<td class="safe">Any</td>' : r.kind === 'passed' ? '<td class="passed">Passed</td>' : '<td>' + (r.worst ? 'P' + r.worst + (r.worst > 1 ? '+' : '') : 'Any') + '</td>';
     const head = r => '<th>' + (r.from === r.to ? lab(r.from).replace('out of the points', 'No pts') : r.to === 0 ? 'P' + r.from + '+' : 'P' + r.from + '–' + r.to) + '</th>';
     const chunks = []; const per = innerWidth < 600 ? 3 : 6; for (let k = 0; k < rows.length; k += per) chunks.push(rows.slice(k, k + per)); // six to a line, so it never needs scrolling
-    return '<div class="tc-gridwrap">' + chunks.map(ch => '<table class="tc-grid"><tr><td class="tc-lab">' + esc(dn(B.name)) + ' finishes</td>' + ch.map(head).join('') + '</tr><tr><td class="tc-lab">' + esc(dn(A.name)) + ' needs</td>' + ch.map(cell).join('') + '</tr></table>').join('') + '</div><p class="tc-h">' + (left === 1 ? 'Final standings.' : 'After this race.') + ' "P5+" means P5 or higher.</p>';
+    return summary + '<div class="tc-gridwrap">' + chunks.map(ch => '<table class="tc-grid"><tr><td class="tc-lab">' + esc(dn(B.name)) + ' finishes</td>' + ch.map(head).join('') + '</tr><tr><td class="tc-lab">' + esc(dn(A.name)) + ' needs</td>' + ch.map(cell).join('') + '</tr></table>').join('') + '</div><p class="tc-h">' + (left === 1 ? 'Final standings.' : 'After this race.') + ' "P5+" means P5 or higher.</p>';
   }
   // championship fights lead "Fights to watch" in the Booth (Mark, 14 Dec 2026: "why isn't the championships the main things to watch")
   function titleFights(s, st) {

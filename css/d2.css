@@ -1170,3 +1170,5 @@ body.d2 .hub-top .d2-signout:hover{color:#fff;border-color:#8a8a94}
 body.d2 .hub-dres td.n .d2-wet{display:inline-block;margin:0 5px 0 0;line-height:0;vertical-align:middle;position:relative;top:-1px}
 body.d2 .hub-dres td.n .d2-wet svg{width:15px;height:15px}
 body.d2 .hub-dres td:nth-child(3),body.d2 .hub-dres td:nth-child(4){white-space:nowrap}
+body.d2 .hub-top .d2-signin{background:#5865F2;border-color:#5865F2;color:#fff}
+body.d2 .hub-top .d2-signin:hover{background:#4752c4;border-color:#4752c4}

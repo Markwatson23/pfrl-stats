@@ -757,6 +757,30 @@
       '<details class="hub-card d2-range"><summary><h2>Where every driver can finish</h2>' + (() => { const i = D.findIndex(d => d.name === mine && d.points > 0); if (i < 0) return ''; const d = D[i], best = 1 + D.filter(o => o !== d && o.points > d.points + maxD).length, worst = i + 1 + D.slice(i + 1).filter(o => o.points + maxD >= d.points).length; return '<span class="d2-range-me">You: ' + (best === worst ? 'P' + best + ' locked' : 'P' + best + ' to P' + worst) + '</span>'; })() + '<i class="d2-open"></i></summary><div class="d2-rows full">' + range.join('') + '</div><p class="d2-note">Highest and lowest championship place still possible on points. Level on points is settled on countback.</p></details>';
   }
   // Team page (Mark, 10 Dec): Home format
+  // Team v team (FreshOJ, 14 Dec 2026: "like a team vs team"): both teams' numbers, then all four drivers compared
+  function teamVsHub(ta, tb, s) {
+    s = Number(s) || current; ta = normTeam(ta); tb = normTeam(tb);
+    const st = stable(s), A = st.teams.find(x => x.name === ta), B = st.teams.find(x => x.name === tb);
+    if (!A || !B || ta === tb) return null;
+    const rowsOf = t => DB.results.filter(r => r.season === s && r.round >= 1 && normTeam(r.team) === t && r.constructorEligible !== false);
+    const races = DB.races.filter(r => r.season === s && r.round >= 1);
+    const sum = t => { const rs = rowsOf(t.name), f = rs.filter(fin); return { t, c: colour(t.name), pos: st.teams.indexOf(t) + 1, pts: t.points, wins: f.filter(r => r.position === 1).length, pod: f.filter(r => r.position <= 3).length,
+      poles: races.filter(r => rs.some(x => x.round === r.round && x.driver === r.pole)).length, best: f.length ? Math.min(...f.map(r => r.position)) : null, dnf: rs.filter(r => !fin(r)).length,
+      ahead: 0 }; };
+    const a = sum(A), b = sum(B);
+    for (const r of races) { const ba = rowsOf(ta).filter(x => x.round === r.round && fin(x)).map(x => x.position), bb = rowsOf(tb).filter(x => x.round === r.round && fin(x)).map(x => x.position);
+      if (!ba.length && !bb.length) continue; const ma = ba.length ? Math.min(...ba) : 99, mb = bb.length ? Math.min(...bb) : 99; if (ma < mb) a.ahead++; else if (mb < ma) b.ahead++; }
+    const line = (k, va, vb, low) => { const w = va == null || vb == null || va === vb ? 0 : (low ? va < vb : va > vb) ? 1 : 2;
+      return '<div class="d2-vs"><b class="' + (w === 1 ? 'w' : '') + '" style="--c:' + a.c + '">' + (va ?? '-') + '</b><span>' + k + '</span><b class="' + (w === 2 ? 'w' : '') + '" style="--c:' + b.c + '">' + (vb ?? '-') + '</b></div>'; };
+    const others = st.teams.filter(t => t.name !== ta).map(t => '<option value="' + esc(t.name) + '"' + (t.name === tb ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('');
+    const pick = '<form class="d2-compare" onchange="location.hash=\'#teamvs/\'+encodeURIComponent(\'' + esc(ta) + '\')+\'/\'+encodeURIComponent(this.b.value)+\'/' + s + '\'"><span class="hub-team">' + logo(ta) + esc(ta) + '</span><span>vs</span><select name="b" aria-label="Team to compare">' + others + '</select></form>';
+    const drivers = [...new Set([...A.drivers, ...B.drivers])];
+    const group = drivers.length >= 2 ? (groupHub(drivers.slice(0, 5), String(s)) || '') : '';
+    return pageHead('<a href="' + teamUrl(ta, s) + '">' + esc(ta) + '</a>', 'Team v team', 'Season ' + s + ' · constructors\' numbers (reserve drives not counted)', pick) +
+      card(logo(ta) + esc(ta) + ' <small class="d2-vsx">vs</small> ' + logo(tb) + esc(tb), line('Championship position', 'P' + a.pos, 'P' + b.pos) + line('Points', a.pts, b.pts) + line('Wins', a.wins, b.wins) + line('Podiums', a.pod, b.pod) + line('Poles', a.poles, b.poles) +
+        line('Best finish', a.best ? 'P' + a.best : null, b.best ? 'P' + b.best : null) + line('Races with the higher car', a.ahead, b.ahead) + line('Did not finish', a.dnf, b.dnf)) +
+      (group ? group.replace(/<div class="hub-page-head">[\s\S]*?<\/form><\/div>/, '<h2 class="d2-h2">The drivers</h2>') : '');
+  }
   function teamHub(team, s) {
     team = normTeam(team); s = Number(s) || current;
     const st = stable(s), t = st.teams.find(x => x.name === team);
@@ -782,7 +806,7 @@
     const byRound = rounds.map(rd => { const race = DB.races.find(r => r.season === s && r.round === rd) || { season: s, round: rd, event: '' };
       const res = rows.filter(r => r.round === rd).sort((a, b) => (fin(a) ? a.position : 99) - (fin(b) ? b.position : 99));
       return '<div class="d2-rr"><span class="d2-rd">R' + rd + '</span><a class="d2-rr-name" href="' + raceUrl(race) + '">' + tflag(race.event) + esc(articleRaceNames?.[s + '-' + rd] || race.event) + '</a><span class="d2-rr-res">' + res.map(r => '<span>' + esc(dn(r.driver)) + ' <b class="' + (fin(r) ? (r.position <= 3 ? 'p' + r.position : '') : 'd2-dnf') + '">' + (fin(r) ? 'P' + r.position : esc(r.status)) + '</b></span>').join('') + '</span><b class="d2-pts">' + res.reduce((a, r) => a + (Number(r.points) || 0), 0) + '</b></div>'; });
-    return '<div class="hub-page-head hub-driver-head" style="--c:' + colour(team) + '"><div class="hub-crumbs"><a href="#standings/' + s + '">Standings</a></div><h1>' + logo(team) + esc(team) + '</h1><p class="muted">P' + pos + ' in Season ' + s + ' · ' + t.points + ' pts' + (ahead ? ' · ' + (ahead.points - t.points) + ' behind ' + esc(ahead.name) : '') + (behind ? ' · ' + (t.points - behind.points) + ' ahead of ' + esc(behind.name) : '') + '</p>' + (tSeasons.length > 1 ? chips(tSeasons.map(y => [teamUrl(team, y), 'Season ' + y]), 'Season ' + s) : '') + '</div>' +
+    return '<div class="hub-page-head hub-driver-head" style="--c:' + colour(team) + '"><div class="hub-crumbs"><a href="#standings/' + s + '">Standings</a></div><h1>' + logo(team) + esc(team) + '</h1><p class="muted">P' + pos + ' in Season ' + s + ' · ' + t.points + ' pts' + (ahead ? ' · ' + (ahead.points - t.points) + ' behind ' + esc(ahead.name) : '') + (behind ? ' · ' + (t.points - behind.points) + ' ahead of ' + esc(behind.name) : '') + '</p>' + (tSeasons.length > 1 ? chips(tSeasons.map(y => [teamUrl(team, y), 'Season ' + y]), 'Season ' + s) : '') + (st.teams.length > 1 ? '<div class="hub-actions"><a class="hub-btn" href="#teamvs/' + encodeURIComponent(team) + '/' + encodeURIComponent((ahead || behind).name) + '/' + s + '">Compare with another team</a></div>' : '') + '</div>' +
       '<div class="hub-statrow">' + stat('Position', 'P' + pos) + stat('Points', t.points) + stat('Wins', t.wins) + stat('Podiums', podiums) + stat('Drivers', ds.length) + stat('Starts', rows.length) + '</div>' +
       '<div class="hub-grid two"><div>' + card('Drivers', '<div class="d2-rows full">' + ds.map(drow).join('') + '</div><p class="d2-note">% = share of the team\'s points.</p>' + resNote) + h2h + '</div>' +
       card('Race by race', '<div class="d2-rrs">' + byRound.join('') + '</div>') + '</div>';
@@ -856,10 +880,16 @@
   }
 
   // Rivalry: any two drivers
+  // driver lists: Current drivers first, then Previous drivers (Mark, 14 Dec 2026)
+  const nowDrivers = () => new Set(DB.results.filter(x => x.season === current).map(x => x.driver));
+  const groupedOpts = (sel, hide) => { const cur = nowDrivers(), all = driverNames.slice().sort((x, y) => dn(x).localeCompare(dn(y))).filter(n => n === sel || !hide.includes(n));
+    const o = n => '<option value="' + esc(n) + '"' + (n === sel ? ' selected' : '') + '>' + esc(dn(n)) + '</option>';
+    return '<optgroup label="Current drivers">' + all.filter(n => cur.has(n)).map(o).join('') + '</optgroup><optgroup label="Previous drivers">' + all.filter(n => !cur.has(n)).map(o).join('') + '</optgroup>'; };
   // Compare up to five drivers (Mark, 14 Dec 2026: "you should be able to add up to 5 drivers and it be clear")
   // #group/<a>|<b>|<c>/<season or all>. Two drivers also get the full head-to-head page.
   function groupHub(list, scope) {
     let ds = [...new Set(list.filter(n => driverNames.includes(n)))].slice(0, 5);
+    const blank = list.includes('') && ds.length < 5; // "+ Add a driver" opens an empty box: choose a driver (Mark, 14 Dec 2026)
     if (ds.length < 2) return null;
     // the same totals as each driver's page and the records (Season 12 Round 0 counts for career totals)
     const rows = DB.results.filter(x => (x.round !== 0 || x.season === 12) && (scope === 'all' || String(x.season) === String(scope)));
@@ -874,9 +904,9 @@
       f.onchange = () => { const v = [...f.querySelectorAll('select')].map(s => s.value).filter(Boolean); location.hash = url(v); };
       f.onclick = e => { const x = e.target.closest('[data-rm]'), add = e.target.closest('[data-add]');
         if (x) { e.preventDefault(); location.hash = url(ds.filter((_, i) => i !== +x.dataset.rm)); }
-        if (add) { e.preventDefault(); const next = names.find(n => !ds.includes(n)); if (next) location.hash = url([...ds, next]); } }; }, 0);
-    const box = (n, i) => '<span class="d2-grp-slot" style="--c:' + colour(teamIn(n)) + '"><select aria-label="Driver ' + (i + 1) + '">' + names.filter(x => x === n || !ds.includes(x)).map(x => '<option value="' + esc(x) + '"' + (x === n ? ' selected' : '') + '>' + esc(dn(x)) + '</option>').join('') + '</select>' + (ds.length > 2 ? '<button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(dn(n)) + '">×</button>' : '') + '</span>';
-    const picker = '<form id="grpForm" class="d2-grp-pick">' + ds.map(box).join('') + (ds.length < 5 ? '<button type="button" class="hub-btn" data-add="1">+ Add a driver</button>' : '<span class="muted">Up to 5 drivers</span>') + '</form>';
+        if (add) { e.preventDefault(); location.hash = url([...ds, '']); } }; }, 0);
+    const box = (n, i) => '<span class="d2-grp-slot" style="--c:' + colour(teamIn(n)) + '"><select aria-label="Driver ' + (i + 1) + '">' + groupedOpts(n, ds) + '</select>' + (ds.length > 2 ? '<button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(dn(n)) + '">×</button>' : '') + '</span>';
+    const picker = '<form id="grpForm" class="d2-grp-pick">' + ds.map(box).join('') + (blank ? '<span class="d2-grp-slot" style="--c:#3a3a42"><select aria-label="Choose a driver"><option value="" selected>Choose a driver</option>' + groupedOpts('', ds) + '</select></span>' : '') + (ds.length < 5 && !blank ? '<button type="button" class="hub-btn" data-add="1">+ Add a driver</button>' : '<span class="muted">Up to 5 drivers</span>') + '</form>';
     const scopes = [['all', 'All seasons'], ...seasons.filter(y => DB.races.some(r => r.season === y)).map(y => [String(y), 'Season ' + y])];
     // the stats table: best in each row in bold with the team colour
     const row = (label, val, fmtv, better) => { const v = st.map(val), ok = v.filter(x => x != null), top = ok.length ? (better === 'low' ? Math.min(...ok) : Math.max(...ok)) : null;
@@ -918,8 +948,8 @@
         '<div class="d2-vs"><b class="' + (ba < bb ? 'w' : '') + '" style="--c:' + ca + '">' + (ba < 99 ? 'P' + ba : '-') + '</b><span>Best finish</span><b class="' + (bb < ba ? 'w' : '') + '" style="--c:' + cb + '">' + (bb < 99 ? 'P' + bb : '-') + '</b></div>'; };
     const ahead = (x, y) => fin(x) && (!fin(y) || x.position < y.position);
     const res = r => fin(r) ? '<b class="' + (r.position <= 3 ? 'p' + r.position : '') + '">P' + r.position + '</b>' : '<b class="d2-dnf">' + esc(r.status) + '</b>';
-    const names = driverNames.slice().sort((x, y) => dn(x).localeCompare(dn(y))), opt = (sel, not) => names.filter(n => n !== not).map(n => '<option value="' + esc(n) + '"' + (n === sel ? ' selected' : '') + '>' + esc(dn(n)) + '</option>').join(''); // a driver can't be compared with himself (FreshOJ, 14 Dec 2026)
-    const picker = '<form class="d2-compare" onsubmit="event.preventDefault();location.hash=\'#rivalry/\'+encodeURIComponent(this.a.value)+\'/\'+encodeURIComponent(this.b.value)+\'/' + esc(String(scope)) + '\'"><select name="a" aria-label="First driver" onchange="this.form.requestSubmit()">' + opt(a, b) + '</select><span>vs</span><select name="b" aria-label="Second driver" onchange="this.form.requestSubmit()">' + opt(b, a) + '</select><a class="hub-btn" href="#group/' + encodeURIComponent(a) + '|' + encodeURIComponent(b) + '|' + encodeURIComponent(names.find(n => n !== a && n !== b) || '') + '/' + esc(String(scope)) + '">+ Add a driver</a></form>';
+    const names = driverNames.slice().sort((x, y) => dn(x).localeCompare(dn(y))), opt = (sel, not) => groupedOpts(sel, [not]); // a driver can't be compared with himself (FreshOJ, 14 Dec 2026)
+    const picker = '<form class="d2-compare" onsubmit="event.preventDefault();location.hash=\'#rivalry/\'+encodeURIComponent(this.a.value)+\'/\'+encodeURIComponent(this.b.value)+\'/' + esc(String(scope)) + '\'"><select name="a" aria-label="First driver" onchange="this.form.requestSubmit()">' + opt(a, b) + '</select><span>vs</span><select name="b" aria-label="Second driver" onchange="this.form.requestSubmit()">' + opt(b, a) + '</select><a class="hub-btn" href="#group/' + encodeURIComponent(a) + '|' + encodeURIComponent(b) + '|/' + esc(String(scope)) + '">+ Add a driver</a></form>';
     return pageHead('<a href="#drivers">Drivers</a>', 'Compare drivers', '', picker) + pageHead('', flag(a) + '<a href="' + driverUrl(a) + '" style="color:' + ca + '">' + esc(dn(a)) + '</a> <small class="d2-vsx">vs</small> ' + flag(b) + '<a href="' + driverUrl(b) + '" style="color:' + cb + '">' + esc(dn(b)) + '</a>', pairs.length + ' races together', chips(scopes.map(([k, l]) => ['#rivalry/' + encodeURIComponent(a) + '/' + encodeURIComponent(b) + '/' + k, l]), (scopes.find(x => x[0] === String(scope)) || scopes[0])[1])) +
       (pairs.length ? '<div class="hub-grid two"><div>' + card('Head to head', line('Ahead in qualifying', aq, bq) + line('Ahead at the finish', ar, br) + line('Points in these races', ap, bp) + extra()) + '</div>' +
       card('Race by race', '<div class="d2-rrs">' + pairs.map(([x, y]) => '<div class="d2-rr vs"><span class="d2-rd">S' + x.season + ' R' + x.round + '</span><a class="d2-rr-name" href="' + raceUrl(x) + '">' + tflag(x.event) + esc(articleRaceNames?.[x.season + '-' + x.round] || x.event) + '</a><span class="d2-rr-res"><span' + (ahead(x, y) ? ' class="ahead"' : '') + '>' + esc(dn(a)) + ' ' + res(x) + '</span><span' + (ahead(y, x) ? ' class="ahead"' : '') + '>' + esc(dn(b)) + ' ' + res(y) + '</span></span></div>').join('') + '</div>') + '</div>' : card('No races together', '<p class="muted">These two drivers have not raced each other' + (scope === 'all' ? '' : ' in this season') + '.</p>'));
@@ -1233,7 +1263,7 @@
     const text = { driver: 'We couldn\'t find that driver.', race: 'We couldn\'t find that race.', team: 'We couldn\'t find that team.', circuit: 'We couldn\'t find that circuit.', season: 'There\'s no season with that number.' }[what] || 'That page doesn\'t exist, or it has moved.';
     return '<div class="hub-page-head"><div class="hub-crumbs">Not found</div><h1>Page not found</h1><p class="muted">' + text + ' Try one of these:</p><div class="hub-actions"><a class="hub-btn primary" href="#home">Home</a><a class="hub-btn" href="#races">Calendar</a><a class="hub-btn" href="#standings">Standings</a><a class="hub-btn" href="#drivers">Drivers</a></div></div>';
   }
-  const KNOWN_ROUTES = new Set(['', 'home', 'mypaddock', 'races', 'race', 'standings', 'stakes', 'progress', 'team', 'teams', 'drivers', 'driver', 'profile', 'teammate', 'circuit', 'circuits', 'compare', 'rivalry', 'group', 'records', 'overtaking', 'leaderboard', 'achievements', 'explore', 'lobby', 'links', 'practice', 'booth', 'join', 'about', 'league', 'community', 'privacy', 'rules', 'contact', 'me', 'section', 'paddock', 'rankings', 'articles']);
+  const KNOWN_ROUTES = new Set(['', 'home', 'mypaddock', 'races', 'race', 'standings', 'stakes', 'progress', 'team', 'teams', 'drivers', 'driver', 'profile', 'teammate', 'circuit', 'circuits', 'compare', 'rivalry', 'group', 'teamvs', 'records', 'overtaking', 'leaderboard', 'achievements', 'explore', 'lobby', 'links', 'practice', 'booth', 'join', 'about', 'league', 'community', 'privacy', 'rules', 'contact', 'me', 'section', 'paddock', 'rankings', 'articles']);
 
 
   // ---------- race lobbies (Mark, 11 Dec 2026): pre-race lobby and post-race cooldown room ----------
@@ -1434,6 +1464,7 @@
     if (h === 'leaderboard') return go('#records/achievements');
     if (p[0] === 'achievements' && p[1]) { const out = achievementsHub(p[1]); if (out) return out; }
     if (p[0] === 'progress') return go('#standings/' + (p[1] || current) + (p[2] === 'teams' ? '/teams' : ''));
+    if (p[0] === 'teamvs' && p[2]) { const out = teamVsHub(p[1], p[2], p[3]); if (out) return out; }
     if (p[0] === 'team' && p[1]) { const out = teamHub(p[1], p[2]); if (out) return out; }
     if (p[0] === 'stakes') return go('#standings/' + (Number(p[1]) || current));
     if (h === 'circuits') return circuitsPage();
@@ -1450,7 +1481,7 @@
   };
 
   // ---------- one header and menu on every page ----------
-  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit|lobby)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress|team|teams|records|leaderboard|overtaking)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate|compare|rivalry|group|section\/compare)\b/], ['#explore', 'More', /^#(explore|practice|paddock|join|about|league|community|privacy|rules|contact|booth|links)\b/]];
+  const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit|lobby)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress|team|teamvs|teams|records|leaderboard|overtaking)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate|compare|rivalry|group|section\/compare)\b/], ['#explore', 'More', /^#(explore|practice|paddock|join|about|league|community|privacy|rules|contact|booth|links)\b/]];
   const TABS = [['#home', 'Home'], ['#races', 'Calendar'], ['#standings', 'Standings'], ['#drivers', 'Drivers'], ['#explore', 'More']];
   // Back (Mark, 11 Dec 2026): goes to the page before on this site; someone who came straight from Discord goes up to the section page instead of leaving the site
   let navCount = 0; try { navCount = Number(sessionStorage.getItem('pfrl.navs')) || 0; } catch { }

@@ -1384,6 +1384,7 @@
       '<div class="bx-secs" id="bxSecs">' +
       (nx && !start ? (() => { const tc = titleCalc(s), sk = stakesPage(s, 'home'); return tc || sk ? sec('perms', 'Title permutations', 'wide', '<div class="hub-grid two bx-perms">' + sk + tc + '</div>') : ''; })() : '') +
       sec('battle', 'Battle', 'wide', card('Battle', '<div class="bt-pick"><select id="btA" aria-label="First driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select><button type="button" class="hub-btn" id="btSwap" aria-label="Swap">⇄</button><select id="btB" aria-label="Second driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select></div><p class="d2-note">Or tap two driver cards, or type two numbers in Find.</p><div id="bxBattle"><p class="muted">Pick two drivers.</p></div>')) +
+      (ONE_SITE ? sec('stream', 'Stream', 'wide', streamCard('Stream')) : '') +
       sec('talking', 'Talking points', '', card('Talking points', tp.length ? '<ul class="booth-list bx-tp">' + tp.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="muted">Nothing stands out yet.</p>')) +
       sec('fights', 'Fights to watch', '', card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights.</p>')) +
       sec('track', 'At this track', '', card('At ' + esc(ev || 'this track'), trackHtml())) +
@@ -1579,6 +1580,10 @@
   const lobbyOpen = u => u && Date.now() > ukNoon(u.start) && Date.now() < Date.parse(u.start) + 16 * 3600e3;
   const ROOMS = { pre: 'Pre-race lobby', cool: 'Cooldown room', closed: 'Cooldown room (closed)' };
   let lobbyWs = null;
+  // the official PFRL stream (Twitch: official_pfrl, from the Discord posts), shown in the race lobby and the Comms box (Mark, 14 Dec 2026).
+  // Twitch has the lowest delay, so it is the one used; it starts muted and doesn't play until pressed
+  const STREAM_CHANNEL = 'official_pfrl';
+  const streamCard = (title = 'Official PFRL stream') => card(title, '<div class="d2-stream"><iframe src="https://player.twitch.tv/?channel=' + STREAM_CHANNEL + '&parent=' + encodeURIComponent(location.hostname) + '&muted=true&autoplay=false" title="PFRL on Twitch" allowfullscreen loading="lazy" allow="autoplay; fullscreen; picture-in-picture"></iframe></div><p class="d2-note">If it says offline, the stream hasn\'t started yet. <a href="https://www.twitch.tv/' + STREAM_CHANNEL + '" target="_blank" rel="noopener">Open on Twitch ↗</a></p>');
   function lobbyPage(key) {
     const u = key ? upcomingRaces.find(r => r.season + '-' + r.round === key) : lobbyRace();
     if (!u) return '<div class="hub-page-head"><h1>Race lobby</h1><p class="muted">No race night coming up yet. The lobby opens at 12:00 on race day.</p></div>';
@@ -1588,7 +1593,7 @@
     if (!ONE_SITE) return head + card('Race lobby', intro + '<p class="muted">The lobby is live on the members site, where you sign in with Discord.</p>');
     if (!lobbyOpen(u)) return head + card('Race lobby', intro + '<p class="muted">Opens at 12:00 on race day, ' + new Date(u.start).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }) + '.</p><div class="hub-actions"><a class="hub-btn" href="#links">Add your stream and socials</a></div>');
     setTimeout(() => lobbyConnect(u), 0);
-    return head + '<div class="d2-lobby"><div class="d2-lb-chat">' + card('Chat', '<div id="lbMsgs" class="d2-lb-msgs" aria-live="polite"><p class="muted">Connecting…</p></div><form id="lbForm" class="d2-lb-form"><input id="lbText" maxlength="280" autocomplete="off" placeholder="Say something about the race" aria-label="Message"><button class="hub-btn primary" type="submit">Send</button></form><p id="lbErr" class="d2-lb-err" role="status"></p>') + '</div>' +
+    return head + (ONE_SITE ? streamCard() : '') + '<div class="d2-lobby"><div class="d2-lb-chat">' + card('Chat', '<div id="lbMsgs" class="d2-lb-msgs" aria-live="polite"><p class="muted">Connecting…</p></div><form id="lbForm" class="d2-lb-form"><input id="lbText" maxlength="280" autocomplete="off" placeholder="Say something about the race" aria-label="Message"><button class="hub-btn primary" type="submit">Send</button></form><p id="lbErr" class="d2-lb-err" role="status"></p>') + '</div>' +
       '<div class="d2-lb-side">' + card('Streaming now', '<div id="lbLive" class="d2-lb-live"><p class="muted">No one yet.</p></div><div class="hub-actions"><button class="hub-btn" type="button" id="lbStream">I\'m streaming</button><a class="hub-btn" href="#links">My links</a></div>') +
       card('Helmet of the week', '<p class="muted">Voting opens with the lobby and closes at 17:00 the day after the race. One vote each.</p><div class="hub-actions"><a class="hub-btn primary" href="/gallery">Vote helmet of the week</a></div>') + card('In the lobby', '<ul id="lbPeople" class="d2-lb-people"></ul>') + '<div id="lbAdmin"></div>' + card('About the lobby', intro) + '</div></div>';
   }

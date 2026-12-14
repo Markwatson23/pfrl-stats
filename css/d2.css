@@ -1368,3 +1368,4 @@ body.d2 .bx-sec .hub-card.bx-multi .hub-card-head h2::after{content:none}
 body.d2 .bx-cmin{margin-left:10px;width:26px;height:24px!important;min-height:0!important;padding:0;background:#1c1c22;color:#fff;border:1px solid #3a3a42;font:900 16px/22px "Exo 2",sans-serif;cursor:pointer;vertical-align:middle}
 body.d2 .bx-cmin:hover{border-color:#63FF00;color:#63FF00}body.d2 .bx-sec .hub-card.bx-multi .hub-card-head{display:flex;align-items:center;justify-content:flex-start;gap:0}
 body.d2 .bx-sec .hub-card.bx-multi .hub-card-head>a{margin-left:auto}
+body.d2 .d2-stream{position:relative;width:100%;aspect-ratio:16/9;background:#000}body.d2 .d2-stream iframe{position:absolute;inset:0;width:100%;height:100%;border:0}

@@ -1224,3 +1224,5 @@ body.d2 .hub-top nav .d2-more-menu a:hover,body.d2 .hub-top nav .d2-more-menu a:
 #bxPage.bx-live .bx-name b{font-size:20px}#bxPage.bx-live .bx-no{font-size:34px}#bxPage.bx-live .bx-stats{font-size:15px}#bxPage.bx-live .bx-r{font-size:14px}
 #bxPage.bx-live .bx-tp{font-size:17px}
 @media print{.bx-top .hub-actions{display:none}.bx-card{break-inside:avoid}}
+/* driver search hides reserves too (FreshOJ, 14 Dec 2026) */
+body.d2 .d2-hide{display:none!important}

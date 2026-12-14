@@ -627,7 +627,7 @@
         });
         const res = st.drivers.filter(d => !used.has(d.name)).sort((a, b) => b.points - a.points);
         const resBlock = res.length ? '<section class="d2-tm d2-tm-res" style="--c:#B2A8A0"><div class="d2-tm-head"><span class="d2-res"><b>R</b><i></i>Reserves</span></div>' + res.map(drow).join('') + '</section>' : '';
-        return '<div class="d2-tmtools"><input type="search" class="d2-tm-search" placeholder="Find a driver" aria-label="Find a driver" oninput="const q=this.value.trim().toLowerCase();document.querySelectorAll(\'.d2-tm-d\').forEach(r=>r.style.display=!q||r.dataset.name.includes(q)?\'\':\'none\');document.querySelectorAll(\'.d2-tm\').forEach(t=>t.style.display=!q||[...t.querySelectorAll(\'.d2-tm-d\')].some(r=>r.style.display!==\'none\')?\'\':\'none\')"></div><div class="d2-tms">' + blocks.join('') + resBlock + '</div>';
+        return '<div class="d2-tmtools"><input type="search" class="d2-tm-search" placeholder="Find a driver" aria-label="Find a driver" oninput="const q=this.value.trim().toLowerCase();document.querySelectorAll(\'.d2-tm-d\').forEach(r=>r.classList.toggle(\'d2-hide\',!!q&&!r.dataset.name.includes(q)));document.querySelectorAll(\'.d2-tm\').forEach(t=>t.classList.toggle(\'d2-hide\',!!q&&![...t.querySelectorAll(\'.d2-tm-d\')].some(r=>!r.classList.contains(\'d2-hide\'))))"></div><div class="d2-tms">' + blocks.join('') + resBlock + '</div>';
       })() +
       ''; // no "other drivers" list (Mark, 10 Dec): anyone can still pick themselves under My driver on Home
   }

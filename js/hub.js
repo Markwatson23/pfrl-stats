@@ -1159,6 +1159,7 @@
         el.innerHTML = (p ? '<dt>Penalty points</dt><dd>' + p.active + (p.next && p.toNext != null ? ' <small>(' + p.toNext + ' to ' + esc(p.next.toLowerCase()) + ')</small>' : '') + '</dd>' : '') + (b.length ? '<dd class="bx-ban">' + b.map(x => x.type === 'race' ? 'Race ban to serve' : 'Qualifying ban to serve').join(', ') + '</dd>' : ''); });
       fillPP(); document.addEventListener('pfrl-booth-refresh', fillPP);
       const pb = document.getElementById('bxBans'); if (pb) pb.innerHTML = j.bans.length ? j.bans.map(x => '<li><b>' + esc(x.driver) + '</b>: ' + (x.type === 'race' ? 'race ban' : 'qualifying ban') + ' to serve</li>').join('') : '<li class="muted">No bans to serve.</li>'; }).catch(() => { }); }, 0);
+    // a tick box at the top: each commentator ticks the parts he wants; saved on this device (Mark, 14 Dec 2026: "a simple box at the top… battles tick, standings tick")
     const sec = (key, label, size, html) => '<div class="bx-sec' + (size ? ' ' + size : '') + '" data-sec="' + key + '" data-label="' + esc(label) + '">' + html + '</div>';
     // ---- customise: show, hide, move and resize sections; pin drivers; text size; keys (saved per browser) ----
     setTimeout(() => { const secs = document.getElementById('bxSecs'), box = document.getElementById('bxCustomBox'), page = document.getElementById('bxPage'); if (!secs || !box) return;
@@ -1166,13 +1167,17 @@
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch { } };
       const all = () => [...secs.children];
       const apply = () => { const order = L.order || all().map(x => x.dataset.sec);
-        all().forEach(x => { const k = x.dataset.sec, i = order.indexOf(k); x.style.order = i < 0 ? 99 : i; x.hidden = (L.hide || []).includes(k); x.classList.toggle('wide', (L.wide || {})[k] ?? x.classList.contains('wide')); });
+        all().forEach(x => { const k = x.dataset.sec, i = order.indexOf(k); x.style.order = i < 0 ? 99 : i; x.classList.toggle('wide', (L.wide || {})[k] ?? x.classList.contains('wide')); });
+        // until a commentator chooses, the parts that matter open by themselves: the title fight (when it's live), fights, talking points and battle (Mark, 14 Dec 2026: "we don't want him to have to open too many boxes")
+        const DEF = ['perms', 'fights', 'talking', 'battle'];
+        all().forEach(x => { x.hidden = !(L.open || DEF).includes(x.dataset.sec); });
+        const tk = document.getElementById('bxTicks'); if (tk) tk.innerHTML = '<b>Show:</b>' + [...all()].sort((a, b) => order.indexOf(a.dataset.sec) - order.indexOf(b.dataset.sec)).map(x => '<label><input type="checkbox" data-tick="' + x.dataset.sec + '"' + (x.hidden ? '' : ' checked') + '> ' + x.dataset.label + '</label>').join('');
         page.style.setProperty('--bx-scale', L.scale || 1);
         const pins = L.pins || []; document.querySelectorAll('.bx-card').forEach(c => { const on = pins.includes(c.dataset.name); c.classList.toggle('pinned', on); c.style.order = on ? -1 : 0; const st = c.querySelector('.bx-pin'); if (st) st.textContent = on ? '★' : '☆'; }); };
       const draw = () => { const order = L.order || all().map(x => x.dataset.sec);
         const rows = [...all()].sort((a, b) => order.indexOf(a.dataset.sec) - order.indexOf(b.dataset.sec));
-        box.innerHTML = '<p class="muted">Show or hide each part, move it up or down, and make it full width or half. Saved on this device.</p>' + rows.map(x => { const k = x.dataset.sec, shown = !(L.hide || []).includes(k), wide = x.classList.contains('wide');
-          return '<div class="bx-row"><label><input type="checkbox" data-k="' + k + '"' + (shown ? ' checked' : '') + '> ' + x.dataset.label + '</label><button type="button" data-up="' + k + '" aria-label="Move up">▲</button><button type="button" data-down="' + k + '" aria-label="Move down">▼</button><button type="button" data-wide="' + k + '">' + (wide ? 'Full width' : 'Half width') + '</button></div>'; }).join('') +
+        box.innerHTML = '<p class="muted">Move each part up or down, and make it full width or half. Tick what to show in the box above. Saved on this device.</p>' + rows.map(x => { const k = x.dataset.sec, shown = !(L.hide || []).includes(k), wide = x.classList.contains('wide');
+          return '<div class="bx-row"><label>' + x.dataset.label + '</label><button type="button" data-up="' + k + '" aria-label="Move up">▲</button><button type="button" data-down="' + k + '" aria-label="Move down">▼</button><button type="button" data-wide="' + k + '">' + (wide ? 'Full width' : 'Half width') + '</button></div>'; }).join('') +
           '<button type="button" class="hub-btn" id="bxReset">Reset to standard</button>'; };
       box.addEventListener('click', e => { const t = e.target, order = L.order || all().map(x => x.dataset.sec);
         const mv = (k, d) => { const i = order.indexOf(k), j = i + d; if (j < 0 || j >= order.length) return; [order[i], order[j]] = [order[j], order[i]]; L.order = order; };
@@ -1181,6 +1186,9 @@
         else if (t.id === 'bxReset') { L = {}; } else return;
         save(); apply(); draw(); });
       box.addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; const h = new Set(L.hide || []); e.target.checked ? h.delete(k) : h.add(k); L.hide = [...h]; save(); apply(); });
+      const openSec = (k, on = true) => { const o = new Set(L.open || ['perms', 'fights', 'talking', 'battle']); on ? o.add(k) : o.delete(k); L.open = [...o]; save(); apply(); };
+      document.getElementById('bxTicks')?.addEventListener('change', e => { const k = e.target.dataset.tick; if (k) openSec(k, e.target.checked); });
+      document.getElementById('bxFind')?.addEventListener('input', e => { if (e.target.value.trim() && !(L.open || []).includes('drivers')) openSec('drivers'); });
       document.getElementById('bxCustom').onclick = () => { box.hidden = !box.hidden; if (!box.hidden) draw(); };
       document.getElementById('bxSmaller').onclick = () => { L.scale = Math.max(.8, +((L.scale || 1) - .1).toFixed(1)); save(); apply(); };
       document.getElementById('bxBigger').onclick = () => { L.scale = Math.min(1.6, +((L.scale || 1) + .1).toFixed(1)); save(); apply(); };
@@ -1190,7 +1198,7 @@
       document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== find && !/input|select|textarea/i.test(document.activeElement?.tagName || '')) { e.preventDefault(); find?.focus(); find?.select(); } });
       find?.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const nums = find.value.match(/\d{1,2}/g) || [];
         const byNo = n => facts.find(f => String(num(f.d.name)) === n)?.d.name;
-        if (nums.length >= 2) { const a = byNo(nums[0]), b = byNo(nums[1]); if (a && b) { document.getElementById('btA').value = a; document.getElementById('btB').value = b; document.getElementById('btA').dispatchEvent(new Event('change')); find.value = ''; find.dispatchEvent(new Event('input')); document.getElementById('bxBattle').scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
+        if (nums.length >= 2) { const a = byNo(nums[0]), b = byNo(nums[1]); if (a && b) { openSec('battle'); document.getElementById('btA').value = a; document.getElementById('btB').value = b; document.getElementById('btA').dispatchEvent(new Event('change')); find.value = ''; find.dispatchEvent(new Event('input')); document.getElementById('bxBattle').scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
         const c = [...document.querySelectorAll('.bx-card')].find(c => !c.hidden); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1500); } });
       apply(); }, 0);
     // ---- battle card (Mark, 14 Dec 2026: "Watson and Ash are battling. What does the commentator need to know?") ----
@@ -1258,9 +1266,10 @@
       '<p class="muted">The story behind every driver, worked out from PFRL results. Keep it open next to Brad\'s Commentator app (live timing).</p></div>' +
       '<div id="bxPage">' +
       '<section class="hub-card bx-top" style="--c:#7A3CFF"><div><span class="d2-tab p">' + (nx ? 'Next race' : 'Last race') + '</span><p class="booth-big">' + tflag(ev) + esc(ev || '') + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + s + ' · Round ' + nx.round + (nx.format ? ' · ' + esc(nx.format) : '') + (roundsLeft === 1 ? ' · Season finale' : '') : '') + '</p></div>' +
-      '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find a driver: name or car number" aria-label="Find a driver by name or car number"><button type="button" class="hub-btn primary" id="bxLive">Live mode</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '<a class="hub-btn" href="#booth/old">Spotter sheet (old booth)</a></div></section>' +
+      '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find a driver: name or car number" aria-label="Find a driver by name or car number"><button type="button" class="hub-btn primary" id="bxLive">Live mode</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></section>' +
       // every section can be hidden, moved and resized by each commentator, saved in their browser (Mark, 14 Dec 2026:
       // "it needs to be fully customisable for them so they can do what they need on it")
+      '<div class="bx-ticks" id="bxTicks" aria-label="What to show"></div>' +
       '<div class="bx-tools"><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button><span class="muted bx-keys">Keys: <b>/</b> find · type <b>29</b> then Enter to jump · <b>29 20</b> then Enter for a battle</span></div>' +
       '<div class="bx-custom" id="bxCustomBox" hidden></div>' +
       '<div class="bx-secs" id="bxSecs">' +
@@ -1271,7 +1280,7 @@
       sec('track', 'At this track', '', card('At ' + esc(ev || 'this track'), here.length ? '<ul class="booth-list">' + here.map(r => '<li><a href="' + raceUrl(r) + '">S' + r.season + ' R' + r.round + '</a>: ' + (r.winner ? flag(r.winner) + esc(dn(r.winner)) + ' won' : 'no result') + (r.pole ? ', pole ' + esc(dn(r.pole)) : '') + '</li>').join('') + '</ul>' : '<p class="muted">First time PFRL races here.</p>')) +
       (ONE_SITE ? sec('bans', 'Bans to serve', '', card('Bans to serve', '<ul class="booth-list" id="bxBans"><li class="muted">Loading…</li></ul>')) : '') +
       (ONE_SITE && nx ? sec('helmets', 'This week\'s helmets', 'wide', card('This week\'s helmets', '<div class="bx-hws" id="bxHelmets"><p class="muted">Loading…</p></div><p class="d2-note">What each driver wears at ' + esc(ev || 'this race') + '. Specials are one-off designs for this race. <a href="/gallery">Helmet gallery</a></p>')) : '') +
-      sec('drivers', 'Every driver', 'wide', card('Every driver · Season ' + s + ' order', '<div class="bx-grid">' + facts.map(cardOf).join('') + '</div><p class="d2-note">Form is newest first. "vs" is races finished ahead of the team-mate when both raced. Penalty points are active points this season. Tap ☆ to pin a driver to the top.</p>')) +
+      sec('drivers', 'Standings and drivers', 'wide', card('Every driver · Season ' + s + ' order', '<div class="bx-grid">' + facts.map(cardOf).join('') + '</div><p class="d2-note">Form is newest first. "vs" is races finished ahead of the team-mate when both raced. Penalty points are active points this season. Tap ☆ to pin a driver to the top.</p>')) +
       (teams ? sec('mates', 'Team-mate battles', 'wide', card('Team-mate battles', '<div class="hub-table-wrap"><table class="hub-table"><thead><tr><th>Team</th><th>Ahead</th><th>Pts</th><th>Races</th><th>Pts</th><th>Behind</th></tr></thead><tbody>' + teams + '</tbody></table></div>')) : '') +
       '</div>' +
       '</div>';
@@ -1641,7 +1650,6 @@
     if (p[0] === 'lobby') return lobbyPage(p[1]);
     if (h === 'links') return linksPage();
     if (h === 'booth' || h === 'booth/new') return boothNew(); // the new Booth is the main one (Mark, 14 Dec 2026)
-    if (h === 'booth/old') return boothPage();
     if (h === 'join' || h === 'about') return joinPage();
     if (p[0] === 'league') return leaguePage(p[1]);
     if (p[0] === 'community') return communityPage(p[1]);

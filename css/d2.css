@@ -1318,3 +1318,8 @@ body.d2 .tc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5
 body.d2 .tc-sel{background:#18181d;color:#fff;border:1px solid #3a3a42;padding:6px 8px;font:700 14px "Exo 2",sans-serif;min-width:96px}
 body.d2 .tc-out{margin:10px 0 0;padding:10px 12px;background:#16161b;border-left:3px solid #63FF00;font-size:15px}
 body.d2 select.tc-sel{width:auto!important;max-width:150px;flex:0 0 auto;margin:0}
+body.d2 .bx-ticks{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 12px;padding:10px 12px;background:#121216;border:1px solid #26262d;border-left:4px solid #63FF00}
+body.d2 .bx-ticks b{font:italic 900 14px "Exo 2",sans-serif;text-transform:uppercase;margin-right:4px}
+body.d2 .bx-ticks label{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:#1c1c22;border:1px solid #33333b;cursor:pointer;font-weight:700;font-size:14px}
+body.d2 .bx-ticks label:has(input:checked){border-color:#63FF00;color:#fff}body.d2 .bx-ticks input{accent-color:#63FF00;width:16px;height:16px;margin:0}
+body.d2 .bx-ticks label{min-height:0!important;line-height:1.2;padding:5px 9px;font-size:13px;margin:0}

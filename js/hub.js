@@ -369,7 +369,23 @@
     const next = up.map(u => '<li class="d2-race upcoming d2-upli" id="next"><div class="d2-race-top"><span class="d2-rd">R' + u.round + '</span><span class="d2-race-name">' + tflag(u.event) + esc(u.event) + '</span><small>' + ukTime(u.start) + '</small>' + (u.round === finalRound ? '<span class="d2-tag-td">Title decider</span>' : '') + '<span class="hub-art">' + articleLinks(u, true) + '</span></div><p class="d2-race-up">Upcoming · ' + countdown(u.start) + (raceArticles[u.season + '-' + u.round] ? '' : ' · Preview coming ' + new Date(u.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + ' at 17:00') + '</p></li>');
     const nx = up[0];
     return '<div class="hub-page-head"><h1>Calendar</h1>' + seasonChips('races', s, [['#races/all', 'Every circuit']]) + '</div>' +
-      card('Season ' + s, '<ol class="d2-racelist">' + next.join('') + done.slice().reverse().join('') + '</ol>' + (list.some(r => r.wet) ? '<p class="d2-note d2-wetkey">' + TYRE('quali') + ' Wet qualifying &nbsp; ' + TYRE('race') + ' Wet race</p>' : ''));
+      card('Season ' + s, '<ol class="d2-racelist">' + next.join('') + done.slice().reverse().join('') + '</ol>' + (list.some(r => r.wet) ? '<p class="d2-note d2-wetkey">' + TYRE('quali') + ' Wet qualifying &nbsp; ' + TYRE('race') + ' Wet race</p>' : '')) +
+      (setTimeout(() => fillPractice(s), 0), '<div id="pracBox"></div>');
+  }
+  // Practice races (Mark, 14 Dec 2026): recorded with their results, but no points and never in the standings,
+  // stats or records. Kept apart, under the season's calendar.
+  async function fillPractice(season) {
+    const box = document.getElementById('pracBox'); if (!box) return;
+    const j = await fetch((ONE_SITE ? '' : STUDIO) + '/data/practice-results.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    const latest = Math.max(...DB.races.map(r => r.season)), list = (j?.races || []).filter(x => x.race.season === +season || (+season === latest && x.race.season === latest + 1)); /* the latest calendar also shows next season's pre-season practice */
+    if (!list.length) return;
+    const lapT = v => v ? Math.floor(v / 60) + ':' + (v % 60).toFixed(3).padStart(6, '0') : '';
+    box.innerHTML = card('Practice races', '<p class="d2-note" style="margin-top:0">No points: not in the standings, stats or records.</p>' + list.map(x => {
+      const rs = x.results.slice().sort((a, b) => (a.position || 99) - (b.position || 99));
+      const when = x.race.date ? new Date(x.race.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+      return '<details class="d2-prac"><summary><b>' + (x.race.season !== +season ? 'Season ' + x.race.season + ' ' : '') + 'Practice ' + (x.race.round - 90) + ' · ' + esc(x.race.event) + '</b>' + (when ? ' <small>' + when + '</small>' : '') + (rs[0]?.position === 1 ? ' <small>Won by ' + esc(dn(rs[0].driver)) + '</small>' : '') + '</summary>' +
+        tbl('d2-pracres', ['Pos', 'Driver', 'Team', 'Best lap'], rs.map(y => '<tr><td class="pos">' + (y.status === 'Finished' ? y.position : esc(y.status)) + '</td><td>' + flag(y.driver) + esc(dn(y.driver)) + '</td><td>' + esc(normTeam(y.team)) + '</td><td class="n">' + lapT(y.bestlap) + '</td></tr>')) + '</details>';
+    }).join(''));
   }
   // Calendar "All-time records" (Mark, 11 Dec 2026): every circuit in the same list as a season; tap one for every race held there
   function racesAll() {

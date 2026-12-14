@@ -1095,7 +1095,7 @@
     // ---- driver card ----
     const cardOf = f => { const d = f.d, n = d.name, no = num(n);
       const last5 = f.rs.slice(-5).reverse().map(x => '<b class="bx-r' + pc(x) + '" title="R' + x.round + ' ' + esc(x.event) + '">' + pos(x) + '</b>').join('');
-      return '<article class="bx-card" style="--c:' + colour(d.team) + '" data-find="' + esc((dn(n) + ' ' + (no ?? '') + ' ' + d.team).toLowerCase()) + '" data-no="' + (no ?? '') + '">' +
+      return '<article class="bx-card" style="--c:' + colour(d.team) + '" data-name="' + esc(n) + '" data-find="' + esc((dn(n) + ' ' + (no ?? '') + ' ' + d.team).toLowerCase()) + '" data-no="' + (no ?? '') + '">' +
         '<header><span class="bx-pos">P' + (f.i + 1) + '</span><span class="bx-no">' + (no ?? '') + '</span><img class="bx-helm" data-hid="' + esc(studioId(n)) + '" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(n)) + '?top" alt="" loading="lazy" onerror="this.remove()"><div class="bx-name"><b>' + flag(n) + esc(dn(n)) + '</b><small>' + esc(d.team) + ' · <span class="bx-open" data-href="' + driverUrl(n) + '">profile</span></small></div><b class="bx-pts">' + d.points + '<small>' + (f.i ? '−' + (lead - d.points) : 'leader') + '</small></b></header>' +
         '<div class="bx-form">' + (last5 || '<span class="muted">No races yet</span>') + '</div>' +
         '<dl class="bx-stats"><div><dt>Season</dt><dd>' + d.wins + 'W · ' + f.rs.filter(x => fin(x) && x.position <= 3).length + ' pod · ' + f.poles + ' pole' + (f.poles === 1 ? '' : 's') + '</dd></div>' +
@@ -1107,9 +1107,46 @@
     // ---- penalty points and bans, after the page shows ----
     setTimeout(() => { if (!ONE_SITE) return; fetch('/api/booth?season=' + s).then(r => r.ok ? r.json() : null).then(j => { if (!j) return;
       const key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      document.querySelectorAll('.bx-pp').forEach(el => { const n = el.dataset.pp, p = j.penalties.find(x => key(x.driver) === key(n) || key(x.driver) === key(dn(n))), b = j.bans.filter(x => key(x.driver) === key(n) || key(x.driver) === key(dn(n)));
+      const fillPP = () => document.querySelectorAll('.bx-pp:not([data-done])').forEach(el => { el.dataset.done = '1'; const n = el.dataset.pp, p = j.penalties.find(x => key(x.driver) === key(n) || key(x.driver) === key(dn(n))), b = j.bans.filter(x => key(x.driver) === key(n) || key(x.driver) === key(dn(n)));
         el.innerHTML = (p ? '<dt>Penalty points</dt><dd>' + p.active + (p.next && p.toNext != null ? ' <small>(' + p.toNext + ' to ' + esc(p.next.toLowerCase()) + ')</small>' : '') + '</dd>' : '') + (b.length ? '<dd class="bx-ban">' + b.map(x => x.type === 'race' ? 'Race ban to serve' : 'Qualifying ban to serve').join(', ') + '</dd>' : ''); });
+      fillPP(); document.addEventListener('pfrl-booth-refresh', fillPP);
       const pb = document.getElementById('bxBans'); if (pb) pb.innerHTML = j.bans.length ? j.bans.map(x => '<li><b>' + esc(x.driver) + '</b>: ' + (x.type === 'race' ? 'race ban' : 'qualifying ban') + ' to serve</li>').join('') : '<li class="muted">No bans to serve.</li>'; }).catch(() => { }); }, 0);
+    // ---- battle card (Mark, 14 Dec 2026: "Watson and Ash are battling. What does the commentator need to know?") ----
+    // live gaps, tyres and lapped cars come from Brad's Commentator app; this is everything the results can add
+    const maxPts = Math.max(1, ...DB.results.filter(x => x.season === s).map(x => x.points || 0));
+    const battle = (an, bn) => {
+      const A = facts.find(f => f.d.name === an), B = facts.find(f => f.d.name === bn); if (!A || !B) return '';
+      const nameOf = f => flag(f.d.name) + esc(dn(f.d.name));
+      const gap = Math.abs(A.d.points - B.d.points), [hi, lo] = A.d.points >= B.d.points ? [A, B] : [B, A];
+      let a = 0, b = 0; const met = [];
+      for (const x of DB.results.filter(r => r.driver === an && r.season === s)) { const y = DB.results.find(r => r.driver === bn && r.season === s && r.round === x.round); if (!y) continue;
+        const xp = fin(x) ? x.position : 99, yp = fin(y) ? y.position : 99; if (xp < yp) a++; else if (yp < xp) b++; met.push({ r: x.round, ev: x.event, xp: pos(x), yp: pos(y) }); }
+      const allA = DB.results.filter(r => r.driver === an), allB = DB.results.filter(r => r.driver === bn); let ca = 0, cb = 0;
+      for (const x of allA) { const y = allB.find(r => r.season === x.season && r.round === x.round); if (!y) continue; const xp = fin(x) ? x.position : 99, yp = fin(y) ? y.position : 99; if (xp < yp) ca++; else if (yp < xp) cb++; }
+      const around = f => { const i = st.drivers.findIndex(d => d.name === f.d.name), up = st.drivers[i - 1], dn_ = st.drivers[i + 1];
+        return (up ? 'P' + i + ' ' + esc(dn(up.name)) + ' (+' + (up.points - f.d.points) + ')' : 'Leader') + ' · ' + (dn_ ? 'P' + (i + 2) + ' ' + esc(dn(dn_.name)) + ' (−' + (f.d.points - dn_.points) + ')' : 'last'); };
+      const col = f => '<div class="bt-side" style="--c:' + colour(f.d.team) + '"><img class="bx-helm" data-hid="' + esc(studioId(f.d.name)) + '" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(f.d.name)) + '?top" alt="" onerror="this.remove()">' +
+        '<b class="bt-name">' + nameOf(f) + (num(f.d.name) != null ? ' <small>#' + num(f.d.name) + '</small>' : '') + '</b><span class="muted">' + esc(f.d.team) + '</span>' +
+        '<dl><div><dt>Championship</dt><dd>P' + (f.i + 1) + ' · ' + f.d.points + ' pts</dd></div><div><dt>Around them</dt><dd>' + around(f) + '</dd></div>' +
+        '<div><dt>Form</dt><dd>' + (f.rs.slice(-5).reverse().map(x => pos(x)).join(' ') || '-') + '</dd></div>' +
+        '<div><dt>Qualifying</dt><dd>best P' + (f.bestQ ?? '-') + ' · avg ' + (f.avgQ != null ? f.avgQ.toFixed(1) : '-') + '</dd></div>' +
+        '<div><dt>At ' + esc(ev || 'this track') + '</dt><dd>' + (f.hereRs.length ? f.hereRs.map(x => 'S' + x.season + ' ' + pos(x)).join(', ') : 'first time') + '</dd></div>' +
+        '<div><dt>Season</dt><dd>' + f.d.wins + 'W · ' + f.rs.filter(x => fin(x) && x.position <= 3).length + ' pod · ' + f.dnfs + ' DNF</dd></div>' +
+        (f.h2h ? '<div><dt>Team-mate</dt><dd>' + esc(dn(f.h2h.mate)) + ' (' + f.h2h.a + '-' + f.h2h.b + ')</dd></div>' : '') +
+        '<div class="bx-pp" data-pp="' + esc(f.d.name) + '"></div></dl></div>';
+      const lines = [
+        gap === 0 ? 'Level on points in the championship.' : nameOf(hi) + ' leads ' + nameOf(lo) + ' by ' + plural(gap, 'point') + ' in the championship' + (gap < maxPts ? ', so this race can still swap them.' : '; this race can\'t swap them.'),
+        met.length ? 'This season: ' + nameOf(A) + ' ahead ' + a + ', ' + nameOf(B) + ' ahead ' + b + ' (' + plural(met.length, 'race') + ' together).' : 'They haven\'t raced each other this season.',
+        (ca + cb) ? 'All-time in PFRL: ' + esc(dn(an)) + ' ahead ' + ca + ', ' + esc(dn(bn)) + ' ahead ' + cb + '.' : '',
+        met.length ? 'Recent races (' + esc(dn(an)) + ' v ' + esc(dn(bn)) + '): ' + met.slice(-3).reverse().map(m => esc(m.ev) + ' ' + m.xp + ' v ' + m.yp).join(' · ') + '.' : '',
+        A.d.team === B.d.team ? 'Team-mates: this is an inter-team battle for ' + esc(A.d.team) + '.' : ''].filter(Boolean);
+      return '<div class="bt-head">' + lines.map(l => '<p>' + l + '</p>').join('') + '</div><div class="bt-grid">' + col(A) + col(B) + '</div><p class="d2-note">Live gap, tyres, pit stops and lapped cars: Brad\'s Commentator app.</p>';
+    };
+    setTimeout(() => { const a = document.getElementById('btA'), b = document.getElementById('btB'), out = document.getElementById('bxBattle'); if (!a || !b || !out) return;
+      const go = () => { if (a.value && b.value && a.value !== b.value) { out.innerHTML = battle(a.value, b.value); document.dispatchEvent(new Event('pfrl-booth-refresh')); } else out.innerHTML = '<p class="muted">Pick two drivers.</p>'; };
+      a.onchange = b.onchange = go; document.getElementById('btSwap').onclick = () => { [a.value, b.value] = [b.value, a.value]; go(); };
+      // tap two driver cards to fill it
+      document.getElementById('bxPage')?.addEventListener('click', e => { const c = e.target.closest('.bx-card'); if (!c || e.target.closest('a,.bx-open')) return; const n = c.dataset.name; if (!n) return; if (!a.value || (a.value && b.value)) { a.value = n; b.value = ''; } else b.value = n; go(); out.scrollIntoView({ behavior: 'smooth', block: 'center' }); }); }, 0);
     // ---- this week's helmets (Mark, 14 Dec 2026: "this week's helmet gallery should be on the commentators board") ----
     // each driver's helmet for this race: their special for it, else their default; shown on the cards and as a strip
     setTimeout(() => { if (!ONE_SITE || !nx) return; fetch('/api/gallery').then(r => r.ok ? r.json() : null).then(async j => { if (!j) return;
@@ -1117,7 +1154,8 @@
       for (const c of j.cards) if (c.kind === 'special' && c.season === nx.season && c.round === nx.round) pick.set(c.driver, c);
       for (const c of j.cards) { if (pick.has(c.driver) || c.kind === 'special') continue; const was = pick.get('d:' + c.driver); if ((at(c) || c.current) && (!was || c.current)) pick.set('d:' + c.driver, c); }
       const mine = id => pick.get(id) || pick.get('d:' + id);
-      document.querySelectorAll('.bx-helm[data-hid]').forEach(img => { const c = mine(img.dataset.hid); if (c) img.src = c.links['3q'] || c.links.front; });
+      const swapHelmets = () => document.querySelectorAll('.bx-helm[data-hid]').forEach(img => { const c = mine(img.dataset.hid); if (c && img.dataset.set !== '1') { img.dataset.set = '1'; img.src = c.links['3q'] || c.links.front; } });
+      swapHelmets(); document.addEventListener('pfrl-booth-refresh', swapHelmets);
       const box = document.getElementById('bxHelmets'); if (!box) return;
       // only the drivers signed up on the Discord check-in, when there is one
       const ci = await fetch('/p/checkin').then(r => r.ok ? r.json() : null).then(x => x?.checkin).catch(() => null);
@@ -1143,6 +1181,7 @@
       card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights.</p>') +
       card('At ' + esc(ev || 'this track'), here.length ? '<ul class="booth-list">' + here.map(r => '<li><a href="' + raceUrl(r) + '">S' + r.season + ' R' + r.round + '</a>: ' + (r.winner ? flag(r.winner) + esc(dn(r.winner)) + ' won' : 'no result') + (r.pole ? ', pole ' + esc(dn(r.pole)) : '') + '</li>').join('') + '</ul>' : '<p class="muted">First time PFRL races here.</p>') +
       (ONE_SITE ? card('Bans to serve', '<ul class="booth-list" id="bxBans"><li class="muted">Loading…</li></ul>') : '') + '</div></div>' +
+      card('Battle', '<div class="bt-pick"><select id="btA" aria-label="First driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select><button type="button" class="hub-btn" id="btSwap" aria-label="Swap">⇄</button><select id="btB" aria-label="Second driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select></div><p class="d2-note">Or tap two driver cards below.</p><div id="bxBattle"><p class="muted">Pick two drivers.</p></div>') +
       (ONE_SITE && nx ? card('This week\'s helmets', '<div class="bx-hws" id="bxHelmets"><p class="muted">Loading…</p></div><p class="d2-note">What each driver wears at ' + esc(ev || 'this race') + '. Specials are one-off designs for this race. <a href="/gallery">Helmet gallery</a></p>') : '') +
       card('Every driver · Season ' + s + ' order', '<div class="bx-grid">' + facts.map(cardOf).join('') + '</div><p class="d2-note">Form is newest first. "vs" is races finished ahead of the team-mate when both raced. Penalty points are active points this season.</p>') +
       (teams ? card('Team-mate battles', '<div class="hub-table-wrap"><table class="hub-table"><thead><tr><th>Team</th><th>Ahead</th><th>Pts</th><th>Races</th><th>Pts</th><th>Behind</th></tr></thead><tbody>' + teams + '</tbody></table></div>') : '') +

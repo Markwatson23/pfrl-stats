@@ -1235,3 +1235,14 @@ body.d2 .d2-hide{display:none!important}
 .d2-grp tbody th{text-align:left;color:var(--d2-mut);font-weight:600;white-space:nowrap}
 .d2-grp td{text-align:center}.d2-grp td.best{font-weight:900;color:#fff;box-shadow:inset 0 -3px var(--c)}
 .d2-grp-rh{border-left:3px solid var(--c);color:#fff!important}
+/* compare: each driver's column in their team colour, the best in each row filled (Mark, 14 Dec 2026: "not good enough with the colours") */
+body.d2 .d2-grp{border-collapse:separate;border-spacing:4px 0}
+body.d2 .d2-grp th.d2-grp-h{background:color-mix(in srgb,var(--c) 28%,#111113);border-top:6px solid var(--c);padding:10px 8px;font-size:15px;text-align:center}
+body.d2 .d2-grp th.d2-grp-h a{font-weight:900;font-size:15px}
+body.d2 .d2-grp td{text-align:center!important;background:color-mix(in srgb,var(--c) 9%,transparent);font-size:15px;padding:8px}
+body.d2 .d2-grp td.best{background:color-mix(in srgb,var(--c) 55%,#111113);color:#fff;font-weight:900;box-shadow:none;font-size:16px}
+body.d2 .d2-grp tbody th{background:none;padding-right:14px}
+body.d2 .d2-grp-rh{border-left:6px solid var(--c)!important;background:color-mix(in srgb,var(--c) 20%,#111113)!important}
+body.d2 .d2-grp{table-layout:fixed;width:100%}body.d2 .d2-grp thead th:first-child,body.d2 .d2-grp tbody th{width:170px}
+body.d2 .d2-grp th.d2-grp-h,body.d2 .d2-grp th.d2-grp-h *{color:#fff}
+@media(max-width:700px){body.d2 .d2-grp{table-layout:auto;min-width:640px}}

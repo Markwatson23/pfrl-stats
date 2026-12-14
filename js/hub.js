@@ -1186,7 +1186,7 @@
       const pb = document.getElementById('bxBans'); if (pb) pb.innerHTML = j.bans.length ? j.bans.map(x => '<li><b>' + esc(x.driver) + '</b>: ' + (x.type === 'race' ? 'race ban' : 'qualifying ban') + ' to serve</li>').join('') : '<li class="muted">No bans to serve.</li>'; }).catch(() => { }); }, 0);
     // a tick box at the top: each commentator ticks the parts he wants; saved on this device (Mark, 14 Dec 2026: "a simple box at the top… battles tick, standings tick")
     // once open, each part can be minimised to a thin bar and opened again (Mark, 14 Dec 2026)
-    const sec = (key, label, size, html) => '<div class="bx-sec' + (size ? ' ' + size : '') + '" data-sec="' + key + '" data-label="' + esc(label) + '"><button type="button" class="bx-min" aria-label="Minimise ' + esc(label) + '" title="Minimise">–</button><button type="button" class="bx-minbar">' + esc(label) + '</button>' + html + '</div>';
+    const sec = (key, label, size, html) => '<div class="bx-sec' + (size ? ' ' + size : '') + '" data-sec="' + key + '" data-label="' + esc(label) + '"><button type="button" class="bx-drag" aria-label="Drag to move ' + esc(label) + '" title="Drag to move">⠿</button><button type="button" class="bx-min" aria-label="Minimise ' + esc(label) + '" title="Minimise">–</button><button type="button" class="bx-minbar">' + esc(label) + '</button>' + html + '</div>';
     // ---- customise: show, hide, move and resize sections; pin drivers; text size; keys (saved per browser) ----
     setTimeout(() => { const secs = document.getElementById('bxSecs'), box = document.getElementById('bxCustomBox'), page = document.getElementById('bxPage'); if (!secs || !box) return;
       const KEY = 'pfrl.boothLayout'; let L = {}; try { L = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { }
@@ -1216,6 +1216,15 @@
       box.addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; const h = new Set(L.hide || []); e.target.checked ? h.delete(k) : h.add(k); L.hide = [...h]; save(); apply(); });
       const openSec = (k, on = true) => { const o = new Set(L.open || all().map(x => x.dataset.sec)); on ? o.add(k) : o.delete(k); L.open = [...o]; save(); apply(); };
       secs.addEventListener('click', e => { const b = e.target.closest('.bx-min, .bx-minbar'); if (!b || b.parentElement.parentElement !== secs) return; const k = b.parentElement.dataset.sec, m = new Set(L.min || all().map(x => x.dataset.sec)); m.has(k) ? m.delete(k) : m.add(k); L.min = [...m]; save(); apply(); });
+      // drag a part by its ⠿ handle to move it up or down; half-width parts sit side by side (Mark, 14 Dec 2026)
+      secs.addEventListener('pointerdown', e => { const h = e.target.closest('.bx-drag'); if (!h || h.parentElement.parentElement !== secs) return; e.preventDefault();
+        const me = h.parentElement, k = me.dataset.sec; me.classList.add('dragging'); try { h.setPointerCapture(e.pointerId); } catch { }
+        const move = ev => { const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.bx-sec'); if (!t || t === me || t.parentElement !== secs) return;
+          const r = t.getBoundingClientRect(), after = t.classList.contains('wide') || me.classList.contains('wide') ? ev.clientY > r.top + r.height / 2 : ev.clientX > r.left + r.width / 2;
+          const order = (L.order || all().map(x => x.dataset.sec)).filter(x => x !== k), i = order.indexOf(t.dataset.sec); if (i < 0) return;
+          order.splice(after ? i + 1 : i, 0, k); if ((L.order || []).join() === order.join()) return; L.order = order; apply(); };
+        const end = () => { me.classList.remove('dragging'); h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', end); h.removeEventListener('pointercancel', end); save(); };
+        h.addEventListener('pointermove', move); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end); });
       document.getElementById('bxTicks')?.addEventListener('change', e => { const k = e.target.dataset.tick; if (k) openSec(k, e.target.checked); });
       const showSec = k => { const m = new Set(L.min || all().map(x => x.dataset.sec)); m.delete(k); L.min = [...m]; openSec(k); }; // on and not minimised
       document.getElementById('bxFind')?.addEventListener('input', e => { if (e.target.value.trim()) { const x = secs.querySelector('[data-sec="drivers"]'); if (!x || x.hidden || x.classList.contains('min')) showSec('drivers'); } });
@@ -1286,7 +1295,7 @@
     // ---- finder and live mode ----
     setTimeout(() => { const box = document.getElementById('bxFind'), page = document.getElementById('bxPage'); if (!box || !page) return;
       page.addEventListener('click', e => { const o = e.target.closest('.bx-open'); if (o) location.hash = o.dataset.href; });
-      box.oninput = () => { const v = box.value.trim().toLowerCase(); page.querySelectorAll('.bx-card').forEach(c => { c.hidden = !!v && !(c.dataset.no === v || c.dataset.find.includes(v)); }); };
+      box.oninput = () => { if (box.value.includes('/')) box.value = box.value.replace(/\//g, ''); const v = box.value.trim().toLowerCase(); page.querySelectorAll('.bx-card').forEach(c => { c.hidden = !!v && !(c.dataset.no === v || c.dataset.find.includes(v)); }); };
       try { localStorage.removeItem('pfrl.boothLive'); } catch { } // Live mode removed (Mark, 14 Dec 2026): A− and A+ do the same job
       }, 0);
     const fights = titleFights(s, st) + st.drivers.slice(0, 12).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level' : plural(a[i - 1].points - d.points, 'point') + ' apart') + '</li>' : '').join('');
@@ -1300,7 +1309,7 @@
       // every section can be hidden, moved and resized by each commentator, saved in their browser (Mark, 14 Dec 2026:
       // "it needs to be fully customisable for them so they can do what they need on it")
       '<div class="bx-ticks" id="bxTicks" aria-label="What to show"></div>' +
-      '<div class="bx-tools"><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button><span class="muted bx-keys">Keys: <b>/</b> find · type <b>29</b> then Enter to jump · <b>29 20</b> then Enter for a battle</span></div>' +
+      '<div class="bx-tools"><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button><span class="muted bx-keys">Type a car number and press Enter to jump to that driver. Two numbers (<b>29 20</b>) and Enter opens a battle.</span></div>' +
       '<div class="bx-custom" id="bxCustomBox" hidden></div>' +
       '<div class="bx-secs" id="bxSecs">' +
       (nx && !start ? (() => { const tc = titleCalc(s), sk = stakesPage(s, 'home'); return tc || sk ? sec('perms', 'Title permutations', 'wide', '<div class="hub-grid two bx-perms">' + sk + tc + '</div>') : ''; })() : '') +

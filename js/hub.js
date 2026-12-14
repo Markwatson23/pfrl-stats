@@ -328,7 +328,7 @@
     // Discord only (Mark, 10 Dec): not linked to a driver (owners, stewards, staff, new drivers) -> the league view
     if (id && id !== 'none') { try { localStorage.setItem(myDriverKey, '__league'); } catch { } return '<div class="notice d2-hello">Signed in. Your driver has no PFRL results yet, so Home shows the league view for now.</div>' + home(); }
     try { localStorage.setItem(myDriverKey, '__league'); } catch { }
-    return '<div class="notice d2-hello">Signed in. Your Discord account is not linked to a driver, so Home shows the league view. Drivers: post your helmet in the Driver Studio to link it.</div>' + home();
+    return '<div class="notice d2-hello">Signed in. Your Discord name didn\'t match a PFRL driver, so Home shows the league view. If you race in PFRL, ask an admin to link your account.</div>' + home();
     return '<div class="notice d2-hello">' + (id === 'none' ? 'Signed in, but your Discord account is not linked to a driver yet. Post your helmet in the Driver Studio and it will be.' : 'Signed in, but your driver has no PFRL results yet. Pick your driver below once you have raced.') + '</div>' + home();
   }
 

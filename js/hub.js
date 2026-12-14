@@ -1043,7 +1043,7 @@
     const rows = st.drivers.map((d, i) => '<tr><td class="pos">' + (i + 1) + '</td><td class="n">' + (numberOf(d.name) ?? '') + '</td><td>' + flag(d.name) + dLink(d.name) + '</td><td>' + tLink(d.team, s) + '</td><td class="n b">' + d.points + '</td><td class="n muted">' + (i ? '−' + (lead - d.points) : 'Leader') + '</td><td class="n">' + d.wins + '</td><td class="n">' + podiums(d.name) + '</td><td class="booth-form">' + lastFive(d.name) + '</td><td class="n">' + bestHere(d.name) + '</td></tr>').join('');
     const fights = titleFights(s, st) + st.drivers.slice(0, 10).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level on points' : (a[i - 1].points - d.points) + (a[i - 1].points - d.points === 1 ? ' point' : ' points') + ' apart') + '</li>' : '').join('');
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Commentary booth</h1><p class="muted">Everything for the commentary on one page. Keep it open on a second screen.</p>' +
-      '<div class="hub-actions"><a class="hub-btn primary" href="#booth/new">New booth (try it)</a>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></div>' +
+      '<div class="hub-actions"><a class="hub-btn primary" href="#booth">Back to the Booth</a>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></div>' +
       '<div class="hub-grid two"><div>' +
       card(nx ? 'Next race' : 'Last race', '<p class="booth-big">' + tflag(ev) + esc(ev) + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + nx.season + ' · Round ' + nx.round + (nx.format ? ' · ' + esc(nx.format) : '') : last ? ukDate(last.date) : '') + '</p>') +
       card('At this track', here.length ? '<ul class="booth-list">' + here.map(r => '<li><a href="' + raceUrl(r) + '">S' + r.season + ' R' + r.round + '</a>: ' + (winnerOf(r) ? flag(winnerOf(r)) + dLink(winnerOf(r)) + ' won' : 'no result') + (r.pole ? ', pole ' + esc(dn(r.pole)) : '') + '</li>').join('') + '</ul>' : '<p class="muted">First time PFRL races here.</p>') +
@@ -1218,11 +1218,11 @@
     const fights = titleFights(s, st) + st.drivers.slice(0, 12).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level' : plural(a[i - 1].points - d.points, 'point') + ' apart') + '</li>' : '').join('');
     const teams = [...new Set(st.drivers.map(d => d.team))].map(t => facts.filter(f => f.d.team === t)).filter(x => x.length === 2).map(([a, b]) => { const [x, y] = a.d.points >= b.d.points ? [a, b] : [b, a];
       return '<tr><td>' + tLink(x.d.team, s) + '</td><td>' + flag(x.d.name) + esc(dn(x.d.name)) + '</td><td class="n b">' + x.d.points + '</td><td class="n">' + (x.h2h ? x.h2h.a + '-' + x.h2h.b : '') + '</td><td class="n b">' + y.d.points + '</td><td>' + flag(y.d.name) + esc(dn(y.d.name)) + '</td></tr>'; }).join('');
-    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#booth">Booth</a> · Commentators and admins</div><h1>Commentary booth</h1>' +
+    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Commentary booth</h1>' +
       '<p class="muted">The story behind every driver, worked out from PFRL results. Keep it open next to Brad\'s Commentator app (live timing).</p></div>' +
       '<div id="bxPage">' +
       '<section class="hub-card bx-top" style="--c:#7A3CFF"><div><span class="d2-tab p">' + (nx ? 'Next race' : 'Last race') + '</span><p class="booth-big">' + tflag(ev) + esc(ev || '') + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + s + ' · Round ' + nx.round + (nx.format ? ' · ' + esc(nx.format) : '') + (roundsLeft === 1 ? ' · Season finale' : '') : '') + '</p></div>' +
-      '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find a driver: name or car number" aria-label="Find a driver by name or car number"><button type="button" class="hub-btn primary" id="bxLive">Live mode</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '<a class="hub-btn" href="#booth">Spotter sheet (old booth)</a></div></section>' +
+      '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find a driver: name or car number" aria-label="Find a driver by name or car number"><button type="button" class="hub-btn primary" id="bxLive">Live mode</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '<a class="hub-btn" href="#booth/old">Spotter sheet (old booth)</a></div></section>' +
       // every section can be hidden, moved and resized by each commentator, saved in their browser (Mark, 14 Dec 2026:
       // "it needs to be fully customisable for them so they can do what they need on it")
       '<div class="bx-tools"><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button><span class="muted bx-keys">Keys: <b>/</b> find · type <b>29</b> then Enter to jump · <b>29 20</b> then Enter for a battle</span></div>' +
@@ -1603,8 +1603,8 @@
     if (h === 'explore') return morePage();
     if (p[0] === 'lobby') return lobbyPage(p[1]);
     if (h === 'links') return linksPage();
-    if (h === 'booth/new') return boothNew();
-    if (h === 'booth') return boothPage();
+    if (h === 'booth' || h === 'booth/new') return boothNew(); // the new Booth is the main one (Mark, 14 Dec 2026)
+    if (h === 'booth/old') return boothPage();
     if (h === 'join' || h === 'about') return joinPage();
     if (p[0] === 'league') return leaguePage(p[1]);
     if (p[0] === 'community') return communityPage(p[1]);

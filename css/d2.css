@@ -1251,3 +1251,12 @@ body.d2 .d2-grp th.d2-grp-h,body.d2 .d2-grp th.d2-grp-h *{color:#fff}
 /* helmet of the week wins on driver pages (14 Dec 2026) */
 .d2-hotw-line{margin:6px 0 0;color:#d8d8de;font-size:14px}
 .d2-hotw-badge{background:linear-gradient(90deg,#d4a017,#f5d061);color:#1a1405;font-weight:800;font-size:11px;text-transform:uppercase;padding:2px 7px;margin-right:4px}
+/* check-in numbers on the Next race card (14 Dec 2026) */
+.d2-ci{margin:10px 0 4px}
+.d2-ci-nums{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.d2-ci-nums b{font:italic 900 24px 'Exo 2',sans-serif;color:#fff}
+.d2-ci-nums span{color:#c9c9d1;font-size:13px;margin-right:10px}
+.d2-ci-note{margin:2px 0 0;color:#a9a9b3;font-size:12px}
+.d2-ci-list summary{cursor:pointer;color:var(--lime,#63FF00);font-size:13px;margin-top:4px}
+.d2-ci-list ul{list-style:none;padding:0;margin:6px 0 0;font-size:13px;color:#ddd}
+.d2-ci-list li{padding:2px 0}

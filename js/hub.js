@@ -235,6 +235,8 @@
       '<div class="d2-line"><span class="d2-tab p">Next race</span><a class="d2-event" href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '</a><span class="d2-count">' + big(nx.start) + '</span></div>' +
       '<div class="d2-sub">' + shortTime(nx.start) + ' · Round ' + nx.round + (upcomingRaces.every(u => u.season !== nx.season || u.round <= nx.round) ? ' · Season finale' : '') + (nx.format ? ' · ' + esc(nx.format) : '') + '</div>' +
       '<a href="' + circuitUrl(nx.event) + '" class="d2-map-link" aria-label="' + esc(nx.event) + ' track history"><img class="d2-map" src="assets/tracks/' + esc(nx.event.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '.png" alt="' + esc(nx.event) + ' track map" onerror="this.remove()"></a>' +
+      // sign-ups from the Discord check-in (Mark, 14 Dec 2026: "a number of drivers signed up currently")
+      (ONE_SITE ? (setTimeout(fillCheckin, 0), '<div class="d2-ci" id="d2Checkin" hidden></div>') : '') +
       (lobbyOpen(nx) ? '<div class="hub-actions"><a class="hub-btn primary d2-lb-go" href="#lobby"><i></i>Join the race lobby</a></div>' : '') +
       (articleLinks(nx) ? '<div class="hub-actions">' + articleLinks(nx) + '</div>' : '<p class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + ' at 17:00</p>') + '</div></section>'
       : champions() || '<section class="hub-card d2-hero d2-next">' + bg('assets/brand/streaks.jpg') + '<div class="d2-in"><div class="d2-line"><span class="d2-tab p">Next race</span></div><p class="muted">The next season\'s calendar is coming soon.</p></div></section>';
@@ -1270,6 +1272,15 @@
 
   // ---------- race lobbies (Mark, 11 Dec 2026): pre-race lobby and post-race cooldown room ----------
   // Which race night: the race whose cooldown is still open (up to 16 hours after the start), else the next race.
+  async function fillCheckin() {
+    const j = await fetch('/p/checkin').then(r => r.ok ? r.json() : null).catch(() => null), el = document.getElementById('d2Checkin'), c = j?.checkin;
+    if (!el || !c?.counts) return;
+    const n = c.counts, team = c.teams.filter(t => t.drivers.length);
+    el.innerHTML = '<div class="d2-ci-nums"><b>' + n.racing + '</b><span>signed up</span><b>' + n.seatsFree + '</b><span>seats free</span>' + (n.reserves ? '<b>' + n.reserves + '</b><span>reserve' + (n.reserves === 1 ? '' : 's') + '</span>' : '') + '<b>' + n.declined + '</b><span>declined</span></div>' +
+      '<p class="d2-ci-note">' + (c.closed ? 'Check-in closed.' : 'Check in on Discord, closes ' + new Date(c.close * 1000).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK.') + '</p>' +
+      (team.length ? '<details class="d2-ci-list"><summary>Who\'s in</summary><ul>' + team.map(t => '<li><b>' + esc(t.name) + '</b> ' + t.drivers.map(esc).join(', ') + '</li>').join('') + (c.reserves.length ? '<li><b>Reserve</b> ' + c.reserves.map(esc).join(', ') + '</li>' : '') + '</ul></details>' : '');
+    el.hidden = false;
+  }
   let hotwCache = null;
   const hotwData = () => hotwCache ||= fetch('/p/hotw').then(r => r.ok ? r.json() : null).catch(() => null);
   async function fillHotw(id) {

@@ -1256,7 +1256,7 @@
       document.getElementById('bxTicks')?.addEventListener('change', e => { const k = e.target.dataset.tick; if (k) openSec(k, e.target.checked); });
       const showSec = k => { const m = new Set(L.min || all().map(x => x.dataset.sec)); m.delete(k); L.min = [...m]; openSec(k); }; // on and not minimised
       document.getElementById('bxFind')?.addEventListener('input', e => { if (e.target.value.trim()) { const x = secs.querySelector('[data-sec="drivers"]'); if (!x || x.hidden || x.classList.contains('min')) showSec('drivers'); } });
-      document.getElementById('bxCustom').onclick = () => { box.hidden = !box.hidden; if (!box.hidden) draw(); };
+      document.getElementById('bxCustom').onclick = () => { box.hidden = !box.hidden; const tk = document.getElementById('bxTicks'); if (tk) tk.hidden = box.hidden; if (!box.hidden) draw(); };
       document.getElementById('bxSmaller').onclick = () => { L.scale = Math.max(.8, +((L.scale || 1) - .1).toFixed(1)); save(); apply(); };
       document.getElementById('bxBigger').onclick = () => { L.scale = Math.min(1.6, +((L.scale || 1) + .1).toFixed(1)); save(); apply(); };
       page.addEventListener('click', e => { const p = e.target.closest('.bx-pin'); if (!p) return; e.stopPropagation(); const n = p.closest('.bx-card').dataset.name, pins = new Set(L.pins || []); pins.has(n) ? pins.delete(n) : pins.add(n); L.pins = [...pins]; save(); apply(); }, true);
@@ -1330,15 +1330,13 @@
     const fights = titleFights(s, st) + st.drivers.slice(0, 12).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level' : plural(a[i - 1].points - d.points, 'point') + ' apart') + (roundsLeft ? pairNeeds(a[i - 1], d, roundsLeft) : '') + '</li>' : '').join('');
     const teams = [...new Set(st.drivers.map(d => d.team))].map(t => facts.filter(f => f.d.team === t)).filter(x => x.length === 2).map(([a, b]) => { const [x, y] = a.d.points >= b.d.points ? [a, b] : [b, a];
       return '<tr><td>' + tLink(x.d.team, s) + '</td><td>' + flag(x.d.name) + esc(dn(x.d.name)) + '</td><td class="n b">' + x.d.points + '</td><td class="n">' + (x.h2h ? x.h2h.a + '-' + x.h2h.b : '') + '</td><td class="n b">' + y.d.points + '</td><td>' + flag(y.d.name) + esc(dn(y.d.name)) + '</td></tr>'; }).join('');
-    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Comms box</h1>' +
-      '<p class="muted">The story behind every driver, worked out from PFRL results. Keep it open next to Brad\'s Commentator app (live timing).</p></div>' +
+    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Comms box</h1></div>' +
       '<div id="bxPage">' +
       '<section class="hub-card bx-top" style="--c:#7A3CFF"><div><span class="d2-tab p">' + (nx ? 'Next race' : 'Last race') + '</span><p class="booth-big">' + tflag(ev) + esc(ev || '') + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + s + ' · Round ' + nx.round + (nx.format ? ' · ' + esc(nx.format) : '') + (roundsLeft === 1 ? ' · Season finale' : '') : '') + '</p></div>' +
-      '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find a driver: name or car number" aria-label="Find a driver by name or car number">' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></section>' +
+      '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find: name or car number" title="Type a car number and press Enter to jump to that driver. Two numbers (29 20) and Enter opens a battle." aria-label="Find a driver by name or car number"><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></section>' +
       // every section can be hidden, moved and resized by each commentator, saved in their browser (Mark, 14 Dec 2026:
       // "it needs to be fully customisable for them so they can do what they need on it")
-      '<div class="bx-ticks" id="bxTicks" aria-label="What to show"></div>' +
-      '<div class="bx-tools"><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button><span class="muted bx-keys">Type a car number and press Enter to jump to that driver. Two numbers (<b>29 20</b>) and Enter opens a battle.</span></div>' +
+      '<div class="bx-ticks" id="bxTicks" aria-label="What to show" hidden></div>' +
       '<div class="bx-custom" id="bxCustomBox" hidden></div>' +
       '<div class="bx-secs" id="bxSecs">' +
       (nx && !start ? (() => { const tc = titleCalc(s), sk = stakesPage(s, 'home'); return tc || sk ? sec('perms', 'Title permutations', 'wide', '<div class="hub-grid two bx-perms">' + sk + tc + '</div>') : ''; })() : '') +

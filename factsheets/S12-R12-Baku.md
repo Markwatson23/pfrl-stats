@@ -1,11 +1,13 @@
 # Verified fact sheet — Season 12 Round 12: Baku Grand Prix
 
 - **Race:** Azerbaijan · Baku · Tue, 15 Dec 2026 20:15 UK · 50% race
-- **Data:** Stats Centre data at commit `9755722`, results through Round 11 (China). Generated 2026-12-11 by tools/factsheet.mjs.
+- **Data:** Stats Centre data at commit `19666fa`, results through Round 11 (China). Generated 2026-12-14 by tools/factsheet.mjs.
 - **Status:** All rounds final.
 - **Rounds left:** 1 (this race) · 26 points still available per driver (26 per race), 47 per team.
 - **Scoring:** P1–P15: 26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1. No fastest-lap bonus. Round 0 (Spa) is a non-points race and is excluded from all championship figures here.
 - **Ties (drivers and constructors):** countback — most wins, then most second places, then thirds, and so on.
+
+> **Updated 14 Dec 2026, 14:55 (Mark):** the old one-point adjustments (Ash −1, Lukasz +1, Racing Bulls −1, Williams +1) were removed: Mark's own error on the official graphic. Totals are now the race points: **Ash 101, Lukasz 39, Racing Bulls 250, Williams 77.** No positions change, but some gaps do (Imadd–Ash 17, Ash–Watson 18, Lukasz–Schumi 1, WildCat–Lukasz 12). Use these figures in the Baku preview and review.
 
 ## How to use this sheet
 
@@ -21,12 +23,12 @@ Use the driver names in the "Name to use" column. Do not invent quotes, incident
 | 3 | AngryGuns | Alpine | 182 | −42 | 1 | 9 | 10 | P1 |
 | 4 | Frobby | Racing Bulls | 149 | −75 | 0 | 3 | 11 | P2 |
 | 5 | Imadd | Cadillac | 118 | −106 | 0 | 2 | 11 | P3 |
-| 6 | Ash | Racing Bulls | 100 | −124 | 0 | 0 | 10 | P5 |
+| 6 | Ash | Racing Bulls | 101 | −123 | 0 | 0 | 10 | P5 |
 | 7 | Watson | Mercedes | 83 | −141 | 0 | 1 | 11 | P3 |
 | 8 | SamanthaSays | Ferrari | 57 | −167 | 0 | 1 | 5 | P3 |
 | 9 | FreshOJ | Red Bull | 56 | −168 | 0 | 1 | 6 | P2 |
 | 10 | WildCat | Aston Martin | 51 | −173 | 0 | 0 | 11 | P7 |
-| 11 | Lukasz | Williams | 40 | −184 | 0 | 0 | 6 | P8 |
+| 11 | Lukasz | Williams | 39 | −185 | 0 | 0 | 6 | P8 |
 | 12 | Schumi | Williams | 38 | −186 | 0 | 0 | 8 | P4 |
 | 13 | Simons | Red Bull | 38 | −186 | 0 | 0 | 5 | P7 |
 | 14 | Phwew | Ferrari | 31 | −193 | 0 | 0 | 7 | P4 |
@@ -42,20 +44,18 @@ Use the driver names in the "Name to use" column. Do not invent quotes, incident
 
 No points yet: KingExodus, N3XT, Percival.
 
-Totals include Ash −1, Lukasz +1: adjustments that reconcile with the official standings graphic; their source round is unconfirmed. Do not mention them in articles.
-
 ## Constructors' championship
 
 | Pos | Team | Points | Gap to leader | Gap to team ahead | Wins |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Cadillac | 318 | — | — | 3 |
 | 2 | Mercedes | 307 | −11 | −11 | 7 |
-| 3 | Racing Bulls | 249 | −69 | −58 | 0 |
-| 4 | Alpine | 207 | −111 | −42 | 1 |
+| 3 | Racing Bulls | 250 | −68 | −57 | 0 |
+| 4 | Alpine | 207 | −111 | −43 | 1 |
 | 5 | Red Bull | 94 | −224 | −113 | 0 |
 | 6 | Ferrari | 88 | −230 | −6 | 0 |
-| 7 | Williams | 78 | −240 | −10 | 0 |
-| 8 | Aston Martin | 65 | −253 | −13 | 0 |
+| 7 | Williams | 77 | −241 | −11 | 0 |
+| 8 | Aston Martin | 65 | −253 | −12 | 0 |
 | 9 | Audi | 46 | −272 | −19 | 0 |
 | 10 | McLaren | 24 | −294 | −22 | 0 |
 | 11 | Haas | 7 | −311 | −17 | 0 |
@@ -73,13 +73,13 @@ In contention (gap ≤ 47): Cadillac 318, Mercedes 307.
 Drivers within 4 points of the car ahead, constructors within 10, and top-six driver gaps of 20 or less.
 
 - Drivers P8–P9: SamanthaSays 57, FreshOJ 56 (1 pts)
-- Drivers P11–P13: Lukasz 40, Schumi 38, Simons 38 (2 pts)
+- Drivers P11–P13: Lukasz 39, Schumi 38, Simons 38 (1 pts)
 - Drivers P15–P18: DeanSherman7 25, MagicNinja 25, Insejnikk 24, WOO13Y 21 (4 pts)
 - Drivers P19–P21: CJ-Drama 14, Big Wootz 13, Thorrie 12 (2 pts)
 - Drivers P22–P23: ksmthh 7, NastyHulk 5 (2 pts)
-- Constructors P5–P7: Red Bull 94, Ferrari 88, Williams 78 (16 pts)
+- Constructors P5–P6: Red Bull 94, Ferrari 88 (6 pts)
 - Drivers P2 v P3: Links 200, AngryGuns 182 (18 pts)
-- Drivers P5 v P6: Imadd 118, Ash 100 (18 pts)
+- Drivers P5 v P6: Imadd 118, Ash 101 (17 pts)
 
 ## Every Season 12 driver: form and key facts
 
@@ -91,14 +91,14 @@ Last five rounds: R7 Singapore, R8 Barcelona, R9 Miami, R10 Melbourne, R11 China
 | Links | Cadillac | P2 · 200 | P1 | P4 | P4 | DNF | P1 | 80 | DerQuotenPole (24) | AngryGuns (18) | S11 P1 from P1 |
 | AngryGuns | Alpine | P3 · 182 | P8 | P2 | P1 | P2 | P3 | 93 | Links (18) | Frobby (33) | S10 P3 from P2; S11 P3 from P2 |
 | Frobby | Racing Bulls | P4 · 149 | P7 | P3 | P6 | P4 | P4 | 64 | AngryGuns (33) | Imadd (31) | S10 P2 from P4; S11 P4 from P5 |
-| Imadd | Cadillac | P5 · 118 | P4 | P7 | P7 | P3 | P9 | 56 | Frobby (31) | Ash (18) | S10 P4 from P14; S11 DNF from P4 |
-| Ash | Racing Bulls | P6 · 100 | P6 | P8 | P5 | — | P6 | 40 | Imadd (18) | Watson (17) | S10 DNF from P5; S11 P5 from P6 |
-| Watson | Mercedes | P7 · 83 | P3 | P9 | DNF | P8 | P8 | 40 | Ash (17) | SamanthaSays (26) | S10 DNF from P6; S11 P6 from P7 |
+| Imadd | Cadillac | P5 · 118 | P4 | P7 | P7 | P3 | P9 | 56 | Frobby (31) | Ash (17) | S10 P4 from P14; S11 DNF from P4 |
+| Ash | Racing Bulls | P6 · 101 | P6 | P8 | P5 | — | P6 | 40 | Imadd (17) | Watson (18) | S10 DNF from P5; S11 P5 from P6 |
+| Watson | Mercedes | P7 · 83 | P3 | P9 | DNF | P8 | P8 | 40 | Ash (18) | SamanthaSays (26) | S10 DNF from P6; S11 P6 from P7 |
 | SamanthaSays | Ferrari | P8 · 57 | P5 | P10 | P3 | P6 | P5 | 57 | Watson (26) | FreshOJ (1) | none |
 | FreshOJ | Red Bull | P9 · 56 | P2 | P6 | — | — | P7 | 40 | SamanthaSays (1) | WildCat (5) | none |
-| WildCat | Aston Martin | P10 · 51 | P13 | P11 | P12 | P7 | P12 | 25 | FreshOJ (5) | Lukasz (11) | S11 P8 from P9 |
-| Lukasz | Williams | P11 · 40 | P10 | — | P10 | — | P10 | 18 | WildCat (11) | Schumi (2) | S10 P8 from P7 |
-| Schumi | Williams | P12 · 38 | DNF | P15 | DSQ | P5 | DNF | 12 | Lukasz (2) | Simons (0) | S11 P2 from P3 |
+| WildCat | Aston Martin | P10 · 51 | P13 | P11 | P12 | P7 | P12 | 25 | FreshOJ (5) | Lukasz (12) | S11 P8 from P9 |
+| Lukasz | Williams | P11 · 39 | P10 | — | P10 | — | P10 | 18 | WildCat (12) | Schumi (1) | S10 P8 from P7 |
+| Schumi | Williams | P12 · 38 | DNF | P15 | DSQ | P5 | DNF | 12 | Lukasz (1) | Simons (0) | S11 P2 from P3 |
 | Simons | Red Bull | P13 · 38 | — | — | P8 | — | — | 8 | Schumi (0) | Phwew (7) | S11 DNF from P11 |
 | Phwew | Ferrari | P14 · 31 | P9 | DNF | — | — | — | 7 | Simons (7) | DeanSherman7 (6) | none |
 | DeanSherman7 | Audi | P15 · 25 | P12 | P13 | P9 | P10 | P11 | 25 | Phwew (6) | MagicNinja (0) | none |
@@ -210,7 +210,6 @@ P1 Links (from P3) · P2 DerQuotenPole · P3 AngryGuns (from P4) · P4 Frobby (f
 
 ## Do not state as fact
 
-- The source round of the one-point adjustments is unconfirmed; do not attribute those points to a race.
 - Penalties, incidents and reasons for retirements unless they appear in the race data or a driver said them (then attribute them: "he reported…").
 - Any driver's participation in the next race. Availability is not in this sheet.
 - Lap-time comparisons across seasons.

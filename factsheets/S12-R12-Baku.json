@@ -2,7 +2,7 @@
   "season": 12,
   "round": 12,
   "event": "Baku",
-  "commit": "9755722",
+  "commit": "19666fa",
   "throughRound": 11,
   "provisional": [],
   "drivers": [
@@ -70,7 +70,7 @@
       "name": "Smokin Ash",
       "display": "Ash",
       "pos": 6,
-      "points": 100,
+      "points": 101,
       "wins": 0,
       "podiums": 0,
       "starts": 10,
@@ -130,7 +130,7 @@
       "name": "Lukasz",
       "display": "Lukasz",
       "pos": 11,
-      "points": 40,
+      "points": 39,
       "wins": 0,
       "podiums": 0,
       "starts": 6,
@@ -337,7 +337,7 @@
     {
       "name": "Racing Bulls",
       "pos": 3,
-      "points": 249,
+      "points": 250,
       "wins": 0
     },
     {
@@ -361,7 +361,7 @@
     {
       "name": "Williams",
       "pos": 7,
-      "points": 78,
+      "points": 77,
       "wins": 0
     },
     {

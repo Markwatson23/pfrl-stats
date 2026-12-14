@@ -1187,6 +1187,8 @@
     if (mostDnf) tp.push(L(mostDnf.d.name) + ' has not finished ' + plural(mostDnf.dnfs, 'race') + ' this season.');
     const closeMates = facts.filter(f => f.h2h && f.d.points >= (st.drivers.find(o => o.name === f.h2h.mate)?.points || 0)).map(f => ({ f, gap: f.d.points - (st.drivers.find(o => o.name === f.h2h.mate)?.points || 0) })).sort((a, b) => a.gap - b.gap)[0];
     if (closeMates && closeMates.gap <= 15) tp.push('Closest team-mates: ' + L(closeMates.f.d.name) + ' and ' + L(closeMates.f.h2h.mate) + ' (' + esc(closeMates.f.d.team) + '), ' + (closeMates.gap ? plural(closeMates.gap, 'point') + ' apart' : 'level on points') + '.');
+    // talking points in driver order: each line goes with the first driver it names, in championship order (Mark, 14 Dec 2026)
+    const tpOrdered = () => tp.map((x, k) => { let at = 999; facts.forEach((f, i) => { const p = x.indexOf('<b>' + esc(dn(f.d.name)) + '</b>'); if (p >= 0 && (at === 999 || p < x.indexOf('<b>' + esc(dn(facts[at].d.name)) + '</b>'))) at = i; }); return { x, at, k }; }).sort((a, b) => a.at - b.at || a.k - b.k).map(o => o.x);
     // ---- at this track (Mark, 14 Dec 2026: "only contains the winners from that race"): every past race here with podium,
     // pole, fastest lap and driver of the day; track records; this season's drivers' best here and who races here for the first time
     const trackHtml = () => {
@@ -1385,7 +1387,7 @@
       (nx && !start ? (() => { const tc = titleCalc(s), sk = stakesPage(s, 'home'); return tc || sk ? sec('perms', 'Title permutations', 'wide', '<div class="hub-grid two bx-perms">' + sk + tc + '</div>') : ''; })() : '') +
       sec('battle', 'Battle', 'wide', card('Battle', '<div class="bt-pick"><select id="btA" aria-label="First driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select><button type="button" class="hub-btn" id="btSwap" aria-label="Swap">⇄</button><select id="btB" aria-label="Second driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select></div><p class="d2-note">Or type two car numbers in Find (29 20) and press Enter.</p><div id="bxBattle"><p class="muted">Pick two drivers.</p></div>')) +
       (ONE_SITE && STREAM_CHANNEL ? sec('stream', 'Stream', 'wide', streamCard('Stream')) : '') +
-      sec('talking', 'Talking points', '', card('Talking points', tp.length ? '<ul class="booth-list bx-tp">' + tp.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="muted">Nothing stands out yet.</p>')) +
+      sec('talking', 'Talking points', '', card('Talking points', tp.length ? '<ul class="booth-list bx-tp">' + tpOrdered().map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="muted">Nothing stands out yet.</p>')) +
       sec('fights', 'Fights to watch', '', card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights.</p>')) +
       sec('track', 'At this track', '', card('At ' + esc(ev || 'this track'), trackHtml())) +
       (ONE_SITE ? sec('bans', 'Bans to serve', '', card('Bans to serve', '<ul class="booth-list" id="bxBans"><li class="muted">Loading…</li></ul>')) : '') +

@@ -1106,8 +1106,8 @@
     const podiums = n => DB.results.filter(x => x.driver === n && x.season === s && fin(x) && x.position <= 3).length;
     const rows = st.drivers.map((d, i) => '<tr><td class="pos">' + (i + 1) + '</td><td class="n">' + (numberOf(d.name) ?? '') + '</td><td>' + flag(d.name) + dLink(d.name) + '</td><td>' + tLink(d.team, s) + '</td><td class="n b">' + d.points + '</td><td class="n muted">' + (i ? '−' + (lead - d.points) : 'Leader') + '</td><td class="n">' + d.wins + '</td><td class="n">' + podiums(d.name) + '</td><td class="booth-form">' + lastFive(d.name) + '</td><td class="n">' + bestHere(d.name) + '</td></tr>').join('');
     const fights = titleFights(s, st) + st.drivers.slice(0, 10).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level on points' : (a[i - 1].points - d.points) + (a[i - 1].points - d.points === 1 ? ' point' : ' points') + ' apart') + '</li>' : '').join('');
-    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Box Box</h1><p class="muted">Everything for the commentary on one page. Keep it open on a second screen.</p>' +
-      '<div class="hub-actions"><a class="hub-btn primary" href="#booth">Back to Box Box</a>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></div>' +
+    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Comms box</h1><p class="muted">Everything for the commentary on one page. Keep it open on a second screen.</p>' +
+      '<div class="hub-actions"><a class="hub-btn primary" href="#booth">Back to the Comms box</a>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></div>' +
       '<div class="hub-grid two"><div>' +
       card(nx ? 'Next race' : 'Last race', '<p class="booth-big">' + tflag(ev) + esc(ev) + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + nx.season + ' · Round ' + nx.round + (nx.format ? ' · ' + esc(nx.format) : '') : last ? ukDate(last.date) : '') + '</p>') +
       card('At this track', here.length ? '<ul class="booth-list">' + here.map(r => '<li><a href="' + raceUrl(r) + '">S' + r.season + ' R' + r.round + '</a>: ' + (winnerOf(r) ? flag(winnerOf(r)) + dLink(winnerOf(r)) + ' won' : 'no result') + (r.pole ? ', pole ' + esc(dn(r.pole)) : '') + '</li>').join('') + '</ul>' : '<p class="muted">First time PFRL races here.</p>') +
@@ -1343,20 +1343,22 @@
       a.onchange = b.onchange = go; document.getElementById('btSwap').onclick = () => { [a.value, b.value] = [b.value, a.value]; go(); }; }, 0); // tapping driver cards no longer picks a battle (Mark, 14 Dec 2026)
     // ---- this week's helmets (Mark, 14 Dec 2026: "this week's helmet gallery should be on the commentators board") ----
     // each driver's helmet for this race: their special for it, else their default; shown on the cards and as a strip
-    setTimeout(() => { if (!ONE_SITE || !nx) return; fetch('/api/gallery').then(r => r.ok ? r.json() : null).then(async j => { if (!j) return;
+    setTimeout(() => { if (!ONE_SITE || !nx) return; const hbox = () => document.getElementById('bxHelmets'), hfail = m => { const b = hbox(); if (b && /Loading/.test(b.textContent)) b.innerHTML = '<p class="muted">' + m + '</p>'; };
+      setTimeout(() => hfail('Helmets are taking too long to load. Refresh to try again.'), 15000); // never stuck on Loading (Mark, 14 Dec 2026)
+      fetch('/api/gallery').then(r => r.ok ? r.json() : null).then(async j => { if (!j || !Array.isArray(j.cards)) return hfail('Helmets could not be loaded. Refresh to try again.');
       const at = c => c.season < nx.season || (c.season === nx.season && c.round <= nx.round), pick = new Map();
       for (const c of j.cards) if (c.kind === 'special' && c.season === nx.season && c.round === nx.round) pick.set(c.driver, c);
       for (const c of j.cards) { if (pick.has(c.driver) || c.kind === 'special') continue; const was = pick.get('d:' + c.driver); if ((at(c) || c.current) && (!was || c.current)) pick.set('d:' + c.driver, c); }
       const mine = id => pick.get(id) || pick.get('d:' + id);
-      const swapHelmets = () => document.querySelectorAll('.bx-helm[data-hid]').forEach(img => { const c = mine(img.dataset.hid); if (c && img.dataset.set !== '1') { img.dataset.set = '1'; img.src = c.links['3q'] || c.links.front; } });
+      const swapHelmets = () => document.querySelectorAll('.bx-helm[data-hid]').forEach(img => { const c = mine(img.dataset.hid); if (c && img.dataset.set !== '1' && (c.links?.['3q'] || c.links?.front)) { img.dataset.set = '1'; img.src = c.links['3q'] || c.links.front; } });
       swapHelmets(); document.addEventListener('pfrl-booth-refresh', swapHelmets);
       const box = document.getElementById('bxHelmets'); if (!box) return;
       // only the drivers signed up on the Discord check-in, when there is one
       const ci = await fetch('/p/checkin').then(r => r.ok ? r.json() : null).then(x => x?.checkin).catch(() => null);
-      const lines = ci ? [...ci.teams.flatMap(t => t.drivers), ...(ci.reserves || [])] : [], flat = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const lines = ci ? [...(ci.teams || []).flatMap(t => t.drivers || []), ...(ci.reserves || [])] : [], flat = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       const racing = f => !lines.length || lines.some(l => flat(l).startsWith(flat(dn(f.d.name))) || flat(l).startsWith(flat(f.d.name)) || (num(f.d.name) != null && new RegExp('-\\s*#?' + num(f.d.name) + '\\s*$').test(l)));
-      const ids = new Set(facts.filter(racing).map(f => studioId(f.d.name))), list = [...ids].map(id => [id, mine(id)]).filter(x => x[1]);
-      box.innerHTML = list.length ? list.map(([id, c]) => '<figure class="bx-hw"><img src="' + esc(c.links['3q'] || c.links.front) + '" alt="" loading="lazy"><figcaption><b>' + esc(c.displayName) + '</b><small class="bx-hw-' + (c.kind === 'special' ? 'sp">Special' : c.auto ? 'ti">Team issue' : 'own">Own design') + '</small>' + (c.name && !/^official helmet$/i.test(c.name) ? '<em>' + esc(c.name) + '</em>' : '') + '</figcaption></figure>').join('') : '<p class="muted">No helmets posted yet.</p>'; }).catch(() => { }); }, 0);
+      const ids = new Set(facts.filter(racing).map(f => studioId(f.d.name))), list = [...ids].map(id => [id, mine(id)]).filter(x => x[1] && (x[1].links?.['3q'] || x[1].links?.front));
+      box.innerHTML = list.length ? list.map(([id, c]) => '<figure class="bx-hw"><img src="' + esc(c.links['3q'] || c.links.front) + '" alt="" loading="lazy"><figcaption><b>' + esc(c.displayName) + '</b><small class="bx-hw-' + (c.kind === 'special' ? 'sp">Special' : c.auto ? 'ti">Team issue' : 'own">Own design') + '</small>' + (c.name && !/^official helmet$/i.test(c.name) ? '<em>' + esc(c.name) + '</em>' : '') + '</figcaption></figure>').join('') : '<p class="muted">No helmets posted yet.</p>'; }).catch(() => hfail('Helmets could not be loaded. Refresh to try again.')); }, 0);
     setTimeout(() => { if (ONE_SITE) fillStreams(); }, 0);
     // ---- driver cards: only the drivers signed up on the Discord check-in, kept live (every minute) (Mark, 14 Dec 2026) ----
     setTimeout(() => { if (!ONE_SITE || !nx) return; const page = document.getElementById('bxPage'), grid = page?.querySelector('.bx-grid'); if (!grid) return;
@@ -1394,7 +1396,7 @@
       const tag = !roundsLeft ? '' : gap === 0 ? '<span class="tm-tag hot">Level</span>' : close ? '<span class="tm-tag hot">' + gap + ' pts: can swap</span>' : live ? '<span class="tm-tag">' + gap + ' pts: can swap</span>' : '<span class="tm-tag off">Decided' + (roundsLeft > 1 ? ' this race' : '') + '</span>';
       return { gap, live, html: '<tr class="' + (close ? 'tm-hot' : live ? 'tm-live' : 'tm-off') + '" data-a="' + esc(x.d.name) + '" data-b="' + esc(y.d.name) + '" data-no-a="' + (num(x.d.name) ?? '') + '" data-no-b="' + (num(y.d.name) ?? '') + '"><td>' + tLink(x.d.team, s) + '</td><td>' + flag(x.d.name) + esc(dn(x.d.name)) + '</td><td class="n b">' + x.d.points + '</td><td class="n">' + (x.h2h ? x.h2h.a + '-' + x.h2h.b : '') + '</td><td class="n b">' + y.d.points + '</td><td>' + flag(y.d.name) + esc(dn(y.d.name)) + '</td><td>' + tag + '</td></tr>' }; })
       .sort((p, q) => (q.live - p.live) || p.gap - q.gap).map(r => r.html).join('');
-    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Box Box</h1></div>' +
+    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Comms box</h1></div>' +
       '<div id="bxPage">' +
       '<section class="hub-card bx-top" style="--c:#7A3CFF"><div><span class="d2-tab p">' + (nx ? 'Next race' : 'Last race') + '</span><p class="booth-big">' + tflag(ev) + esc(ev || '') + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + s + ' · Round ' + nx.round + (nx.format ? ' · ' + esc(nx.format) : '') + (roundsLeft === 1 ? ' · Season finale' : '') : '') + '</p></div>' +
       '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find: name or car number" title="Type a car number and press Enter to jump to that driver. Two numbers (29 20) and Enter opens a battle." aria-label="Find a driver by name or car number"><button type="button" class="hub-btn" id="bxOpenAll">Open all</button><button type="button" class="hub-btn" id="bxCloseAll">Close all</button><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></section>' +
@@ -1757,7 +1759,7 @@
     if (ONE_SITE) setTimeout(() => (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => {
       const el = document.getElementById('d2MoreStaff'); if (!el || !me) return;
       const L = [];
-      if (me.commentator || me.helmetAdmin) L.push(item('#booth', 'Box Box', 'Stories, battles, helmets and stats for the commentary'));
+      if (me.commentator || me.helmetAdmin) L.push(item('#booth', 'Comms box', 'Stories, battles, helmets and stats for the commentary'));
       if (me.steward || me.helmetAdmin) L.push(item(STUDIO + '/stewards', "Stewards' room", 'Incident reports and decisions'));
       if (me.helmetAdmin) L.push(item('/admin', 'Admin (League office)', 'Results, helmets, photos, ideas and messages'));
       if (L.length) el.innerHTML = card('Staff', '<div class="d2-menu">' + L.join('') + '</div>');
@@ -1765,7 +1767,7 @@
     return '<div class="hub-page-head"><h1>More</h1></div><div id="d2MoreStaff"></div>' + involved('more') +
       card('Find it fast', '<div class="d2-menu">' + item('#races/all', 'Every circuit', 'In the Calendar: winners and records at every track') + item('#standings/all', 'All-time records', 'In Standings: career totals, positions gained and achievements') + item('#compare', 'Compare drivers', 'In Drivers: any two drivers, head to head') + '</div>') +
       card('PFRL', '<div class="d2-menu">' + item('#join', 'Join PFRL', 'How the league works, the trial and how to sign up') + item('#league', 'League guide', 'Racing rules, race day times, points, lobby settings, penalties and staff') + item('#community', 'Community', 'Rig setups, hot laps, clips and race VODs') + item('#standings/all', 'All-time records', 'Career totals, positions gained and achievements') + item('#rules', 'Site rules', 'Not official F1, results, uploads and credits') + item('#privacy', 'Privacy', 'What the site keeps and how to remove it') + item('#contact', 'Contact', 'Questions, corrections and removals') + '</div>') +
-      (DEMO ? card('Demo only', '<div class="d2-menu">' + item('admin.html', 'Admin (League office)', 'What admins see once the site is live') + item('results.html', 'Race results', 'Enter or import a race (Brad\'s template); admins only on the live site') + item('draw.html', 'Team draw', 'Brad\'s draw room by Bradley White, with the Season 13 drivers (admins only on the live site)') + item('#booth', 'Box Box', 'For commentators and admins (on the live site only they see it)') + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
+      (DEMO ? card('Demo only', '<div class="d2-menu">' + item('admin.html', 'Admin (League office)', 'What admins see once the site is live') + item('results.html', 'Race results', 'Enter or import a race (Brad\'s template); admins only on the live site') + item('draw.html', 'Team draw', 'Brad\'s draw room by Bradley White, with the Season 13 drivers (admins only on the live site)') + item('#booth', 'Comms box', 'For commentators and admins (on the live site only they see it)') + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
   }
   // Older pages: a small Provisional line instead of the big notice
   function provLine() {
@@ -1882,7 +1884,7 @@
       addEventListener('keydown', esc_);
       document.body.appendChild(box); box.querySelector('.d2-modal-box a')?.focus();
     });
-    if (ONE_SITE) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => { const nav = top.querySelector('nav'); if ((me?.commentator || me?.helmetAdmin) && !top.querySelector('.d2-booth')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-booth" href="#booth">Box Box</a>'); if (me?.helmetAdmin && !top.querySelector('.d2-admin')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-admin" href="/admin">Admin</a>');
+    if (ONE_SITE) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => { const nav = top.querySelector('nav'); if ((me?.commentator || me?.helmetAdmin) && !top.querySelector('.d2-booth')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-booth" href="#booth">Comms box</a>'); if (me?.helmetAdmin && !top.querySelector('.d2-admin')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-admin" href="/admin">Admin</a>');
       // Sign out (Mark, 14 Dec 2026), for anyone signed in, on phone and computer
       if (me && !top.querySelector('.d2-signout')) top.insertAdjacentHTML('beforeend', '<a class="d2-signout" href="/auth/logout">Sign out</a>');
       if (!me && !top.querySelector('.d2-signin')) top.insertAdjacentHTML('beforeend', '<a class="d2-signout d2-signin" href="/stats">Sign in</a>'); });

@@ -411,26 +411,7 @@ const DB = {
     {"season":12,"round":11,"event":"China","provisional":false,"final":true,"driver":"MagicNinja","team":"Alpine","grid":16,"qual":16,"qlap":null,"position":15,"status":"Finished","points":1,"bestlap":99.563,"laps":null,"gap":null,"pitStops":1,"constructorEligible":true,"pointsProvisional":false,"sourceOrder":15,"notes":"No qualifying time. Three 3-second penalties (+9 s, included in classification).","circuitId":"shanghai"},
     {"season":12,"round":11,"event":"China","provisional":false,"final":true,"driver":"Schumi","team":"Williams","grid":1,"qual":1,"qlap":104.094,"position":null,"status":"DNF","points":0,"bestlap":95.987,"laps":null,"gap":null,"pitStops":2,"constructorEligible":true,"pointsProvisional":false,"sourceOrder":16,"notes":"Pole position; retired (DNF).","circuitId":"shanghai"}
   ],
-  "championshipAdjustments": [
-    {
-      "season": 12,
-      "round": 9,
-      "driver": "Smokin Ash",
-      "team": "Racing Bulls",
-      "points": -1,
-      "source": "Official driver and team standings supplied 28 November 2026",
-      "notes": "Official total 90. Recorded race awards sum to 91; source round of the one-point difference is unconfirmed."
-    },
-    {
-      "season": 12,
-      "round": 9,
-      "driver": "Lukasz",
-      "team": "Williams",
-      "points": 1,
-      "source": "Official driver and team standings supplied 28 November 2026",
-      "notes": "Official total 34. Recorded race awards sum to 33; source round of the one-point difference is unconfirmed."
-    }
-  ],
+  "championshipAdjustments": [],
   "officialStandings": {
     "season": 12,
     "throughRound": 9,
@@ -498,7 +479,7 @@ const DB = {
       },
       {
         "driver": "Smokin Ash",
-        "points": 90,
+        "points": 91,
         "rank": 6,
         "penaltyPoints": 3,
         "wins": 0,
@@ -570,7 +551,7 @@ const DB = {
       },
       {
         "driver": "Lukasz",
-        "points": 34,
+        "points": 33,
         "rank": 12,
         "penaltyPoints": 0,
         "wins": 0,
@@ -726,7 +707,7 @@ const DB = {
       },
       {
         "team": "Racing Bulls",
-        "points": 211,
+        "points": 212,
         "rank": 3,
         "wins": 0,
         "seconds": 1,
@@ -770,7 +751,7 @@ const DB = {
       },
       {
         "team": "Williams",
-        "points": 60,
+        "points": 59,
         "rank": 7,
         "wins": 0,
         "seconds": 0,

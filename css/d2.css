@@ -1311,3 +1311,5 @@ body.d2 .d2-grp th.d2-grp-h,body.d2 .d2-grp th.d2-grp-h *{color:#fff}
 .bx-card.flash{outline:3px solid #63FF00}
 @media(max-width:800px){.bx-secs{grid-template-columns:1fr}.bx-sec{grid-column:1/-1}.bx-keys{display:none}}
 #bxPage .bt-pick{flex-wrap:nowrap}#bxPage .bt-pick select{width:auto!important;flex:1 1 0;min-width:0}#bxPage .bt-pick .hub-btn{flex:0 0 auto}
+
+body.d2 .booth-list li.booth-title{font-size:1.08em;padding:4px 0 8px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.12)}

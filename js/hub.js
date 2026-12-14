@@ -714,6 +714,18 @@
     return card('Best at each track', top10(list.length) + tbl('hub-tracks top10', ['Track', 'Races', 'Best', 'Pts'], list.map(t =>
       '<tr><td>' + tflag(t.e) + '<a href="' + circuitUrl(t.e) + '">' + esc(t.e) + '</a></td><td class="n">' + t.n + '</td><td class="n fin' + (t.best && t.best <= 3 ? ' p' + t.best : '') + '">' + (t.best ? WET(t.race, 'race') + '<a href="' + raceUrl(t.race) + '">P' + t.best + '</a>' : t.last ? '<a href="' + raceUrl(t.last) + '">' + esc(t.last.status || 'DNF') + '</a>' : '-') + '</td><td class="n b">' + t.pts + '</td></tr>')));
   }
+  // championship fights lead "Fights to watch" in the Booth (Mark, 14 Dec 2026: "why isn't the championships the main things to watch")
+  function titleFights(s, st) {
+    const left = upcomingRaces.filter(u => u.season === s && !DB.races.some(r => r.season === s && r.round === u.round)).length;
+    if (!left) return '';
+    const maxD = 26 * left, maxT = (26 + 21) * left, pts = n => n + (n === 1 ? ' point' : ' points'), out = [];
+    const D = st.drivers || [], T = st.teams || [];
+    if (D[0]) { const r = D.slice(1).filter(d => d.points + maxD >= D[0].points);
+      out.push('<li class="booth-title"><b>Drivers\' title:</b> ' + (r.length ? flag(D[0].name) + '<b>' + esc(dn(D[0].name)) + '</b> leads ' + r.map(d => flag(d.name) + '<b>' + esc(dn(d.name)) + '</b> by ' + pts(D[0].points - d.points)).join(', ') + '. ' + maxD + ' points still to win.' : flag(D[0].name) + '<b>' + esc(dn(D[0].name)) + '</b> is already champion.') + '</li>'); }
+    if (T[0]) { const r = T.slice(1).filter(t => t.points + maxT >= T[0].points);
+      out.push('<li class="booth-title"><b>Teams\' title:</b> ' + (r.length ? '<b>' + esc(T[0].name) + '</b> lead ' + r.map(t => '<b>' + esc(t.name) + '</b> by ' + pts(T[0].points - t.points)).join(', ') + '. ' + maxT + ' points still to win per team.' : '<b>' + esc(T[0].name) + '</b> are already champions.') + '</li>'); }
+    return out.join('');
+  }
   // What's at stake (Mark, 10 Dec): rebuilt in the Home format. Facts only: the points table, the points still available,
   // and the countback rule (most wins, then most seconds, and so on). Nothing about who will race.
   function stakesPage(s, raceWeekOnly) {
@@ -1029,7 +1041,7 @@
     const bestHere = n => { const rs = DB.results.filter(x => x.driver === n && x.event === ev && fin(x)); return rs.length ? 'P' + Math.min(...rs.map(x => x.position)) : rs.length === 0 && DB.results.some(x => x.driver === n && x.event === ev) ? 'DNF' : '–'; };
     const podiums = n => DB.results.filter(x => x.driver === n && x.season === s && fin(x) && x.position <= 3).length;
     const rows = st.drivers.map((d, i) => '<tr><td class="pos">' + (i + 1) + '</td><td class="n">' + (numberOf(d.name) ?? '') + '</td><td>' + flag(d.name) + dLink(d.name) + '</td><td>' + tLink(d.team, s) + '</td><td class="n b">' + d.points + '</td><td class="n muted">' + (i ? '−' + (lead - d.points) : 'Leader') + '</td><td class="n">' + d.wins + '</td><td class="n">' + podiums(d.name) + '</td><td class="booth-form">' + lastFive(d.name) + '</td><td class="n">' + bestHere(d.name) + '</td></tr>').join('');
-    const fights = st.drivers.slice(0, 10).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level on points' : (a[i - 1].points - d.points) + (a[i - 1].points - d.points === 1 ? ' point' : ' points') + ' apart') + '</li>' : '').join('');
+    const fights = titleFights(s, st) + st.drivers.slice(0, 10).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level on points' : (a[i - 1].points - d.points) + (a[i - 1].points - d.points === 1 ? ' point' : ' points') + ' apart') + '</li>' : '').join('');
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Commentary booth</h1><p class="muted">Everything for the commentary on one page. Print it or keep it open on a second screen.</p>' +
       '<div class="hub-actions"><a class="hub-btn primary" href="#booth/new">New booth (try it)</a><button type="button" class="hub-btn" onclick="print()">Print</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></div>' +
       '<div class="hub-grid two"><div>' +
@@ -1203,7 +1215,7 @@
       box.oninput = () => { const v = box.value.trim().toLowerCase(); page.querySelectorAll('.bx-card').forEach(c => { c.hidden = !!v && !(c.dataset.no === v || c.dataset.find.includes(v)); }); };
       document.getElementById('bxLive').onclick = e => { const on = page.classList.toggle('bx-live'); e.target.textContent = on ? 'Normal view' : 'Live mode'; try { localStorage.setItem('pfrl.boothLive', on ? '1' : ''); } catch { } };
       try { if (localStorage.getItem('pfrl.boothLive')) { page.classList.add('bx-live'); document.getElementById('bxLive').textContent = 'Normal view'; } } catch { } }, 0);
-    const fights = st.drivers.slice(0, 12).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level' : plural(a[i - 1].points - d.points, 'point') + ' apart') + '</li>' : '').join('');
+    const fights = titleFights(s, st) + st.drivers.slice(0, 12).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level' : plural(a[i - 1].points - d.points, 'point') + ' apart') + '</li>' : '').join('');
     const teams = [...new Set(st.drivers.map(d => d.team))].map(t => facts.filter(f => f.d.team === t)).filter(x => x.length === 2).map(([a, b]) => { const [x, y] = a.d.points >= b.d.points ? [a, b] : [b, a];
       return '<tr><td>' + tLink(x.d.team, s) + '</td><td>' + flag(x.d.name) + esc(dn(x.d.name)) + '</td><td class="n b">' + x.d.points + '</td><td class="n">' + (x.h2h ? x.h2h.a + '-' + x.h2h.b : '') + '</td><td class="n b">' + y.d.points + '</td><td>' + flag(y.d.name) + esc(dn(y.d.name)) + '</td></tr>'; }).join('');
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#booth">Booth</a> · Commentators and admins</div><h1>Commentary booth</h1>' +

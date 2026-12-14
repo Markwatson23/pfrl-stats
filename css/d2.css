@@ -1295,3 +1295,19 @@ body.d2 .d2-grp th.d2-grp-h,body.d2 .d2-grp th.d2-grp-h *{color:#fff}
 .bt-side dt{color:#a9a9b3;font-size:12px}.bt-side dd{margin:0;text-align:right;font-size:13px}
 .bx-card{cursor:pointer}
 @media(max-width:700px){.bt-grid{grid-template-columns:1fr}}
+/* booth: customisable (14 Dec 2026) */
+.bx-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.bx-keys{font-size:12px}.bx-keys b{color:#fff;background:#22222a;padding:0 5px}
+.bx-custom{background:#15151a;border:1px solid #7A3CFF;padding:12px;margin-bottom:12px}
+.bx-custom[hidden]{display:none}
+.bx-row{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #22222a}
+.bx-row label{flex:1;display:flex;gap:8px;align-items:center;color:#fff}
+.bx-row button{background:#22222a;color:#fff;border:1px solid #33333b;min-height:32px;padding:0 10px;cursor:pointer}
+.bx-secs{display:grid;grid-template-columns:1fr 1fr;gap:12px;zoom:var(--bx-scale,1)}
+.bx-sec{min-width:0}.bx-sec.wide{grid-column:1/-1}.bx-sec[hidden]{display:none}
+.bx-sec>.hub-card{margin:0;height:100%}
+.bx-pin{background:none;border:0;color:#f5d061;font-size:18px;cursor:pointer;padding:0 4px;min-height:0}
+.bx-card.pinned{outline:2px solid #f5d061}
+.bx-card.flash{outline:3px solid #63FF00}
+@media(max-width:800px){.bx-secs{grid-template-columns:1fr}.bx-sec{grid-column:1/-1}.bx-keys{display:none}}
+#bxPage .bt-pick{flex-wrap:nowrap}#bxPage .bt-pick select{width:auto!important;flex:1 1 0;min-width:0}#bxPage .bt-pick .hub-btn{flex:0 0 auto}

@@ -1166,8 +1166,7 @@ summary.d2-race-top .d2-race-right{justify-self:end;margin:0}
 /* Sign out (14 Dec 2026) */
 body.d2 .hub-top .d2-signout{align-self:center;margin-left:10px;padding:6px 10px;color:#c9c9d1;font-size:12.5px;font-weight:700;font-style:italic;text-transform:uppercase;text-decoration:none;border:1px solid #3a3a42;white-space:nowrap}
 body.d2 .hub-top .d2-signout:hover{color:#fff;border-color:#8a8a94}
-/* Driver season results: wet badge sits in its own slot on the left of the cell, so every number lines up (Mark, 14 Dec 2026) */
-body.d2 .hub-dres td.n{position:relative}
-body.d2 .hub-dres td:nth-child(3),body.d2 .hub-dres td:nth-child(4){min-width:64px}
-body.d2 .hub-dres td.n .d2-wet{position:absolute;left:6px;top:50%;transform:translateY(-50%);margin:0;line-height:0}
-body.d2 .hub-dres td.n .d2-wet svg{width:16px;height:16px}
+/* Driver season results: small wet badge right next to its own number; numbers stay lined up on the right (Mark, 14 Dec 2026) */
+body.d2 .hub-dres td.n .d2-wet{display:inline-block;margin:0 5px 0 0;line-height:0;vertical-align:middle;position:relative;top:-1px}
+body.d2 .hub-dres td.n .d2-wet svg{width:15px;height:15px}
+body.d2 .hub-dres td:nth-child(3),body.d2 .hub-dres td:nth-child(4){white-space:nowrap}

@@ -1387,3 +1387,6 @@ body.d2 .tc-grid td.passed{color:#ff6b6b}body.d2 .tc-grid td.safe{color:#b38cff}
 body.d2 .tc-grid{margin:0 0 4px;table-layout:fixed}body.d2 .tc-grid th,body.d2 .tc-grid td{min-width:44px}body.d2 .tc-grid td.tc-lab{width:118px;white-space:normal;line-height:1.2}body.d2 .tc-gridwrap{overflow:visible}
 body.d2 .tc-grid th,body.d2 .tc-grid td{min-width:0;width:auto}body.d2 .tc-grid{width:100%;max-width:520px}
 body.d2 table.tc-grid{min-width:0!important;width:100%!important;display:table!important}
+/* a part made full width flows its list into columns, so it takes less height (Mark, 14 Dec 2026) */
+@media(min-width:900px){#bxSecs .bx-sec.wide .booth-list{columns:380px 3;column-gap:32px}#bxSecs .bx-sec.wide .booth-list li{break-inside:avoid}
+#bxSecs .bx-sec.wide .bx-cardtp{columns:auto}#bxSecs .bx-sec.wide .booth-list li.booth-title{column-span:all}}

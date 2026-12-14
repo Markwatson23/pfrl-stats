@@ -1270,17 +1270,20 @@
   // Which race night: the race whose cooldown is still open (up to 16 hours after the start), else the next race.
   const lobbyRace = () => { const now = Date.now();
     return upcomingRaces.slice().sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).find(u => Date.parse(u.start) + 16 * 3600e3 > now) || null; };
-  const lobbyOpen = u => u && Date.now() > Date.parse(u.start) - 20.25 * 3600e3 && Date.now() < Date.parse(u.start) + 16 * 3600e3; // race day, from midnight UK
+  // the pre-race lobby opens at 12:00 UK on race day; helmet of the week voting opens with it (Mark, 14 Dec 2026)
+  const ukNoon = iso => { const t = Date.parse(iso), p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
+    return t - ((+p.hour - 12) * 60 + +p.minute) * 60e3; };
+  const lobbyOpen = u => u && Date.now() > ukNoon(u.start) && Date.now() < Date.parse(u.start) + 16 * 3600e3;
   const ROOMS = { pre: 'Pre-race lobby', cool: 'Cooldown room', closed: 'Cooldown room (closed)' };
   let lobbyWs = null;
   function lobbyPage(key) {
     const u = key ? upcomingRaces.find(r => r.season + '-' + r.round === key) : lobbyRace();
-    if (!u) return '<div class="hub-page-head"><h1>Race lobby</h1><p class="muted">No race night coming up yet. The lobby opens on race day.</p></div>';
+    if (!u) return '<div class="hub-page-head"><h1>Race lobby</h1><p class="muted">No race night coming up yet. The lobby opens at 12:00 on race day.</p></div>';
     const name = esc(articleRaceNames?.[u.season + '-' + u.round] || (u.event + ' Grand Prix'));
     const head = '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races">Calendar</a></div><h1>' + tflag(u.event) + name + '</h1><p class="muted"><span class="d2-tab p" id="lbRoom">Race lobby</span> ' + shortUk(u.start) + ' · Round ' + u.round + '</p></div>';
-    const intro = '<p class="d2-note">Talk about the race with the rest of the grid. The pre-race lobby is open on race day through qualifying and the race; after the flag it becomes the cooldown room until the next morning. Keep it friendly: Race fair. Race clean. Be respectful.</p>';
+    const intro = '<p class="d2-note">Talk about the race with the rest of the grid. The pre-race lobby opens at 12:00 on race day and stays open through qualifying and the race (helmet of the week voting opens at the same time); after the flag it becomes the cooldown room until the next morning. Keep it friendly: Race fair. Race clean. Be respectful.</p>';
     if (!ONE_SITE) return head + card('Race lobby', intro + '<p class="muted">The lobby is live on the members site, where you sign in with Discord.</p>');
-    if (!lobbyOpen(u)) return head + card('Race lobby', intro + '<p class="muted">Opens on race day, ' + new Date(u.start).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }) + '.</p><div class="hub-actions"><a class="hub-btn" href="#links">Add your stream and socials</a></div>');
+    if (!lobbyOpen(u)) return head + card('Race lobby', intro + '<p class="muted">Opens at 12:00 on race day, ' + new Date(u.start).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }) + '.</p><div class="hub-actions"><a class="hub-btn" href="#links">Add your stream and socials</a></div>');
     setTimeout(() => lobbyConnect(u), 0);
     return head + '<div class="d2-lobby"><div class="d2-lb-chat">' + card('Chat', '<div id="lbMsgs" class="d2-lb-msgs" aria-live="polite"><p class="muted">Connecting…</p></div><form id="lbForm" class="d2-lb-form"><input id="lbText" maxlength="280" autocomplete="off" placeholder="Say something about the race" aria-label="Message"><button class="hub-btn primary" type="submit">Send</button></form><p id="lbErr" class="d2-lb-err" role="status"></p>') + '</div>' +
       '<div class="d2-lb-side">' + card('Streaming now', '<div id="lbLive" class="d2-lb-live"><p class="muted">No one yet.</p></div><div class="hub-actions"><button class="hub-btn" type="button" id="lbStream">I\'m streaming</button><a class="hub-btn" href="#links">My links</a></div>') +

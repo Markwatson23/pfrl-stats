@@ -1312,7 +1312,7 @@
   const lobbyRace = () => { const now = Date.now();
     return upcomingRaces.slice().sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).find(u => Date.parse(u.start) + 16 * 3600e3 > now) || null; };
   // the pre-race lobby opens at 12:00 UK on race day; helmet of the week voting opens with it (Mark, 14 Dec 2026)
-  const ukNoon = iso => { const t = Date.parse(iso), p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
+  function ukNoon(iso) { const t = Date.parse(iso), p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
     return t - ((+p.hour - 12) * 60 + +p.minute) * 60e3; };
   const lobbyOpen = u => u && Date.now() > ukNoon(u.start) && Date.now() < Date.parse(u.start) + 16 * 3600e3;
   const ROOMS = { pre: 'Pre-race lobby', cool: 'Cooldown room', closed: 'Cooldown room (closed)' };

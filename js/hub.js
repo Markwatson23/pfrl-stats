@@ -749,6 +749,31 @@
     }).join('');
     return card(left === 1 ? 'Title scenarios' : 'Can it be decided this race?', blocks + (rivals.length > 1 ? '<p class="d2-note">Each table assumes the other challengers don\'t pass ' + esc(dn(L.name)) + '.</p>' : '') + '<p class="d2-note">Points as in the standings (P1 26 down to P15 1). Level on points is settled on countback: most wins, then most second places, and so on. Teams: see the left.</p>');
   }
+  // what each driver needs in a two-driver fight this race (Mark, 14 Dec 2026: "have we got things like that for each battle?"):
+  // for every place the chaser could finish, where the driver ahead must finish to stay ahead. Same points and countback as the standings.
+  function pairNeeds(A, B, left) {
+    if (!A || !B) return '';
+    if (B.points > A.points || (B.points === A.points && false)) [A, B] = [B, A];
+    if (A.points - B.points > 26) return '';
+    const P = [26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], ptsOf = p => p ? P[p - 1] : 0, lab = p => p ? 'P' + p : 'out of the points';
+    const cb = (a, b) => { for (let p = 1; p <= 30; p++) { const d = (a[p] || 0) - (b[p] || 0); if (d) return d; } return 0; };
+    const add = (f, p) => { const g = { ...(f || {}) }; if (p) g[p] = (g[p] || 0) + 1; return g; };
+    const nA = '<b>' + esc(dn(A.name)) + '</b>', nB = '<b>' + esc(dn(B.name)) + '</b>', places = [...Array.from({ length: 15 }, (_, k) => k + 1), 0];
+    const ahead = (lp, rp) => { const a = A.points + ptsOf(lp), b = B.points + ptsOf(rp); return a > b || (a === b && cb(add(A.finishes, lp), add(B.finishes, rp)) > 0); };
+    const rows = [];
+    for (const rp of places) {
+      let worst = null, any = false; for (const lp of places) { if (lp && lp === rp) continue; if (ahead(lp, rp)) { worst = lp; any = true; } else break; }
+      const kind = any && worst === 0 ? 'safe' : !any ? 'passed' : 'needs';
+      const last = rows[rows.length - 1]; if (last && last.kind === kind && (kind !== 'needs' || last.worst === worst)) last.to = rp; else rows.push({ from: rp, to: rp, kind, worst });
+    }
+    if (rows.length === 1 && rows[0].kind === 'safe') return '';
+    const when = left === 1 ? 'in the final standings' : 'after this race';
+    // the usual close fight: the one ahead just has to finish ahead (or both outside the points)
+    const beat = rows.every(r => r.kind !== 'needs' || (r.from === r.to && r.worst === r.from - 1)) && rows.filter(r => r.kind === 'needs').length > 1;
+    if (beat) { const safeFrom = rows.find(r => r.kind === 'safe'); return '<p class="tc-one">' + nA + ' stays ahead ' + when + ' by finishing ahead of ' + esc(dn(B.name)) + (safeFrom ? ', or if ' + esc(dn(B.name)) + ' finishes ' + (safeFrom.to === 0 && safeFrom.from === 0 ? 'out of the points' : lab(safeFrom.from) + ' or lower') : '') + '.</p>'; }
+    const range = r => r.from === r.to ? lab(r.from) : r.to === 0 ? lab(r.from) + ' or lower' : lab(r.from) + '–' + lab(r.to);
+    return '<div class="tc-chips"><span class="tc-h">' + esc(dn(A.name)) + ' needs, ' + when + ', if ' + esc(dn(B.name)) + ' finishes:</span>' + rows.map(r => '<span class="tc-c ' + r.kind + '"><b>' + range(r) + '</b> ' + (r.kind === 'safe' ? 'anything' : r.kind === 'passed' ? 'can\'t stay ahead' : lab(r.worst) + ' or higher') + '</span>').join('') + '</div>';
+  }
   // championship fights lead "Fights to watch" in the Booth (Mark, 14 Dec 2026: "why isn't the championships the main things to watch")
   function titleFights(s, st) {
     const left = upcomingRaces.filter(u => u.season === s && !DB.races.some(r => r.season === s && r.round === u.round)).length;
@@ -1264,13 +1289,14 @@
         '<div><dt>Season</dt><dd>' + f.d.wins + 'W · ' + f.rs.filter(x => fin(x) && x.position <= 3).length + ' pod · ' + f.dnfs + ' DNF</dd></div>' +
         (f.h2h ? '<div><dt>Team-mate</dt><dd>' + esc(dn(f.h2h.mate)) + ' (' + f.h2h.a + '-' + f.h2h.b + ')</dd></div>' : '') +
         '<div class="bx-pp" data-pp="' + esc(f.d.name) + '"></div></dl></div>';
+      const needs = !start && roundsLeft ? pairNeeds(hi.d, lo.d, roundsLeft) : '';
       const lines = [
         gap === 0 ? 'Level on points in the championship.' : nameOf(hi) + ' leads ' + nameOf(lo) + ' by ' + plural(gap, 'point') + ' in the championship' + (gap < maxPts ? ', so this race can still swap them.' : '; this race can\'t swap them.'),
         met.length ? 'This season: ' + nameOf(A) + ' ahead ' + a + ', ' + nameOf(B) + ' ahead ' + b + ' (' + plural(met.length, 'race') + ' together).' : 'They haven\'t raced each other this season.',
         (ca + cb) ? 'All-time in PFRL: ' + esc(dn(an)) + ' ahead ' + ca + ', ' + esc(dn(bn)) + ' ahead ' + cb + '.' : '',
         met.length ? 'Recent races (' + esc(dn(an)) + ' v ' + esc(dn(bn)) + '): ' + met.slice(-3).reverse().map(m => esc(m.ev) + ' ' + m.xp + ' v ' + m.yp).join(' · ') + '.' : '',
         A.d.team === B.d.team ? 'Team-mates: this is an inter-team battle for ' + esc(A.d.team) + '.' : ''].filter(Boolean);
-      return '<div class="bt-head">' + lines.map(l => '<p>' + l + '</p>').join('') + '</div><div class="bt-grid">' + col(A) + col(B) + '</div><p class="d2-note">Live gap, tyres, pit stops and lapped cars: Brad\'s Commentator app.</p>';
+      return '<div class="bt-head">' + lines.map(l => '<p>' + l + '</p>').join('') + needs + '</div><div class="bt-grid">' + col(A) + col(B) + '</div><p class="d2-note">Live gap, tyres, pit stops and lapped cars: Brad\'s Commentator app.</p>';
     };
     setTimeout(() => { const a = document.getElementById('btA'), b = document.getElementById('btB'), out = document.getElementById('bxBattle'); if (!a || !b || !out) return;
       const go = () => { if (a.value && b.value && a.value !== b.value) { out.innerHTML = battle(a.value, b.value); document.dispatchEvent(new Event('pfrl-booth-refresh')); } else out.innerHTML = '<p class="muted">Pick two drivers.</p>'; };
@@ -1299,7 +1325,7 @@
       box.oninput = () => { if (box.value.includes('/')) box.value = box.value.replace(/\//g, ''); const v = box.value.trim().toLowerCase(); page.querySelectorAll('.bx-card').forEach(c => { c.hidden = !!v && !(c.dataset.no === v || c.dataset.find.includes(v)); }); };
       try { localStorage.removeItem('pfrl.boothLive'); } catch { } // Live mode removed (Mark, 14 Dec 2026): A− and A+ do the same job
       }, 0);
-    const fights = titleFights(s, st) + st.drivers.slice(0, 12).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level' : plural(a[i - 1].points - d.points, 'point') + ' apart') + '</li>' : '').join('');
+    const fights = titleFights(s, st) + st.drivers.slice(0, 12).map((d, i, a) => i && a[i - 1].points - d.points <= 10 ? '<li>' + flag(a[i - 1].name) + esc(dn(a[i - 1].name)) + ' vs ' + flag(d.name) + esc(dn(d.name)) + ' for P' + i + ': ' + (a[i - 1].points === d.points ? 'level' : plural(a[i - 1].points - d.points, 'point') + ' apart') + (roundsLeft ? pairNeeds(a[i - 1], d, roundsLeft) : '') + '</li>' : '').join('');
     const teams = [...new Set(st.drivers.map(d => d.team))].map(t => facts.filter(f => f.d.team === t)).filter(x => x.length === 2).map(([a, b]) => { const [x, y] = a.d.points >= b.d.points ? [a, b] : [b, a];
       return '<tr><td>' + tLink(x.d.team, s) + '</td><td>' + flag(x.d.name) + esc(dn(x.d.name)) + '</td><td class="n b">' + x.d.points + '</td><td class="n">' + (x.h2h ? x.h2h.a + '-' + x.h2h.b : '') + '</td><td class="n b">' + y.d.points + '</td><td>' + flag(y.d.name) + esc(dn(y.d.name)) + '</td></tr>'; }).join('');
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Comms box</h1>' +

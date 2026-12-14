@@ -554,6 +554,8 @@
       return card('Team-mate battle · Season ' + s, '<div class="d2-mate-head">' + flag(name) + '<b>' + esc(dn(name)) + '</b><span>v</span>' + flag(mn) + dLink(mn) + '</div>' + row('Races', v.r[0], v.r[1]) + row('Qualifying', v.q[0], v.q[1]) + row('Points', sd?.points || 0, mp) + '<p class="d2-note">Races both drove for the team; the higher classified driver scores.</p>'); })();
     return '<div class="hub-page-head hub-driver-head" style="--c:' + colour(team) + '"><img class="d2-head-helmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(name)) + '?top" alt="" onerror="this.remove()"><div class="hub-crumbs"><a href="#drivers">Drivers</a></div><h1>' + flag(name) + esc(dn(name)) + (num(name) != null ? ' <span class="hub-num-big">#' + num(name) + '</span>' : '') + '</h1>' +
       '<p class="muted">' + (team ? tLink(team, s) + ' · ' : '') + (sd ? 'P' + (i + 1) + ' in Season ' + s + ' · ' + sd.points + ' pts' + prov(sd.prov) : 'Season ' + s) + '</p>' +
+      // helmet of the week wins (Mark, 14 Dec 2026), filled in from the members site
+      (ONE_SITE ? (setTimeout(() => fillHotw(studioId(name)), 0), '<p class="d2-hotw-line" id="d2Hotw" hidden></p>') : '') +
       '<div class="hub-actions"><a class="hub-btn" href="#compare/' + encodeURIComponent(name) + '">Compare</a><a class="hub-btn" href="#achievements/' + encodeURIComponent(name) + '">Achievements</a>' + (team ? '<a class="hub-btn" href="' + teamUrl(team, s) + '">Team-mate battle</a>' : '') + '<a class="hub-btn" href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(name)) + '" target="_blank" rel="noopener">Helmet ↗</a></div></div>' +
       driverLinks(name) +
       '<div class="hub-statrow">' + stat('Starts', m.starts) + stat('Wins', m.wins) + stat('Podiums', m.podiums) + stat('Poles', m.poles) + stat('Fastest laps', fls) + stat('DOTD', m.dotd) + stat('Best season', bestChamp ? 'P' + bestChamp : '-') + stat('Career points', fmt(m.points)) + '</div>' +
@@ -1268,6 +1270,14 @@
 
   // ---------- race lobbies (Mark, 11 Dec 2026): pre-race lobby and post-race cooldown room ----------
   // Which race night: the race whose cooldown is still open (up to 16 hours after the start), else the next race.
+  let hotwCache = null;
+  const hotwData = () => hotwCache ||= fetch('/p/hotw').then(r => r.ok ? r.json() : null).catch(() => null);
+  async function fillHotw(id) {
+    const j = await hotwData(), el = document.getElementById('d2Hotw'), w = j?.wins?.[id];
+    if (!el || !w?.length) return;
+    el.innerHTML = '<span class="d2-hotw-badge">Helmet of the week</span> ' + w.length + ' win' + (w.length === 1 ? '' : 's') + ': ' + w.map(x => 'S' + x.season + ' R' + x.round).join(', ');
+    el.hidden = false;
+  }
   const lobbyRace = () => { const now = Date.now();
     return upcomingRaces.slice().sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).find(u => Date.parse(u.start) + 16 * 3600e3 > now) || null; };
   // the pre-race lobby opens at 12:00 UK on race day; helmet of the week voting opens with it (Mark, 14 Dec 2026)

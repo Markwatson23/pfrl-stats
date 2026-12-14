@@ -1196,9 +1196,9 @@
       const apply = () => { const order = L.order || all().map(x => x.dataset.sec);
         all().forEach(x => { const k = x.dataset.sec, i = order.indexOf(k); x.style.order = i < 0 ? 99 : i; x.classList.toggle('wide', (L.wide || {})[k] ?? x.classList.contains('wide')); });
         // until a commentator chooses, the parts that matter open by themselves: the title fight (when it's live), fights, talking points and battle (Mark, 14 Dec 2026: "we don't want him to have to open too many boxes")
-        const DEF = ['perms', 'fights', 'talking', 'battle'];
+        const DEF = []; // nothing open to start: tap a part's tab to open it (Mark, 14 Dec 2026)
         all().forEach(x => { x.hidden = !(L.open || DEF).includes(x.dataset.sec); });
-        const tk = document.getElementById('bxTicks'); if (tk) tk.innerHTML = '<b>Show:</b>' + [...all()].sort((a, b) => order.indexOf(a.dataset.sec) - order.indexOf(b.dataset.sec)).map(x => '<label><input type="checkbox" data-tick="' + x.dataset.sec + '"' + (x.hidden ? '' : ' checked') + '> ' + x.dataset.label + '</label>').join('');
+        const tk = document.getElementById('bxTicks'); if (tk) tk.innerHTML = '<b>' + ((L.open || DEF).length ? 'Open:' : 'Tap to open:') + '</b>' + [...all()].sort((a, b) => order.indexOf(a.dataset.sec) - order.indexOf(b.dataset.sec)).map(x => '<label><input type="checkbox" data-tick="' + x.dataset.sec + '"' + (x.hidden ? '' : ' checked') + '> ' + x.dataset.label + '</label>').join('');
         page.style.setProperty('--bx-scale', L.scale || 1);
         const pins = L.pins || []; document.querySelectorAll('.bx-card').forEach(c => { const on = pins.includes(c.dataset.name); c.classList.toggle('pinned', on); c.style.order = on ? -1 : 0; const st = c.querySelector('.bx-pin'); if (st) st.textContent = on ? '★' : '☆'; }); };
       const draw = () => { const order = L.order || all().map(x => x.dataset.sec);
@@ -1213,7 +1213,7 @@
         else if (t.id === 'bxReset') { L = {}; } else return;
         save(); apply(); draw(); });
       box.addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; const h = new Set(L.hide || []); e.target.checked ? h.delete(k) : h.add(k); L.hide = [...h]; save(); apply(); });
-      const openSec = (k, on = true) => { const o = new Set(L.open || ['perms', 'fights', 'talking', 'battle']); on ? o.add(k) : o.delete(k); L.open = [...o]; save(); apply(); };
+      const openSec = (k, on = true) => { const o = new Set(L.open || []); on ? o.add(k) : o.delete(k); L.open = [...o]; save(); apply(); };
       document.getElementById('bxTicks')?.addEventListener('change', e => { const k = e.target.dataset.tick; if (k) openSec(k, e.target.checked); });
       document.getElementById('bxFind')?.addEventListener('input', e => { if (e.target.value.trim() && !(L.open || []).includes('drivers')) openSec('drivers'); });
       document.getElementById('bxCustom').onclick = () => { box.hidden = !box.hidden; if (!box.hidden) draw(); };

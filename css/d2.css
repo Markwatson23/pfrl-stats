@@ -1323,3 +1323,7 @@ body.d2 .bx-ticks b{font:italic 900 14px "Exo 2",sans-serif;text-transform:upper
 body.d2 .bx-ticks label{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:#1c1c22;border:1px solid #33333b;cursor:pointer;font-weight:700;font-size:14px}
 body.d2 .bx-ticks label:has(input:checked){border-color:#63FF00;color:#fff}body.d2 .bx-ticks input{accent-color:#63FF00;width:16px;height:16px;margin:0}
 body.d2 .bx-ticks label{min-height:0!important;line-height:1.2;padding:5px 9px;font-size:13px;margin:0}
+body.d2 .bx-ticks input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+body.d2 .bx-ticks label{position:relative;padding:8px 12px;font-size:14px;text-transform:uppercase;font-style:italic;font-weight:900;color:#c9c9d1}
+body.d2 .bx-ticks label:has(input:checked){background:#63FF00;color:#050506;border-color:#63FF00}
+body.d2 .bx-ticks label:has(input:focus-visible){outline:2px solid #fff;outline-offset:2px}

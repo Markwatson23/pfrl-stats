@@ -1896,7 +1896,9 @@
     // move the boxes: drag a box by its ⠿ handle (Mark, 15 Dec 2026: "and move them as you like")
     const keyOf = el => el.querySelector('.hub-card-head h2')?.textContent.trim() || '';
     const order = () => { let o = []; try { o = JSON.parse(localStorage.getItem('pfrl.lobbyOrder') || '[]'); } catch { } return o; };
-    const sortSide = () => { const o = order(); if (!o.length) return; [...side.children].filter(keyOf).sort((a, b) => { const ia = o.indexOf(keyOf(a)), ib = o.indexOf(keyOf(b)); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }).forEach(el => side.appendChild(el)); };
+    // only moves anything when the order is actually different, so it never sets itself off again (15 Dec 2026 fix: the lobby froze)
+    const sortSide = () => { const o = order(); if (!o.length) return; const now = [...side.children].filter(keyOf), want = now.slice().sort((a, b) => { const ia = o.indexOf(keyOf(a)), ib = o.indexOf(keyOf(b)); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+      if (want.every((el, k) => el === now[k])) return; want.forEach(el => side.appendChild(el)); };
     const handles = () => side.querySelectorAll('.lb-fold > .hub-card-head').forEach(h => { if (!h.querySelector('.lb-drag')) h.insertAdjacentHTML('afterbegin', '<span class="lb-drag" title="Drag to move" aria-hidden="true">⠿</span>'); });
     let sorting = false; new MutationObserver(() => { if (sorting) return; sorting = true; handles(); sortSide(); sorting = false; }).observe(side, { childList: true, subtree: true }); handles(); sortSide();
     side.addEventListener('pointerdown', e => { const g = e.target.closest('.lb-drag'); if (!g) return; e.preventDefault(); const item = [...side.children].find(c => c.contains(g)); if (!item) return;

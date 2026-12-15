@@ -1859,6 +1859,15 @@
     }
     return out;
   }
+  // the side boxes fold: tap a box's title bar to close or open it, remembered on this device (Mark, 15 Dec 2026: "narrow this side")
+  function lobbyFold() {
+    const side = document.querySelector('.d2-lb-side'); if (!side || side.dataset.fold) return; side.dataset.fold = '1';
+    const SHUT = ['About the lobby', 'Driver facts to post', 'Admin', 'Streaming now'];
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem('pfrl.lobbyFold') || '{}'); } catch { }
+    const apply = () => side.querySelectorAll('.hub-card').forEach(c => { const t = c.querySelector('.hub-card-head h2')?.textContent.trim(); if (!t || c.dataset.ft) return; c.dataset.ft = t; c.classList.add('lb-fold'); if (saved[t] ?? SHUT.includes(t)) c.classList.add('lb-min'); });
+    apply(); new MutationObserver(apply).observe(side, { childList: true, subtree: true });
+    side.addEventListener('click', e => { const h = e.target.closest('.lb-fold > .hub-card-head'); if (!h || e.target.closest('a,button,select')) return; const c = h.parentNode; c.classList.toggle('lb-min'); saved[c.dataset.ft] = c.classList.contains('lb-min'); try { localStorage.setItem('pfrl.lobbyFold', JSON.stringify(saved)); } catch { } });
+  }
   // lights-out countdown at the top of the lobby, with five start lights: red until the race starts, then green (Mark, 15 Dec 2026)
   function lobbyClock() {
     const el = document.getElementById('lbClock'); if (!el || el.dataset.on) return; el.dataset.on = '1';
@@ -1916,10 +1925,10 @@
     const intro = '<p class="d2-note">Talk about the race with the rest of the grid. The pre-race lobby opens at 12:00 on race day and stays open through qualifying and the race (helmet of the week voting opens at 17:00); after the flag it becomes the cooldown room until the next morning. Keep it friendly: Race fair. Race clean. Be respectful.</p>';
     if (!ONE_SITE) return head + card('Race lobby', intro + '<p class="muted">The lobby is live on the members site, where you sign in with Discord.</p>');
     if (!lobbyOpen(u)) return head + card('Race lobby', intro + '<p class="muted">Opens at 12:00 on race day, ' + new Date(u.start).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }) + '.</p><div class="hub-actions"><a class="hub-btn" href="#links">Add your stream and socials</a></div>');
-    setTimeout(() => { lobbyConnect(u); fillStreams(); lobbyHelmets(u); lobbyMe(u); }, 0);
-    return head + '<div class="lb-clock" id="lbClock" data-start="' + Date.parse(u.start) + '"></div>' + (ONE_SITE && STREAM_CHANNEL ? streamCard() : '') + '<div class="d2-lobby"><div class="d2-lb-chat">' + card('Chat', '<div id="lbPin" class="lb-pin" hidden></div><div id="lbMsgs" class="d2-lb-msgs" aria-live="polite"><p class="muted">Connecting…</p></div><form id="lbForm" class="d2-lb-form"><input id="lbText" maxlength="280" autocomplete="off" placeholder="Say something about the race" aria-label="Message"><button class="hub-btn primary" type="submit">Send</button></form><p id="lbErr" class="d2-lb-err" role="status"></p>') + '</div>' +
+    setTimeout(() => { lobbyConnect(u); fillStreams(); lobbyHelmets(u); lobbyMe(u); lobbyFold(); }, 0);
+    return head + '<div class="lb-top"><div class="lb-clock" id="lbClock" data-start="' + Date.parse(u.start) + '"></div><div class="lb-here"><span>In the lobby</span><ul id="lbPeople" class="d2-lb-people"></ul></div></div>' + (ONE_SITE && STREAM_CHANNEL ? streamCard() : '') + '<div class="d2-lobby"><div class="d2-lb-chat">' + card('Chat', '<div id="lbPin" class="lb-pin" hidden></div><div id="lbMsgs" class="d2-lb-msgs" aria-live="polite"><p class="muted">Connecting…</p></div><form id="lbForm" class="d2-lb-form"><input id="lbText" maxlength="280" autocomplete="off" placeholder="Say something about the race" aria-label="Message"><button class="hub-btn primary" type="submit">Send</button></form><p id="lbErr" class="d2-lb-err" role="status"></p>') + '</div>' +
       '<div class="d2-lb-side"><div id="lbMe"></div>' + card('Driver streams', '<div id="lbStreams" class="lb-streams"><p class="muted">Loading…</p></div>') + card('Streaming now', '<div id="lbLive" class="d2-lb-live"><p class="muted">No one yet.</p></div><div class="hub-actions"><button class="hub-btn" type="button" id="lbStream">I\'m streaming</button><a class="hub-btn" href="#links">My links</a></div>') +
-      '<div id="lbRes"></div>' + card('Helmet of the week', '<p class="lb-count" id="lbVoteClock" data-open="' + (Date.parse(u.start) - 3.25 * 3600e3) + '" data-close="' + (Date.parse(u.start) + 20.75 * 3600e3) + '"></p><div id="lbHelmets" class="lb-helmets"></div><p class="muted">Voting opens at 17:00 on race day and closes at 17:00 the next day. One vote each.</p><div class="hub-actions"><a class="hub-btn primary" href="/gallery">Vote helmet of the week</a></div>') + card('In the lobby', '<ul id="lbPeople" class="d2-lb-people"></ul>') + '<div id="lbAdmin"></div>' + card('About the lobby', intro) + '</div></div>';
+      '<div id="lbRes"></div>' + card('Helmet of the week', '<p class="lb-count" id="lbVoteClock" data-open="' + (Date.parse(u.start) - 3.25 * 3600e3) + '" data-close="' + (Date.parse(u.start) + 20.75 * 3600e3) + '"></p><div id="lbHelmets" class="lb-helmets"></div><p class="muted">Voting opens at 17:00 on race day and closes at 17:00 the next day. One vote each.</p><div class="hub-actions"><a class="hub-btn primary" href="/gallery">Vote helmet of the week</a></div>') + '<div id="lbAdmin"></div>' + card('About the lobby', intro) + '</div></div>';
   }
   function lobbyConnect(u) {
     try { lobbyWs?.close(); } catch { }

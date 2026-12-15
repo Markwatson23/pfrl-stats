@@ -1518,3 +1518,17 @@ body.d2 .lb-hshare{display:block;margin-top:4px}body.d2 .lb-hshare img{width:160
 body.d2 .lb-pin{display:flex;flex-direction:column;gap:6px;background:none;border:0;padding:0}
 body.d2 .lb-pin-r{border-left:3px solid var(--pc,#7A3CFF);background:color-mix(in srgb,var(--pc,#7A3CFF) 12%,transparent);padding:8px 10px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
 body.d2 .lb-pin-x{color:#fff}body.d2 .d2-lb-x{color:#f2f2f2}
+
+/* lobby: clock and who's here on one row; side boxes fold (Mark, 15 Dec 2026) */
+body.d2 .lb-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 14px}
+body.d2 .lb-top .lb-clock{margin:0}
+body.d2 .lb-here{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:60%}
+body.d2 .lb-here>span{font:italic 800 12px 'Exo 2';text-transform:uppercase;color:#39FF00;white-space:nowrap}
+body.d2 .lb-here .d2-lb-people{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none}
+body.d2 .lb-fold>.hub-card-head{cursor:pointer;position:relative;padding-right:24px}
+body.d2 .lb-fold>.hub-card-head::after{content:'–';position:absolute;right:4px;top:50%;transform:translateY(-50%);color:#FF5F00;font-weight:800}
+body.d2 .lb-fold.lb-min>.hub-card-head::after{content:'+'}
+body.d2 .lb-fold.lb-min>:not(.hub-card-head){display:none!important}
+body.d2 .lb-fold.lb-min>.hub-card-head{margin-bottom:0}
+@media (max-width:820px){body.d2 .lb-here{max-width:100%}}
+body.d2 .lb-helmets>p{grid-column:1/-1}

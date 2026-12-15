@@ -1764,14 +1764,28 @@
       (titleLines.length ? '<div class="lb-me-title">' + titleLines.map(x => '<p>' + x + '</p>').join('') + '</div>' : '') + '<ul class="lb-me-l">' + out.map(x => '<li>' + x + '</li>').join('') + '</ul>' + share + '</section>';
     const cb = document.getElementById('lbCard'); if (cb) cb.onclick = () => { try { localStorage.setItem(myDriverKey, n); } catch { } };
     // post tonight's helmet (special for this race, else default) straight into the chat (Mark, 15 Dec 2026)
+    // post tonight's helmet card (the approved card template, as the moving GIF) into the chat (Mark, 15 Dec 2026)
     const ph = document.getElementById('lbPostH'); if (ph) ph.onclick = async () => {
-      let c = window.lbPicks?.(n); const err = document.getElementById('lbErr');
-      if (!c) { const g = await fetch(STUDIO + '/api/gallery', { credentials: 'include' }).then(r => r.ok ? r.json() : null).catch(() => null); c = (g?.cards || []).filter(x => x.driver === studioId(n)).sort((a, b) => b.revision - a.revision)[0]; }
-      let h = c?.helmet;
-      if (!h) { const r2 = await fetch('/p/helmet/' + encodeURIComponent(studioId(n))).catch(() => null); const m2 = r2?.ok && /\/h\/([a-z0-9-]+-\d+)\.png/.exec(r2.url); h = m2?.[1]; }
-      if (!h) { if (err) err.textContent = 'Design your helmet in the Studio first.'; return; }
-      if (lobbyWs?.readyState !== 1) { if (err) err.textContent = 'The chat is reconnecting. Try again in a moment.'; return; }
-      lobbyWs.send(JSON.stringify({ type: 'helmet', h })); ph.textContent = 'Posted ✓'; setTimeout(() => { ph.textContent = '🪖 Post my helmet in the chat'; }, 3000); };
+      const err = document.getElementById('lbErr'), say = t => { if (err) err.textContent = t; }, label = '🪖 Post my helmet in the chat';
+      if (lobbyWs?.readyState !== 1) return say('The chat is reconnecting. Try again in a moment.');
+      ph.disabled = true; ph.textContent = 'Drawing your card…';
+      try {
+        const id = studioId(n), res = await fetch('/api/award-data?season=' + u.season + '&round=' + u.round + '&driver=' + encodeURIComponent(id));
+        const data = res.headers.get('content-type')?.includes('json') ? await res.json() : { missing: [await res.text()], drivers: [] };
+        const flat = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''), d = data.drivers?.find(x => x.id === id) || data.drivers?.find(x => flat(x.name) === flat(dn(n)));
+        if (!d) throw Error((data.missing || []).join(' ') || 'Design your helmet in the Studio first.');
+        const mod = await import('/award-card.mjs');
+        const c = { season: data.season, round: data.round, race: data.race || { event: u.event, track: u.event, country: null, provisional: false, results: false }, award: { title: '', time: null }, driver: d };
+        const made = await mod.makeCard(c);
+        const gif = await made.gif(p => { ph.textContent = 'Making your card ' + Math.round(p * 100) + '%'; });
+        ph.textContent = 'Posting…';
+        const up = await fetch('/api/lobby-card?week=' + u.season + '-' + u.round, { method: 'POST', headers: { 'Content-Type': 'image/gif' }, body: gif });
+        if (!up.ok) throw Error(await up.text());
+        const { url } = await up.json();
+        if (lobbyWs?.readyState !== 1) throw Error('The chat is reconnecting. Try again in a moment.');
+        lobbyWs.send(JSON.stringify({ type: 'hcard', url })); ph.textContent = 'Posted ✓'; say('');
+      } catch (e) { say('Could not make your card: ' + (e.message || e)); ph.textContent = label; }
+      ph.disabled = false; setTimeout(() => { if (ph.textContent === 'Posted ✓') ph.textContent = label; }, 3000); };
   }
   // tonight's drivers: those signed up in the Discord check-in, else everyone who raced this season
   function lobbyGrid(u) {
@@ -1963,7 +1977,7 @@
     let reacts = {};
     const rbar = id => { const r = reacts[id] || {}; return '<span class="lb-rx" data-rx="' + id + '">' + EMO.filter(e => r[e]?.n).map(e => '<button type="button" class="lb-r' + (r[e].me ? ' me' : '') + '" data-react="' + id + '" data-e="' + e + '">' + emo(e) + '<b>' + r[e].n + '</b></button>').join('') +
       '<button type="button" class="lb-radd" data-pick="' + id + '" title="React">+</button></span>'; };
-    const line = m => '<div class="d2-lb-m" data-id="' + m.id + '"><span class="d2-lb-t">' + new Date(m.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + '</span><span class="d2-lb-who">' + who(m) + '</span><span class="d2-lb-x">' + (m.kind === 'helmet' && /^[a-z0-9-]+-\d+$/.test(m.text) ? 'My helmet for tonight<div class="lb-hcard" data-h="' + m.text + '">' + helmetCard(m.text) + '</div>' : nameCol(esc(m.text))) + rbar(m.id) + '</span>' +
+    const line = m => '<div class="d2-lb-m" data-id="' + m.id + '"><span class="d2-lb-t">' + new Date(m.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + '</span><span class="d2-lb-who">' + who(m) + '</span><span class="d2-lb-x">' + (m.kind === 'hcard' && /^\/lbcard\/\d{1,2}-\d{1,2}\/[a-z0-9-]+\.gif\?t=\d+$/.test(m.text) ? 'My helmet card for tonight<a class="lb-gifcard" href="' + m.text + '" target="_blank" rel="noopener"><img src="' + m.text + '" alt="Helmet card" loading="lazy"></a>' : m.kind === 'helmet' && /^[a-z0-9-]+-\d+$/.test(m.text) ? 'My helmet for tonight<div class="lb-hcard" data-h="' + m.text + '">' + helmetCard(m.text) + '</div>' : nameCol(esc(m.text))) + rbar(m.id) + '</span>' +
       (me.admin ? '<button type="button" class="d2-lb-del" data-pin="' + m.id + '" title="Pin to the top">pin</button><button type="button" class="d2-lb-del" data-del="' + m.id + '" title="Delete">×</button>' + (m.uid !== me.id ? '<button type="button" class="d2-lb-del" data-mute="' + esc(m.uid) + '" title="Pause their messages tonight">mute</button>' : '') : '') + '</div>';
     const atEnd = () => { const b = box(); return !b || b.scrollHeight - b.scrollTop - b.clientHeight < 60; };
     const add = (html, stick) => { const b = box(); if (!b) return; b.querySelector('p.muted')?.remove(); b.insertAdjacentHTML('beforeend', html); if (stick) b.scrollTop = b.scrollHeight; };
@@ -1973,7 +1987,7 @@
       const b = document.getElementById('lbStream'); if (b) { const on = l.some(p => p.id === me.id); b.textContent = on ? 'Stop streaming' : 'I\'m streaming'; b.dataset.on = on ? '1' : ''; } };
     // up to three pinned messages: bar in the sender's team colour, text white, names in their colours (Mark, 15 Dec 2026)
     const pinned = list => { const el = document.getElementById('lbPin'); if (!el) return; list = list || []; el.hidden = !list.length;
-      el.innerHTML = list.map(p => { const d = byId(p.driver), c = d ? colour(normTeam(teamIn(d) || '')) : ''; return '<div class="lb-pin-r"' + (c ? ' style="--pc:' + c + '"' : '') + '><span class="lb-pin-t">📌 Pinned</span><span class="d2-lb-who">' + who(p) + '</span> <span class="lb-pin-x">' + (p.kind === 'helmet' ? 'My helmet for tonight' : nameCol(esc(p.text))) + '</span>' + (me.admin ? '<button type="button" class="d2-lb-del" data-unpin="' + p.id + '">unpin</button>' : '') + '</div>'; }).join(''); };
+      el.innerHTML = list.map(p => { const d = byId(p.driver), c = d ? colour(normTeam(teamIn(d) || '')) : ''; return '<div class="lb-pin-r"' + (c ? ' style="--pc:' + c + '"' : '') + '><span class="lb-pin-t">📌 Pinned</span><span class="d2-lb-who">' + who(p) + '</span> <span class="lb-pin-x">' + (p.kind === 'helmet' || p.kind === 'hcard' ? 'My helmet for tonight' : nameCol(esc(p.text))) + '</span>' + (me.admin ? '<button type="button" class="d2-lb-del" data-unpin="' + p.id + '">unpin</button>' : '') + '</div>'; }).join(''); };
     // admins: the current mode in orange, and what that means right now (Mark, 15 Dec 2026)
     const roomMode = (mode, rm) => { const box2 = document.getElementById('lbAdmin'); if (!box2) return; mode = mode || 'auto';
       box2.querySelectorAll('[data-room]').forEach(b => b.classList.toggle('on', b.dataset.room === mode));

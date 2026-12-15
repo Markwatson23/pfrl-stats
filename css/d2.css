@@ -1547,3 +1547,4 @@ body.d2 .lb-hc-team img{height:14px;width:auto}
 body.d2 .hub-btn.lb-post-h{background:#FF5F00!important;color:#050506!important;border-color:#FF5F00!important;font-size:14px;padding:10px 16px}body.d2 .hub-btn.lb-post-h:hover{background:#ff7a2b!important}
 body.d2 [data-room].on{background:#FF5F00!important;color:#050506!important;border-color:#FF5F00!important}
 body.d2 .lb-roomnow{margin:8px 0 0;font-size:13px;color:#FF5F00;font-weight:700}body.d2 .lb-roomask{margin:6px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}body.d2 .lb-roomask:empty{display:none}
+body.d2 .lb-gifcard{display:block;margin-top:6px}body.d2 .lb-gifcard img{width:240px;max-width:100%;height:auto;border-radius:8px;display:block}

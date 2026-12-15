@@ -1611,3 +1611,10 @@ body.d2 .lb-signin{text-align:center;padding:40px 12px}body.d2 .lb-signin p{marg
  body.d2 .d2-mb{overflow:hidden}
  body.d2 .d2-mb-team{white-space:normal;flex-wrap:wrap}
 }
+
+/* Comms box on air control (Mark, 15 Dec 2026) */
+body.d2 .bx-onair-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:13px}body.d2 .bx-onair-bar b{color:#E10600}
+body.d2 .bx-livecell{display:flex;flex-direction:column;gap:4px}
+body.d2 .bx-airbtn{font:italic 800 11px 'Exo 2';text-transform:uppercase;background:#1a1a1f;color:#fff;border:1px solid #33333a;padding:5px 8px;cursor:pointer}
+body.d2 .bx-airbtn.on{background:#E10600;border-color:#E10600}
+body.d2 .bx-livetile.onair{outline:3px solid #E10600;outline-offset:-3px}

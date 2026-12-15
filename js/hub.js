@@ -1745,7 +1745,7 @@
   // first PFRL race, or first time at this track: a small tag so people welcome them (Mark, 15 Dec 2026)
   function lobbyTag(n, u) {
     const before = DB.results.filter(x => x.driver === n && x.round >= 1 && (x.season < u.season || (x.season === u.season && x.round < u.round)));
-    return !before.length ? '<em class="lb-tag new">First race</em>' : !before.some(x => x.event === u.event) ? '<em class="lb-tag">First time here</em>' : '';
+    return !before.length ? '<em class="lb-tag new">First race</em>' : ''; // no "first time here": our records only go back to Season 10
   }
   // "Your night" (Mark, 15 Dec 2026): each signed-in driver sees where they stand and what they've done, a nudge if they
   // haven't signed up, and their race card once the result is in. Only real results.
@@ -1767,9 +1767,11 @@
     const ph = document.getElementById('lbPostH'); if (ph) ph.onclick = async () => {
       let c = window.lbPicks?.(n); const err = document.getElementById('lbErr');
       if (!c) { const g = await fetch(STUDIO + '/api/gallery', { credentials: 'include' }).then(r => r.ok ? r.json() : null).catch(() => null); c = (g?.cards || []).filter(x => x.driver === studioId(n)).sort((a, b) => b.revision - a.revision)[0]; }
-      if (!c?.helmet) { if (err) err.textContent = 'Design your helmet in the Studio first.'; return; }
+      let h = c?.helmet;
+      if (!h) { const r2 = await fetch('/p/helmet/' + encodeURIComponent(studioId(n))).catch(() => null); const m2 = r2?.ok && /\/h\/([a-z0-9-]+-\d+)\.png/.exec(r2.url); h = m2?.[1]; }
+      if (!h) { if (err) err.textContent = 'Design your helmet in the Studio first.'; return; }
       if (lobbyWs?.readyState !== 1) { if (err) err.textContent = 'The chat is reconnecting. Try again in a moment.'; return; }
-      lobbyWs.send(JSON.stringify({ type: 'helmet', h: c.helmet })); ph.textContent = 'Posted ✓'; setTimeout(() => { ph.textContent = 'Post my helmet in the chat'; }, 3000); };
+      lobbyWs.send(JSON.stringify({ type: 'helmet', h })); ph.textContent = 'Posted ✓'; setTimeout(() => { ph.textContent = 'Post my helmet in the chat'; }, 3000); };
   }
   // tonight's drivers: those signed up in the Discord check-in, else everyone who raced this season
   function lobbyGrid(u) {
@@ -1808,7 +1810,7 @@
       if (up) out.push((up.points - d.points) + ' points behind ' + esc(dn(up.name)) + ' (' + ord(i) + ').');
       if (dn_) out.push((d.points - dn_.points) + ' points ahead of ' + esc(dn(dn_.name)) + ' (' + ord(i + 2) + ').'); }
     const here = seq.filter(x => x.event === u.event && fin(x)).sort((a, b) => a.position - b.position)[0];
-    if (seq.length) out.push(here ? 'Best here at ' + esc(u.event) + ': P' + here.position + ' (Season ' + here.season + ').' : seq.some(x => x.event === u.event) ? 'Raced here before, no finish yet. Tonight could be the one.' : 'First time racing at ' + esc(u.event) + '.');
+    if (seq.length) { if (here) out.push('Best here at ' + esc(u.event) + ' since Season 10: P' + here.position + ' (Season ' + here.season + ').'); }
     const last = seq[seq.length - 1]; if (last && fin(last)) out.push('Last time out: P' + last.position + ' at ' + esc(last.event) + '.');
     const run = ok => { let k = 0; for (let j = seq.length - 1; j >= 0 && ok(seq[j]); j--) k++; return k; };
     const top10 = run(x => fin(x) && x.position <= 10), pts = run(x => fin(x) && x.points > 0), fn = run(fin);

@@ -1476,3 +1476,16 @@ body.d2 .lb-rpick{display:inline-flex;gap:3px;margin-left:4px;background:#1a1a1f
 body.d2 .lb-res{list-style:none;margin:0;padding:0}body.d2 .lb-res li{display:flex;gap:8px;align-items:center;padding:3px 0}body.d2 .lb-res b{width:30px;color:#aaa}
 body.d2 .lb-prov{color:#FF5F00;font:italic 800 13px 'Exo 2';text-transform:uppercase;margin:0 0 6px}
 body.d2 .lb-pin[hidden]{display:none}
+
+/* five start lights (Mark, 15 Dec 2026) */
+body.d2 .lb-clock{align-items:center}
+body.d2 .lb-lights{display:inline-flex;gap:6px;padding:6px 8px;background:#0b0b0d;border:1px solid #222;border-radius:8px}
+body.d2 .lb-lights i{width:22px;height:22px;border-radius:50%;background:#2a0a0a;box-shadow:inset 0 0 4px #000}
+body.d2 .lb-lights.red i{background:radial-gradient(circle at 40% 35%,#ff6b6b,#e10600 60%,#7a0000);box-shadow:0 0 10px #e10600}
+body.d2 .lb-lights.green i{background:radial-gradient(circle at 40% 35%,#b6ff9e,#39FF00 60%,#1a7a00);box-shadow:0 0 10px #39FF00}
+body.d2 .lb-clock b.go{color:#39FF00}
+@media(max-width:600px){body.d2 .lb-clock{flex-wrap:wrap;gap:8px}body.d2 .lb-lights i{width:18px;height:18px}body.d2 .lb-clock b{font-size:28px}}
+@media(prefers-reduced-motion:no-preference){body.d2 .lb-lights.green i{animation:lbGo .6s ease-out}}
+@keyframes lbGo{from{transform:scale(.7)}to{transform:none}}
+@media(max-width:760px){body.d2 .hub-top>a,body.d2 .d2-lb-phone{white-space:nowrap;flex-shrink:0}}
+body.d2 .d2-lb-x .lb-rx{color:#ddd}

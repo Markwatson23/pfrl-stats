@@ -1742,13 +1742,15 @@
   const streamButtons = xs => xs.map(([k, t, u]) => '<a class="bx-sl ' + k + '" href="' + esc(u) + '" target="_blank" rel="noopener nofollow">▶ ' + t + '</a>').join('');
   // lobby: helmet of the week countdown, and the helmets of everyone signed up tonight (Mark, 15 Dec 2026: "voting opens at 5 today,
   // closes 5 tomorrow… I want to see the helmets people have used")
-  // lights-out countdown at the top of the lobby (Mark, 15 Dec 2026)
+  // lights-out countdown at the top of the lobby, with five start lights: red until the race starts, then green (Mark, 15 Dec 2026)
   function lobbyClock() {
     const el = document.getElementById('lbClock'); if (!el || el.dataset.on) return; el.dataset.on = '1';
-    const st = +el.dataset.start, left = ms => { const m = Math.max(0, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return (h ? h + 'h ' : '') + (m % 60) + 'm'; };
+    const st = +el.dataset.start;
+    const left = ms => { const sec = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60; return h ? h + 'h ' + m + 'm' : m >= 10 ? m + 'm' : m + 'm ' + String(s).padStart(2, '0') + 's'; };
+    const lights = c => '<span class="lb-lights ' + c + '" aria-hidden="true">' + '<i></i>'.repeat(5) + '</span>';
     const tick = () => { if (!document.body.contains(el)) return clearInterval(t); const now = Date.now();
-      el.innerHTML = now < st ? '<span>Lights out in</span><b>' + left(st - now) + '</b>' : now < st + 100 * 60e3 ? '<b class="live">Racing now</b>' : '<b>Cooldown</b><span>The race is over. How did it go?</span>'; };
-    tick(); const t = setInterval(tick, 20000);
+      el.innerHTML = now < st ? lights('red') + '<span>Lights out in</span><b>' + left(st - now) + '</b>' : now < st + 100 * 60e3 ? lights('green') + '<b class="go">Racing now</b>' : lights('off') + '<b>Cooldown</b><span>The race is over. How did it go?</span>'; };
+    tick(); const t = setInterval(tick, 1000);
   }
   function lobbyHelmets(u) {
     const clock = document.getElementById('lbVoteClock'), box = document.getElementById('lbHelmets'); if (!clock || !box) return;
@@ -1808,13 +1810,15 @@
     let me = {}, myStream = '';
     fetch('/api/my-links').then(r => r.ok ? r.json() : null).then(j => { const l = j?.links || {}; myStream = l.twitch ? 'https://twitch.tv/' + l.twitch : l.youtube ? 'https://youtube.com/@' + l.youtube : l.kick ? 'https://kick.com/' + l.kick : ''; }).catch(() => { });
     const nt = d => { const t = normTeam(teamIn(d) || ''); return t ? '<span class="d2-nt" title="' + esc(t) + '">' + logo(t) + '<i style="--c:' + colour(t) + '"></i></span>' : ''; };
-    const who = m => (m.driver && driverNames.includes(m.driver) ? nt(m.driver) + flag(m.driver) + (num(m.driver) != null ? '<span class="lb-no">#' + num(m.driver) + '</span>' : '') + '<a href="' + driverUrl(m.driver) + '" style="color:' + colour(normTeam(teamIn(m.driver) || '')) + '">' + esc(dn(m.driver)) + '</a>' : '<b>' + esc(m.name) + '</b>');
+    // the lobby sends the driver's Studio id (e.g. "watson"); turn it back into the driver's name so the colour, number and flag show
+    const byId = d => driverNames.includes(d) ? d : driverNames.find(n => studioId(n) === d) || '';
+    const who = m0 => { const m = { ...m0, driver: byId(m0.driver) }; return (m.driver ? nt(m.driver) + flag(m.driver) + (num(m.driver) != null ? '<span class="lb-no">#' + num(m.driver) + '</span>' : '') + '<a href="' + driverUrl(m.driver) + '" style="color:' + colour(normTeam(teamIn(m.driver) || '')) + '">' + esc(dn(m.driver)) + '</a>' : '<b>' + esc(m.name) + '</b>'); };
     // reactions (Mark's PFRL fire first) and pinning (Mark, 15 Dec 2026)
     const EMO = ['fire', '👍', '😂', '😮', '🏁', '👏'], emo = e => e === 'fire' ? '<img src="/assets/brand/pfrl-fire.gif" alt="fire" width="18" height="18">' : e;
     let reacts = {};
     const rbar = id => { const r = reacts[id] || {}; return '<span class="lb-rx" data-rx="' + id + '">' + EMO.filter(e => r[e]?.n).map(e => '<button type="button" class="lb-r' + (r[e].me ? ' me' : '') + '" data-react="' + id + '" data-e="' + e + '">' + emo(e) + '<b>' + r[e].n + '</b></button>').join('') +
       '<button type="button" class="lb-radd" data-pick="' + id + '" title="React">+</button></span>'; };
-    const line = m => '<div class="d2-lb-m" data-id="' + m.id + '"><span class="d2-lb-t">' + new Date(m.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + '</span><span class="d2-lb-who">' + who(m) + '</span><span class="d2-lb-x">' + esc(m.text) + rbar(m.id) + '</span>' +
+    const line = m => '<div class="d2-lb-m" data-id="' + m.id + '"><span class="d2-lb-t">' + new Date(m.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + '</span><span class="d2-lb-who">' + who(m) + '</span><span class="d2-lb-x"' + ((d => d ? ' style="color:' + colour(normTeam(teamIn(d) || '')) + '"' : '')(byId(m.driver))) + '>' + esc(m.text) + rbar(m.id) + '</span>' +
       (me.admin ? '<button type="button" class="d2-lb-del" data-pin="' + m.id + '" title="Pin to the top">pin</button><button type="button" class="d2-lb-del" data-del="' + m.id + '" title="Delete">×</button>' + (m.uid !== me.id ? '<button type="button" class="d2-lb-del" data-mute="' + esc(m.uid) + '" title="Pause their messages tonight">mute</button>' : '') : '') + '</div>';
     const atEnd = () => { const b = box(); return !b || b.scrollHeight - b.scrollTop - b.clientHeight < 60; };
     const add = (html, stick) => { const b = box(); if (!b) return; b.querySelector('p.muted')?.remove(); b.insertAdjacentHTML('beforeend', html); if (stick) b.scrollTop = b.scrollHeight; };

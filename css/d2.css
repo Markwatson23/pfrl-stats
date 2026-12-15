@@ -1585,3 +1585,13 @@ body.d2 .bx-livebadge{position:absolute;top:6px;left:6px;background:#E10600;colo
 body.d2 .bx-livewatch:not(:empty){margin-bottom:10px}
 /* driver streams: names in one column, buttons lined up (Mark, 15 Dec 2026) */
 body.d2 .lb-sgrid{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;align-items:center;font-size:14px}body.d2 .lb-sn{display:flex;align-items:center;gap:6px;white-space:nowrap}body.d2 .lb-sb{display:flex;gap:6px;flex-wrap:wrap}
+
+/* lobby: driver's own posts, live cards, aims, driver card (Mark, 15 Dec 2026) */
+body.d2 .lb-fpost{font:italic 800 10px 'Exo 2';text-transform:uppercase;background:none;border:1px solid #3a3a42;color:#bbb;padding:1px 6px;margin-left:4px;cursor:pointer;vertical-align:middle}body.d2 .lb-fpost:hover{border-color:#FF5F00;color:#FF5F00}
+body.d2 .lb-ondot{display:inline-block;background:#E10600;color:#fff;font:italic 900 9px 'Exo 2';padding:1px 5px;margin-left:5px;vertical-align:middle}
+body.d2 .lb-livecard{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}body.d2 .lb-livecard .hub-btn{padding:4px 12px;font-size:12px}
+body.d2 .lb-aim{font-style:normal;font-size:11px;color:#bbb;margin-left:4px}body.d2 .lb-yes{color:#39FF00}body.d2 .lb-no2{color:#E10600}
+body.d2 .lb-aimpick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:13px}body.d2 .lb-aimpick span{font:italic 800 12px 'Exo 2';text-transform:uppercase;color:#FF5F00}
+body.d2 .lb-aimpick select{font:14px 'Exo 2';background:#050506;color:#fff;border:1px solid #2a2a30;padding:5px 8px}body.d2 .lb-aimpick em{font-style:normal}
+body.d2 .lb-dcard{border-top:4px solid var(--c,#FF5F00);text-align:center}body.d2 .lb-dc-helm{width:150px;height:150px;object-fit:contain;display:block;margin:0 auto}
+body.d2 .lb-dc-team{display:flex;justify-content:center;align-items:center;gap:6px;color:#bbb;margin:0 0 8px}body.d2 .lb-dc-links{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}

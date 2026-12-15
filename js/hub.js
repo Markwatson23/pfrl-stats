@@ -1831,14 +1831,14 @@
       if (up) out.push((up.points - d.points) + ' points behind ' + esc(dn(up.name)) + ' (' + ord(i) + ').');
       if (dn_) out.push((d.points - dn_.points) + ' points ahead of ' + esc(dn(dn_.name)) + ' (' + ord(i + 2) + ').'); }
     const here = seq.filter(x => x.event === u.event && fin(x)).sort((a, b) => a.position - b.position)[0];
-    if (seq.length) { if (here) out.push('Best ' + esc(u.event) + ' finish on record: P' + here.position + ' (Season ' + here.season + ').'); } // "on record": our records start at Season 10
+    if (seq.length) { if (here) out.push('Best finish at ' + esc(u.event) + ': P' + here.position); } // Mark's wording, 15 Dec 2026 (records start at Season 10)
     const last = seq[seq.length - 1]; if (last && fin(last)) out.push('Last time out: P' + last.position + ' at ' + esc(last.event) + '.');
     const run = ok => { let k = 0; for (let j = seq.length - 1; j >= 0 && ok(seq[j]); j--) k++; return k; };
     const top10 = run(x => fin(x) && x.position <= 10), pts = run(x => fin(x) && x.points > 0), fn = run(fin);
     if (top10 >= 3) out.push('Top ten in each of your last ' + top10 + ' starts.'); else if (pts >= 3) out.push('Points in each of your last ' + pts + ' starts.'); else if (fn >= 4) out.push(fn + ' finishes in a row.');
     const sr = seq.filter(x => x.season === u.season && fin(x)); if (sr.length) { const b = sr.slice().sort((a, b2) => a.position - b2.position)[0], w = sr.filter(x => x.position === 1).length, pd = sr.filter(x => x.position <= 3).length; out.push(w ? w + ' win' + (w === 1 ? '' : 's') + (pd > w ? ' and ' + pd + ' podiums' : '') + ' this season.' : 'Best this season: P' + b.position + ' at ' + esc(b.event) + '.'); }
     if (voice === 'you') return { titleLines, out };
-    const nm = esc(dn(n)), sub = x => x.replace(/^Your first PFRL race\. Welcome to the grid!$/, nm + '\'s first PFRL race. Welcome to the grid!').replace(/your last/g, 'the last').replace(/^(\d+(st|nd|rd|th) in the championship)/, nm + ': $1').replace(/^(Best here|Best [A-Z][^:]* finish on record|Last time out|Top ten|Points in each|Best this season|First time racing|Raced here before|\d+ finishes|\d+ wins?)/, nm + ': $1');
+    const nm = esc(dn(n)), sub = x => x.replace(/^Your first PFRL race\. Welcome to the grid!$/, nm + '\'s first PFRL race. Welcome to the grid!').replace(/your last/g, 'the last').replace(/^(\d+(st|nd|rd|th) in the championship)/, nm + ': $1').replace(/^(Best here|Best finish at|Last time out|Top ten|Points in each|Best this season|First time racing|Raced here before|\d+ finishes|\d+ wins?)/, nm + ': $1');
     // every line names the driver, so a line posted on its own is clear (Mark, 15 Dec 2026: "33 points behind" didn't say who)
     const named = x => x.startsWith(nm) ? x : nm + ': ' + x;
     return { titleLines: titleLines.map(x => /^<b>(Champion tonight|Can still|Leading|Still in|Champion already)/.test(x) ? nm + ': ' + x : x), out: out.map(sub).map(named) };

@@ -1938,7 +1938,7 @@
     let reacts = {};
     const rbar = id => { const r = reacts[id] || {}; return '<span class="lb-rx" data-rx="' + id + '">' + EMO.filter(e => r[e]?.n).map(e => '<button type="button" class="lb-r' + (r[e].me ? ' me' : '') + '" data-react="' + id + '" data-e="' + e + '">' + emo(e) + '<b>' + r[e].n + '</b></button>').join('') +
       '<button type="button" class="lb-radd" data-pick="' + id + '" title="React">+</button></span>'; };
-    const line = m => '<div class="d2-lb-m" data-id="' + m.id + '"><span class="d2-lb-t">' + new Date(m.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + '</span><span class="d2-lb-who">' + who(m) + '</span><span class="d2-lb-x"' + ((d => d ? ' style="color:' + colour(normTeam(teamIn(d) || '')) + '"' : '')(byId(m.driver))) + '>' + (m.kind === 'helmet' && /^[a-z0-9-]+-\d+$/.test(m.text) ? 'My helmet for tonight<a class="lb-hshare" href="/gallery?driver=' + encodeURIComponent(m.driver) + '"><img src="/h/' + m.text + '.png" alt="Helmet" loading="lazy"></a>' : nameCol(esc(m.text))) + rbar(m.id) + '</span>' +
+    const line = m => '<div class="d2-lb-m" data-id="' + m.id + '"><span class="d2-lb-t">' + new Date(m.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + '</span><span class="d2-lb-who">' + who(m) + '</span><span class="d2-lb-x">' + (m.kind === 'helmet' && /^[a-z0-9-]+-\d+$/.test(m.text) ? 'My helmet for tonight<a class="lb-hshare" href="/gallery?driver=' + encodeURIComponent(m.driver) + '"><img src="/h/' + m.text + '.png" alt="Helmet" loading="lazy"></a>' : nameCol(esc(m.text))) + rbar(m.id) + '</span>' +
       (me.admin ? '<button type="button" class="d2-lb-del" data-pin="' + m.id + '" title="Pin to the top">pin</button><button type="button" class="d2-lb-del" data-del="' + m.id + '" title="Delete">×</button>' + (m.uid !== me.id ? '<button type="button" class="d2-lb-del" data-mute="' + esc(m.uid) + '" title="Pause their messages tonight">mute</button>' : '') : '') + '</div>';
     const atEnd = () => { const b = box(); return !b || b.scrollHeight - b.scrollTop - b.clientHeight < 60; };
     const add = (html, stick) => { const b = box(); if (!b) return; b.querySelector('p.muted')?.remove(); b.insertAdjacentHTML('beforeend', html); if (stick) b.scrollTop = b.scrollHeight; };
@@ -1946,18 +1946,21 @@
     const people = l => { const el = document.getElementById('lbPeople'); if (el) el.innerHTML = l.length ? l.map(p => '<li>' + who(p) + '</li>').join('') : '<li class="muted">Just you so far.</li>'; };
     const live = l => { const el = document.getElementById('lbLive'); if (!el) return; el.innerHTML = l.length ? l.map(p => '<a class="d2-lb-stream" href="' + esc(p.url) + '" target="_blank" rel="noopener nofollow"><i></i>' + (p.driver ? esc(dn(p.driver)) : esc(p.name)) + '<span>Watch</span></a>').join('') : '<p class="muted">No one yet.</p>';
       const b = document.getElementById('lbStream'); if (b) { const on = l.some(p => p.id === me.id); b.textContent = on ? 'Stop streaming' : 'I\'m streaming'; b.dataset.on = on ? '1' : ''; } };
-    const pinned = p => { const el = document.getElementById('lbPin'); if (!el) return; el.hidden = !p; const d = p && byId(p.driver), c = d ? colour(normTeam(teamIn(d) || '')) : ''; el.style.cssText = c ? '--pc:' + c : ''; el.innerHTML = p ? '<span class="lb-pin-t">📌 Pinned</span><span class="d2-lb-who">' + who(p) + '</span> <span class="lb-pin-x"' + (c ? ' style="color:' + c + '"' : '') + '>' + (p.kind === 'helmet' ? 'My helmet for tonight' : nameCol(esc(p.text))) + '</span>' + (me.admin ? '<button type="button" class="d2-lb-del" data-pin="none">unpin</button>' : '') : ''; };
+    // up to three pinned messages: bar in the sender's team colour, text white, names in their colours (Mark, 15 Dec 2026)
+    const pinned = list => { const el = document.getElementById('lbPin'); if (!el) return; list = list || []; el.hidden = !list.length;
+      el.innerHTML = list.map(p => { const d = byId(p.driver), c = d ? colour(normTeam(teamIn(d) || '')) : ''; return '<div class="lb-pin-r"' + (c ? ' style="--pc:' + c + '"' : '') + '><span class="lb-pin-t">📌 Pinned</span><span class="d2-lb-who">' + who(p) + '</span> <span class="lb-pin-x">' + (p.kind === 'helmet' ? 'My helmet for tonight' : nameCol(esc(p.text))) + '</span>' + (me.admin ? '<button type="button" class="d2-lb-del" data-unpin="' + p.id + '">unpin</button>' : '') + '</div>'; }).join(''); };
     const reRx = id => { const el = document.querySelector('.lb-rx[data-rx="' + id + '"]'); if (el) el.outerHTML = rbar(id); };
     // tonight's result, as soon as it's saved (provisional first) (Mark, 15 Dec 2026)
     const drawRes = () => { const el = document.getElementById('lbRes'); if (!el) return; const res = DB.results.filter(x => x.season === u.season && x.round === u.round && x.position >= 1);
       if (!res.length) { el.innerHTML = ''; return; } const race = DB.races.find(x => x.season === u.season && x.round === u.round), prov = race?.provisional;
       el.innerHTML = card('Tonight\'s result', (prov ? '<p class="lb-prov">Provisional</p>' : '') + '<ol class="lb-res">' + res.sort((a, b) => a.position - b.position).slice(0, 10).map(x => '<li><b>P' + x.position + '</b>' + flag(x.driver) + '<span style="color:' + colour(normTeam(x.team || '')) + '">' + esc(dn(x.driver)) + '</span></li>').join('') + '</ol><div class="hub-actions"><a class="hub-btn" href="' + raceUrl(u) + '">Full result</a></div>'); };
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
-      if (m.type === 'hello') { me = m.me; reacts = m.reacts || {}; pinned(m.pin); drawRes(); const b = box(); if (b) b.innerHTML = m.msgs.length ? '' : '<p class="muted">No messages yet. Say hello.</p>'; add(m.msgs.map(line).join(''), true); setRoom(m.room); people(m.people); live(m.live);
+      if (m.type === 'hello') { me = m.me; reacts = m.reacts || {}; pinned(m.pins || (m.pin ? [m.pin] : [])); drawRes(); const b = box(); if (b) b.innerHTML = m.msgs.length ? '' : '<p class="muted">No messages yet. Say hello.</p>'; add(m.msgs.map(line).join(''), true); setRoom(m.room); people(m.people); live(m.live);
         if (me.muted) document.getElementById('lbErr').textContent = 'An admin has paused your messages for tonight.';
         if (me.admin) document.getElementById('lbAdmin').innerHTML = card('Admin', '<p class="muted small">Only admins see this. Rooms open and close by themselves; switch here if the night runs late.</p><div class="hub-actions">' + [['auto', 'Automatic'], ['pre', 'Pre-race'], ['cool', 'Cooldown'], ['closed', 'Close']].map(([k, l]) => '<button class="hub-btn" type="button" data-room="' + k + '">' + l + '</button>').join('') + '</div>') + '<div id="lbFacts"></div>'; if (me.admin) lobbyAdminFacts(u); }
       else if (m.type === 'msg') add(line(m.m), atEnd() || m.m.uid === me.id);
-      else if (m.type === 'pin') pinned(m.pin);
+      else if (m.type === 'pins') pinned(m.pins);
+      else if (m.type === 'pin') pinned(m.pin ? [m.pin] : []);
       else if (m.type === 'react') { reacts[m.id] = m.r; reRx(m.id); }
       else if (m.type === 'del') document.querySelector('.d2-lb-m[data-id="' + m.id + '"]')?.remove();
       else if (m.type === 'people') people(m.people);
@@ -1971,7 +1974,8 @@
     document.querySelector('.d2-lobby').onclick = e => { const t = e.target.closest('button'); if (!t || ws.readyState !== 1) return;
       if (t.id === 'lbStream') { if (!t.dataset.on && !myStream) { document.getElementById('lbErr').textContent = 'Add your Twitch, YouTube or Kick channel in My links first.'; return; } ws.send(JSON.stringify({ type: 'live', on: !t.dataset.on, url: myStream })); }
       else if (t.dataset.del) ws.send(JSON.stringify({ type: 'del', id: Number(t.dataset.del) }));
-      else if (t.dataset.pin) ws.send(JSON.stringify({ type: 'pin', id: t.dataset.pin === 'none' ? null : Number(t.dataset.pin) }));
+      else if (t.dataset.pin) ws.send(JSON.stringify({ type: 'pin', id: Number(t.dataset.pin) }));
+      else if (t.dataset.unpin) ws.send(JSON.stringify({ type: 'unpin', id: Number(t.dataset.unpin) }));
       else if (t.dataset.react) ws.send(JSON.stringify({ type: 'react', id: Number(t.dataset.react), e: t.dataset.e }));
       else if (t.dataset.pick) { document.querySelectorAll('.lb-rpick').forEach(x => x.remove()); t.insertAdjacentHTML('afterend', '<span class="lb-rpick">' + EMO.map(e => '<button type="button" class="lb-r" data-react="' + t.dataset.pick + '" data-e="' + e + '">' + emo(e) + '</button>').join('') + '</span>'); return; }
       else if (t.dataset.mute) ws.send(JSON.stringify({ type: 'mute', uid: t.dataset.mute, on: true }));

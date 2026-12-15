@@ -1930,16 +1930,16 @@
     const sortSide = () => { const o = order(); if (!o.length) return; const now = [...side.children].filter(keyOf), want = now.slice().sort((a, b) => { const ia = o.indexOf(keyOf(a)), ib = o.indexOf(keyOf(b)); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
       if (want.every((el, k) => el === now[k])) return; want.forEach(el => side.appendChild(el)); };
     const handles = () => side.querySelectorAll('.lb-fold > .hub-card-head').forEach(h => { if (!h.querySelector('.lb-drag')) h.insertAdjacentHTML('afterbegin', '<span class="lb-drag" title="Drag to move" aria-hidden="true">⠿</span>'); });
-    let sorting = false; new MutationObserver(() => { if (sorting) return; sorting = true; handles(); sortSide(); sorting = false; }).observe(side, { childList: true, subtree: true }); handles(); sortSide();
+    let sorting = false, dragging = false; new MutationObserver(() => { if (sorting || dragging) return; sorting = true; handles(); sortSide(); sorting = false; }).observe(side, { childList: true, subtree: true }); handles(); sortSide();
     // drag a box by its title bar (or the ⠿): a short tap still opens or closes it; moving the pointer a little starts the drag
     let dragged = false;
     side.addEventListener('pointerdown', e => { const h = e.target.closest('.lb-fold > .hub-card-head'); if (!h || e.button > 0 || e.target.closest('a,button,select,input')) return;
       const item = [...side.children].find(c => c.contains(h)); if (!item) return; const y0 = e.clientY, x0 = e.clientX; let on = false; dragged = false;
-      const move = ev => { if (!on) { if (Math.abs(ev.clientY - y0) + Math.abs(ev.clientX - x0) < 8) return; on = true; dragged = true; try { side.setPointerCapture(ev.pointerId); } catch { } item.classList.add('lb-dragging'); document.body.style.userSelect = 'none'; }
+      const move = ev => { if (!on) { if (Math.abs(ev.clientY - y0) + Math.abs(ev.clientX - x0) < 8) return; on = true; dragged = true; dragging = true; try { side.setPointerCapture(ev.pointerId); } catch { } item.classList.add('lb-dragging'); document.body.style.userSelect = 'none'; }
         ev.preventDefault(); const over = [...side.children].filter(c => c !== item && keyOf(c)).find(c => { const r = c.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
         sorting = true; over ? (over !== item.nextSibling && side.insertBefore(item, over)) : (side.lastElementChild !== item && side.appendChild(item)); sorting = false; };
       const up = () => { side.removeEventListener('pointermove', move); side.removeEventListener('pointerup', up); side.removeEventListener('pointercancel', up); try { side.releasePointerCapture(e.pointerId); } catch { } document.body.style.userSelect = '';
-        if (!on) return; item.classList.remove('lb-dragging'); try { localStorage.setItem('pfrl.lobbyOrder', JSON.stringify([...side.children].map(keyOf).filter(Boolean))); } catch { } };
+        if (!on) return; item.classList.remove('lb-dragging'); try { localStorage.setItem('pfrl.lobbyOrder', JSON.stringify([...side.children].map(keyOf).filter(Boolean))); } catch { } dragging = false; };
       // once a drag starts it's captured on the column itself (it never moves), so it keeps going even over the stream player;
       // a plain tap isn't captured, so it still opens or closes the box
       side.addEventListener('pointermove', move, { passive: false }); side.addEventListener('pointerup', up); side.addEventListener('pointercancel', up); });
@@ -1997,7 +1997,7 @@
     document.querySelectorAll('[data-sn]').forEach(el => { const xs = streamLinksOf(all, el.dataset.sn); el.innerHTML = streamButtons(xs); el.hidden = !xs.length; });
     const box = document.getElementById('lbStreams'); if (box) { const names = (typeof stable === 'function' ? stable(current).drivers.map(d => d.name) : []);
       const rows = names.map(n => [n, streamLinksOf(all, n)]).filter(x => x[1].length);
-      box.innerHTML = rows.length ? rows.map(([n, xs]) => '<div class="lb-sr">' + flag(n) + '<b>' + esc(dn(n)) + '</b>' + streamButtons(xs) + '</div>').join('') : '<p class="muted">No drivers have added a stream link yet. <a href="#links">Add yours</a></p>'; } }); }
+      box.innerHTML = rows.length ? '<div class="lb-sgrid">' + rows.map(([n, xs]) => '<span class="lb-sn">' + flag(n) + '<b>' + esc(dn(n)) + '</b></span><span class="lb-sb">' + streamButtons(xs) + '</span>').join('') + '</div>' : '<p class="muted">No drivers have added a stream link yet. <a href="#links">Add yours</a></p>'; } }); }
   function lobbyPage(key) {
     const u = key ? upcomingRaces.find(r => r.season + '-' + r.round === key) : lobbyRace();
     if (!u) return '<div class="hub-page-head"><h1>Race lobby</h1><p class="muted">No race night coming up yet. The lobby opens at 12:00 on race day.</p></div>';

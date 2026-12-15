@@ -1583,3 +1583,5 @@ body.d2 .bx-livetile img{width:100%;aspect-ratio:16/9;object-fit:cover;display:b
 body.d2 .bx-livetile b{padding:0 8px;font-size:13px}body.d2 .bx-livetile b i{font-style:normal;color:var(--c,#aaa)}
 body.d2 .bx-livebadge{position:absolute;top:6px;left:6px;background:#E10600;color:#fff;font:italic 900 10px 'Exo 2';padding:1px 6px}
 body.d2 .bx-livewatch:not(:empty){margin-bottom:10px}
+/* driver streams: names in one column, buttons lined up (Mark, 15 Dec 2026) */
+body.d2 .lb-sgrid{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;align-items:center;font-size:14px}body.d2 .lb-sn{display:flex;align-items:center;gap:6px;white-space:nowrap}body.d2 .lb-sb{display:flex;gap:6px;flex-wrap:wrap}

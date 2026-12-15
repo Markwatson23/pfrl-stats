@@ -1512,3 +1512,4 @@ body.d2 .lb-fsel{width:100%;font:15px 'Exo 2';background:#050506;color:#fff;bord
 body.d2 .lb-flist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 body.d2 .lb-flist li{background:rgba(255,255,255,.04);padding:8px;font-size:14px;display:flex;flex-direction:column;gap:6px}
 body.d2 .lb-fbtns{display:flex;gap:6px}body.d2 .lb-fbtns .hub-btn{padding:4px 10px;font-size:12px}
+body.d2 .lb-hshare{display:block;margin-top:4px}body.d2 .lb-hshare img{width:160px;height:160px;object-fit:contain;background:rgba(255,255,255,.04);border-radius:8px}

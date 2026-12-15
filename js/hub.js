@@ -1759,10 +1759,17 @@
     const inn = lines.some(l => flat(l).startsWith(flat(dn(n))) || flat(l).startsWith(flat(n)) || (num(n) != null && new RegExp('-\\s*#?' + num(n) + '\\s*$').test(l)));
     const nudge = lines.length && !inn && !(ci.declined || []).some(l => flat(l).startsWith(flat(dn(n)))) ? '<p class="lb-nudge">You\'re not signed up for tonight. Sign up in #TUE-Check-In on Discord before check-in closes.</p>' : '';
     const mine = DB.results.find(x => x.driver === n && x.season === u.season && x.round === u.round);
-    const share = mine ? '<div class="hub-actions"><a class="hub-btn primary" id="lbCard" href="' + raceUrl(u) + '">Make my race card</a></div>' : '';
+    const share = '<div class="hub-actions"><button type="button" class="hub-btn" id="lbPostH">Post my helmet in the chat</button>' + (mine ? '<a class="hub-btn primary" id="lbCard" href="' + raceUrl(u) + '">Make my race card</a>' : '') + '</div>';
     el.innerHTML = '<section class="hub-card lb-me" style="--c:' + c + '"><h2 class="lb-me-h">Your night</h2><p class="lb-me-who">' + (num(n) != null ? '<b style="color:' + c + '">#' + num(n) + '</b> ' : '') + flag(n) + '<b>' + esc(dn(n)) + '</b>' + (t ? ' <small>' + esc(t) + '</small>' : '') + '</p>' + nudge +
       (titleLines.length ? '<div class="lb-me-title">' + titleLines.map(x => '<p>' + x + '</p>').join('') + '</div>' : '') + '<ul class="lb-me-l">' + out.map(x => '<li>' + x + '</li>').join('') + '</ul>' + share + '</section>';
     const cb = document.getElementById('lbCard'); if (cb) cb.onclick = () => { try { localStorage.setItem(myDriverKey, n); } catch { } };
+    // post tonight's helmet (special for this race, else default) straight into the chat (Mark, 15 Dec 2026)
+    const ph = document.getElementById('lbPostH'); if (ph) ph.onclick = async () => {
+      let c = window.lbPicks?.(n); const err = document.getElementById('lbErr');
+      if (!c) { const g = await fetch(STUDIO + '/api/gallery', { credentials: 'include' }).then(r => r.ok ? r.json() : null).catch(() => null); c = (g?.cards || []).filter(x => x.driver === studioId(n)).sort((a, b) => b.revision - a.revision)[0]; }
+      if (!c?.helmet) { if (err) err.textContent = 'Design your helmet in the Studio first.'; return; }
+      if (lobbyWs?.readyState !== 1) { if (err) err.textContent = 'The chat is reconnecting. Try again in a moment.'; return; }
+      lobbyWs.send(JSON.stringify({ type: 'helmet', h: c.helmet })); ph.textContent = 'Posted ✓'; setTimeout(() => { ph.textContent = 'Post my helmet in the chat'; }, 3000); };
   }
   // tonight's drivers: those signed up in the Discord check-in, else everyone who raced this season
   function lobbyGrid(u) {
@@ -1879,6 +1886,7 @@
         for (const c of all) if (c.kind === 'special' && c.season === u.season && c.round === u.round) pick.set(c.driver, c);
         for (const c of all) { if (pick.has(c.driver) || c.kind === 'special' || !at(c)) continue; const w = pick.get('s:' + c.driver); if (!w || w.season < c.season || (w.season === c.season && (w.round < c.round || (w.round === c.round && w.revision < c.revision)))) pick.set('s:' + c.driver, c); }
         for (const c of all) { if (pick.has(c.driver) || pick.has('s:' + c.driver) || c.kind === 'special') continue; if (c.current) pick.set('s:' + c.driver, c); }
+        window.lbPicks = n => { const id = studioId(n); return pick.get(id) || pick.get('s:' + id); };
         const img = n => { const id = studioId(n), c = pick.get(id) || pick.get('s:' + id); return c ? (c.links?.['3q'] || c.links?.front) : STUDIO + '/p/helmet/' + encodeURIComponent(id); };
         // vote straight from the lobby while voting is open (Mark, 15 Dec 2026)
         const open = g?.week && g.week.season === u.season && g.week.round === u.round, card = n => { const id = studioId(n); return pick.get(id) || pick.get('s:' + id); };
@@ -1926,7 +1934,7 @@
     let reacts = {};
     const rbar = id => { const r = reacts[id] || {}; return '<span class="lb-rx" data-rx="' + id + '">' + EMO.filter(e => r[e]?.n).map(e => '<button type="button" class="lb-r' + (r[e].me ? ' me' : '') + '" data-react="' + id + '" data-e="' + e + '">' + emo(e) + '<b>' + r[e].n + '</b></button>').join('') +
       '<button type="button" class="lb-radd" data-pick="' + id + '" title="React">+</button></span>'; };
-    const line = m => '<div class="d2-lb-m" data-id="' + m.id + '"><span class="d2-lb-t">' + new Date(m.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + '</span><span class="d2-lb-who">' + who(m) + '</span><span class="d2-lb-x"' + ((d => d ? ' style="color:' + colour(normTeam(teamIn(d) || '')) + '"' : '')(byId(m.driver))) + '>' + esc(m.text) + rbar(m.id) + '</span>' +
+    const line = m => '<div class="d2-lb-m" data-id="' + m.id + '"><span class="d2-lb-t">' + new Date(m.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + '</span><span class="d2-lb-who">' + who(m) + '</span><span class="d2-lb-x"' + ((d => d ? ' style="color:' + colour(normTeam(teamIn(d) || '')) + '"' : '')(byId(m.driver))) + '>' + (m.kind === 'helmet' && /^[a-z0-9-]+-\d+$/.test(m.text) ? 'My helmet for tonight<a class="lb-hshare" href="/gallery?driver=' + encodeURIComponent(m.driver) + '"><img src="/h/' + m.text + '.png" alt="Helmet" loading="lazy"></a>' : esc(m.text)) + rbar(m.id) + '</span>' +
       (me.admin ? '<button type="button" class="d2-lb-del" data-pin="' + m.id + '" title="Pin to the top">pin</button><button type="button" class="d2-lb-del" data-del="' + m.id + '" title="Delete">×</button>' + (m.uid !== me.id ? '<button type="button" class="d2-lb-del" data-mute="' + esc(m.uid) + '" title="Pause their messages tonight">mute</button>' : '') : '') + '</div>';
     const atEnd = () => { const b = box(); return !b || b.scrollHeight - b.scrollTop - b.clientHeight < 60; };
     const add = (html, stick) => { const b = box(); if (!b) return; b.querySelector('p.muted')?.remove(); b.insertAdjacentHTML('beforeend', html); if (stick) b.scrollTop = b.scrollHeight; };

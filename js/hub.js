@@ -1956,8 +1956,8 @@
     // team names too, in their own colour (Mark, 15 Dec 2026: "add the colours as standard")
     const TEAMS = ['Racing Bulls', 'Aston Martin', 'Red Bull', 'Cadillac', 'Mercedes', 'Ferrari', 'Williams', 'Alpine', 'McLaren', 'Audi', 'Haas'];
     const nameList = [...new Set([...driverNames.map(x => [esc(dn(x)), x]), ...TEAMS.map(t => [t, '#team:' + t])].filter(([v]) => v.length >= 3).map(JSON.stringify))].map(JSON.parse).sort((a, b) => b[0].length - a[0].length);
-    const nameRe = nameList.length ? new RegExp('(^|[^A-Za-z0-9])(' + nameList.map(([v]) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'g') : null;
-    const nameCol = h => nameRe ? h.replace(nameRe, (all, pre, v) => { const d = nameList.find(([x]) => x === v)?.[1] || ''; return pre + '<b style="color:' + colour(d.startsWith('#team:') ? d.slice(6) : normTeam(teamIn(d) || '')) + '">' + v + '</b>'; }) : h;
+    const nameRe = nameList.length ? new RegExp('(^|[^A-Za-z0-9])(' + nameList.map(([v]) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'gi') : null; // any case: "ferrari" works too (Mark, 15 Dec 2026)
+    const nameCol = h => nameRe ? h.replace(nameRe, (all, pre, v) => { const d = nameList.find(([x]) => x.toLowerCase() === v.toLowerCase())?.[1] || ''; return pre + '<b style="color:' + colour(d.startsWith('#team:') ? d.slice(6) : normTeam(teamIn(d) || '')) + '">' + v + '</b>'; }) : h;
     // reactions (Mark's PFRL fire first) and pinning (Mark, 15 Dec 2026)
     const EMO = ['fire', '👍', '😂', '😮', '🏁', '👏'], emo = e => e === 'fire' ? '<img src="/assets/brand/pfrl-fire.gif" alt="fire" width="18" height="18">' : e;
     let reacts = {};

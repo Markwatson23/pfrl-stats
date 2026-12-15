@@ -1753,10 +1753,48 @@
     const el = document.getElementById('lbMe'); if (!el) return;
     const who = await fetch('/api/whoami').then(r => r.ok ? r.json() : null).catch(() => null), id = who?.driver;
     const n = id && (driverNames.includes(id) ? id : driverNames.find(x => studioId(x) === id)); if (!n) return;
-    const t = normTeam(teamIn(n) || ''), c = colour(t), out = [], ord = k => k + (k % 100 >= 11 && k % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] || 'th');
+    const t = normTeam(teamIn(n) || ''), c = colour(t), { titleLines, out } = await lobbyFacts(u, n, 'you');
+    const ci = await fetch('/p/checkin', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(x => x?.checkin).catch(() => null);
+    const flat = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), lines = ci ? [...(ci.teams || []).flatMap(x => x.drivers), ...(ci.reserves || [])] : [];
+    const inn = lines.some(l => flat(l).startsWith(flat(dn(n))) || flat(l).startsWith(flat(n)) || (num(n) != null && new RegExp('-\\s*#?' + num(n) + '\\s*$').test(l)));
+    const nudge = lines.length && !inn && !(ci.declined || []).some(l => flat(l).startsWith(flat(dn(n)))) ? '<p class="lb-nudge">You\'re not signed up for tonight. Sign up in #TUE-Check-In on Discord before check-in closes.</p>' : '';
+    const mine = DB.results.find(x => x.driver === n && x.season === u.season && x.round === u.round);
+    const share = mine ? '<div class="hub-actions"><a class="hub-btn primary" id="lbCard" href="' + raceUrl(u) + '">Make my race card</a></div>' : '';
+    el.innerHTML = '<section class="hub-card lb-me" style="--c:' + c + '"><h2 class="lb-me-h">Your night</h2><p class="lb-me-who">' + (num(n) != null ? '<b style="color:' + c + '">#' + num(n) + '</b> ' : '') + flag(n) + '<b>' + esc(dn(n)) + '</b>' + (t ? ' <small>' + esc(t) + '</small>' : '') + '</p>' + nudge +
+      (titleLines.length ? '<div class="lb-me-title">' + titleLines.map(x => '<p>' + x + '</p>').join('') + '</div>' : '') + '<ul class="lb-me-l">' + out.map(x => '<li>' + x + '</li>').join('') + '</ul>' + share + '</section>';
+    const cb = document.getElementById('lbCard'); if (cb) cb.onclick = () => { try { localStorage.setItem(myDriverKey, n); } catch { } };
+  }
+  // tonight's drivers: those signed up in the Discord check-in, else everyone who raced this season
+  function lobbyGrid(u) {
+    const flat = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const season = [...new Set(DB.results.filter(x => x.season === u.season).map(x => x.driver))];
+    return fetch('/p/checkin', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(x => x?.checkin).catch(() => null).then(ci => {
+      const lines = ci ? [...(ci.teams || []).flatMap(t => t.drivers), ...(ci.reserves || [])] : [];
+      const isIn = n => lines.some(l => flat(l).startsWith(flat(dn(n))) || flat(l).startsWith(flat(n)) || (num(n) != null && new RegExp('-\\s*#?' + num(n) + '\\s*$').test(l)));
+      const l = lines.length ? season.filter(isIn) : []; return (l.length ? l : season).sort((a, b) => dn(a).localeCompare(dn(b))); });
+  }
+  // Admins: pick a driver, see the interesting facts about them tonight, copy one or put it straight in the chat box
+  // (Mark, 15 Dec 2026: "admin should have a button with some of the interesting ones to copy and paste, then choose drivers")
+  function lobbyAdminFacts(u) {
+    const el = document.getElementById('lbFacts'); if (!el) return;
+    lobbyGrid(u).then(list => {
+      el.innerHTML = card('Driver facts to post', '<p class="muted small">Pick a driver, then copy a line or put it in the chat box (you can change it before sending).</p><select id="lbFSel" class="lb-fsel"><option value="">Choose a driver</option>' + list.map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '</select><ul id="lbFList" class="lb-flist"></ul>');
+      const plain = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.trim(); };
+      document.getElementById('lbFSel').onchange = async e => { const n = e.target.value, ul = document.getElementById('lbFList'); if (!n) { ul.innerHTML = ''; return; } ul.innerHTML = '<li class="muted">Loading…</li>';
+        const f = await lobbyFacts(u, n, 'name'), all = [...f.titleLines, ...f.out].map(plain);
+        ul.innerHTML = all.length ? all.map(x => '<li><span>' + esc(x) + '</span><span class="lb-fbtns"><button type="button" class="hub-btn" data-fcopy>Copy</button><button type="button" class="hub-btn primary" data-fput>Put in chat</button></span></li>').join('') : '<li class="muted">Nothing to say about this driver yet.</li>'; };
+      el.onclick = async e => { const b = e.target.closest('[data-fcopy],[data-fput]'); if (!b) return; const t = b.closest('li').querySelector('span').textContent;
+        if (b.hasAttribute('data-fput')) { const i = document.getElementById('lbText'); if (i) { i.value = t.slice(0, 280); i.focus(); i.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
+        try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Copy failed'; } setTimeout(() => { b.textContent = 'Copy'; }, 1500); };
+    });
+  }
+  // one driver's facts for tonight: 'you' for Your night, 'name' for the admin picker (lines to post in the chat) (Mark, 15 Dec 2026)
+  async function lobbyFacts(u, n, voice) {
+    const out = [], ord = k => k + (k % 100 >= 11 && k % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] || 'th');
     const seq = DB.results.filter(x => x.driver === n && x.round >= 1 && (x.season < u.season || (x.season === u.season && x.round < u.round))).sort((a, b) => a.season - b.season || a.round - b.round);
     const fin = x => x.status === 'Finished' && x.position >= 1;
     if (!seq.length) out.push('Your first PFRL race. Welcome to the grid!');
+    const titleLines = await lobbyStakes(u, n);
     const tb = stable(u.season, u.round - 1), i = tb?.drivers?.findIndex(d => d.name === n) ?? -1;
     if (i >= 0) { const d = tb.drivers[i], up = tb.drivers[i - 1], dn_ = tb.drivers[i + 1];
       out.push(ord(i + 1) + ' in the championship on ' + d.points + ' points.');
@@ -1768,16 +1806,49 @@
     const run = ok => { let k = 0; for (let j = seq.length - 1; j >= 0 && ok(seq[j]); j--) k++; return k; };
     const top10 = run(x => fin(x) && x.position <= 10), pts = run(x => fin(x) && x.points > 0), fn = run(fin);
     if (top10 >= 3) out.push('Top ten in each of your last ' + top10 + ' starts.'); else if (pts >= 3) out.push('Points in each of your last ' + pts + ' starts.'); else if (fn >= 4) out.push(fn + ' finishes in a row.');
-    const sr = seq.filter(x => x.season === u.season && fin(x)); if (sr.length) { const b = sr.slice().sort((a, b2) => a.position - b2.position)[0]; out.push('Best this season: P' + b.position + ' at ' + esc(b.event) + '.'); }
-    const ci = await fetch('/p/checkin', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(x => x?.checkin).catch(() => null);
-    const flat = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), lines = ci ? [...(ci.teams || []).flatMap(x => x.drivers), ...(ci.reserves || [])] : [];
-    const inn = lines.some(l => flat(l).startsWith(flat(dn(n))) || flat(l).startsWith(flat(n)) || (num(n) != null && new RegExp('-\\s*#?' + num(n) + '\\s*$').test(l)));
-    const nudge = lines.length && !inn && !(ci.declined || []).some(l => flat(l).startsWith(flat(dn(n)))) ? '<p class="lb-nudge">You\'re not signed up for tonight. Sign up in #TUE-Check-In on Discord before check-in closes.</p>' : '';
-    const mine = DB.results.find(x => x.driver === n && x.season === u.season && x.round === u.round);
-    const share = mine ? '<div class="hub-actions"><a class="hub-btn primary" id="lbCard" href="' + raceUrl(u) + '">Make my race card</a></div>' : '';
-    el.innerHTML = '<section class="hub-card lb-me" style="--c:' + c + '"><h2 class="lb-me-h">Your night</h2><p class="lb-me-who">' + (num(n) != null ? '<b style="color:' + c + '">#' + num(n) + '</b> ' : '') + flag(n) + '<b>' + esc(dn(n)) + '</b>' + (t ? ' <small>' + esc(t) + '</small>' : '') + '</p>' + nudge +
-      '<ul class="lb-me-l">' + out.map(x => '<li>' + x + '</li>').join('') + '</ul>' + share + '</section>';
-    const cb = document.getElementById('lbCard'); if (cb) cb.onclick = () => { try { localStorage.setItem(myDriverKey, n); } catch { } };
+    const sr = seq.filter(x => x.season === u.season && fin(x)); if (sr.length) { const b = sr.slice().sort((a, b2) => a.position - b2.position)[0], w = sr.filter(x => x.position === 1).length, pd = sr.filter(x => x.position <= 3).length; out.push(w ? w + ' win' + (w === 1 ? '' : 's') + (pd > w ? ' and ' + pd + ' podiums' : '') + ' this season.' : 'Best this season: P' + b.position + ' at ' + esc(b.event) + '.'); }
+    if (voice === 'you') return { titleLines, out };
+    const nm = esc(dn(n)), sub = x => x.replace(/^Your first PFRL race\. Welcome to the grid!$/, nm + '\'s first PFRL race. Welcome to the grid!').replace(/your last/g, 'the last').replace(/^(\d+(st|nd|rd|th) in the championship)/, nm + ': $1').replace(/^(Best here|Last time out|Top ten|Points in each|Best this season|First time racing|Raced here before|\d+ finishes|\d+ wins?)/, nm + ': $1');
+    return { titleLines: titleLines.map(x => /^<b>(Champion tonight|Can still|Leading|Still in|Champion already)/.test(x) ? nm + ': ' + x : x), out: out.map(sub) };
+  }
+  // What's at stake for this driver tonight (Mark, 15 Dec 2026: "doesn't tell me the main thing… could potentially win first PFRL
+  // title (Constructors if x)"). Worked out from the standings before tonight; points P1 26 to P15 1, level on points settled on countback.
+  async function lobbyStakes(u, n) {
+    const P = [26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], NS = P.length, pts = x => (x < NS ? P[x] : 0), out = [];
+    const left = upcomingRaces.filter(x => x.season === u.season && x.round >= u.round && !DB.races.some(r => r.season === x.season && r.round === x.round && r.round !== u.round)).length || 1;
+    const tb = stable(u.season, u.round - 1); if (!tb?.drivers?.length) return out;
+    const sheet = await fetch(DATA + 'alltime.json').then(r => r.ok ? r.json() : null).catch(() => null), srow = sheet?.rows?.find(x => [n, dn(n)].map(v => String(v).toLowerCase()).includes(String(x.driver || x.name || '').toLowerCase()));
+    const first = k => srow && sheet.columns?.includes(k) && Number(srow[k]) === 0 ? ' It would be your first PFRL ' + (k === 'titles' ? 'title' : 'constructors\' title') + '.' : '';
+    const beats = (a, x, b, y) => { const ap = a.points + pts(x), bp = b.points + pts(y); if (ap !== bp) return ap > bp;
+      for (let p = 1; p <= 30; p++) { const d = ((a.finishes[p] || 0) + (x === p - 1 ? 1 : 0)) - ((b.finishes[p] || 0) + (y === p - 1 ? 1 : 0)); if (d) return d > 0; } return false; };
+    const ord = k => 'P' + (k + 1), D = tb.drivers, i = D.findIndex(d => d.name === n), me = D[i];
+    // drivers' title
+    if (me && !me.reserve) {
+      const rivals = D.filter(d => d !== me && !d.reserve);
+      if (left > 1) { const L = D[0]; if (i === 0) out.push('<b>Leading the championship</b> with ' + left + ' races left.'); else if (L.points - me.points <= 26 * left) out.push('<b>Still in the title fight:</b> ' + (L.points - me.points) + ' points behind ' + esc(dn(L.name)) + ' with ' + left + ' races left.'); }
+      else if (i === 0) {
+        const G = []; for (let x = 0; x <= NS; x++) if (rivals.every(r => [...Array(NS + 1).keys()].every(y => (y === x && x < NS) || beats(me, x, r, y)))) G.push(x); else break;
+        const T = rivals.filter(r => r.points + 26 >= me.points);
+        if (!T.length) out.push('<b>Champion already.</b>');
+        else { const onlyWin = T.length === 1 && [...Array(NS + 1).keys()].filter(x => !G.includes(x)).every(x => [...Array(NS + 1).keys()].every(y => y === 0 || (y === x && x < NS) || beats(me, x, T[0], y)));
+          out.push('<b>Champion tonight' + (G.length ? ' with ' + ord(G[G.length - 1]) + ' or better' : '') + '</b>' + (onlyWin ? ', or if ' + esc(dn(T[0].name)) + ' doesn\'t win' : '') + '.' + first('titles')); }
+      } else if (i > 0 && D.slice(0, i).length === 1) {
+        const L = D[0], Y = [...Array(NS + 1).keys()].filter(y => y !== 0 && beats(me, 0, L, y)), others = rivals.filter(r => r !== L);
+        if (Y.length && others.every(r => [...Array(NS + 1).keys()].some(y => y !== 0 && beats(me, 0, r, y))))
+          out.push('<b>Can still win the title tonight:</b> needs to win, with ' + esc(dn(L.name)) + ' ' + (Y[0] >= NS ? 'not scoring' : ord(Y[0]) + ' or lower') + '.' + first('titles'));
+      }
+    }
+    // constructors' title, for a team's race driver
+    const t = normTeam(me?.team || teamIn(n) || ''), Tm = tb.teams, ti = Tm.findIndex(x => x.name === t), mine = Tm[ti];
+    if (mine && me && !me.reserve) {
+      const MAXT = 26 + 21, tie = (a, b) => (a.wins - b.wins >= 2 ? 'a' : b.wins - a.wins >= 2 ? 'b' : '');
+      if (left > 1) { const L = Tm[0]; if (ti > 0 && L.points - mine.points <= MAXT * left) out.push('<b>' + esc(t) + ' are still in the constructors\' fight:</b> ' + (L.points - mine.points) + ' behind ' + esc(L.name) + ' with ' + left + ' races left.'); }
+      else if (ti === 0) { const R2 = Tm[1]; if (R2 && mine.points - R2.points <= MAXT) { const g = mine.points - R2.points, w = tie(mine, R2);
+        out.push('<b>' + esc(t) + ' are constructors\' champions</b> unless ' + esc(R2.name) + ' outscore them by ' + (w === 'b' ? g : g + 1) + ' or more tonight' + (w === 'b' ? ' (a tie goes to ' + esc(R2.name) + ' on wins)' : w === '' ? ' (by exactly ' + g + ', countback decides)' : '') + '.' + first('constructors')); } }
+      else if (ti === 1 && Tm[0].points - mine.points <= MAXT) { const L = Tm[0], g = L.points - mine.points, w = tie(mine, L);
+        out.push('<b>' + esc(t) + ' can win the constructors\' title tonight:</b> they need to outscore ' + esc(L.name) + ' by ' + (w === 'a' ? g : g + 1) + ' or more' + (w === 'a' ? ' (a tie goes to ' + esc(t) + ' on wins)' : w === '' ? ' (by exactly ' + g + ', countback decides)' : '') + '.' + first('constructors')); }
+    }
+    return out;
   }
   // lights-out countdown at the top of the lobby, with five start lights: red until the race starts, then green (Mark, 15 Dec 2026)
   function lobbyClock() {
@@ -1872,7 +1943,7 @@
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.type === 'hello') { me = m.me; reacts = m.reacts || {}; pinned(m.pin); drawRes(); const b = box(); if (b) b.innerHTML = m.msgs.length ? '' : '<p class="muted">No messages yet. Say hello.</p>'; add(m.msgs.map(line).join(''), true); setRoom(m.room); people(m.people); live(m.live);
         if (me.muted) document.getElementById('lbErr').textContent = 'An admin has paused your messages for tonight.';
-        if (me.admin) document.getElementById('lbAdmin').innerHTML = card('Admin', '<p class="muted small">Only admins see this. Rooms open and close by themselves; switch here if the night runs late.</p><div class="hub-actions">' + [['auto', 'Automatic'], ['pre', 'Pre-race'], ['cool', 'Cooldown'], ['closed', 'Close']].map(([k, l]) => '<button class="hub-btn" type="button" data-room="' + k + '">' + l + '</button>').join('') + '</div>'); }
+        if (me.admin) document.getElementById('lbAdmin').innerHTML = card('Admin', '<p class="muted small">Only admins see this. Rooms open and close by themselves; switch here if the night runs late.</p><div class="hub-actions">' + [['auto', 'Automatic'], ['pre', 'Pre-race'], ['cool', 'Cooldown'], ['closed', 'Close']].map(([k, l]) => '<button class="hub-btn" type="button" data-room="' + k + '">' + l + '</button>').join('') + '</div>') + '<div id="lbFacts"></div>'; if (me.admin) lobbyAdminFacts(u); }
       else if (m.type === 'msg') add(line(m.m), atEnd() || m.m.uid === me.id);
       else if (m.type === 'pin') pinned(m.pin);
       else if (m.type === 'react') { reacts[m.id] = m.r; reRx(m.id); }

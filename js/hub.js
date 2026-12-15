@@ -1759,7 +1759,7 @@
     const inn = lines.some(l => flat(l).startsWith(flat(dn(n))) || flat(l).startsWith(flat(n)) || (num(n) != null && new RegExp('-\\s*#?' + num(n) + '\\s*$').test(l)));
     const nudge = lines.length && !inn && !(ci.declined || []).some(l => flat(l).startsWith(flat(dn(n)))) ? '<p class="lb-nudge">You\'re not signed up for tonight. Sign up in #TUE-Check-In on Discord before check-in closes.</p>' : '';
     const mine = DB.results.find(x => x.driver === n && x.season === u.season && x.round === u.round);
-    const share = '<div class="hub-actions"><button type="button" class="hub-btn" id="lbPostH">Post my helmet in the chat</button>' + (mine ? '<a class="hub-btn primary" id="lbCard" href="' + raceUrl(u) + '">Make my race card</a>' : '') + '</div>';
+    const share = '<div class="hub-actions"><button type="button" class="hub-btn lb-post-h" id="lbPostH">🪖 Post my helmet in the chat</button>' + (mine ? '<a class="hub-btn primary" id="lbCard" href="' + raceUrl(u) + '">Make my race card</a>' : '') + '</div>';
     el.innerHTML = '<section class="hub-card lb-me" style="--c:' + c + '"><h2 class="lb-me-h">Your night</h2><p class="lb-me-who">' + (num(n) != null ? '<b style="color:' + c + '">#' + num(n) + '</b> ' : '') + flag(n) + '<b>' + esc(dn(n)) + '</b>' + (t ? ' <small>' + esc(t) + '</small>' : '') + '</p>' + nudge +
       (titleLines.length ? '<div class="lb-me-title">' + titleLines.map(x => '<p>' + x + '</p>').join('') + '</div>' : '') + '<ul class="lb-me-l">' + out.map(x => '<li>' + x + '</li>').join('') + '</ul>' + share + '</section>';
     const cb = document.getElementById('lbCard'); if (cb) cb.onclick = () => { try { localStorage.setItem(myDriverKey, n); } catch { } };
@@ -1771,7 +1771,7 @@
       if (!h) { const r2 = await fetch('/p/helmet/' + encodeURIComponent(studioId(n))).catch(() => null); const m2 = r2?.ok && /\/h\/([a-z0-9-]+-\d+)\.png/.exec(r2.url); h = m2?.[1]; }
       if (!h) { if (err) err.textContent = 'Design your helmet in the Studio first.'; return; }
       if (lobbyWs?.readyState !== 1) { if (err) err.textContent = 'The chat is reconnecting. Try again in a moment.'; return; }
-      lobbyWs.send(JSON.stringify({ type: 'helmet', h })); ph.textContent = 'Posted ✓'; setTimeout(() => { ph.textContent = 'Post my helmet in the chat'; }, 3000); };
+      lobbyWs.send(JSON.stringify({ type: 'helmet', h })); ph.textContent = 'Posted ✓'; setTimeout(() => { ph.textContent = '🪖 Post my helmet in the chat'; }, 3000); };
   }
   // tonight's drivers: those signed up in the Discord check-in, else everyone who raced this season
   function lobbyGrid(u) {

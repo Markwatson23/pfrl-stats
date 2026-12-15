@@ -1742,6 +1742,43 @@
   const streamButtons = xs => xs.map(([k, t, u]) => '<a class="bx-sl ' + k + '" href="' + esc(u) + '" target="_blank" rel="noopener nofollow">▶ ' + t + '</a>').join('');
   // lobby: helmet of the week countdown, and the helmets of everyone signed up tonight (Mark, 15 Dec 2026: "voting opens at 5 today,
   // closes 5 tomorrow… I want to see the helmets people have used")
+  // first PFRL race, or first time at this track: a small tag so people welcome them (Mark, 15 Dec 2026)
+  function lobbyTag(n, u) {
+    const before = DB.results.filter(x => x.driver === n && x.round >= 1 && (x.season < u.season || (x.season === u.season && x.round < u.round)));
+    return !before.length ? '<em class="lb-tag new">First race</em>' : !before.some(x => x.event === u.event) ? '<em class="lb-tag">First time here</em>' : '';
+  }
+  // "Your night" (Mark, 15 Dec 2026): each signed-in driver sees where they stand and what they've done, a nudge if they
+  // haven't signed up, and their race card once the result is in. Only real results.
+  async function lobbyMe(u) {
+    const el = document.getElementById('lbMe'); if (!el) return;
+    const who = await fetch('/api/whoami').then(r => r.ok ? r.json() : null).catch(() => null), id = who?.driver;
+    const n = id && (driverNames.includes(id) ? id : driverNames.find(x => studioId(x) === id)); if (!n) return;
+    const t = normTeam(teamIn(n) || ''), c = colour(t), out = [], ord = k => k + (k % 100 >= 11 && k % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] || 'th');
+    const seq = DB.results.filter(x => x.driver === n && x.round >= 1 && (x.season < u.season || (x.season === u.season && x.round < u.round))).sort((a, b) => a.season - b.season || a.round - b.round);
+    const fin = x => x.status === 'Finished' && x.position >= 1;
+    if (!seq.length) out.push('Your first PFRL race. Welcome to the grid!');
+    const tb = stable(u.season, u.round - 1), i = tb?.drivers?.findIndex(d => d.name === n) ?? -1;
+    if (i >= 0) { const d = tb.drivers[i], up = tb.drivers[i - 1], dn_ = tb.drivers[i + 1];
+      out.push(ord(i + 1) + ' in the championship on ' + d.points + ' points.');
+      if (up) out.push((up.points - d.points) + ' points behind ' + esc(dn(up.name)) + ' (' + ord(i) + ').');
+      if (dn_) out.push((d.points - dn_.points) + ' points ahead of ' + esc(dn(dn_.name)) + ' (' + ord(i + 2) + ').'); }
+    const here = seq.filter(x => x.event === u.event && fin(x)).sort((a, b) => a.position - b.position)[0];
+    if (seq.length) out.push(here ? 'Best here at ' + esc(u.event) + ': P' + here.position + ' (Season ' + here.season + ').' : seq.some(x => x.event === u.event) ? 'Raced here before, no finish yet. Tonight could be the one.' : 'First time racing at ' + esc(u.event) + '.');
+    const last = seq[seq.length - 1]; if (last && fin(last)) out.push('Last time out: P' + last.position + ' at ' + esc(last.event) + '.');
+    const run = ok => { let k = 0; for (let j = seq.length - 1; j >= 0 && ok(seq[j]); j--) k++; return k; };
+    const top10 = run(x => fin(x) && x.position <= 10), pts = run(x => fin(x) && x.points > 0), fn = run(fin);
+    if (top10 >= 3) out.push('Top ten in each of your last ' + top10 + ' starts.'); else if (pts >= 3) out.push('Points in each of your last ' + pts + ' starts.'); else if (fn >= 4) out.push(fn + ' finishes in a row.');
+    const sr = seq.filter(x => x.season === u.season && fin(x)); if (sr.length) { const b = sr.slice().sort((a, b2) => a.position - b2.position)[0]; out.push('Best this season: P' + b.position + ' at ' + esc(b.event) + '.'); }
+    const ci = await fetch('/p/checkin', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(x => x?.checkin).catch(() => null);
+    const flat = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), lines = ci ? [...(ci.teams || []).flatMap(x => x.drivers), ...(ci.reserves || [])] : [];
+    const inn = lines.some(l => flat(l).startsWith(flat(dn(n))) || flat(l).startsWith(flat(n)) || (num(n) != null && new RegExp('-\\s*#?' + num(n) + '\\s*$').test(l)));
+    const nudge = lines.length && !inn && !(ci.declined || []).some(l => flat(l).startsWith(flat(dn(n)))) ? '<p class="lb-nudge">You\'re not signed up for tonight. Sign up in #TUE-Check-In on Discord before check-in closes.</p>' : '';
+    const mine = DB.results.find(x => x.driver === n && x.season === u.season && x.round === u.round);
+    const share = mine ? '<div class="hub-actions"><a class="hub-btn primary" id="lbCard" href="' + raceUrl(u) + '">Make my race card</a></div>' : '';
+    el.innerHTML = '<section class="hub-card lb-me" style="--c:' + c + '"><h2 class="lb-me-h">Your night</h2><p class="lb-me-who">' + (num(n) != null ? '<b style="color:' + c + '">#' + num(n) + '</b> ' : '') + flag(n) + '<b>' + esc(dn(n)) + '</b>' + (t ? ' <small>' + esc(t) + '</small>' : '') + '</p>' + nudge +
+      '<ul class="lb-me-l">' + out.map(x => '<li>' + x + '</li>').join('') + '</ul>' + share + '</section>';
+    const cb = document.getElementById('lbCard'); if (cb) cb.onclick = () => { try { localStorage.setItem(myDriverKey, n); } catch { } };
+  }
   // lights-out countdown at the top of the lobby, with five start lights: red until the race starts, then green (Mark, 15 Dec 2026)
   function lobbyClock() {
     const el = document.getElementById('lbClock'); if (!el || el.dataset.on) return; el.dataset.on = '1';
@@ -1776,7 +1813,7 @@
         const open = g?.week && g.week.season === u.season && g.week.round === u.round, card = n => { const id = studioId(n); return pick.get(id) || pick.get('s:' + id); };
         const draw = () => { box.innerHTML = who.sort((a, b) => dn(a).localeCompare(dn(b))).map(n => { const c = card(n);
           const vb = !open || !c ? '' : c.mine?.own ? '<small class="lb-vown">Your helmet</small>' : '<button type="button" class="lb-vote' + (c.mine?.vote ? ' on' : '') + '" data-h="' + esc(c.helmet) + '">' + (c.mine?.vote ? 'Your vote ✓' : 'Vote') + '</button>';
-          return '<div class="lb-hm"><a href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(n)) + '" title="' + esc(dn(n)) + '"><img src="' + esc(img(n)) + '" alt="" loading="lazy" onerror="this.closest(\'.lb-hm\').classList.add(\'none\');this.remove()"><span>' + esc(dn(n)) + '</span></a>' + vb + '</div>'; }).join('') + '<p class="lb-verr" id="lbVErr"></p>'; };
+          return '<div class="lb-hm"><a href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(n)) + '" title="' + esc(dn(n)) + '"><img src="' + esc(img(n)) + '" alt="" loading="lazy" onerror="this.closest(\'.lb-hm\').classList.add(\'none\');this.remove()"><span>' + esc(dn(n)) + '</span>' + lobbyTag(n, u) + '</a>' + vb + '</div>'; }).join('') + '<p class="lb-verr" id="lbVErr"></p>'; };
         draw();
         box.onclick = async e => { const b = e.target.closest('.lb-vote'); if (!b) return; const c = all.find(x => x.helmet === b.dataset.h); if (!c) return; const remove = !!c.mine?.vote;
           const r = await fetch(STUDIO + '/api/vote', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(remove ? { remove: true } : { helmet: c.helmet }) }).catch(() => null);
@@ -1798,9 +1835,9 @@
     const intro = '<p class="d2-note">Talk about the race with the rest of the grid. The pre-race lobby opens at 12:00 on race day and stays open through qualifying and the race (helmet of the week voting opens at 17:00); after the flag it becomes the cooldown room until the next morning. Keep it friendly: Race fair. Race clean. Be respectful.</p>';
     if (!ONE_SITE) return head + card('Race lobby', intro + '<p class="muted">The lobby is live on the members site, where you sign in with Discord.</p>');
     if (!lobbyOpen(u)) return head + card('Race lobby', intro + '<p class="muted">Opens at 12:00 on race day, ' + new Date(u.start).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }) + '.</p><div class="hub-actions"><a class="hub-btn" href="#links">Add your stream and socials</a></div>');
-    setTimeout(() => { lobbyConnect(u); fillStreams(); lobbyHelmets(u); }, 0);
+    setTimeout(() => { lobbyConnect(u); fillStreams(); lobbyHelmets(u); lobbyMe(u); }, 0);
     return head + '<div class="lb-clock" id="lbClock" data-start="' + Date.parse(u.start) + '"></div>' + (ONE_SITE && STREAM_CHANNEL ? streamCard() : '') + '<div class="d2-lobby"><div class="d2-lb-chat">' + card('Chat', '<div id="lbPin" class="lb-pin" hidden></div><div id="lbMsgs" class="d2-lb-msgs" aria-live="polite"><p class="muted">Connecting…</p></div><form id="lbForm" class="d2-lb-form"><input id="lbText" maxlength="280" autocomplete="off" placeholder="Say something about the race" aria-label="Message"><button class="hub-btn primary" type="submit">Send</button></form><p id="lbErr" class="d2-lb-err" role="status"></p>') + '</div>' +
-      '<div class="d2-lb-side">' + card('Driver streams', '<div id="lbStreams" class="lb-streams"><p class="muted">Loading…</p></div>') + card('Streaming now', '<div id="lbLive" class="d2-lb-live"><p class="muted">No one yet.</p></div><div class="hub-actions"><button class="hub-btn" type="button" id="lbStream">I\'m streaming</button><a class="hub-btn" href="#links">My links</a></div>') +
+      '<div class="d2-lb-side"><div id="lbMe"></div>' + card('Driver streams', '<div id="lbStreams" class="lb-streams"><p class="muted">Loading…</p></div>') + card('Streaming now', '<div id="lbLive" class="d2-lb-live"><p class="muted">No one yet.</p></div><div class="hub-actions"><button class="hub-btn" type="button" id="lbStream">I\'m streaming</button><a class="hub-btn" href="#links">My links</a></div>') +
       '<div id="lbRes"></div>' + card('Helmet of the week', '<p class="lb-count" id="lbVoteClock" data-open="' + (Date.parse(u.start) - 3.25 * 3600e3) + '" data-close="' + (Date.parse(u.start) + 20.75 * 3600e3) + '"></p><div id="lbHelmets" class="lb-helmets"></div><p class="muted">Voting opens at 17:00 on race day and closes at 17:00 the next day. One vote each.</p><div class="hub-actions"><a class="hub-btn primary" href="/gallery">Vote helmet of the week</a></div>') + card('In the lobby', '<ul id="lbPeople" class="d2-lb-people"></ul>') + '<div id="lbAdmin"></div>' + card('About the lobby', intro) + '</div></div>';
   }
   function lobbyConnect(u) {
@@ -1812,7 +1849,7 @@
     const nt = d => { const t = normTeam(teamIn(d) || ''); return t ? '<span class="d2-nt" title="' + esc(t) + '">' + logo(t) + '<i style="--c:' + colour(t) + '"></i></span>' : ''; };
     // the lobby sends the driver's Studio id (e.g. "watson"); turn it back into the driver's name so the colour, number and flag show
     const byId = d => driverNames.includes(d) ? d : driverNames.find(n => studioId(n) === d) || '';
-    const who = m0 => { const m = { ...m0, driver: byId(m0.driver) }; return (m.driver ? nt(m.driver) + flag(m.driver) + (num(m.driver) != null ? '<span class="lb-no" style="color:' + colour(normTeam(teamIn(m.driver) || '')) + '">#' + num(m.driver) + '</span>' : '') + '<a href="' + driverUrl(m.driver) + '" style="color:#fff">' + esc(dn(m.driver)) + '</a>' : '<b>' + esc(m.name) + '</b>'); };
+    const who = m0 => { const m = { ...m0, driver: byId(m0.driver) }; return (m.driver ? lobbyTag(m.driver, u) + nt(m.driver) + flag(m.driver) + (num(m.driver) != null ? '<span class="lb-no" style="color:' + colour(normTeam(teamIn(m.driver) || '')) + '">#' + num(m.driver) + '</span>' : '') + '<a href="' + driverUrl(m.driver) + '" style="color:#fff">' + esc(dn(m.driver)) + '</a>' : '<b>' + esc(m.name) + '</b>'); };
     // reactions (Mark's PFRL fire first) and pinning (Mark, 15 Dec 2026)
     const EMO = ['fire', '👍', '😂', '😮', '🏁', '👏'], emo = e => e === 'fire' ? '<img src="/assets/brand/pfrl-fire.gif" alt="fire" width="18" height="18">' : e;
     let reacts = {};

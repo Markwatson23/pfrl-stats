@@ -1451,3 +1451,10 @@ body.d2 .md-row.me{background:rgba(243,121,1,.12)}body.d2 .md-row:hover{backgrou
 body.d2 .md-pos{color:#aaa;font-weight:700}body.d2 .md-n{text-align:right}body.d2 .md-n small{color:#aaa;font-weight:400}body.d2 .md-l{color:#F5C542;font-size:12px}
 @media(max-width:640px){body.d2 .md-row{grid-template-columns:26px 1fr 60px;gap:8px}body.d2 .md-row .md-bar{grid-column:2/4;grid-row:2;min-width:0;height:6px}body.d2 .md-row .md-l{grid-column:2/4;grid-row:3}
 body.d2 .md-big{font-size:36px}}
+
+/* lobby: helmet of the week countdown and tonight's helmets (Mark, 15 Dec 2026) */
+body.d2 .lb-count{font:italic 700 15px 'Exo 2';margin:0 0 10px}body.d2 .lb-count b{color:#63FF00;font-size:20px}
+body.d2 .lb-helmets{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:0 0 10px}
+body.d2 .lb-helmets a{display:flex;flex-direction:column;align-items:center;gap:3px;color:inherit;text-decoration:none;font-size:12px;text-align:center}
+body.d2 .lb-helmets img{width:100%;aspect-ratio:1;object-fit:contain;background:rgba(255,255,255,.04);border-radius:8px}
+body.d2 .lb-helmets a.none{display:none}

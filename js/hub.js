@@ -1725,7 +1725,7 @@
   }
   const lobbyRace = () => { const now = Date.now();
     return upcomingRaces.slice().sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).find(u => Date.parse(u.start) + 16 * 3600e3 > now) || null; };
-  // the pre-race lobby opens at 12:00 UK on race day; helmet of the week voting opens with it (Mark, 14 Dec 2026)
+  // the pre-race lobby opens at 12:00 UK on race day; helmet of the week voting opens at 17:00 (Mark, 15 Dec 2026)
   function ukNoon(iso) { const t = Date.parse(iso), p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
     return t - ((+p.hour - 12) * 60 + +p.minute) * 60e3; };
   const lobbyOpen = u => u && Date.now() > ukNoon(u.start) && Date.now() < Date.parse(u.start) + 16 * 3600e3;
@@ -1740,6 +1740,24 @@
   const streamLinksOf = (all, name) => { const l = all?.[name] || all?.[String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')] || all?.[studioId(name)]; if (!l) return [];
     return STREAM_SITES.filter(([k]) => l[k] && /^https:\/\/(twitch\.tv|youtube\.com|kick\.com)\//.test(l[k])).map(([k, t]) => [k, t, l[k]]); };
   const streamButtons = xs => xs.map(([k, t, u]) => '<a class="bx-sl ' + k + '" href="' + esc(u) + '" target="_blank" rel="noopener nofollow">▶ ' + t + '</a>').join('');
+  // lobby: helmet of the week countdown, and the helmets of everyone signed up tonight (Mark, 15 Dec 2026: "voting opens at 5 today,
+  // closes 5 tomorrow… I want to see the helmets people have used")
+  function lobbyHelmets(u) {
+    const clock = document.getElementById('lbVoteClock'), box = document.getElementById('lbHelmets'); if (!clock || !box) return;
+    const left = ms => { const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return (h ? h + 'h ' : '') + (m % 60) + 'm'; };
+    const tick = () => { if (!document.body.contains(clock)) return clearInterval(t); const now = Date.now(), o = +clock.dataset.open, c = +clock.dataset.close;
+      clock.innerHTML = now < o ? 'Voting opens in <b>' + left(o - now) + '</b>' : now < c ? 'Voting closes in <b>' + left(c - now) + '</b>' : 'Voting has closed'; };
+    tick(); const t = setInterval(tick, 30000);
+    const flat = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const grid = [...new Set(DB.results.filter(x => x.season === u.season).map(x => x.driver))];
+    fetch('/p/checkin', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(x => x?.checkin).catch(() => null).then(ci => {
+      const lines = ci ? [...(ci.teams || []).flatMap(t => t.drivers), ...(ci.reserves || [])] : [];
+      const isIn = n => lines.some(l => flat(l).startsWith(flat(dn(n))) || flat(l).startsWith(flat(n)) || (num(n) != null && new RegExp('-\\s*#?' + num(n) + '\\s*$').test(l)));
+      const who = lines.length ? grid.filter(isIn) : [];
+      if (!who.length) { box.innerHTML = '<p class="muted">The helmets show here once drivers sign up for tonight.</p>'; return; }
+      box.innerHTML = who.sort((a, b) => dn(a).localeCompare(dn(b))).map(n => '<a href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(n)) + '" title="' + esc(dn(n)) + '"><img src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(n)) + '?top" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'none\');this.remove()"><span>' + esc(dn(n)) + '</span></a>').join('');
+    });
+  }
   function fillStreams() { (window.pfrlLinks ??= fetch('/data/driver-links.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(all => {
     document.querySelectorAll('[data-sn]').forEach(el => { const xs = streamLinksOf(all, el.dataset.sn); el.innerHTML = streamButtons(xs); el.hidden = !xs.length; });
     const box = document.getElementById('lbStreams'); if (box) { const names = (typeof stable === 'function' ? stable(current).drivers.map(d => d.name) : []);
@@ -1750,13 +1768,13 @@
     if (!u) return '<div class="hub-page-head"><h1>Race lobby</h1><p class="muted">No race night coming up yet. The lobby opens at 12:00 on race day.</p></div>';
     const name = esc(articleRaceNames?.[u.season + '-' + u.round] || (u.event + ' Grand Prix'));
     const head = '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races">Calendar</a></div><h1>' + tflag(u.event) + name + '</h1><p class="muted"><span class="d2-tab p" id="lbRoom">Race lobby</span> ' + shortUk(u.start) + ' · Round ' + u.round + '</p></div>';
-    const intro = '<p class="d2-note">Talk about the race with the rest of the grid. The pre-race lobby opens at 12:00 on race day and stays open through qualifying and the race (helmet of the week voting opens at the same time); after the flag it becomes the cooldown room until the next morning. Keep it friendly: Race fair. Race clean. Be respectful.</p>';
+    const intro = '<p class="d2-note">Talk about the race with the rest of the grid. The pre-race lobby opens at 12:00 on race day and stays open through qualifying and the race (helmet of the week voting opens at 17:00); after the flag it becomes the cooldown room until the next morning. Keep it friendly: Race fair. Race clean. Be respectful.</p>';
     if (!ONE_SITE) return head + card('Race lobby', intro + '<p class="muted">The lobby is live on the members site, where you sign in with Discord.</p>');
     if (!lobbyOpen(u)) return head + card('Race lobby', intro + '<p class="muted">Opens at 12:00 on race day, ' + new Date(u.start).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }) + '.</p><div class="hub-actions"><a class="hub-btn" href="#links">Add your stream and socials</a></div>');
-    setTimeout(() => { lobbyConnect(u); fillStreams(); }, 0);
+    setTimeout(() => { lobbyConnect(u); fillStreams(); lobbyHelmets(u); }, 0);
     return head + (ONE_SITE && STREAM_CHANNEL ? streamCard() : '') + '<div class="d2-lobby"><div class="d2-lb-chat">' + card('Chat', '<div id="lbMsgs" class="d2-lb-msgs" aria-live="polite"><p class="muted">Connecting…</p></div><form id="lbForm" class="d2-lb-form"><input id="lbText" maxlength="280" autocomplete="off" placeholder="Say something about the race" aria-label="Message"><button class="hub-btn primary" type="submit">Send</button></form><p id="lbErr" class="d2-lb-err" role="status"></p>') + '</div>' +
       '<div class="d2-lb-side">' + card('Driver streams', '<div id="lbStreams" class="lb-streams"><p class="muted">Loading…</p></div>') + card('Streaming now', '<div id="lbLive" class="d2-lb-live"><p class="muted">No one yet.</p></div><div class="hub-actions"><button class="hub-btn" type="button" id="lbStream">I\'m streaming</button><a class="hub-btn" href="#links">My links</a></div>') +
-      card('Helmet of the week', '<p class="muted">Voting opens with the lobby and closes at 17:00 the day after the race. One vote each.</p><div class="hub-actions"><a class="hub-btn primary" href="/gallery">Vote helmet of the week</a></div>') + card('In the lobby', '<ul id="lbPeople" class="d2-lb-people"></ul>') + '<div id="lbAdmin"></div>' + card('About the lobby', intro) + '</div></div>';
+      card('Helmet of the week', '<p class="lb-count" id="lbVoteClock" data-open="' + (Date.parse(u.start) - 3.25 * 3600e3) + '" data-close="' + (Date.parse(u.start) + 20.75 * 3600e3) + '"></p><div id="lbHelmets" class="lb-helmets"></div><p class="muted">Voting opens at 17:00 on race day and closes at 17:00 the next day. One vote each.</p><div class="hub-actions"><a class="hub-btn primary" href="/gallery">Vote helmet of the week</a></div>') + card('In the lobby', '<ul id="lbPeople" class="d2-lb-people"></ul>') + '<div id="lbAdmin"></div>' + card('About the lobby', intro) + '</div></div>';
   }
   function lobbyConnect(u) {
     try { lobbyWs?.close(); } catch { }
@@ -1861,7 +1879,7 @@
       row('After the race', 'Cooldown room', 'Chat until the next morning', st(raceEnd, coolTo), '#lobby', 'Join'),
       row('22:00', 'Incidents', 'Reports open 22:00, close Wed 22:00', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Open'),
       row('Next day', 'Race card and photos', 'Download your card, add photos', '', '', ''),
-      row('12:00 to next day 17:00', 'Helmet of the week', 'Vote in the gallery', st(lobbyFrom, S + 20.75 * 3600e3), STUDIO + '/gallery', 'Vote'),
+      row('17:00 to next day 17:00', 'Helmet of the week', 'Vote in the gallery', st(S - 3.25 * 3600e3, S + 20.75 * 3600e3), STUDIO + '/gallery', 'Vote'),
       row('Thursday 20:00', 'Race review', 'The full story, with your quotes', '', '', '')] : [];
     box.innerHTML = card('Your race week',
       /* the season setup lives in the Make it yours strip at the top, so it isn't shown twice */

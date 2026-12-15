@@ -1457,4 +1457,22 @@ body.d2 .lb-count{font:italic 700 15px 'Exo 2';margin:0 0 10px}body.d2 .lb-count
 body.d2 .lb-helmets{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:0 0 10px}
 body.d2 .lb-helmets a{display:flex;flex-direction:column;align-items:center;gap:3px;color:inherit;text-decoration:none;font-size:12px;text-align:center}
 body.d2 .lb-helmets img{width:100%;aspect-ratio:1;object-fit:contain;background:rgba(255,255,255,.04);border-radius:8px}
-body.d2 .lb-helmets a.none{display:none}
+body.d2 .lb-helmets .lb-hm.none{display:none}body.d2 .lb-hm{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+body.d2 .lb-vote{font:italic 800 12px 'Exo 2';text-transform:uppercase;background:#39FF00;color:#050506;border:0;padding:5px 4px;cursor:pointer}body.d2 .lb-vote.on{background:#7A3CFF;color:#fff}
+body.d2 .lb-vown{text-align:center;color:#aaa;font-size:11px}body.d2 .lb-verr{grid-column:1/-1;color:#FF5F00;font-size:13px;margin:0}
+
+/* lobby: countdown, pinned message, reactions, numbers, result (Mark, 15 Dec 2026) */
+body.d2 .lb-clock{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font:italic 800 18px 'Exo 2';text-transform:uppercase}
+body.d2 .lb-clock b{font-size:34px;color:#39FF00}body.d2 .lb-clock b.live{color:#FF5F00}body.d2 .lb-clock span{color:#bbb;font-size:15px}
+body.d2 .lb-pin{background:rgba(122,60,255,.14);border-left:3px solid #7A3CFF;padding:8px 10px;margin:0 0 8px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+body.d2 .lb-pin-t{font:italic 800 12px 'Exo 2';text-transform:uppercase;color:#B99BFF}
+body.d2 .lb-no{color:#aaa;font-size:12px;margin:0 4px 0 2px}
+body.d2 .lb-rx{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:8px;vertical-align:middle}
+body.d2 .lb-r,body.d2 .lb-radd{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:1px 7px;font-size:13px;color:#ddd;cursor:pointer;line-height:20px}
+body.d2 .lb-r.me{border-color:#39FF00;background:rgba(57,255,0,.1)}body.d2 .lb-r b{font-size:12px}
+body.d2 .lb-radd{opacity:0;color:#aaa}body.d2 .d2-lb-m:hover .lb-radd,body.d2 .lb-radd:focus{opacity:1}
+@media(hover:none){body.d2 .lb-radd{opacity:.6}}
+body.d2 .lb-rpick{display:inline-flex;gap:3px;margin-left:4px;background:#1a1a1f;border-radius:14px;padding:2px 4px}
+body.d2 .lb-res{list-style:none;margin:0;padding:0}body.d2 .lb-res li{display:flex;gap:8px;align-items:center;padding:3px 0}body.d2 .lb-res b{width:30px;color:#aaa}
+body.d2 .lb-prov{color:#FF5F00;font:italic 800 13px 'Exo 2';text-transform:uppercase;margin:0 0 6px}
+body.d2 .lb-pin[hidden]{display:none}

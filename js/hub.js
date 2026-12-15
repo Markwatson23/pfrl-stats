@@ -1908,13 +1908,22 @@
       if (want.every((el, k) => el === now[k])) return; want.forEach(el => side.appendChild(el)); };
     const handles = () => side.querySelectorAll('.lb-fold > .hub-card-head').forEach(h => { if (!h.querySelector('.lb-drag')) h.insertAdjacentHTML('afterbegin', '<span class="lb-drag" title="Drag to move" aria-hidden="true">⠿</span>'); });
     let sorting = false; new MutationObserver(() => { if (sorting) return; sorting = true; handles(); sortSide(); sorting = false; }).observe(side, { childList: true, subtree: true }); handles(); sortSide();
-    side.addEventListener('pointerdown', e => { const g = e.target.closest('.lb-drag'); if (!g) return; e.preventDefault(); const item = [...side.children].find(c => c.contains(g)); if (!item) return;
-      item.classList.add('lb-dragging'); // listen on the page: moving the box in the page drops any pointer capture
-      const move = ev => { const over = [...side.children].filter(c => c !== item && keyOf(c)).find(c => { const r = c.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; }); sorting = true; over ? side.insertBefore(item, over) : side.appendChild(item); sorting = false; };
-      const up = () => { item.classList.remove('lb-dragging'); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-        try { localStorage.setItem('pfrl.lobbyOrder', JSON.stringify([...side.children].map(keyOf).filter(Boolean))); } catch { } };
-      addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up); });
-    side.addEventListener('click', e => { if (e.target.closest('.lb-drag')) return; const h = e.target.closest('.lb-fold > .hub-card-head'); if (!h || e.target.closest('a,button,select')) return; const c = h.parentNode; c.classList.toggle('lb-min'); saved[c.dataset.ft] = c.classList.contains('lb-min'); try { localStorage.setItem('pfrl.lobbyFold', JSON.stringify(saved)); } catch { } });
+    // drag a box by its title bar (or the ⠿): a short tap still opens or closes it; moving the pointer a little starts the drag
+    let dragged = false;
+    side.addEventListener('pointerdown', e => { const h = e.target.closest('.lb-fold > .hub-card-head'); if (!h || e.button > 0 || e.target.closest('a,button,select,input')) return;
+      const item = [...side.children].find(c => c.contains(h)); if (!item) return; const y0 = e.clientY, x0 = e.clientX; let on = false; dragged = false;
+      const move = ev => { if (!on) { if (Math.abs(ev.clientY - y0) + Math.abs(ev.clientX - x0) < 8) return; on = true; dragged = true; try { side.setPointerCapture(ev.pointerId); } catch { } item.classList.add('lb-dragging'); document.body.style.userSelect = 'none'; }
+        ev.preventDefault(); const over = [...side.children].filter(c => c !== item && keyOf(c)).find(c => { const r = c.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
+        sorting = true; over ? (over !== item.nextSibling && side.insertBefore(item, over)) : (side.lastElementChild !== item && side.appendChild(item)); sorting = false; };
+      const up = () => { side.removeEventListener('pointermove', move); side.removeEventListener('pointerup', up); side.removeEventListener('pointercancel', up); try { side.releasePointerCapture(e.pointerId); } catch { } document.body.style.userSelect = '';
+        if (!on) return; item.classList.remove('lb-dragging'); try { localStorage.setItem('pfrl.lobbyOrder', JSON.stringify([...side.children].map(keyOf).filter(Boolean))); } catch { } };
+      // once a drag starts it's captured on the column itself (it never moves), so it keeps going even over the stream player;
+      // a plain tap isn't captured, so it still opens or closes the box
+      side.addEventListener('pointermove', move, { passive: false }); side.addEventListener('pointerup', up); side.addEventListener('pointercancel', up); });
+    // the stream at the top folds too: tap its title bar (Mark, 15 Dec 2026: "should be able to click and it falls")
+    document.querySelectorAll('.hub-card').forEach(c => { if (!c.querySelector(':scope > .d2-stream') || c.dataset.ft) return; const t = c.querySelector('.hub-card-head h2')?.textContent.trim() || 'Stream'; c.dataset.ft = t; c.classList.add('lb-fold'); if (saved[t]) c.classList.add('lb-min');
+      c.querySelector('.hub-card-head')?.addEventListener('click', () => { c.classList.toggle('lb-min'); saved[t] = c.classList.contains('lb-min'); try { localStorage.setItem('pfrl.lobbyFold', JSON.stringify(saved)); } catch { } }); });
+    side.addEventListener('click', e => { if (dragged) { dragged = false; return; } const h = e.target.closest('.lb-fold > .hub-card-head'); if (!h || e.target.closest('a,button,select')) return; const c = h.parentNode; c.classList.toggle('lb-min'); saved[c.dataset.ft] = c.classList.contains('lb-min'); try { localStorage.setItem('pfrl.lobbyFold', JSON.stringify(saved)); } catch { } });
   }
   // lights-out countdown at the top of the lobby, with five start lights: red until the race starts, then green (Mark, 15 Dec 2026)
   function lobbyClock() {

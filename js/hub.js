@@ -1974,6 +1974,11 @@
     // up to three pinned messages: bar in the sender's team colour, text white, names in their colours (Mark, 15 Dec 2026)
     const pinned = list => { const el = document.getElementById('lbPin'); if (!el) return; list = list || []; el.hidden = !list.length;
       el.innerHTML = list.map(p => { const d = byId(p.driver), c = d ? colour(normTeam(teamIn(d) || '')) : ''; return '<div class="lb-pin-r"' + (c ? ' style="--pc:' + c + '"' : '') + '><span class="lb-pin-t">📌 Pinned</span><span class="d2-lb-who">' + who(p) + '</span> <span class="lb-pin-x">' + (p.kind === 'helmet' ? 'My helmet for tonight' : nameCol(esc(p.text))) + '</span>' + (me.admin ? '<button type="button" class="d2-lb-del" data-unpin="' + p.id + '">unpin</button>' : '') + '</div>'; }).join(''); };
+    // admins: the current mode in orange, and what that means right now (Mark, 15 Dec 2026)
+    const roomMode = (mode, rm) => { const box2 = document.getElementById('lbAdmin'); if (!box2) return; mode = mode || 'auto';
+      box2.querySelectorAll('[data-room]').forEach(b => b.classList.toggle('on', b.dataset.room === mode));
+      let st = document.getElementById('lbRoomNow'); if (!st) { const acts = box2.querySelector('[data-room]')?.parentNode; if (!acts) return; acts.insertAdjacentHTML('afterend', '<p id="lbRoomNow" class="lb-roomnow"></p><p id="lbRoomAsk" class="lb-roomask"></p>'); st = document.getElementById('lbRoomNow'); }
+      st.textContent = 'Now: ' + ({ pre: 'Pre-race lobby', cool: 'Cooldown room', closed: 'Closed' }[rm] || rm) + (mode === 'auto' ? ' (automatic)' : ' (set by an admin)'); };
     const reRx = id => { const el = document.querySelector('.lb-rx[data-rx="' + id + '"]'); if (el) el.outerHTML = rbar(id); };
     // tonight's result, as soon as it's saved (provisional first) (Mark, 15 Dec 2026)
     const drawRes = () => { const el = document.getElementById('lbRes'); if (!el) return; const res = DB.results.filter(x => x.season === u.season && x.round === u.round && x.position >= 1);
@@ -1982,7 +1987,7 @@
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.type === 'hello') { me = m.me; reacts = m.reacts || {}; pinned(m.pins || (m.pin ? [m.pin] : [])); drawRes(); const b = box(); if (b) b.innerHTML = m.msgs.length ? '' : '<p class="muted">No messages yet. Say hello.</p>'; add(m.msgs.map(line).join(''), true); setRoom(m.room); people(m.people); live(m.live);
         if (me.muted) document.getElementById('lbErr').textContent = 'An admin has paused your messages for tonight.';
-        if (me.admin) document.getElementById('lbAdmin').innerHTML = card('Admin', '<p class="muted small">Only admins see this. Rooms open and close by themselves; switch here if the night runs late.</p><div class="hub-actions">' + [['auto', 'Automatic'], ['pre', 'Pre-race'], ['cool', 'Cooldown'], ['closed', 'Close']].map(([k, l]) => '<button class="hub-btn" type="button" data-room="' + k + '">' + l + '</button>').join('') + '</div>') + '<div id="lbFacts"></div>'; if (me.admin) lobbyAdminFacts(u); }
+        if (me.admin) document.getElementById('lbAdmin').innerHTML = card('Admin', '<p class="muted small">Only admins see this. Rooms open and close by themselves; switch here if the night runs late.</p><div class="hub-actions">' + [['auto', 'Automatic'], ['pre', 'Pre-race'], ['cool', 'Cooldown'], ['closed', 'Close']].map(([k, l]) => '<button class="hub-btn" type="button" data-room="' + k + '">' + l + '</button>').join('') + '</div>') + '<div id="lbFacts"></div>'; if (me.admin) { lobbyAdminFacts(u); roomMode(m.mode, m.room); } }
       else if (m.type === 'msg') add(line(m.m), atEnd() || m.m.uid === me.id);
       else if (m.type === 'pins') pinned(m.pins);
       else if (m.type === 'pin') pinned(m.pin ? [m.pin] : []);
@@ -1990,7 +1995,7 @@
       else if (m.type === 'del') document.querySelector('.d2-lb-m[data-id="' + m.id + '"]')?.remove();
       else if (m.type === 'people') people(m.people);
       else if (m.type === 'live') live(m.live);
-      else if (m.type === 'room') { const b = box(); if (b) b.innerHTML = ''; add(m.msgs.map(line).join(''), true); setRoom(m.room); }
+      else if (m.type === 'room') { const b = box(); if (b) b.innerHTML = ''; add(m.msgs.map(line).join(''), true); setRoom(m.room); roomMode(m.mode, m.room); }
       else if (m.type === 'muted') document.getElementById('lbErr').textContent = m.on ? 'An admin has paused your messages for tonight.' : '';
       else if (m.type === 'error' || m.type === 'ok') { const el = document.getElementById('lbErr'); if (el) { el.textContent = m.text; setTimeout(() => { if (el.textContent === m.text) el.textContent = ''; }, 4000); } } };
     ws.onclose = () => { if (lobbyWs !== ws) return; const b = box(); if (!b) return; document.getElementById('lbErr').textContent = 'Reconnecting…'; setTimeout(() => { if (document.getElementById('lbMsgs') && lobbyWs === ws) lobbyConnect(u); }, 3000); };
@@ -2004,7 +2009,10 @@
       else if (t.dataset.react) ws.send(JSON.stringify({ type: 'react', id: Number(t.dataset.react), e: t.dataset.e }));
       else if (t.dataset.pick) { document.querySelectorAll('.lb-rpick').forEach(x => x.remove()); t.insertAdjacentHTML('afterend', '<span class="lb-rpick">' + EMO.map(e => '<button type="button" class="lb-r" data-react="' + t.dataset.pick + '" data-e="' + e + '">' + emo(e) + '</button>').join('') + '</span>'); return; }
       else if (t.dataset.mute) ws.send(JSON.stringify({ type: 'mute', uid: t.dataset.mute, on: true }));
-      else if (t.dataset.room) ws.send(JSON.stringify({ type: 'room', room: t.dataset.room })); };
+      else if (t.dataset.room) { if (t.classList.contains('on')) return; const lab = t.textContent, el = document.getElementById('lbRoomAsk'); if (!el) return;
+        el.innerHTML = 'Switch the lobby to <b>' + esc(lab) + '</b>? Everyone in it will see the change. <button type="button" class="hub-btn primary" data-roomgo="' + t.dataset.room + '">Yes, switch</button><button type="button" class="hub-btn" data-roomno>Cancel</button>'; }
+      else if (t.dataset.roomgo) { ws.send(JSON.stringify({ type: 'room', room: t.dataset.roomgo })); const el = document.getElementById('lbRoomAsk'); if (el) el.innerHTML = ''; }
+      else if (t.hasAttribute('data-roomno')) { const el = document.getElementById('lbRoomAsk'); if (el) el.innerHTML = ''; } };
   }
   addEventListener('hashchange', () => { if (!/^#lobby/.test(location.hash) && lobbyWs) { const w = lobbyWs; lobbyWs = null; try { w.close(); } catch { } } });
 

@@ -1575,3 +1575,11 @@ body.d2 .lb-livepop{border-top:3px solid #9146FF}
 body.d2 .hub-circuits .d2-wn{display:inline-flex;align-items:center;gap:4px;margin-right:12px;white-space:nowrap}body.d2 .hub-circuits .d2-wn b{color:#FF5F00}
 body.d2 .d2-purple{color:#B99BFF;font-variant-numeric:tabular-nums}body.d2 .d2-bl{white-space:nowrap}body.d2 .d2-bl small{color:#888}body.d2 .hub-circuits .d2-bl a{font-weight:700;text-decoration:none}
 body.d2 .lb-fold>.hub-card-head{cursor:grab;touch-action:pan-y}
+
+/* Comms box: driver streams live (Mark, 15 Dec 2026) */
+body.d2 .bx-livegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+body.d2 .bx-livetile{position:relative;display:flex;flex-direction:column;gap:4px;background:#0b0b0d;border:1px solid rgba(255,255,255,.08);border-bottom:3px solid var(--c,#9146FF);padding:0 0 6px;cursor:pointer;color:#fff;text-align:left;font:inherit}
+body.d2 .bx-livetile img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+body.d2 .bx-livetile b{padding:0 8px;font-size:13px}body.d2 .bx-livetile b i{font-style:normal;color:var(--c,#aaa)}
+body.d2 .bx-livebadge{position:absolute;top:6px;left:6px;background:#E10600;color:#fff;font:italic 900 10px 'Exo 2';padding:1px 6px}
+body.d2 .bx-livewatch:not(:empty){margin-bottom:10px}

@@ -1546,6 +1546,8 @@
       sec('talking', 'Talking points', '', card('Talking points', '<p class="tk-meta">Tap a driver to see everything about him.</p>' + tpHtml())) +
       sec('fights', 'Fights to watch', '', card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights.</p>')) +
       sec('track', 'At this track', '', card('At ' + esc(ev || 'this track'), trackHtml())) +
+      // every driver streaming right now, as little live pictures; tap one to watch it here (Mark, 15 Dec 2026: "run like 20 little twitch streams")
+      (ONE_SITE ? (setTimeout(boothLive, 0), sec('dlive', 'Driver streams live', 'wide', card('Driver streams live', '<div id="bxLiveWatch" class="bx-livewatch"></div><div id="bxLive" class="bx-live"><p class="muted">Checking who\'s live…</p></div>'))) : '') +
       (ONE_SITE ? sec('bans', 'Bans to serve', '', card('Bans to serve', '<ul class="booth-list" id="bxBans"><li class="muted">Loading…</li></ul>')) : '') +
       (ONE_SITE && nx ? sec('helmets', 'This week\'s helmets', 'wide', card('This week\'s helmets', '<div class="bx-hws" id="bxHelmets"><p class="muted">Loading…</p></div><p class="d2-note">What each driver wears at ' + esc(ev || 'this race') + '. Specials are one-off designs for this race. <a href="/gallery">Helmet gallery</a></p>')) : '') +
       sec('drivers', 'Standings and drivers', 'wide', card(start ? 'Every driver · Season ' + s + ' line-up' : 'Every driver · Season ' + s + ' order', '<div class="bx-grid">' + facts.map(cardOf).join('') + '</div><p class="d2-note">Form is newest first. "vs" is races finished ahead of the team-mate when both raced. Penalty points are active points this season. Tap ☆ to pin a driver to the top.</p>')) +
@@ -1743,6 +1745,25 @@
   const STREAM_CHANNEL = 'laglobster95'; // the league stream is on Brad's Twitch, twitch.tv/laglobster95 (Mark, 15 Dec 2026). official_pfrl is Mark's own POV
   const streamCard = (title = 'Official PFRL stream') => card(title, '<div class="d2-stream"><iframe src="https://player.twitch.tv/?channel=' + STREAM_CHANNEL + '&parent=' + encodeURIComponent(location.hostname) + '&muted=true&autoplay=false" title="PFRL on Twitch" allowfullscreen loading="lazy" allow="autoplay; fullscreen; picture-in-picture"></iframe></div><p class="d2-note">If it says offline, the stream hasn\'t started yet. <a href="https://www.twitch.tv/' + STREAM_CHANNEL + '" target="_blank" rel="noopener">Open on Twitch ↗</a></p>');
   // drivers' own stream links (Twitch, YouTube, Kick) for the Comms box and the race lobby (Mark, 14 Dec 2026)
+  // Driver streams live (Comms box): which drivers' Twitch channels are live, checked once a minute with Twitch's own preview
+  // picture (live channels have one, offline ones are redirected to a placeholder). One small picture each, refreshed every
+  // minute (20 real players at once would grind the page to a halt); tap one to play it full size at the top of the box.
+  function boothLive() {
+    const box = document.getElementById('bxLive'); if (!box || box.dataset.on) return; box.dataset.on = '1';
+    const tick = async () => { if (!document.body.contains(box)) return clearInterval(t);
+      const all = await (window.pfrlLinks ??= fetch('/data/driver-links.json').then(r => r.ok ? r.json() : {}).catch(() => ({})));
+      const seasonNow = Math.max(...DB.races.map(r => r.season)), names = [...new Set(DB.results.filter(x => x.season >= seasonNow - 1).map(x => x.driver))];
+      const chans = names.map(n => { const tw = streamLinksOf(all, n).find(x => x[0] === 'twitch'); const ch = tw && (/twitch\.tv\/([A-Za-z0-9_]{3,25})/.exec(tw[2]) || [])[1]; return ch ? { n, ch: ch.toLowerCase() } : null; }).filter(Boolean);
+      if (STREAM_CHANNEL && !chans.some(c => c.ch === STREAM_CHANNEL)) chans.unshift({ n: '', ch: STREAM_CHANNEL, official: true });
+      const live = (await Promise.all(chans.map(c => fetch('https://static-cdn.jtvnw.net/previews-ttv/live_user_' + c.ch + '-320x180.jpg?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok && !r.redirected ? c : null).catch(() => null)))).filter(Boolean);
+      const off = chans.filter(c => !live.includes(c)).length;
+      box.innerHTML = live.length ? '<div class="bx-livegrid">' + live.map(c => '<button type="button" class="bx-livetile" data-ch="' + esc(c.ch) + '"' + (c.n ? ' style="--c:' + colour(normTeam(teamIn(c.n) || '')) + '"' : '') + '><img src="https://static-cdn.jtvnw.net/previews-ttv/live_user_' + c.ch + '-320x180.jpg?t=' + Date.now() + '" alt="" loading="lazy"><span class="bx-livebadge">LIVE</span><b>' + (c.official ? 'Official PFRL stream' : (num(c.n) != null ? '<i>#' + num(c.n) + '</i> ' : '') + esc(dn(c.n))) + '</b></button>').join('') + '</div>' : '<p class="muted">Nobody is live on Twitch right now.</p>';
+      box.insertAdjacentHTML('beforeend', '<p class="muted small">' + live.length + ' live, ' + off + ' offline, out of ' + chans.length + ' drivers with a Twitch channel. Checked every minute. Drivers add their channel in My links.</p>'); };
+    box.addEventListener('click', e => { const tl = e.target.closest('.bx-livetile'); if (!tl) return; const w = document.getElementById('bxLiveWatch'); if (!w) return;
+      if (w.dataset.ch === tl.dataset.ch) { w.innerHTML = ''; w.dataset.ch = ''; return; } w.dataset.ch = tl.dataset.ch;
+      w.innerHTML = '<div class="d2-stream"><iframe src="https://player.twitch.tv/?channel=' + encodeURIComponent(tl.dataset.ch) + '&parent=' + encodeURIComponent(location.hostname) + '&muted=true&autoplay=true" title="Twitch stream" allowfullscreen allow="autoplay; fullscreen; picture-in-picture"></iframe></div><p class="muted small">Tap the same picture again to close it.</p>'; });
+    tick(); const t = setInterval(tick, 60000);
+  }
   const STREAM_SITES = [['twitch', 'Twitch'], ['youtube', 'YouTube'], ['kick', 'Kick']];
   const streamLinksOf = (all, name) => { const l = all?.[name] || all?.[String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')] || all?.[studioId(name)]; if (!l) return [];
     return STREAM_SITES.filter(([k]) => l[k] && /^https:\/\/(twitch\.tv|youtube\.com|kick\.com)\//.test(l[k])).map(([k, t]) => [k, t, l[k]]); };

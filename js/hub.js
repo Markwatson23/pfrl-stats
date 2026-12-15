@@ -1812,7 +1812,7 @@
     const nt = d => { const t = normTeam(teamIn(d) || ''); return t ? '<span class="d2-nt" title="' + esc(t) + '">' + logo(t) + '<i style="--c:' + colour(t) + '"></i></span>' : ''; };
     // the lobby sends the driver's Studio id (e.g. "watson"); turn it back into the driver's name so the colour, number and flag show
     const byId = d => driverNames.includes(d) ? d : driverNames.find(n => studioId(n) === d) || '';
-    const who = m0 => { const m = { ...m0, driver: byId(m0.driver) }; return (m.driver ? nt(m.driver) + flag(m.driver) + (num(m.driver) != null ? '<span class="lb-no">#' + num(m.driver) + '</span>' : '') + '<a href="' + driverUrl(m.driver) + '" style="color:' + colour(normTeam(teamIn(m.driver) || '')) + '">' + esc(dn(m.driver)) + '</a>' : '<b>' + esc(m.name) + '</b>'); };
+    const who = m0 => { const m = { ...m0, driver: byId(m0.driver) }; return (m.driver ? nt(m.driver) + flag(m.driver) + (num(m.driver) != null ? '<span class="lb-no" style="color:' + colour(normTeam(teamIn(m.driver) || '')) + '">#' + num(m.driver) + '</span>' : '') + '<a href="' + driverUrl(m.driver) + '" style="color:#fff">' + esc(dn(m.driver)) + '</a>' : '<b>' + esc(m.name) + '</b>'); };
     // reactions (Mark's PFRL fire first) and pinning (Mark, 15 Dec 2026)
     const EMO = ['fire', '👍', '😂', '😮', '🏁', '👏'], emo = e => e === 'fire' ? '<img src="/assets/brand/pfrl-fire.gif" alt="fire" width="18" height="18">' : e;
     let reacts = {};

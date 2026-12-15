@@ -1466,7 +1466,7 @@ body.d2 .lb-clock{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;fon
 body.d2 .lb-clock b{font-size:34px;color:#39FF00}body.d2 .lb-clock b.live{color:#FF5F00}body.d2 .lb-clock span{color:#bbb;font-size:15px}
 body.d2 .lb-pin{background:rgba(122,60,255,.14);border-left:3px solid #7A3CFF;padding:8px 10px;margin:0 0 8px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
 body.d2 .lb-pin-t{font:italic 800 12px 'Exo 2';text-transform:uppercase;color:#B99BFF}
-body.d2 .lb-no{color:#aaa;font-size:12px;margin:0 4px 0 2px}
+body.d2 .lb-no{color:#aaa;font-size:12px;font-weight:700;margin:0 4px 0 2px}
 body.d2 .lb-rx{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:8px;vertical-align:middle}
 body.d2 .lb-r,body.d2 .lb-radd{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:1px 7px;font-size:13px;color:#ddd;cursor:pointer;line-height:20px}
 body.d2 .lb-r.me{border-color:#39FF00;background:rgba(57,255,0,.1)}body.d2 .lb-r b{font-size:12px}

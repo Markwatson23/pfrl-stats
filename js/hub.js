@@ -2188,7 +2188,6 @@
       it(STUDIO + '/gallery', 'Vote on helmets', 'Like the best in the gallery', 1) +
       it('#lobby', 'Race night lobby', 'Chat before and after the race') +
       it('#links', 'Stream and socials', 'On your driver page and in the lobby') +
-      it(STUDIO + '/community', 'Rig, hot laps, clips', 'Share them on the Community page', 1) +
       (where === 'more' ? it('#join', 'Race with us', 'How to sign up') : '') +
       it('#contact', 'Spotted a mistake?', 'Tell us and we will check it') + '</div>' +
       '<p class="d2-note">Interview questions come on Discord: answer them and you are in the article.</p>');
@@ -2206,7 +2205,7 @@
     }), 0);
     return '<div class="hub-page-head"><h1>More</h1></div><div id="d2MoreStaff"></div>' + involved('more') +
       card('Find it fast', '<div class="d2-menu">' + item('#races/all', 'Every circuit', 'In the Calendar: winners and records at every track') + item('#standings/all', 'All-time records', 'In Standings: career totals, positions gained and achievements') + item('#compare', 'Compare drivers', 'In Drivers: any two drivers, head to head') + '</div>') +
-      card('PFRL', '<div class="d2-menu">' + item('#join', 'Join PFRL', 'How the league works, the trial and how to sign up') + item('#league', 'League guide', 'Racing rules, race day times, points, lobby settings, penalties and staff') + item('#community', 'Community', 'Rig setups, hot laps, clips and race VODs') + item('#standings/all', 'All-time records', 'Career totals, positions gained and achievements') + item('#rules', 'Site rules', 'Not official F1, results, uploads and credits') + item('#privacy', 'Privacy', 'What the site keeps and how to remove it') + item('#contact', 'Contact', 'Questions, corrections and removals') + '</div>') +
+      card('PFRL', '<div class="d2-menu">' + item('#join', 'Join PFRL', 'How the league works, the trial and how to sign up') + item('#league', 'League guide', 'Racing rules, race day times, points, lobby settings, penalties and staff') + item('#standings/all', 'All-time records', 'Career totals, positions gained and achievements') + item('#rules', 'Site rules', 'Not official F1, results, uploads and credits') + item('#privacy', 'Privacy', 'What the site keeps and how to remove it') + item('#contact', 'Contact', 'Questions, corrections and removals') + '</div>') +
       (DEMO ? card('Demo only', '<div class="d2-menu">' + item('admin.html', 'Admin (League office)', 'What admins see once the site is live') + item('results.html', 'Race results', 'Enter or import a race (Brad\'s template); admins only on the live site') + item('draw.html', 'Team draw', 'Brad\'s draw room by Bradley White, with the Season 13 drivers (admins only on the live site)') + item('#booth', 'Comms box', 'For commentators and admins (on the live site only they see it)') + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
   }
   // Older pages: a small Provisional line instead of the big notice
@@ -2239,7 +2238,7 @@
     if (h === 'booth' || h === 'booth/new') return boothNew(); // the new Booth is the main one (Mark, 14 Dec 2026)
     if (h === 'join' || h === 'about') return joinPage();
     if (p[0] === 'league') return leaguePage(p[1]);
-    if (p[0] === 'community') return communityPage(p[1]);
+    if (p[0] === 'community') { setTimeout(() => { location.hash = '#home'; }, 0); return ''; } // Community removed (Mark, 15 Dec 2026)
     if (h === 'privacy') return privacyPage();
     if (h === 'rules') return rulesPage();
     if (h === 'contact') return contactPage();
@@ -2298,7 +2297,7 @@
     top.innerHTML = '<a class="hub-logo" href="#home" aria-label="PFRL home"><img src="assets/pfrl-logo.png" alt="PFRL"></a><nav aria-label="Main">' + MENU.map(([h, l]) => '<a href="' + h + '">' + l + '</a>').join('') + '<a class="d2-helmets" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a></nav><a class="d2-helmets d2-helmets-phone" href="' + STUDIO + '/gallery"' + (ONE_SITE ? '' : ' target="_blank" rel="noopener"') + '>Helmets' + (ONE_SITE ? '' : ' ↗') + '</a>';
     // More drop-down with quick links (Mark, 14 Dec 2026), on a computer; "More" itself still opens the More page
     { const more = top.querySelector('nav a[href="#explore"]');
-      if (more) { const L = [['#league', 'League guide'], ['#join', 'Join PFRL'], ['#community', 'Community'], ['#standings/all', 'All-time records'], ['#compare', 'Compare drivers'], ['#races/all', 'Every circuit']]
+      if (more) { const L = [['#league', 'League guide'], ['#join', 'Join PFRL'], ['#standings/all', 'All-time records'], ['#compare', 'Compare drivers'], ['#races/all', 'Every circuit']]
           .concat(ONE_SITE ? [['/gallery', 'Helmet gallery'], ['/studio', 'Design your helmet'], ['/incidents', 'Report an incident'], ['#links', 'Your stream and socials']] : []).concat([['#contact', 'Contact']]);
         const wrap = document.createElement('span'); wrap.className = 'd2-more';
         more.replaceWith(wrap); wrap.appendChild(more);

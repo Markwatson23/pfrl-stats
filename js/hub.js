@@ -1535,7 +1535,7 @@
       '<div class="bx-secs" id="bxSecs">' +
       (nx && !start ? (() => { const tc = titleCalc(s), sk = stakesPage(s, 'home'); return tc || sk ? sec('perms', 'Title permutations', 'wide', '<div class="hub-grid two bx-perms">' + sk + tc + '</div>') : ''; })() : '') +
       sec('battle', 'Battle', 'wide', card('Battle', '<div class="bt-pick"><select id="btA" aria-label="First driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select><button type="button" class="hub-btn" id="btSwap" aria-label="Swap">⇄</button><select id="btB" aria-label="Second driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select></div><p class="d2-note">Or type two car numbers in Find (29 20) and press Enter.</p><div id="bxBattle"><p class="muted">Pick two drivers.</p></div>')) +
-      (ONE_SITE && STREAM_CHANNEL ? sec('stream', 'Stream', 'wide', streamCard('Stream')) : '') +
+      (ONE_SITE && false ? sec('stream', 'Stream', 'wide', streamCard('Stream')) : '') + /* Comms box unchanged: no stream here (Mark, 15 Dec 2026) */
       sec('talking', 'Talking points', '', card('Talking points', '<p class="tk-meta">Tap a driver to see everything about him.</p>' + tpHtml())) +
       sec('fights', 'Fights to watch', '', card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights.</p>')) +
       sec('track', 'At this track', '', card('At ' + esc(ev || 'this track'), trackHtml())) +
@@ -1733,7 +1733,7 @@
   let lobbyWs = null;
   // the official PFRL stream (Twitch: official_pfrl, from the Discord posts), shown in the race lobby and the Comms box (Mark, 14 Dec 2026).
   // Twitch has the lowest delay, so it is the one used; it starts muted and doesn't play until pressed
-  const STREAM_CHANNEL = ''; // official_pfrl is Mark's own POV channel, not the league stream (Mark, 14 Dec 2026): off until Mark gives the stream channel
+  const STREAM_CHANNEL = 'laglobster95'; // the league stream is on Brad's Twitch, twitch.tv/laglobster95 (Mark, 15 Dec 2026). official_pfrl is Mark's own POV
   const streamCard = (title = 'Official PFRL stream') => card(title, '<div class="d2-stream"><iframe src="https://player.twitch.tv/?channel=' + STREAM_CHANNEL + '&parent=' + encodeURIComponent(location.hostname) + '&muted=true&autoplay=false" title="PFRL on Twitch" allowfullscreen loading="lazy" allow="autoplay; fullscreen; picture-in-picture"></iframe></div><p class="d2-note">If it says offline, the stream hasn\'t started yet. <a href="https://www.twitch.tv/' + STREAM_CHANNEL + '" target="_blank" rel="noopener">Open on Twitch ↗</a></p>');
   // drivers' own stream links (Twitch, YouTube, Kick) for the Comms box and the race lobby (Mark, 14 Dec 2026)
   const STREAM_SITES = [['twitch', 'Twitch'], ['youtube', 'YouTube'], ['kick', 'Kick']];

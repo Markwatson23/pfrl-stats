@@ -1839,7 +1839,9 @@
     const sr = seq.filter(x => x.season === u.season && fin(x)); if (sr.length) { const b = sr.slice().sort((a, b2) => a.position - b2.position)[0], w = sr.filter(x => x.position === 1).length, pd = sr.filter(x => x.position <= 3).length; out.push(w ? w + ' win' + (w === 1 ? '' : 's') + (pd > w ? ' and ' + pd + ' podiums' : '') + ' this season.' : 'Best this season: P' + b.position + ' at ' + esc(b.event) + '.'); }
     if (voice === 'you') return { titleLines, out };
     const nm = esc(dn(n)), sub = x => x.replace(/^Your first PFRL race\. Welcome to the grid!$/, nm + '\'s first PFRL race. Welcome to the grid!').replace(/your last/g, 'the last').replace(/^(\d+(st|nd|rd|th) in the championship)/, nm + ': $1').replace(/^(Best here|Last time out|Top ten|Points in each|Best this season|First time racing|Raced here before|\d+ finishes|\d+ wins?)/, nm + ': $1');
-    return { titleLines: titleLines.map(x => /^<b>(Champion tonight|Can still|Leading|Still in|Champion already)/.test(x) ? nm + ': ' + x : x), out: out.map(sub) };
+    // every line names the driver, so a line posted on its own is clear (Mark, 15 Dec 2026: "33 points behind" didn't say who)
+    const named = x => x.startsWith(nm) ? x : nm + ': ' + x;
+    return { titleLines: titleLines.map(x => /^<b>(Champion tonight|Can still|Leading|Still in|Champion already)/.test(x) ? nm + ': ' + x : x), out: out.map(sub).map(named) };
   }
   // What's at stake for this driver tonight (Mark, 15 Dec 2026: "doesn't tell me the main thing… could potentially win first PFRL
   // title (Constructors if x)"). Worked out from the standings before tonight; points P1 26 to P15 1, level on points settled on countback.

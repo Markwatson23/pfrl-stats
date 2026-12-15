@@ -1532,3 +1532,15 @@ body.d2 .lb-fold.lb-min>:not(.hub-card-head){display:none!important}
 body.d2 .lb-fold.lb-min>.hub-card-head{margin-bottom:0}
 @media (max-width:820px){body.d2 .lb-here{max-width:100%}}
 body.d2 .lb-helmets>p{grid-column:1/-1}
+
+/* helmet card in the chat (Mark, 15 Dec 2026) */
+body.d2 .lb-hc{display:flex;flex-direction:column;width:210px;margin-top:6px;border-radius:10px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#050506) 0%,#0b0b0d 70%);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);position:relative}
+body.d2 .lb-hc-tag{position:absolute;top:8px;left:8px;font:italic 800 10px 'Exo 2';text-transform:uppercase;background:#050506;color:#39FF00;padding:2px 7px;z-index:2}
+body.d2 .lb-hc-spin{position:relative;display:block;height:190px}
+body.d2 .lb-hc-spin img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain;opacity:0}
+body.d2 .lb-hc-spin img:first-child{opacity:1}
+@media(prefers-reduced-motion:no-preference){body.d2 .lb-hc-spin.v3 img{animation:lbSpin3 3.6s infinite}body.d2 .lb-hc-spin.v3 img:nth-child(2){animation-delay:1.2s}body.d2 .lb-hc-spin.v3 img:nth-child(3){animation-delay:2.4s}}
+@keyframes lbSpin3{0%{opacity:1}30%{opacity:1}36%{opacity:0}94%{opacity:0}100%{opacity:1}}
+body.d2 .lb-hc-foot{display:flex;align-items:center;gap:6px;padding:6px 10px 2px;font-size:15px}body.d2 .lb-hc-no{color:var(--c)}
+body.d2 .lb-hc-team{display:flex;align-items:center;gap:6px;padding:0 10px 9px;font-size:12px;color:#bbb}
+body.d2 .lb-hc-team img{height:14px;width:auto}

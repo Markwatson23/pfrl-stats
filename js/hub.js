@@ -1755,7 +1755,15 @@
       const isIn = n => lines.some(l => flat(l).startsWith(flat(dn(n))) || flat(l).startsWith(flat(n)) || (num(n) != null && new RegExp('-\\s*#?' + num(n) + '\\s*$').test(l)));
       const who = lines.length ? grid.filter(isIn) : [];
       if (!who.length) { box.innerHTML = '<p class="muted">The helmets show here once drivers sign up for tonight.</p>'; return; }
-      box.innerHTML = who.sort((a, b) => dn(a).localeCompare(dn(b))).map(n => '<a href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(n)) + '" title="' + esc(dn(n)) + '"><img src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(n)) + '?top" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'none\');this.remove()"><span>' + esc(dn(n)) + '</span></a>').join('');
+      // the helmet each driver wears for THIS race: his special for it, else his default helmet (same rule as the gallery's vote box)
+      fetch(STUDIO + '/api/gallery', { credentials: 'include' }).then(r => r.ok ? r.json() : null).catch(() => null).then(g => {
+        const all = (g?.cards || []).filter(c => !c.reserveHidden), pick = new Map(), at = c => c.season < u.season || (c.season === u.season && c.round <= u.round);
+        for (const c of all) if (c.kind === 'special' && c.season === u.season && c.round === u.round) pick.set(c.driver, c);
+        for (const c of all) { if (pick.has(c.driver) || c.kind === 'special' || !at(c)) continue; const w = pick.get('s:' + c.driver); if (!w || w.season < c.season || (w.season === c.season && (w.round < c.round || (w.round === c.round && w.revision < c.revision)))) pick.set('s:' + c.driver, c); }
+        for (const c of all) { if (pick.has(c.driver) || pick.has('s:' + c.driver) || c.kind === 'special') continue; if (c.current) pick.set('s:' + c.driver, c); }
+        const img = n => { const id = studioId(n), c = pick.get(id) || pick.get('s:' + id); return c ? (c.links?.['3q'] || c.links?.front) : STUDIO + '/p/helmet/' + encodeURIComponent(id); };
+        box.innerHTML = who.sort((a, b) => dn(a).localeCompare(dn(b))).map(n => '<a href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(n)) + '" title="' + esc(dn(n)) + '"><img src="' + esc(img(n)) + '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'none\');this.remove()"><span>' + esc(dn(n)) + '</span></a>').join('');
+      });
     });
   }
   function fillStreams() { (window.pfrlLinks ??= fetch('/data/driver-links.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(all => {

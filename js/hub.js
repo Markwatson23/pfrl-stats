@@ -1115,9 +1115,12 @@
       (() => { let me_ = ''; try { me_ = localStorage.getItem(myDriverKey) || ''; } catch { }
         const nxt = upcomingRaces.filter(u => !DB.races.some(r => r.season === u.season && r.round === u.round)).sort((a, b) => a.season - b.season || a.round - b.round)[0];
         // most wins and your best result at each track (Mark, 11 Dec 2026)
-        const most = c => { const w = {}; DB.races.filter(r => r.event === c && r.winner).forEach(r => w[r.winner] = (w[r.winner] || 0) + 1); const t = Object.entries(w).sort((a, b) => b[1] - a[1]); return t.length && t[0][1] > 1 && !(t[1] && t[1][1] === t[0][1]) ? flag(t[0][0]) + dLink(t[0][0]) + ' <span class="muted">' + t[0][1] + '</span>' : '<span class="muted">-</span>'; };
+        // every winner at the track with their wins, most first (Mark, 15 Dec 2026: "most wins section????" was mostly empty,
+        // because it only showed when one driver had won there twice)
+        const most = c => { const w = {}; DB.races.filter(r => r.event === c && r.winner).forEach(r => w[r.winner] = (w[r.winner] || 0) + 1); const t = Object.entries(w).sort((a, b) => b[1] - a[1] || dn(a[0]).localeCompare(dn(b[0])));
+          return t.length ? t.map(([n, k]) => '<span class="d2-wn">' + flag(n) + dLink(n) + (k > 1 ? ' <b>×' + k + '</b>' : '') + '</span>').join('') : '<span class="muted">-</span>'; };
         const mine = c => { const b = DB.results.filter(r => r.driver === me_ && r.event === c && fin(r)).sort((a, b) => a.position - b.position)[0]; const pc = b && b.position <= 3 ? ' p' + b.position : ''; return b ? '<b class="d2-pc' + pc + '">P' + b.position + '</b>' : '<span class="muted">-</span>'; };
-        const heads = ['Circuit', 'Races', 'Last held', 'Last winner', 'Most wins'].concat(me_ ? ['Your best'] : []);
+        const heads = ['Circuit', 'Races', 'Last held', 'Last winner', 'Winners here'].concat(me_ ? ['Your best'] : []);
         return card('Every circuit', tbl('hub-circuits', heads, list.map(x =>
         '<tr' + (nxt && nxt.event === x.c ? ' class="me"' : '') + '><td>' + tflag(x.c) + '<a href="' + circuitUrl(x.c) + '">' + esc(x.c) + '</a>' + (nxt && nxt.event === x.c ? ' <i class="d2-won pole">Next race</i>' : '') + '</td><td class="n">' + x.n + '</td><td><a href="' + raceUrl(x.last) + '">S' + x.last.season + (x.last.round ? ' R' + x.last.round : ' pre-season') + '</a></td><td>' + (driverNames.includes(x.last.winner) ? flag(x.last.winner) + dLink(x.last.winner) : esc(x.last.winner || '-')) + '</td><td class="d2-hide-m">' + most(x.c) + '</td>' + (me_ ? '<td class="n">' + mine(x.c) + '</td>' : '') + '</tr>'))); })();
   }

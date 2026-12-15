@@ -212,13 +212,16 @@ const seasonMarks=data.map((x,i)=>i===0||x.season!==data[i-1].season?'<line x1="
 return '<div class="chart-scroll"><svg role="img" aria-label="Qualifying and race finishing positions over time, lower positions are better" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" xmlns="http://www.w3.org/2000/svg">'+grid+seasonMarks+series('qual',validQual,'#39FF00')+series('position',validFinish,'#FF5F00')+labels+'</svg></div><div class="chart-legend"><span style="color:#39FF00">● Qualifying</span><span style="color:#FF5F00">● Race finish</span><small>Higher on chart = better position. Select a dot to open its Grand Prix.</small></div>';
 }
 const medalTiers=[{name:'Bronze',className:'bronze'},{name:'Silver',className:'silver'},{name:'Gold',className:'gold'},{name:'Platinum',className:'platinum'},{name:'Diamond',className:'diamond'}];
+// Medals (Mark, 15 Dec 2026): "people want to collect medals… you want to get all of them". The collection is judged against each
+// driver's own results, so every driver can complete it, front-runner or back of the grid. Wins, poles, podiums and the other
+// grid-based feats are Legends: shown with pride, but not part of the set.
 const achievementTracks=[
 {title:'Race Veteran',description:'Classified race finishes',thresholds:[1,10,25,50,100],icon:'🏁',kind:'finishes'},
-{title:'Race Winner',description:'Grand Prix victories',thresholds:[1,3,5,10,25],icon:'🏆',kind:'wins'},
-{title:'Podium Collector',description:'Top-three race finishes',thresholds:[1,5,10,25,50],icon:'🥇',kind:'podiums'},
 {title:'Fan Favourite',description:'Driver of the Day awards',thresholds:[1,3,5,10,20],icon:'⭐',kind:'dotd'},
-{title:'Qualifying Master',description:'Pole positions',thresholds:[1,3,5,10,20],icon:'⏱',kind:'poles'},
-{title:'Points Hunter',description:'Career championship points recorded',thresholds:[1,50,100,250,500],icon:'⚡',kind:'points'}
+{title:'Points Hunter',description:'Career championship points recorded',thresholds:[1,50,100,250,500],icon:'⚡',kind:'points'},
+{title:'Race Winner',description:'Grand Prix victories',thresholds:[1,3,5,10,25],icon:'🏆',kind:'wins',legend:true},
+{title:'Podium Collector',description:'Top-three race finishes',thresholds:[1,5,10,25,50],icon:'🥇',kind:'podiums',legend:true},
+{title:'Qualifying Master',description:'Pole positions',thresholds:[1,3,5,10,20],icon:'⏱',kind:'poles',legend:true}
 ];
 function achievementData(rows,races,name){
 const ordered=rows.slice().sort((a,b)=>a.season-b.season||a.round-b.round),raceSet=new Set(ordered.map(raceId));
@@ -226,66 +229,84 @@ const relevantRaces=races.filter(x=>raceSet.has(raceId(x)));
 return {entries:ordered.length,finishes:ordered.filter(validFinish).length,wins:ordered.filter(x=>validFinish(x)&&x.position===1).length,podiums:ordered.filter(x=>validFinish(x)&&x.position<=3).length,dotd:relevantRaces.reduce((n,r)=>n+awardCount(r,name),0),poles:relevantRaces.filter(x=>x.pole===name).length,points:pointsTotal(ordered)};
 }
 const specialAchievementDefs=[
-{id:'comeback',name:'Comeback King',icon:'🚀',desc:'Gain at least 10 places from grid to classified finish'},
-{id:'consistent',name:'Mr Consistent',icon:'🎯',desc:'Score points in five consecutive race entries'},
-{id:'untouchable',name:'Untouchable',icon:'👑',desc:'Take pole position and win the same Grand Prix'},
-{id:'clean',name:'Clean Sheet',icon:'🛡️',desc:'Finish 10 consecutive race entries without a DNF'},
-{id:'hat',name:'Hat-Trick',icon:'🔥',desc:'Win three consecutive race entries'},
-{id:'circuit',name:'Circuit Specialist',icon:'🗺️',desc:'Win three Grands Prix at the same circuit'},
-{id:'underdog',name:'The Underdog',icon:'🐺',desc:'Win a race starting outside the top 10'},
-{id:'triple',name:'Triple Crown',icon:'💎',desc:'Take pole, victory and fastest recorded race lap at one Grand Prix'},
-{id:'above',name:'Above Expectations',icon:'📈',desc:'Finish at least five places better than your own previous five-race average finish'},
-{id:'backmarker',name:'Back of the Grid Hero',icon:'⚔️',desc:'Start 15th or lower and finish in the top 10'},
-{id:'recovery',name:'Recovery Drive',icon:'🔧',desc:'Finish in the points immediately after a DNF'},
-{id:'improver',name:'The Improver',icon:'🌱',desc:'Improve average classified finish by at least three places between consecutive sets of five finishes'},
-{id:'survivor',name:'Race Survivor',icon:'🏁',desc:'Finish five consecutive race entries'},
-{id:'qualifier',name:'Qualifying Upset',icon:'⚡',desc:'Qualify five places better than your previous five qualifying results average'},
-{id:'steady',name:'Reliable Racer',icon:'🔩',desc:'Finish 20 career races, regardless of finishing position'},
+{id:'comeback',name:'Comeback',icon:'🚀',desc:'Finish 3 places higher than you started, or win from anywhere but pole'},
+{id:'personal',name:'Personal Best',icon:'📈',desc:'From your 5th finish on, match or beat your best ever finish'},
+{id:'pbqual',name:'Personal Best Qualifying',icon:'⏱️',desc:'From your 5th qualifying on, match or beat your best ever grid slot'},
+{id:'above',name:'Above Your Average',icon:'🎯',desc:'Finish 3 places better than your last 5 races\' average (if that average is inside the top 4, a win counts)'},
+{id:'qualifier',name:'Qualifying Upset',icon:'⚡',desc:'Qualify 3 places better than your last 5 qualifying average (if that average is inside the top 4, pole counts)'},
+{id:'hold',name:'Hold Your Ground',icon:'🛡️',desc:'Finish where you started or higher, 5 races in a row'},
+{id:'mate',name:'Beat Your Team-mate',icon:'🤝',desc:'Finish ahead of your team-mate 3 races in a row'},
+{id:'mateq',name:'Out-qualify Your Team-mate',icon:'🔀',desc:'Qualify ahead of your team-mate 3 races in a row'},
+{id:'rain',name:'Rain Master',icon:'🌧️',desc:'Finish a wet race higher than your average finish that season'},
+{id:'season',name:'Best Season Yet',icon:'📅',desc:'Beat your best points total from an earlier season'},
+{id:'improver',name:'The Improver',icon:'🌱',desc:'Your last 5 finishes average better than the 5 before them (by 3 places, or less if you\'re already near the front)'},
+{id:'recovery',name:'Recovery Drive',icon:'🔧',desc:'Score points in the race straight after a retirement'},
 {id:'point',name:'Points Breakthrough',icon:'✨',desc:'Score your first championship point'},
-{id:'topten',name:'Top Ten Regular',icon:'🔟',desc:'Record ten classified top-ten finishes'},
-{id:'gainer',name:'Positive Progress',icon:'↗',desc:'Gain positions in five separate classified races'},
-{id:'fiver',name:'Five-Race Finisher',icon:'🏅',desc:'Complete five race entries without a DNF'},
-{id:'qualgain',name:'Saturday Specialist',icon:'⏱️',desc:'Qualify inside the top 10 five times'}
+{id:'consistent',name:'Points Run',icon:'🔁',desc:'Score points in 5 races in a row'},
+{id:'survivor',name:'Race Survivor',icon:'🏁',desc:'Finish 5 races in a row'},
+{id:'iron',name:'Iron Man',icon:'🔩',desc:'Finish 10 races in a row'},
+{id:'untouchable',name:'Lights to Flag',icon:'👑',desc:'Take pole and win the same race',legend:true},
+{id:'triple',name:'Triple Crown',icon:'💎',desc:'Pole, win and fastest race lap at one race',legend:true},
+{id:'hat',name:'Hat-Trick',icon:'🔥',desc:'Win 3 races in a row',legend:true},
+{id:'podstreak',name:'Podium Streak',icon:'🥂',desc:'On the podium 3 races in a row',legend:true},
+{id:'circuit',name:'Circuit Specialist',icon:'🗺️',desc:'Win 3 races at the same circuit',legend:true},
+{id:'underdog',name:'The Underdog',icon:'🐺',desc:'Win a race starting outside the top 10',legend:true},
+{id:'comebackking',name:'Comeback King',icon:'🚀',desc:'Gain 10 places from grid to finish',legend:true},
+{id:'backmarker',name:'Back of the Grid Hero',icon:'⚔️',desc:'Start 15th or lower and finish in the top 10',legend:true},
+{id:'topten',name:'Top Ten Regular',icon:'🔟',desc:'10 top-ten finishes',legend:true},
+{id:'qualgain',name:'Saturday Specialist',icon:'⏱',desc:'Qualify in the top 10 five times',legend:true}
 ];
 function specialAchievements(rows,races,name){
-const a=rows.slice().sort((x,y)=>x.season-y.season||x.round-y.round),byRace=new Map(races.map(x=>[raceId(x),x]));
+const a=rows.filter(x=>x.round>=1&&x.round<90).sort((x,y)=>x.season-y.season||x.round-y.round),byRace=new Map(races.map(x=>[raceId(x),x]));
 const winsByCircuit=new Map(),unlocked=new Map();
 const unlock=(id,x)=>{if(x&&!unlocked.has(id))unlocked.set(id,x)};
 const run=(predicate,n)=>{let count=0;for(const x of a){count=predicate(x)?count+1:0;if(count>=n)return x}return null};
+const mean=v=>v.reduce((n,y)=>n+y,0)/v.length;
 unlock('consistent',run(x=>validFinish(x)&&Number(x.points)>0,5));
-unlock('clean',run(x=>x.status!=='DNF'&&validFinish(x),10));
-unlock('hat',run(x=>validFinish(x)&&x.position===1,3));
 unlock('survivor',run(validFinish,5));
-unlock('fiver',run(x=>x.status!=='DNF'&&validFinish(x),5));
-const finished=[],qualifying=[];let gains=0,topten=0,topqual=0,finishes=0,prev=null;
+unlock('iron',run(validFinish,10));
+unlock('hat',run(x=>validFinish(x)&&x.position===1,3));
+unlock('podstreak',run(x=>validFinish(x)&&x.position<=3,3));
+// team-mates: the other drivers in the same team in that race (reserves who drove are counted as team-mates for that race)
+const mates=x=>DB.results.filter(y=>y.season===x.season&&y.round===x.round&&y.driver!==x.driver&&y.team&&y.team===x.team);
+let hold=0,mate=0,mateq=0,prev=null;
+const finished=[],qualifying=[],seasonPts=new Map();let gains=0,topten=0,topqual=0;
 for(const x of a){
-const r=byRace.get(raceId(x)),sameRace=DB.results.filter(y=>raceId(y)===raceId(x));
+const r=byRace.get(raceId(x))||{},wet=r.wet==='race'||r.wet==='both';
+const pts=Number(x.points)||0,before=Math.max(-Infinity,...[...seasonPts].filter(([y])=>y<x.season).map(([,v])=>v));
+seasonPts.set(x.season,(seasonPts.get(x.season)||0)+pts);
+if(Number.isFinite(before)&&seasonPts.get(x.season)>before)unlock('season',x);
+const ms=mates(x);
+if(ms.length){const ahead=validFinish(x)&&ms.every(m=>!validFinish(m)||x.position<m.position);mate=ahead?mate+1:0;if(mate>=3)unlock('mate',x);
+const mq=ms.filter(validQual);if(validQual(x)&&mq.length){mateq=mq.every(m=>x.qual<m.qual)?mateq+1:0;if(mateq>=3)unlock('mateq',x);}}
 if(validFinish(x)){
-finishes++;
-if(finishes===20)unlock('steady',x);
 if(x.position<=10&&++topten===10)unlock('topten',x);
-if(Number(x.points)>0)unlock('point',x);
+if(pts>0)unlock('point',x);
+if(finished.length>=4&&x.position<=Math.min(...finished.map(y=>y.position)))unlock('personal',x);
 if(validGrid(x)){
 const gain=x.grid-x.position;
-if(gain>=10)unlock('comeback',x);
-if(gain>0&&++gains===5)unlock('gainer',x);
+if(gain>=3||(x.position===1&&x.grid>1))unlock('comeback',x);
+if(gain>=10)unlock('comebackking',x);
 if(x.grid>=15&&x.position<=10)unlock('backmarker',x);
 if(x.grid>10&&x.position===1)unlock('underdog',x);
+hold=x.position<=x.grid?hold+1:0;if(hold>=5)unlock('hold',x);
 }
-if(prev&&prev.status==='DNF'&&Number(x.points)>0)unlock('recovery',x);
-if(finished.length>=5){const avg=finished.slice(-5).reduce((n,y)=>n+y.position,0)/5;if(x.position<=avg-5)unlock('above',x);}
+if(prev&&!validFinish(prev)&&pts>0)unlock('recovery',x);
+if(finished.length>=5){const avg=mean(finished.slice(-5).map(y=>y.position));if(x.position<=avg-3||(avg<=4&&x.position===1&&x.position<avg))unlock('above',x);}
+if(wet){const others=a.filter(y=>y!==x&&y.season===x.season&&validFinish(y));if(others.length>=2&&x.position<mean(others.map(y=>y.position)))unlock('rain',x);}
 finished.push(x);
-if(finished.length>=10){const last=finished.slice(-5).reduce((n,y)=>n+y.position,0)/5,prior=finished.slice(-10,-5).reduce((n,y)=>n+y.position,0)/5;if(prior-last>=3)unlock('improver',x);}
+if(finished.length>=10){const last=mean(finished.slice(-5).map(y=>y.position)),prior=mean(finished.slice(-10,-5).map(y=>y.position));if(last<prior&&prior-last>=Math.min(3,prior-1))unlock('improver',x);}
 if(x.position===1){const n=(winsByCircuit.get(x.event)||0)+1;winsByCircuit.set(x.event,n);if(n>=3)unlock('circuit',x);}
-}
+}else hold=0;
 if(validQual(x)){
 if(x.qual<=10&&++topqual===5)unlock('qualgain',x);
-if(qualifying.length>=5){const avg=qualifying.slice(-5).reduce((n,y)=>n+y.qual,0)/5;if(x.qual<=avg-5)unlock('qualifier',x);}
+if(qualifying.length>=4&&x.qual<=Math.min(...qualifying.map(y=>y.qual)))unlock('pbqual',x);
+if(qualifying.length>=5){const avg=mean(qualifying.slice(-5).map(y=>y.qual));if(x.qual<=avg-3||(avg<=4&&x.qual===1&&x.qual<avg))unlock('qualifier',x);}
 qualifying.push(x);
 }
-if(r&&r.pole===name&&validFinish(x)&&x.position===1){
+if(r.pole===name&&validFinish(x)&&x.position===1){
 unlock('untouchable',x);
-const fastest=sameRace.filter(y=>Number.isFinite(y.bestlap)&&y.bestlap>0).sort((u,v)=>u.bestlap-v.bestlap)[0];
+const fastest=DB.results.filter(y=>y.season===x.season&&y.round===x.round&&Number.isFinite(y.bestlap)&&y.bestlap>0).sort((u,v)=>u.bestlap-v.bestlap)[0];
 if(fastest&&fastest.driver===name)unlock('triple',x);
 }
 prev=x;

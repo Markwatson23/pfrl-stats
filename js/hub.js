@@ -557,7 +557,7 @@
       '<p class="muted">' + (team ? tLink(team, s) + ' · ' : '') + (sd ? 'P' + (i + 1) + ' in Season ' + s + ' · ' + sd.points + ' pts' + prov(sd.prov) : 'Season ' + s) + '</p>' +
       // helmet of the week wins (Mark, 14 Dec 2026), filled in from the members site
       (ONE_SITE ? (setTimeout(() => fillHotw(studioId(name)), 0), '<p class="d2-hotw-line" id="d2Hotw" hidden></p>') : '') +
-      '<div class="hub-actions"><a class="hub-btn" href="#compare/' + encodeURIComponent(name) + '">Compare</a><a class="hub-btn" href="#achievements/' + encodeURIComponent(name) + '">Achievements</a>' + (team ? '<a class="hub-btn" href="' + teamUrl(team, s) + '">Team-mate battle</a>' : '') + '<a class="hub-btn" href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(name)) + '" target="_blank" rel="noopener">Helmet ↗</a></div></div>' +
+      '<div class="hub-actions"><a class="hub-btn" href="#compare/' + encodeURIComponent(name) + '">Compare</a><a class="hub-btn" href="#achievements/' + encodeURIComponent(name) + '">Medals ' + ((m => m.got + '/' + m.total)(medalData(name))) + '</a>' + (team ? '<a class="hub-btn" href="' + teamUrl(team, s) + '">Team-mate battle</a>' : '') + '<a class="hub-btn" href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(name)) + '" target="_blank" rel="noopener">Helmet ↗</a></div></div>' +
       driverLinks(name) +
       '<div class="hub-statrow">' + stat('Starts', m.starts) + stat('Wins', m.wins) + stat('Podiums', m.podiums) + stat('Poles', m.poles) + stat('Fastest laps', fls) + stat('DOTD', m.dotd) + stat('Best season', bestChamp ? 'P' + bestChamp : '-') + stat('Career points', fmt(m.points)) + '</div>' +
       '<div class="hub-grid wide"><div>' + card('Season ' + s + ' results', (mySeasons.length > 1 ? chips(mySeasons.map(y => [driverUrl(name) + '/' + y, 'Season ' + y]), 'Season ' + s) : '') + tbl('hub-dres', ['Rd', 'Grand Prix', 'Qual', 'Finish', '+/−', 'Pts'], res.concat(seasonRows.length ? (() => { const adj = seasonAdjustmentFor(name, DB.results.filter(r => r.season === s)), raw = seasonRows.reduce((n, r) => n + (r.points || 0), 0); /* the same total as the standings (FreshOJ, 14 Dec 2026) */ return (adj ? ['<tr class="d2-adj"><td></td><td>Official standings adjustment</td><td></td><td></td><td></td><td class="n">' + (adj > 0 ? '+' : '−') + Math.abs(adj) + '</td></tr>'] : []).concat(['<tr class="d2-total"><td></td><td>Season ' + s + ' total</td><td></td><td></td><td></td><td class="n b">' + (raw + adj) + '</td></tr>']); })() : []))) + '</div>' +
@@ -1040,13 +1040,43 @@
     return listRows([...list.querySelectorAll('.rank-row')].map(r => { const href = r.getAttribute('href') || '', n = decodeURIComponent(href.split('/')[1] || ''); return { pos: Number(r.querySelector('.rank-pos')?.textContent) || r.querySelector('.rank-pos')?.textContent, href, me: n === mine, c: colour(teamIn(n)), name: flag(n) + '<a class="hub-driver" href="' + driverUrl(n) + '">' + esc(dn(n)) + '</a>', sub: esc(r.querySelector('.rank-person small')?.textContent || ''), end: r.querySelector('.rank-score')?.innerHTML || '' }; }), cls);
   }
 
-  function leaderboardHub() {
-    const box = legacy('#leaderboard'), list = box.querySelector('.rank-list'); if (!list) return null;
-    return pageHead('<a href="#explore">More</a>', 'Achievement leaderboard', 'Medals collected across every recorded season. All 51 medals count equally.') + card('Every driver', rankRows(list, 'rk'));
+  // Medals (Mark, 15 Dec 2026): the collection is judged against each driver's own results, so everyone can complete it;
+  // Legends (wins, poles, podiums and other grid-based feats) sit on top and are not part of the set
+  function medalData(n) {
+    const rows = DB.results.filter(x => x.driver === n && (x.round !== 0 || x.season === 12)), races = DB.races.filter(x => x.round !== 0 || x.season === 12);
+    const stats = achievementData(rows, races, n), sp = specialAchievements(rows, races, n), first = rows.slice().sort((a, b) => a.season - b.season || a.round - b.round)[0];
+    const tiers = t => t.thresholds.filter(v => stats[t.kind] >= v).length;
+    const col = achievementTracks.filter(t => !t.legend), leg = achievementTracks.filter(t => t.legend);
+    const colSp = specialAchievementDefs.filter(d => !d.legend), legSp = specialAchievementDefs.filter(d => d.legend);
+    const got = (first ? 1 : 0) + col.reduce((a, t) => a + tiers(t), 0) + colSp.filter(d => sp.has(d.id)).length;
+    const total = 1 + col.length * 5 + colSp.length;
+    const legends = leg.reduce((a, t) => a + tiers(t), 0) + legSp.filter(d => sp.has(d.id)).length, legTotal = leg.length * 5 + legSp.length;
+    return { rows, races, stats, sp, first, col, leg, colSp, legSp, got, total, legends, legTotal, tiers };
   }
+  const TIER = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'];
   function achievementsHub(n) {
-    const box = legacy('#achievements/' + encodeURIComponent(n)), panel = box.querySelector('.panel'); if (!panel || !driverNames.includes(n)) return null;
-    return pageHead('<a href="' + driverUrl(n) + '">' + esc(dn(n)) + '</a>', flag(n) + esc(dn(n)) + ' · achievements', 'Medals earned and the next ones to unlock, across every recorded season.') + '<section class="hub-card d2-ach">' + panel.innerHTML + '</section>';
+    if (!driverNames.includes(n)) return null;
+    const m = medalData(n), when = x => '<a href="' + raceUrl(x) + '">S' + x.season + ' R' + x.round + ' ' + esc(x.event) + '</a>';
+    const track = t => { const v = m.stats[t.kind], k = m.tiers(t), next = t.thresholds[k];
+      return '<div class="md-track"><div class="md-th"><span class="md-ico">' + t.icon + '</span><div><b>' + esc(t.title) + '</b><small>' + esc(t.description) + '</small></div><b class="md-v">' + fmt(Math.round(v * 100) / 100) + '</b></div>' +
+        '<div class="md-pips">' + t.thresholds.map((th, i) => '<span class="md-pip t' + i + (i < k ? ' on' : '') + '" title="' + TIER[i] + ': ' + th + '"><b>' + TIER[i] + '</b><small>' + th + '</small></span>').join('') + '</div>' +
+        '<small class="md-next">' + (next != null ? fmt(Math.round((next - v) * 100) / 100) + ' to ' + TIER[k] : 'All five levels done') + '</small></div>'; };
+    const tile = d => { const x = m.sp.get(d.id); return '<div class="md-tile' + (x ? ' on' : '') + '"><span class="md-ico">' + d.icon + '</span><b>' + esc(d.name) + '</b><small>' + esc(d.desc) + '</small><em>' + (x ? when(x) : 'Not yet') + '</em></div>'; };
+    const tiles = list => list.slice().sort((a, b) => !!m.sp.get(b.id) - !!m.sp.get(a.id)).map(tile).join('');
+    const pct = Math.round(m.got / m.total * 100);
+    return pageHead('<a href="' + driverUrl(n) + '">' + esc(dn(n)) + '</a>', flag(n) + esc(dn(n)) + ' · medals', 'Your medals are judged against your own results, so every driver can collect the full set. Legends are the big feats on top.') +
+      '<section class="hub-card md-sum"><div><b class="md-big">' + m.got + '<small> / ' + m.total + '</small></b><span>medals collected</span></div><div class="md-bar"><i style="width:' + pct + '%"></i></div><div class="md-leg"><b>' + m.legends + '</b><span>Legends</span></div></section>' +
+      card('Your medals', '<div class="md-tile md-first' + (m.first ? ' on' : '') + '"><span class="md-ico">🏎</span><b>First race</b><small>Start your first PFRL race</small><em>' + (m.first ? when(m.first) : 'Not yet') + '</em></div>' +
+        '<h3 class="d2-wd-h">Career levels</h3><div class="md-tracks">' + m.col.map(track).join('') + '</div>' +
+        '<h3 class="d2-wd-h">Medals</h3><div class="md-grid">' + tiles(m.colSp) + '</div>') +
+      card('Legends', '<p class="muted">The big feats: wins, poles, podiums and more. Not needed to complete the set.</p><div class="md-tracks">' + m.leg.map(track).join('') + '</div><div class="md-grid">' + tiles(m.legSp) + '</div>');
+  }
+  function leaderboardHub() {
+    const mine = (() => { try { return localStorage.getItem(myDriverKey) || ''; } catch { return ''; } })();
+    const list = driverNames.map(n => ({ n, m: medalData(n) })).filter(x => x.m.rows.length).sort((a, b) => b.m.got - a.m.got || b.m.legends - a.m.legends || dn(a.n).localeCompare(dn(b.n)));
+    const total = list[0]?.m.total || 0;
+    return pageHead('<a href="#explore">More</a>', 'Medals', 'Every driver can collect the full set of ' + total + ': they are judged against your own results. Legends are counted separately.') +
+      card('Every driver', '<div class="md-board">' + list.map((x, i) => '<a class="md-row' + (x.n === mine ? ' me' : '') + '" href="#achievements/' + encodeURIComponent(x.n) + '" style="--c:' + colour(teamIn(x.n)) + '"><span class="md-pos">' + (i + 1) + '</span><span class="md-who">' + flag(x.n) + '<b>' + esc(dn(x.n)) + '</b></span><span class="md-bar"><i style="width:' + Math.round(x.m.got / x.m.total * 100) + '%"></i></span><b class="md-n">' + x.m.got + '<small>/' + x.m.total + '</small></b><span class="md-l">' + (x.m.legends ? x.m.legends + ' Legend' + (x.m.legends === 1 ? '' : 's') : '') + '</span></a>').join('') + '</div>');
   }
   function progressHub(s) {
     const box = legacy('#progress/' + s), panel = box.querySelector('.prog-wrap')?.closest('.panel'); if (!panel) return null;
@@ -1063,8 +1093,8 @@
     const head = box.querySelector('.hub-page-head'), seasonsRow = tab === 'gained' ? head?.querySelector('.hub-chips')?.outerHTML || '' : '';
     head?.remove();
     box.querySelectorAll('.hub-chips a').forEach(a => { const m = /^#overtaking\/(\d+)/.exec(a.getAttribute('href') || ''); if (m) a.setAttribute('href', '#records/gained/' + m[1]); });
-    const tabs = [['#standings/all', 'Career totals', 'career'], ['#records/gained', 'Positions gained', 'gained'], ['#records/achievements', 'Achievements', 'achievements']];
-    const sub = { career: 'Career totals for every PFRL driver, across every recorded season.', gained: 'Places gained from grid to finish, classified finishes only.', achievements: 'Medals collected across every recorded season. All 51 count equally.', sheet: 'Every PFRL driver ever, from the league\'s own sheet, going back before Season 10.' }[tab];
+    const tabs = [['#standings/all', 'Career totals', 'career'], ['#records/gained', 'Positions gained', 'gained'], ['#records/achievements', 'Medals', 'achievements']];
+    const sub = { career: 'Career totals for every PFRL driver, across every recorded season.', gained: 'Places gained from grid to finish, classified finishes only.', achievements: 'Every driver can collect the full set: medals are judged against your own results. Legends are counted separately.', sheet: 'Every PFRL driver ever, from the league\'s own sheet, going back before Season 10.' }[tab];
     // navigation (Mark, 11 Dec 2026): records live under Standings, as its All-time records tab
     return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', -1, [['#standings/all', 'All-time records']]).replace('href="#standings/all"', 'href="#standings/all" aria-current="page"') + '<div class="d2-subtabs">' + chips(tabs.map(t => [t[0], t[1]]), (tabs.find(t => t[2] === tab) || tabs[0])[1]) + '</div><p class="muted">' + sub + '</p>' + seasonsRow.replace(/#overtaking\//g, '#records/gained/') + '</div>' + box.innerHTML;
   }

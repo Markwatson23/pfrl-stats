@@ -1573,3 +1573,4 @@ body.d2 .lb-livebadge{display:inline-flex;align-items:center;gap:6px;background:
 body.d2 .lb-livebadge i{width:9px;height:9px;border-radius:50%;background:#fff;animation:d2pulse 1.4s infinite}
 body.d2 .lb-livepop{border-top:3px solid #9146FF}
 body.d2 .hub-circuits .d2-wn{display:inline-flex;align-items:center;gap:4px;margin-right:12px;white-space:nowrap}body.d2 .hub-circuits .d2-wn b{color:#FF5F00}
+body.d2 .d2-purple{color:#B99BFF;font-variant-numeric:tabular-nums}body.d2 .d2-bl{white-space:nowrap}body.d2 .d2-bl small{color:#888}body.d2 .hub-circuits .d2-bl a{font-weight:700;text-decoration:none}

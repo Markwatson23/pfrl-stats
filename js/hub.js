@@ -1115,14 +1115,18 @@
       (() => { let me_ = ''; try { me_ = localStorage.getItem(myDriverKey) || ''; } catch { }
         const nxt = upcomingRaces.filter(u => !DB.races.some(r => r.season === u.season && r.round === u.round)).sort((a, b) => a.season - b.season || a.round - b.round)[0];
         // most wins and your best result at each track (Mark, 11 Dec 2026)
+        // best qualifying and race laps at each track (Mark, 15 Dec 2026): the time in purple like F1's timing screens, the driver
+        // in the colour of the team they drove for that day
+        const bestLap = (c, k) => { const b = DB.results.filter(r => r.event === c && Number(r[k]) > 0).sort((a, b2) => a[k] - b2[k])[0];
+          return b ? '<span class="d2-bl"><b class="d2-purple">' + lapTime(b[k]) + '</b> <a href="' + driverUrl(b.driver) + '" style="color:' + colour(normTeam(b.team || '')) + '">' + esc(dn(b.driver)) + '</a> <small>S' + b.season + '</small></span>' : '<span class="muted">-</span>'; };
         // every winner at the track with their wins, most first (Mark, 15 Dec 2026: "most wins section????" was mostly empty,
         // because it only showed when one driver had won there twice)
         const most = c => { const w = {}; DB.races.filter(r => r.event === c && r.winner).forEach(r => w[r.winner] = (w[r.winner] || 0) + 1); const t = Object.entries(w).sort((a, b) => b[1] - a[1] || dn(a[0]).localeCompare(dn(b[0])));
           return t.length ? t.map(([n, k]) => '<span class="d2-wn">' + flag(n) + dLink(n) + (k > 1 ? ' <b>×' + k + '</b>' : '') + '</span>').join('') : '<span class="muted">-</span>'; };
         const mine = c => { const b = DB.results.filter(r => r.driver === me_ && r.event === c && fin(r)).sort((a, b) => a.position - b.position)[0]; const pc = b && b.position <= 3 ? ' p' + b.position : ''; return b ? '<b class="d2-pc' + pc + '">P' + b.position + '</b>' : '<span class="muted">-</span>'; };
-        const heads = ['Circuit', 'Races', 'Last held', 'Last winner', 'Winners here'].concat(me_ ? ['Your best'] : []);
+        const heads = ['Circuit', 'Races', 'Last held', 'Winners here', 'Best pole time', 'Fastest lap'] /* Last winner dropped: Winners here covers it, and the table fits */.concat(me_ ? ['Your best'] : []);
         return card('Every circuit', tbl('hub-circuits', heads, list.map(x =>
-        '<tr' + (nxt && nxt.event === x.c ? ' class="me"' : '') + '><td>' + tflag(x.c) + '<a href="' + circuitUrl(x.c) + '">' + esc(x.c) + '</a>' + (nxt && nxt.event === x.c ? ' <i class="d2-won pole">Next race</i>' : '') + '</td><td class="n">' + x.n + '</td><td><a href="' + raceUrl(x.last) + '">S' + x.last.season + (x.last.round ? ' R' + x.last.round : ' pre-season') + '</a></td><td>' + (driverNames.includes(x.last.winner) ? flag(x.last.winner) + dLink(x.last.winner) : esc(x.last.winner || '-')) + '</td><td class="d2-hide-m">' + most(x.c) + '</td>' + (me_ ? '<td class="n">' + mine(x.c) + '</td>' : '') + '</tr>'))); })();
+        '<tr' + (nxt && nxt.event === x.c ? ' class="me"' : '') + '><td>' + tflag(x.c) + '<a href="' + circuitUrl(x.c) + '">' + esc(x.c) + '</a>' + (nxt && nxt.event === x.c ? ' <i class="d2-won pole">Next race</i>' : '') + '</td><td class="n">' + x.n + '</td><td><a href="' + raceUrl(x.last) + '">S' + x.last.season + (x.last.round ? ' R' + x.last.round : ' pre-season') + '</a></td><td>' + most(x.c) + '</td><td>' + bestLap(x.c, 'qlap') + '</td><td>' + bestLap(x.c, 'bestlap') + '</td>' + (me_ ? '<td class="n">' + mine(x.c) + '</td>' : '') + '</tr>'))); })();
   }
   // More: one short list, nothing that's already in the menu
   // Commentary booth (Mark, 10 Dec: "a commentators section for them and admins"): everything for the commentary

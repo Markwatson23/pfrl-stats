@@ -1567,3 +1567,8 @@ body.d2 .lb-head .lb-here{grid-column:1/-1;grid-row:2;max-width:none;margin-top:
 @media (max-width:820px){body.d2 .lb-head{grid-template-columns:1fr}body.d2 .lb-head .lb-clock{grid-column:1;grid-row:2;margin-top:6px}body.d2 .lb-head .lb-here{grid-row:3}}
 /* race week strip: labels on one line, buttons lined up at the bottom (Mark, 15 Dec 2026) */
 @media (min-width:900px){body.d2 .d2-wk-r{min-width:0;align-self:stretch}body.d2 .d2-wk-when{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}body.d2 .d2-wk-r .d2-wk-go,body.d2 .d2-wk-r .d2-wk-open{margin-top:auto}body.d2 .d2-wk-t{flex:1 1 auto}}
+
+/* stream live pop-up (Mark, 15 Dec 2026) */
+body.d2 .lb-livebadge{display:inline-flex;align-items:center;gap:6px;background:#E10600;color:#fff;font:italic 900 14px 'Exo 2';padding:4px 10px;margin:0 auto 10px}
+body.d2 .lb-livebadge i{width:9px;height:9px;border-radius:50%;background:#fff;animation:d2pulse 1.4s infinite}
+body.d2 .lb-livepop{border-top:3px solid #9146FF}

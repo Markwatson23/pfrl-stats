@@ -313,7 +313,7 @@
     const seasonLine = '<p class="d2-seasonline"><b>Season ' + s + '</b> · Round ' + doneRounds + ' of ' + allRounds + ' complete' + (nx ? ' · ' + (nx.round === allRounds ? 'Finale' : 'Next') + ' in ' + esc(nx.event) + ' ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) : '') + '</p>';
     setTimeout(() => fillWeek(nx), 0);
     return seasonLine + '<div id="d2-yours"></div>' + '<section class="hub-card d2-mine">' + mine + '</section>' + /* race cards above Your race week (Mark, 14 Dec 2026) */
-      '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2-week"></div>' + (ONE_SITE ? (setTimeout(fillHotwHome, 0), '<div id="d2HotwHome" hidden></div>') : '') + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
+      '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2HomeStream">' + (window.pfrlLive && ONE_SITE && STREAM_CHANNEL ? streamCard('Live now: the PFRL stream') : '') + '</div>' + '<div id="d2-week"></div>' + (ONE_SITE ? (setTimeout(fillHotwHome, 0), '<div id="d2HotwHome" hidden></div>') : '') + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
       '<div class="d2-main"><div class="d2-side">' +
       card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + (drows.length > 10 ? '<button type="button" class="hub-btn d2-showall" onclick="this.closest(\'.hub-card\').classList.toggle(\'all-rows\');this.textContent=this.closest(\'.hub-card\').classList.contains(\'all-rows\')?\'Show top 10\':\'Show all ' + drows.length + '\'">Show all ' + drows.length + '</button>' : '') + '<p class="d2-note">Gap is to the driver ahead.' + (anyProv ? ' Includes provisional points, pending stewarding.' : '') + '</p>', more('#standings/' + s, 'Full standings')) +
       card('Latest articles', '<ul class="hub-list">' + (nx && !raceArticles[nx.season + '-' + nx.round] ? '<li class="d2-art-soon"><a href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '<small>' + new Date(nx.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) + '</small></a><span class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + '</span></li>' : '') + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + (r.date ? '<small>' + new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</small>' : '') + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#races', 'Calendar')) + '</div>' +
@@ -2285,6 +2285,23 @@
       addEventListener('keydown', esc_);
       document.body.appendChild(box); box.querySelector('.d2-modal-box a')?.focus();
     });
+    // The league stream goes live on a race night (Mark, 15 Dec 2026: "big pop up when stream goes live"): checked once a minute
+    // from the lobby opening to the end of the cooldown; a big pop-up once per race per device, and the stream on Home while live
+    if (ONE_SITE && lobbyOpen(lobbyRace()) && STREAM_CHANNEL && !window.pfrlLiveWatch) { window.pfrlLiveWatch = 1;
+      const u = lobbyRace(), key = 'pfrl.livePop.' + u.season + '-' + u.round;
+      const check = async () => { if (!lobbyOpen(lobbyRace())) return;
+        const live = window.pfrlLive = !!(await fetch('/p/live').then(r => r.ok ? r.json() : null).catch(() => null))?.live;
+        const hs = document.getElementById('d2HomeStream'); if (hs) hs.innerHTML = live && !hs.innerHTML ? streamCard('Live now: the PFRL stream') : live ? hs.innerHTML : '';
+        let seen = false; try { seen = !!localStorage.getItem(key); } catch { }
+        if (!live || seen || document.querySelector('.d2-modal')) return;
+        const box = document.createElement('div'); box.className = 'd2-modal';
+        box.innerHTML = '<div class="d2-modal-box lb-livepop" role="dialog" aria-modal="true" aria-labelledby="d2LiveT"><span class="lb-livebadge"><i></i>LIVE</span><h2 id="d2LiveT">The PFRL stream is live</h2><p>' + esc(u.event) + ' Grand Prix' + (upcomingRaces.some(x => x.season === u.season && x.round > u.round) ? '' : ', the Season ' + u.season + ' finale') + '. Watch it with the grid in the race lobby, or on Twitch.</p>' +
+          '<span class="d2-modal-btns"><a class="hub-btn primary" href="#lobby">Watch in the lobby</a><a class="hub-btn" href="https://twitch.tv/' + STREAM_CHANNEL + '" target="_blank" rel="noopener">Open Twitch</a></span><button type="button" class="d2-modal-close">Not now</button></div>';
+        const close = () => { try { localStorage.setItem(key, '1'); } catch { } box.remove(); removeEventListener('keydown', esc_); };
+        const esc_ = e => { if (e.key === 'Escape') close(); };
+        box.addEventListener('click', e => { if (e.target === box || e.target.closest('.d2-modal-close, a')) close(); });
+        addEventListener('keydown', esc_); document.body.appendChild(box); box.querySelector('.d2-modal-box a')?.focus(); };
+      check(); setInterval(check, 60000); }
     // The race lobby is open (Mark, 15 Dec 2026: "it should be more obvious when open, even a pop-up"): once per race night,
     // for signed-in members, on any page but the lobby itself
     if (ONE_SITE && lobbyOpen(lobbyRace())) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => {

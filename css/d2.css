@@ -1463,7 +1463,7 @@ body.d2 .lb-vown{text-align:center;color:#aaa;font-size:11px}body.d2 .lb-verr{gr
 
 /* lobby: countdown, pinned message, reactions, numbers, result (Mark, 15 Dec 2026) */
 body.d2 .lb-clock{display:flex;align-items:baseline;gap:12px;margin:0 0 14px;font:italic 800 18px 'Exo 2';text-transform:uppercase}
-body.d2 .lb-clock b{font-size:34px;color:#39FF00}body.d2 .lb-clock b.live{color:#FF5F00}body.d2 .lb-clock span{color:#bbb;font-size:15px}
+body.d2 .lb-clock b{font-size:34px;color:#FF5F00;font-variant-numeric:tabular-nums}body.d2 .lb-clock b.live{color:#FF5F00}body.d2 .lb-clock span{color:#bbb;font-size:15px}
 body.d2 .lb-pin{background:rgba(122,60,255,.14);border-left:3px solid #7A3CFF;padding:8px 10px;margin:0 0 8px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
 body.d2 .lb-pin-t{font:italic 800 12px 'Exo 2';text-transform:uppercase;color:#B99BFF}
 body.d2 .lb-no{color:#aaa;font-size:12px;font-weight:700;margin:0 4px 0 2px}
@@ -1489,3 +1489,6 @@ body.d2 .lb-clock b.go{color:#39FF00}
 @keyframes lbGo{from{transform:scale(.7)}to{transform:none}}
 @media(max-width:760px){body.d2 .hub-top>a,body.d2 .d2-lb-phone{white-space:nowrap;flex-shrink:0}}
 body.d2 .d2-lb-x .lb-rx{color:#ddd}
+
+/* pinned message takes the sender's team colour (Mark, 15 Dec 2026) */
+body.d2 .lb-pin{border-left-color:var(--pc,#7A3CFF);background:color-mix(in srgb,var(--pc,#7A3CFF) 12%,transparent)}

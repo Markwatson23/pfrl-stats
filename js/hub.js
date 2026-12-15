@@ -1746,7 +1746,7 @@
   function lobbyClock() {
     const el = document.getElementById('lbClock'); if (!el || el.dataset.on) return; el.dataset.on = '1';
     const st = +el.dataset.start;
-    const left = ms => { const sec = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60; return h ? h + 'h ' + m + 'm' : m >= 10 ? m + 'm' : m + 'm ' + String(s).padStart(2, '0') + 's'; };
+    const left = ms => { const sec = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60; return (h ? h + 'h ' : '') + (h || m ? m + 'm ' : '') + String(s).padStart(2, '0') + 's'; };
     const lights = c => '<span class="lb-lights ' + c + '" aria-hidden="true">' + '<i></i>'.repeat(5) + '</span>';
     const tick = () => { if (!document.body.contains(el)) return clearInterval(t); const now = Date.now();
       el.innerHTML = now < st ? lights('red') + '<span>Lights out in</span><b>' + left(st - now) + '</b>' : now < st + 100 * 60e3 ? lights('green') + '<b class="go">Racing now</b>' : lights('off') + '<b>Cooldown</b><span>The race is over. How did it go?</span>'; };
@@ -1826,7 +1826,7 @@
     const people = l => { const el = document.getElementById('lbPeople'); if (el) el.innerHTML = l.length ? l.map(p => '<li>' + who(p) + '</li>').join('') : '<li class="muted">Just you so far.</li>'; };
     const live = l => { const el = document.getElementById('lbLive'); if (!el) return; el.innerHTML = l.length ? l.map(p => '<a class="d2-lb-stream" href="' + esc(p.url) + '" target="_blank" rel="noopener nofollow"><i></i>' + (p.driver ? esc(dn(p.driver)) : esc(p.name)) + '<span>Watch</span></a>').join('') : '<p class="muted">No one yet.</p>';
       const b = document.getElementById('lbStream'); if (b) { const on = l.some(p => p.id === me.id); b.textContent = on ? 'Stop streaming' : 'I\'m streaming'; b.dataset.on = on ? '1' : ''; } };
-    const pinned = p => { const el = document.getElementById('lbPin'); if (!el) return; el.hidden = !p; el.innerHTML = p ? '<span class="lb-pin-t">📌 Pinned</span><span class="d2-lb-who">' + who(p) + '</span> <span>' + esc(p.text) + '</span>' + (me.admin ? '<button type="button" class="d2-lb-del" data-pin="none">unpin</button>' : '') : ''; };
+    const pinned = p => { const el = document.getElementById('lbPin'); if (!el) return; el.hidden = !p; const d = p && byId(p.driver), c = d ? colour(normTeam(teamIn(d) || '')) : ''; el.style.cssText = c ? '--pc:' + c : ''; el.innerHTML = p ? '<span class="lb-pin-t">📌 Pinned</span><span class="d2-lb-who">' + who(p) + '</span> <span class="lb-pin-x"' + (c ? ' style="color:' + c + '"' : '') + '>' + esc(p.text) + '</span>' + (me.admin ? '<button type="button" class="d2-lb-del" data-pin="none">unpin</button>' : '') : ''; };
     const reRx = id => { const el = document.querySelector('.lb-rx[data-rx="' + id + '"]'); if (el) el.outerHTML = rbar(id); };
     // tonight's result, as soon as it's saved (provisional first) (Mark, 15 Dec 2026)
     const drawRes = () => { const el = document.getElementById('lbRes'); if (!el) return; const res = DB.results.filter(x => x.season === u.season && x.round === u.round && x.position >= 1);

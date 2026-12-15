@@ -2056,6 +2056,17 @@
   function lobbyConnect(u) {
     try { lobbyWs?.close(); } catch { }
     const box = () => document.getElementById('lbMsgs'); if (!box()) return;
+    // signed out: say so and offer the sign-in, instead of "Connecting…" for ever (Col, 15 Dec 2026)
+    if (!u.signedIn) {
+      (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(m => {
+        if (m) { u.signedIn = true; return lobbyConnect(u); }
+        const b = box(); if (!b) return; const back = encodeURIComponent('/#lobby');
+        b.innerHTML = '<div class="lb-signin"><p>Sign in with Discord to read and join the chat.</p><a class="hub-btn primary" href="/auth/login?next=' + back + '">Sign in</a></div>';
+        const e = document.getElementById('lbErr'); if (e) e.textContent = '';
+        document.querySelectorAll('#lbForm input, #lbForm button, .d2-lobby form input, .d2-lobby form button').forEach(x => x.disabled = true);
+      });
+      return;
+    }
     const ws = lobbyWs = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/lobby/' + u.season + '-' + u.round);
     let me = {}, myStream = '';
     fetch('/api/my-links').then(r => r.ok ? r.json() : null).then(j => { const l = j?.links || {}; myStream = l.twitch ? 'https://twitch.tv/' + l.twitch : l.youtube ? 'https://youtube.com/@' + l.youtube : l.kick ? 'https://kick.com/' + l.kick : ''; }).catch(() => { });

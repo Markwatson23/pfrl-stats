@@ -1595,3 +1595,5 @@ body.d2 .lb-aimpick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margi
 body.d2 .lb-aimpick select{font:14px 'Exo 2';background:#050506;color:#fff;border:1px solid #2a2a30;padding:5px 8px}body.d2 .lb-aimpick em{font-style:normal}
 body.d2 .lb-dcard{border-top:4px solid var(--c,#FF5F00);text-align:center}body.d2 .lb-dc-helm{width:150px;height:150px;object-fit:contain;display:block;margin:0 auto}
 body.d2 .lb-dc-team{display:flex;justify-content:center;align-items:center;gap:6px;color:#bbb;margin:0 0 8px}body.d2 .lb-dc-links{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+
+body.d2 .lb-signin{text-align:center;padding:40px 12px}body.d2 .lb-signin p{margin:0 0 12px}

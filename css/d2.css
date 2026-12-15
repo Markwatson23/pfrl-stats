@@ -1597,3 +1597,11 @@ body.d2 .lb-dcard{border-top:4px solid var(--c,#FF5F00);text-align:center}body.d
 body.d2 .lb-dc-team{display:flex;justify-content:center;align-items:center;gap:6px;color:#bbb;margin:0 0 8px}body.d2 .lb-dc-links{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}
 
 body.d2 .lb-signin{text-align:center;padding:40px 12px}body.d2 .lb-signin p{margin:0 0 12px}
+/* lobby chat on phones (Mark, 15 Dec 2026): time, name and pin/delete on one line, the message full width underneath */
+@media (max-width:640px){
+ body.d2 .d2-lb-m{grid-template-columns:auto 1fr auto auto;row-gap:2px;align-items:center;font-size:15px;padding:7px 2px}
+ body.d2 .d2-lb-x{grid-column:1/-1;grid-row:2}
+ body.d2 .d2-lb-who{white-space:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ body.d2 .d2-lb-m .lb-gifcard img,body.d2 .d2-lb-m .lb-gifcard{max-width:min(240px,70vw)}
+ body.d2 .lb-radd{opacity:1}
+}

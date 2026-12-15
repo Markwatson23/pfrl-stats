@@ -1503,3 +1503,5 @@ body.d2 .lb-tag{display:inline-block;font:italic 800 10px 'Exo 2';text-transform
 body.d2 .lb-tag.new{background:#39FF00;color:#050506}
 body.d2 .lb-helmets .lb-tag{margin:2px auto 0}
 @media (max-width:820px){.d2-lb-msgs{height:55vh}body.d2 .lb-clock{margin-bottom:10px}body.d2 .d2-lb-side .hub-card{margin-top:10px}}
+body.d2 .d2-modal-box .lb-lights{margin:0 auto 10px;display:flex;width:max-content}
+body.d2 .d2-modal-box>.d2-modal-btns{display:flex;justify-content:center}

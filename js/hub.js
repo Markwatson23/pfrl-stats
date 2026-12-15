@@ -2113,6 +2113,20 @@
       addEventListener('keydown', esc_);
       document.body.appendChild(box); box.querySelector('.d2-modal-box a')?.focus();
     });
+    // The race lobby is open (Mark, 15 Dec 2026: "it should be more obvious when open, even a pop-up"): once per race night,
+    // for signed-in members, on any page but the lobby itself
+    if (ONE_SITE && lobbyOpen(lobbyRace())) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => {
+      const u = lobbyRace(), key = 'pfrl.lobbyPop.' + u.season + '-' + u.round; let seen = false; try { seen = !!localStorage.getItem(key); } catch { }
+      if (!me || seen || /^#lobby/.test(location.hash) || document.querySelector('.d2-modal')) return;
+      const st = Date.parse(u.start), when = new Date(st).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
+      const box = document.createElement('div'); box.className = 'd2-modal';
+      box.innerHTML = '<div class="d2-modal-box" role="dialog" aria-modal="true" aria-labelledby="d2LobT"><span class="lb-lights red" aria-hidden="true">' + '<i></i>'.repeat(5) + '</span><h2 id="d2LobT">The ' + esc(u.event) + ' lobby is open</h2><p>' + (Date.now() < st ? 'Lights out at ' + when + ' (UK). ' : 'The race is on. ') + 'Chat with the grid, see everyone\'s helmets and who\'s streaming.</p>' +
+        '<span class="d2-modal-btns"><a class="hub-btn primary" href="#lobby">Join the lobby</a></span><button type="button" class="d2-modal-close">Not now</button></div>';
+      const close = () => { try { localStorage.setItem(key, '1'); } catch { } box.remove(); removeEventListener('keydown', esc_); };
+      const esc_ = e => { if (e.key === 'Escape') close(); };
+      box.addEventListener('click', e => { if (e.target === box || e.target.closest('.d2-modal-close, a')) close(); });
+      addEventListener('keydown', esc_); document.body.appendChild(box); box.querySelector('.d2-modal-box a')?.focus();
+    });
     if (ONE_SITE) (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => { const nav = top.querySelector('nav'); if ((me?.commentator || me?.helmetAdmin) && !top.querySelector('.d2-booth')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-booth" href="#booth">Comms box</a>'); if (me?.helmetAdmin && !top.querySelector('.d2-admin')) nav?.insertAdjacentHTML('beforeend', '<a class="d2-admin" href="/admin">Admin</a>');
       // Sign out (Mark, 14 Dec 2026), for anyone signed in, on phone and computer
       if (me && !top.querySelector('.d2-signout')) top.insertAdjacentHTML('beforeend', '<a class="d2-signout" href="/auth/logout">Sign out</a>');

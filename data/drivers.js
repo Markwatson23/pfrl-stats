@@ -28,9 +28,9 @@ const DRIVERS = {
       "country": "gb"
     },
     "Frobby": { "gamertags": ["Frobyy-"],
-      "display": "Frobby",
+      "display": "Frobo",
       "number": 34,
-      "aliases": [],
+      "aliases": ["Frobo"],
       "country": "gb"
     },
     "Imadd": { "gamertags": ["imaddddd-imadea8"],

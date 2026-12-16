@@ -1,0 +1,143 @@
+/* PFRL mobile, Phase 1 (Mark and ChatGPT, 16 Dec 2026).
+   Phones only: index.html loads this file with media="(max-width:760px)" and every rule is inside the same query,
+   so above 760px it does nothing and desktop stays exactly as it is.
+   Brand: Col's green #39FF00, orange #FF5F00, purple #7A3CFF; data uses team colours. */
+@media (max-width:760px){
+  :root{--m-green:#39FF00;--m-orange:#FF5F00;--m-purple:#7A3CFF;--m-text:#fff;--m-sub:#B8BBC4;--m-gap:12px;--m-edge:14px;--m-nav:66px}
+
+  /* ---------- page frame: 14px edges, room for the bottom bar ---------- */
+  html body.d2 main{padding:0 var(--m-edge) calc(var(--m-nav) + 24px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+  html body.d2{font-size:15px;-webkit-text-size-adjust:100%}
+  html body.d2 .hub-card,html body.d2 .panel{padding:12px;margin-bottom:var(--m-gap)}
+  html body.d2 small,html body.d2 .muted,html body.d2 .hub-sub{font-size:13px}
+  html body.d2 .muted{color:var(--m-sub)}
+
+  /* ---------- header: 56px, logo left, Helmets and Sign in right, 44px targets ---------- */
+  html body.d2 .hub-top{min-height:56px;margin:0 calc(-1 * var(--m-edge)) 12px!important;padding:env(safe-area-inset-top) var(--m-edge) 0!important;box-sizing:border-box;align-items:center}
+  html body.d2 .hub-top .hub-logo{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+  html body.d2 .hub-top .hub-logo img{height:34px;width:auto}
+  html body.d2 .hub-top a,html body.d2 .hub-top button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;box-sizing:border-box}
+  html body.d2 .hub-top a:not(.hub-logo),html body.d2 .hub-top button{padding-left:14px;padding-right:16px}
+
+  /* the Home banner stays, scaled to the width of the phone */
+  html body.d2 .d2-banner{height:auto;margin:0 calc(-1 * var(--m-edge))}
+  html body.d2 .d2-banner img{width:100%;max-width:100%;height:auto;margin:0;object-fit:contain;display:block}
+
+  /* ---------- page heading row: Back sits in the heading (moved there by js/mobile-d3.js) ---------- */
+  html body.d2 .hub-page-head{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;margin-bottom:12px}
+  html body.d2 .hub-page-head > *{flex:1 0 100%}
+  html body.d2 .hub-page-head > .d2-backbtn{flex:0 0 auto;order:-2}
+  html body.d2 .hub-page-head > .hub-crumbs{order:-3}
+  html body.d2 .hub-page-head > h1{flex:1 1 0;min-width:0;order:-1}
+  html body.d2 .hub-page-head h1{font-size:26px;line-height:1.1;margin:6px 0 4px;overflow-wrap:anywhere}
+  html body.d2 .d2-backbtn{min-height:44px;min-width:44px;margin:0;padding:0 16px 0 12px;font-size:13px}
+  html body.d2 .hub-crumbs{display:flex;align-items:center;min-height:44px;font-size:13px}
+  html body.d2 .hub-crumbs a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 6px;margin:0 -6px}
+
+  /* section headings */
+  html body.d2 .hub-card h2,html body.d2 .panel h2,html body.d2 .hub-card-head h2{font-size:16px;line-height:1.2}
+
+  /* ---------- buttons, chips and form controls: 44px, primary 48px ---------- */
+  html body.d2 .hub-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;padding:0 18px 0 13px;box-sizing:border-box}
+  html body.d2 .hub-btn.primary{min-height:48px}
+  html body.d2 .hub-actions{display:flex;flex-wrap:wrap;gap:8px}
+  html body.d2 .hub-chips{display:flex;flex-wrap:wrap;gap:8px}
+  html body.d2 .hub-chips a{min-height:44px;display:inline-flex!important;align-items:center;font-size:13px;padding:0 16px 0 11px!important;box-sizing:border-box}
+  html body.d2 select,html body.d2 input,html body.d2 textarea{font-size:16px;min-height:44px;box-sizing:border-box}
+  html body.d2 .table-detail-toggle{min-height:44px}
+
+  /* ---------- bottom bar: five equal columns, 22px icons, 12px labels, green when active ---------- */
+  html body.d2 .d2-tabs{height:calc(var(--m-nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#0b0b0d;border-top:1px solid #26262d}
+  html body.d2 .d2-tabs a{flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#9a9ca6;letter-spacing:.2px;min-height:44px;position:relative}
+  html body.d2 .d2-tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  html body.d2 .d2-tabs a[aria-current]{color:var(--m-green);box-shadow:none}
+  html body.d2 .d2-tabs a[aria-current]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;background:var(--m-green)}
+  html body.d2 .d2-tabs a:focus-visible{outline:2px solid var(--m-green);outline-offset:-4px}
+
+  /* ---------- standings: team logo stays in the row; details open under it ---------- */
+  html body.d2 table.hub-standings.full td,html body.d2 table.hub-standings.full th{padding-top:3px;padding-bottom:3px}
+  html body.d2 table.hub-standings.full .d2-teamc{white-space:nowrap}
+  html body.d2 table.hub-standings.full .d2-teamc a{display:inline-flex;align-items:center}
+  html body.d2 table.hub-standings.full .d2-teamc a > :not(img):not(i){display:none}
+  html body.d2 table.hub-standings.full .d2-teamc .d2-res{font-size:0}
+  html body.d2 table.hub-standings.full .d2-teamc .d2-res b{font-size:11px}
+  html body.d2 table.hub-standings.full{width:100%;table-layout:auto}
+  html body.d2 table.hub-standings.full .d2-gapc,html body.d2 table.hub-standings.full th:nth-last-child(2){display:none}
+  html body.d2 table.hub-standings.full td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+  html body.d2 table.hub-standings thead th{position:sticky;top:0;z-index:2;background:#111113}
+  html body.d2 .m-more{width:44px;min-width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--m-sub);font-size:18px;line-height:44px;cursor:pointer}
+  html body.d2 .m-more[aria-expanded="true"]{color:var(--m-green);transform:rotate(180deg)}
+  html body.d2 table th.m-th{width:44px!important;padding:0!important}
+  html body.d2 table td:has(> .m-more){width:44px!important;min-width:44px;padding:0!important}
+  html body.d2 tr.m-detail td{padding:0 8px 12px!important;background:#0d0d10}
+  html body.d2 .m-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  html body.d2 .m-stats div{background:#16161b;padding:8px;border-left:3px solid var(--m-c,#39FF00)}
+  html body.d2 .m-stats b{display:block;font-size:16px;color:#fff}
+  html body.d2 .m-stats span{font-size:12px;color:var(--m-sub);text-transform:uppercase;font-weight:700}
+  html body.d2 .m-team-line{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:14px}
+
+  /* ---------- positions gained: two lines, names never cut to "…" ---------- */
+  html body.d2 .d2-row.lr{display:grid;grid-template-columns:30px 26px 3px minmax(0,1fr) auto;grid-template-areas:"pos lg bar name pts" "pos lg bar gap pts";column-gap:8px;row-gap:2px;align-items:center;padding:10px 0}
+  html body.d2 .d2-row.lr > .d2-pos{grid-area:pos}
+  html body.d2 .d2-row.lr > .d2-lg{grid-area:lg}
+  html body.d2 .d2-row.lr > i{grid-area:bar;align-self:stretch;width:3px}
+  html body.d2 .d2-row.lr > .d2-name{grid-area:name;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;font-size:15px}
+  html body.d2 .d2-row.lr > .d2-name a{white-space:nowrap;overflow:visible;text-overflow:clip}
+  html body.d2 .d2-row.lr > .d2-name small{display:block;font-size:12px}
+  html body.d2 .d2-row.lr > .d2-gap{grid-area:gap;white-space:normal;font-size:13px;color:var(--m-sub);text-align:left}
+  html body.d2 .d2-row.lr > .d2-pts{grid-area:pts;font-size:17px}
+  html body.d2 .m-teamname{color:#fff}
+
+  /* ---------- every circuit and the penalty table become stacked cards ---------- */
+  html body.d2 .m-cards{display:flex;flex-direction:column;gap:8px}
+  html body.d2 .m-card{background:#121216;border-left:3px solid var(--m-green)}
+  html body.d2 .m-card > summary,html body.d2 .m-card > .m-card-top{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 12px;cursor:pointer;list-style:none}
+  html body.d2 .m-card > summary::-webkit-details-marker{display:none}
+  html body.d2 .m-card > summary::after{content:"▾";margin-left:auto;color:var(--m-sub);font-size:16px;width:24px;text-align:center}
+  html body.d2 .m-card[open] > summary::after{transform:rotate(180deg);color:var(--m-green)}
+  html body.d2 .m-card .m-title{font-weight:800;font-size:15px}
+  html body.d2 .m-card .m-title a{color:#fff}
+  html body.d2 .m-card .m-sub{display:block;font-size:13px;color:var(--m-sub);font-weight:600}
+  html body.d2 .m-card dl{margin:0;padding:0 12px 12px;display:grid;gap:8px}
+  html body.d2 .m-card dt{font-size:12px;text-transform:uppercase;font-weight:800;color:var(--m-sub);letter-spacing:.3px}
+  html body.d2 .m-card dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+  html body.d2 .m-card .d2-wn{display:inline-flex;align-items:center;gap:4px;margin:0 8px 4px 0}
+  html body.d2 .m-card .m-link{display:inline-flex;align-items:center;min-height:44px;color:var(--m-green);font-weight:800}
+  html body.d2 .m-pp{border-left-color:var(--m-orange)}
+  html body.d2 .m-pp .m-card-top{display:block;padding:10px 12px}
+  html body.d2 .m-pp .m-code{display:inline-block;font-weight:900;color:var(--m-orange);margin-right:8px}
+  html body.d2 .m-pp .m-off{font-weight:700;font-size:15px}
+  html body.d2 .m-pp .m-pen{display:block;margin-top:4px;font-size:14px;color:#fff}
+  html body.d2 .m-pp .m-pen::before{content:"Penalty: ";color:var(--m-sub);font-weight:700}
+  html body.d2 .m-hidden{display:none!important}
+
+  /* ---------- all-time records: name gets the room; Sort by picker; details open under the row ---------- */
+  html body.d2 .m-sort{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+  html body.d2 .m-sort label{font-size:13px;font-weight:800;text-transform:uppercase;color:var(--m-sub)}
+  html body.d2 .m-sort select{flex:1 1 160px;background:#16161b;color:#fff;border:1px solid #33333b;padding:0 10px}
+  html body.d2 .m-sort button{min-height:44px;min-width:44px;background:#1d1d23;color:#fff;border:0;font:italic 800 13px 'Exo 2',sans-serif;text-transform:uppercase;padding:0 14px;clip-path:var(--slant)}
+  html body.d2 table.m-at td:nth-child(2){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+  html body.d2 table.m-at .m-x{display:none}
+  html body.d2 table.m-at{width:100%}
+  html body.d2 table.m-at td,html body.d2 table.m-at th{padding-left:2px;padding-right:2px}
+  html body.d2 table.m-at td:nth-child(2){font-size:14px}
+  html body.d2 table.m-at td:nth-child(2) .d2-nt{margin-right:4px}
+
+  /* ---------- compare: name and team on separate lines (no "WATSONMERCEDES") ---------- */
+  html body.d2 .m-namebreak{display:block}
+  html body.d2 th.d2-grp-h > small{display:block}
+  html body.d2 .mobile-data-card dt .m-cmp-name{display:block;font-size:13px;font-weight:800;color:#fff;text-transform:none;border-left:3px solid var(--c,#39FF00);padding-left:6px;overflow-wrap:anywhere}
+  html body.d2 .mobile-data-card dt .m-cmp-team{display:block;font-size:12px;color:var(--m-sub);text-transform:none;padding-left:9px}
+  html body.d2 .d2-grp-pick button{min-width:44px;min-height:44px}
+  html body.d2 .d2-grp-slot select{min-height:44px}
+
+  /* ---------- 44px tap areas for links in rows, cards and lists (padding with matching negative margin: nothing moves) ---------- */
+  html body.d2 #content a.hub-driver,html body.d2 #content a.hub-team,html body.d2 #content .d2-name a,html body.d2 #content .m-card a,
+  html body.d2 #content li a,html body.d2 #content .hub-card-head a,html body.d2 #content p a,html body.d2 #content .d2-line a,html body.d2 #content a.d2-addphoto,
+  html body.d2 #content td a,html body.d2 #content .d2-teamtxt{display:inline-block;padding:14px 8px;margin:-14px -8px;min-width:44px;min-height:44px;box-sizing:border-box;text-align:inherit}
+  html body.d2 #content summary{min-height:44px;display:flex;align-items:center;box-sizing:border-box}
+  html body.d2 #content .m-card > summary{display:flex}
+
+  /* long names: wrap rather than overlap */
+  html body.d2 .hub-driver{overflow-wrap:anywhere}
+}

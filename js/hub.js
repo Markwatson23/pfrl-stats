@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   // One site (Mark, 10 Dec): when the Stats Centre is served by the Driver Studio itself, helmet links stay on this address
-  const STUDIO_HOST = 'pfrl-driver-studio.pfrlpaddock.workers.dev', ONE_SITE = [STUDIO_HOST, 'pfrl.co.uk', 'www.pfrl.co.uk'].includes(location.hostname);
+  const STUDIO_HOST = 'pfrl-driver-studio.pfrlpaddock.workers.dev', ONE_SITE = [STUDIO_HOST, 'pfrl.co.uk', 'www.pfrl.co.uk', 'pfrl-mobile-preview.pfrlpaddock.workers.dev'].includes(location.hostname); // the isolated mobile preview uses its own data, never the live worker's
   const STUDIO = ONE_SITE ? '' : 'https://' + STUDIO_HOST;
   // seasons with results, plus a season that's only on the calendar so far (so its tab shows before race 1)
   const seasons = [...new Set([...DB.races.map(r => r.season), ...upcomingRaces.map(u => u.season)])].sort((a, b) => b - a);

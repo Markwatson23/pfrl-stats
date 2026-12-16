@@ -1094,15 +1094,21 @@
     head?.remove();
     box.querySelectorAll('.hub-chips a').forEach(a => { const m = /^#overtaking\/(\d+)/.exec(a.getAttribute('href') || ''); if (m) a.setAttribute('href', '#records/gained/' + m[1]); });
     const tabs = [['#standings/all', 'Career totals', 'career'], ['#records/gained', 'Positions gained', 'gained'], ['#records/achievements', 'Medals', 'achievements']];
-    const sub = { career: 'Career totals for every PFRL driver, across every recorded season.', gained: 'Places gained from grid to finish, classified finishes only.', achievements: 'Every driver can collect the full set: medals are judged against your own results. Legends are counted separately.', sheet: 'Every PFRL driver ever, from the league\'s own sheet, going back before Season 10.' }[tab];
+    const sub = { career: 'Career totals for every current PFRL driver and staff member, across every recorded season. Tap a heading to sort.', gained: 'Places gained from grid to finish, classified finishes only.', achievements: 'Every driver can collect the full set: medals are judged against your own results. Legends are counted separately.', sheet: 'Every PFRL driver ever, from the league\'s own sheet, going back before Season 10.' }[tab];
     // navigation (Mark, 11 Dec 2026): records live under Standings, as its All-time records tab
     return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', -1, [['#standings/all', 'All-time records']]).replace('href="#standings/all"', 'href="#standings/all" aria-current="page"') + '<div class="d2-subtabs">' + chips(tabs.map(t => [t[0], t[1]]), (tabs.find(t => t[2] === tab) || tabs[0])[1]) + '</div><p class="muted">' + sub + '</p>' + seasonsRow.replace(/#overtaking\//g, '#records/gained/') + '</div>' + box.innerHTML;
   }
   // All-time records: the same totals as each driver's page
   function records() {
+    // only current drivers and staff (Mark, 16 Dec 2026: "anyone not currently in the drivers or staff lists shouldn't be here"):
+    // everyone who raced in the latest season and hasn't left, plus the staff list
+    const STAFF = ['Ash', 'Anxst', 'Watson', 'Frobo', 'Schumi', 'FreshOJ', 'Vexed Sloth', 'Big Wootz'];
+    const latest = Math.max(...DB.races.map(r => r.season)), reg = (typeof DRIVERS !== 'undefined' && DRIVERS.drivers) || {};
+    const inLatest = new Set(DB.results.filter(r => r.season === latest).map(r => r.driver));
+    const isCurrent = n => !reg[n]?.left && (inLatest.has(n) || STAFF.includes(dn(n)));
     const races = DB.races.filter(x => x.round !== 0);
     const rows = driverNames.map(n => ({ n, m: metrics(DB.results.filter(r => r.driver === n && (r.round !== 0 || r.season === 12)), races, n) }))
-      .filter(x => x.m.starts).map(x => (x.t5 = x.m.finish.filter(f => f.position <= 5).length, x.t10 = x.m.finish.filter(f => f.position <= 10).length, x))
+      .filter(x => x.m.starts && isCurrent(x.n)).map(x => (x.t5 = x.m.finish.filter(f => f.position <= 5).length, x.t10 = x.m.finish.filter(f => f.position <= 10).length, x))
       // order: wins, then podiums, then poles (Mark, 16 Dec 2026), then top 5s, top 10s and points
       .sort((a, b) => b.m.wins - a.m.wins || b.m.podiums - a.m.podiums || b.m.poles - a.m.poles || b.t5 - a.t5 || b.t10 - a.t10 || b.m.points - a.m.points || dn(a.n).localeCompare(dn(b.n)));
     return '<div class="hub-page-head"><h1>Records</h1><p class="muted">Career totals for every PFRL driver, across every recorded season.</p></div>' +

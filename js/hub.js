@@ -2437,7 +2437,7 @@
     // race nights: a Lobby link in the menu, from midnight on race day until the cooldown room closes
     if (lobbyOpen(lobbyRace())) { top.querySelector('nav')?.insertAdjacentHTML('beforeend', '<a class="d2-lb-nav" href="#lobby"><i></i>Lobby</a>'); top.insertAdjacentHTML('beforeend', '<a class="d2-lb-nav d2-lb-phone" href="#lobby"><i></i>Lobby</a>');
       // an admin can close the room early: then the Lobby link goes (Mark, 16 Dec 2026: "when closed, don't show lobby")
-      { const u = lobbyRace(); fetch('/api/lobby/' + u.season + '-' + u.round + '?state=1', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j?.room === 'closed') top.querySelectorAll('.d2-lb-nav').forEach(a => a.remove()); }).catch(() => {}); } }
+      { const u = lobbyRace(); fetch('/p/lobby-state?week=' + u.season + '-' + u.round, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j?.room === 'closed') { document.documentElement.classList.add('lb-closed'); top.querySelectorAll('.d2-lb-nav').forEach(a => a.remove()); } }).catch(() => {}); } }
     main.prepend(top);
     const banner = document.createElement('div'); banner.className = 'd2-banner';
     banner.innerHTML = '<img src="assets/brand/banner.jpg" alt="PFRL, Pure F1 Racing League. Race fair. Race clean. Be respectful.">';

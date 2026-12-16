@@ -1633,3 +1633,5 @@ body.d2 table.hub-records th:nth-child(2){width:auto}
 body.d2 table.hub-records th:nth-child(n+3){width:9%}
 body.d2 table.hub-records td.sorted{background:rgba(57,255,0,.06);color:#fff;font-weight:800}
 @media(max-width:760px){body.d2 table.hub-records th:nth-child(n+3){width:13%}body.d2 table.hub-records th:nth-child(1){width:26px}}
+/* race lobby closed by an admin: every Lobby / Cooldown room link goes (Mark, 16 Dec 2026) */
+html.lb-closed a[href="#lobby"]{display:none!important}

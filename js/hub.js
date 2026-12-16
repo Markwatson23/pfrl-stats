@@ -1695,7 +1695,7 @@
     if (tab === 'penalties') { setTimeout(fillPenalties, 0); return head + '<p class="muted">The PFRL Penalty Points System. The stewards use it as a guide and can change a penalty to fit what happened.</p><div id="ppBox"><p class="muted">Loading…</p></div>'; }
     const who = (role, names) => '<div class="d2-staff"><span class="d2-tab">' + role + '</span><b>' + names.join(', ') + '</b></div>';
     return head + '<p class="muted">PFRL staff, as posted on Discord on 16 November 2026. For anything about the league, message an admin on Discord.</p>' +
-      card('Staff', '<div class="d2-staffs">' + who('Owners', ['Ash #20', 'Anxst #86']) + who('Head admin', ['Watson #29']) + who('Head steward', ['Frobo #34']) + who('Stewards', ['Schumi #85', 'FreshOJ #66']) + who('Appeal stewards', ['Ash #20', 'Watson #29']) + who('Comms', ['Vexed Sloth #21']) + who('Trial runs', ['Big Wootz #46']) + '</div>') +
+      card('Staff', '<div class="d2-staffs">' + who('Owners', ['Ash #20', 'Anxst #86']) + who('Head admin', ['Watson #29']) + who('Head steward', ['Frobo #34']) + who('Stewards', ['FreshOJ #66', 'Watson #29']) + who('Appeal stewards', ['Ash #20', 'Anxst #86']) + who('Comms', ['Lobster #21']) + who('Trial runs', ['Big Wootz #46']) + '</div>') +
       info('Who does what', '<ul><li><b>Stewards</b> look at incident reports and decide penalties. A steward never decides an incident they were part of.</li><li><b>Appeal stewards</b> hear appeals, never the steward who made the decision.</li><li><b>Trial runs</b>: new drivers race a trial before joining. See <a href="#join">Join PFRL</a>.</li></ul>');
   }
   async function fillPenalties() {

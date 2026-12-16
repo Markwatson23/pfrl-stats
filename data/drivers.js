@@ -86,13 +86,13 @@ const DRIVERS = {
     },
     "Simons": {
       "display": "Simons",
-      "number": null,
+      "number": 93,
       "aliases": [],
       "country": "ma"
     },
     "Lukasz": { "gamertags": ["Lukas9207"],
       "display": "Lukasz",
-      "number": null,
+      "number": 92,
       "aliases": [
         "Lukas9207",
         "Lukas"
@@ -139,13 +139,13 @@ const DRIVERS = {
     },
     "CJ-Drama": {
       "display": "CJ-Drama",
-      "number": null,
+      "number": 13,
       "aliases": [],
       "country": "gb"
     },
     "Big Wootz": {
       "display": "Big Wootz",
-      "number": null,
+      "number": 46,
       "aliases": [],
       "country": "gb"
     },
@@ -160,7 +160,7 @@ const DRIVERS = {
     },
     "NastyHulk": {
       "display": "NastyHulk",
-      "number": null,
+      "number": 69,
       "aliases": [],
       "country": "gb"
     },
@@ -186,7 +186,7 @@ const DRIVERS = {
     },
     "Percival": {
       "display": "Percival",
-      "number": null,
+      "number": 91,
       "aliases": [],
       "country": "gb"
     },

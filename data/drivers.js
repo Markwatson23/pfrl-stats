@@ -108,6 +108,7 @@ const DRIVERS = {
     },
     "Insejnikk": {
       "display": "Insejnikk",
+      "left": "2026-12",
       "number": null,
       "aliases": [],
       "country": "pl"

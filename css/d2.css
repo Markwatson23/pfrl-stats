@@ -1635,3 +1635,8 @@ body.d2 table.hub-records td.sorted{background:rgba(57,255,0,.06);color:#fff;fon
 @media(max-width:760px){body.d2 table.hub-records th:nth-child(n+3){width:13%}body.d2 table.hub-records th:nth-child(1){width:26px}}
 /* race lobby closed by an admin: every Lobby / Cooldown room link goes (Mark, 16 Dec 2026) */
 html.lb-closed a[href="#lobby"]{display:none!important}
+/* Home picture card: race graphics and photos on shuffle (Mark, 16 Dec 2026) */
+.d2-shuffle img{opacity:0;transition:opacity .6s}.d2-shuffle img.on{opacity:1}
+.d2-shuffle.is-graphic img.on{object-fit:contain;object-position:50% 40%;background:#0b0b0d}
+.d2-addphoto{position:absolute;top:8px;right:8px;z-index:3;background:rgba(5,5,6,.82);color:#39FF00;border:1px solid #39FF00;padding:4px 10px;font:italic 800 12px 'Exo 2',sans-serif;text-transform:uppercase;text-decoration:none}
+.d2-addphoto:hover{background:#39FF00;color:#050506}

@@ -1620,3 +1620,9 @@ body.d2 .bx-airbtn.on{background:#E10600;border-color:#E10600}
 body.d2 .bx-livetile.onair{outline:3px solid #E10600;outline-offset:-3px}
 /* both Home columns end level: the last card in each fills the space (Mark, 16 Dec 2026) */
 @media(min-width:821px){.d2-main>.d2-side>.hub-card:last-child{flex:1 1 auto}}
+/* sortable all-time records (Mark, 16 Dec 2026) */
+table.hub-records th:not(:first-child){cursor:pointer;user-select:none}
+table.hub-records th:not(:first-child):hover{color:#39FF00}
+table.hub-records th[data-dir]{color:#39FF00}
+table.hub-records th[data-dir="down"]::after{content:' ▼';font-size:9px}
+table.hub-records th[data-dir="up"]::after{content:' ▲';font-size:9px}

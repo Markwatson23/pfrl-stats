@@ -2496,3 +2496,17 @@
   if (!location.hash || location.hash === '#') history.replaceState(null, '', location.pathname + location.search + '#home');
   render();
 })();
+
+// All-time records: tap a column heading to sort by it (Mark, 16 Dec 2026). Numbers high to low, driver A to Z;
+// tap again to reverse. The # column renumbers to the new order.
+document.addEventListener('click', e => {
+  const th = e.target.closest('table.hub-records th'); if (!th) return;
+  const table = th.closest('table'), col = [...th.parentNode.children].indexOf(th); if (col < 1) return;
+  const body = table.tBodies[0] || table, rows = [...body.querySelectorAll('tr')].filter(r => r.querySelector('td'));
+  const num = col !== 1, dir = th.dataset.dir === 'down' ? 'up' : 'down';
+  const val = r => { const t = (r.children[col]?.innerText || '').trim(); return num ? parseFloat(t.replace(/,/g, '')) || 0 : t.toLowerCase(); };
+  rows.sort((a, b) => { const x = val(a), y = val(b); const c = num ? y - x : String(x).localeCompare(String(y)); return dir === 'down' ? c : -c; });
+  rows.forEach((r, i) => { r.children[0].textContent = i + 1; body.appendChild(r); });
+  th.parentNode.querySelectorAll('th').forEach(h => { delete h.dataset.dir; h.removeAttribute('aria-sort'); });
+  th.dataset.dir = dir; th.setAttribute('aria-sort', dir === 'down' ? (num ? 'descending' : 'ascending') : (num ? 'ascending' : 'descending'));
+});

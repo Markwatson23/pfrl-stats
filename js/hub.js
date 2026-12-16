@@ -2435,7 +2435,9 @@
       if (me && !top.querySelector('.d2-signout')) top.insertAdjacentHTML('beforeend', '<a class="d2-signout" href="/auth/logout">Sign out</a>');
       if (!me && !top.querySelector('.d2-signin')) top.insertAdjacentHTML('beforeend', '<a class="d2-signout d2-signin" href="/stats">Sign in</a>'); });
     // race nights: a Lobby link in the menu, from midnight on race day until the cooldown room closes
-    if (lobbyOpen(lobbyRace())) { top.querySelector('nav')?.insertAdjacentHTML('beforeend', '<a class="d2-lb-nav" href="#lobby"><i></i>Lobby</a>'); top.insertAdjacentHTML('beforeend', '<a class="d2-lb-nav d2-lb-phone" href="#lobby"><i></i>Lobby</a>'); }
+    if (lobbyOpen(lobbyRace())) { top.querySelector('nav')?.insertAdjacentHTML('beforeend', '<a class="d2-lb-nav" href="#lobby"><i></i>Lobby</a>'); top.insertAdjacentHTML('beforeend', '<a class="d2-lb-nav d2-lb-phone" href="#lobby"><i></i>Lobby</a>');
+      // an admin can close the room early: then the Lobby link goes (Mark, 16 Dec 2026: "when closed, don't show lobby")
+      { const u = lobbyRace(); fetch('/api/lobby/' + u.season + '-' + u.round + '?state=1', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j?.room === 'closed') top.querySelectorAll('.d2-lb-nav').forEach(a => a.remove()); }).catch(() => {}); } }
     main.prepend(top);
     const banner = document.createElement('div'); banner.className = 'd2-banner';
     banner.innerHTML = '<img src="assets/brand/banner.jpg" alt="PFRL, Pure F1 Racing League. Race fair. Race clean. Be respectful.">';
@@ -2512,7 +2514,9 @@ document.addEventListener('click', e => {
   const num = col !== 1, dir = th.dataset.dir === 'down' ? 'up' : 'down';
   const val = r => { const t = (r.children[col]?.innerText || '').trim(); return num ? parseFloat(t.replace(/,/g, '')) || 0 : t.toLowerCase(); };
   rows.sort((a, b) => { const x = val(a), y = val(b); const c = num ? y - x : String(x).localeCompare(String(y)); return dir === 'down' ? c : -c; });
-  rows.forEach((r, i) => { r.children[0].textContent = i + 1; body.appendChild(r); });
+  rows.forEach((r, i) => { const c = r.children[0]; c.textContent = i + 1; c.classList.remove('p1', 'p2', 'p3'); if (i < 3) c.classList.add('p' + (i + 1)); // gold, silver, bronze follow the new order
+    [...r.children].forEach((td, k) => td.classList.toggle('sorted', k === col)); body.appendChild(r); });
   th.parentNode.querySelectorAll('th').forEach(h => { delete h.dataset.dir; h.removeAttribute('aria-sort'); });
+  th.parentNode.querySelectorAll('th').forEach(h => h.classList.toggle('sorted', h === th));
   th.dataset.dir = dir; th.setAttribute('aria-sort', dir === 'down' ? (num ? 'descending' : 'ascending') : (num ? 'ascending' : 'descending'));
 });

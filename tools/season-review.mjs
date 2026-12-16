@@ -35,11 +35,11 @@ const ev = rd => `R${rd} ${raceOf(rd)?.event}`;
 
 // ---------- Header ----------
 p(`# Verified fact sheet — Season ${season} review (through Round ${through})`, '');
-p(`- **Data:** Stats Centre data at commit \`${commit}\`. Championship Rounds 1–${through} of ${total}. Generated ${new Date().toISOString().slice(0, 10)} by tools/season-review.mjs; rerun after each confirmed round.`);
+p(`- **Data:** Race Control data at commit \`${commit}\`. Championship Rounds 1–${through} of ${total}. Generated ${new Date().toISOString().slice(0, 10)} by tools/season-review.mjs; rerun after each confirmed round.`);
 p(`- **Status:** ${prov.length ? 'PROVISIONAL rounds included: ' + prov.join(', ') + '.' : 'All included rounds are final.'} ${through < total ? `Rounds ${through + 1}–${total} still to be added.` : 'Season complete.'}`);
 p(`- **Round 0 (Spa-Francorchamps)** was a non-points event. It is excluded from every championship figure in this sheet and covered separately at the end.`);
-p(`- **Names:** use the names shown here (display names from the Stats Centre, e.g. Ash, WOO13Y, DeanSherman7).`);
-p(`- **Records:** the Stats Centre holds Seasons 10–${season} only. Say "since Season 10" or "in the Stats Centre era", never "all-time" or "PFRL record".`, '');
+p(`- **Names:** use the names shown here (display names from Race Control, e.g. Ash, WOO13Y, DeanSherman7). In articles Frobo is written Frobby, as in every article so far.`);
+p(`- **Records:** Race Control holds Seasons 10–${season} only. Say "since Season 10" or "in the Race Control era", never "all-time" or "PFRL record".`, '');
 
 // ---------- At a glance ----------
 const winners = [...new Set(races.map(r => r.winner))];
@@ -78,7 +78,7 @@ p('### Drivers\' points after each round (current top eight)', '');
 table(['Driver', ...prog.map(x => 'R' + x.rd)], topD.map(d => [N(d.name), ...prog.map(({ s }) => { const x = s.drivers.find(y => y.name === d.name); return x ? `${x.points} (P${x.pos})` : '—'; })]));
 p('### Constructors\' points after each round', '');
 table(['Team', ...prog.map(x => 'R' + x.rd)], st.teams.map(t => [t.name, ...prog.map(({ s }) => { const x = s.teams.find(y => y.name === t.name); return x ? `${x.points} (P${x.pos})` : '—'; })]));
-p('The one-point adjustments (Ash −1, Lukasz +1) are applied from Round 9, the round of the official standings that introduced them; their source race is unconfirmed.', '');
+p('The Round 9 one-point adjustments (Ash −1, Lukasz +1) were an error on the official graphic and were removed on 14 Dec 2026. They are not in any figure here.', '');
 
 // ---------- Turning points ----------
 p('## Championship turning points (calculated)', '');
@@ -200,7 +200,7 @@ table(['Name', 'Starts', 'Points-finish rate', 'Podium rate', 'Avg finish', 'Spr
 p('Spread is the standard deviation of classified finishing positions: lower means more consistent.', '');
 
 // ---------- Comparisons with earlier seasons ----------
-p('## Comparison with Seasons 10 and 11 (Stats Centre era)', '');
+p('## Comparison with Seasons 10 and 11 (Race Control era)', '');
 const cmp = [];
 for (const s of [10, 11]) {
   const sr = seasonRaces(DB, s); if (!sr.length) continue;
@@ -213,8 +213,9 @@ for (const s of [10, 11]) {
   cmp.push([`S${s}`, sr.length, `${N(full.drivers[0].name)} ${full.drivers[0].points} (${full.drivers[0].wins} wins)`, full.drivers[0].points - full.drivers[1].points,
     `after ${n}: ${N(same.drivers[0].name)} ${same.drivers[0].points}, +${same.drivers[0].points - same.drivers[1].points}`, w, `${pw}/${sr.length}`, full.teams[0].name + ' ' + full.teams[0].points, ok ? 'matches frozen file' : 'CHECK']);
 }
-cmp.push([`S${season} (so far)`, `${through} of ${total}`, `not decided (leader ${N(st.drivers[0].name)} ${st.drivers[0].points}, ${st.drivers[0].wins} wins)`, '—',
-  `after ${through}: ${N(st.drivers[0].name)} ${st.drivers[0].points}, +${st.drivers[0].points - st.drivers[1].points}`, winners.length, `${poleWins}/${through}`, st.teams[0].name + ' ' + st.teams[0].points + ' (leading)', '—']);
+const done = through >= total;
+cmp.push([done ? `S${season}` : `S${season} (so far)`, `${through} of ${total}`, done ? `${N(st.drivers[0].name)} ${st.drivers[0].points} (${st.drivers[0].wins} wins)${prov.length ? ', provisional until ' + prov.join(', ') + ' is final' : ''}` : `not decided (leader ${N(st.drivers[0].name)} ${st.drivers[0].points}, ${st.drivers[0].wins} wins)`, done ? st.drivers[0].points - st.drivers[1].points : '—',
+  `after ${through}: ${N(st.drivers[0].name)} ${st.drivers[0].points}, +${st.drivers[0].points - st.drivers[1].points}`, winners.length, `${poleWins}/${through}`, st.teams[0].name + ' ' + st.teams[0].points + (done ? '' : ' (leading)'), '—']);
 table(['Season', 'Rounds', 'Champion (pts, wins)', 'Title margin', 'Leader at the same stage (lead)', 'Different winners', 'Wins from pole', 'Constructors\' champion', 'Check'], cmp);
 // Career wins across the Stats Centre era (championship rounds only)
 const career = {};
@@ -229,16 +230,17 @@ if (r0) {
   p('## Round 0: Spa-Francorchamps (non-points, separate from all championship figures)', '');
   p(`Winner ${N(r0.winner)} from pole (${N(r0.pole)}); Driver of the Day ${dotdWinner(r0) ? N(dotdWinner(r0)) : '—'}. ${res0.length} starters.`, '');
   p(res0.map(r => `${resultLabel(r)} ${N(r.driver)}${r.grid ? ' (from P' + r.grid + ')' : ''}`).join(' · '), '');
-  p('Wording: "seven wins this season" for championship wins; "eight including the Round 0 Spa race" when including it. Never a bare total.', '');
+  const w0 = races.filter(r => r.winner === r0.winner).length;
+  p(`Wording for ${N(r0.winner)}: "${w0} wins this season" for championship wins; "${w0 + 1} including the Round 0 Spa race" when including it. Never a bare total.`, '');
 }
 
 // ---------- Gaps ----------
 p('## Data gaps and things not to state as fact', '');
 p('- Fastest laps and race dates were not recorded for Rounds 1–7.');
 p('- Miami (R9) grid positions were reconstructed from position-change arrows.');
-p('- The Ash −1 / Lukasz +1 adjustments: source race unconfirmed; do not attribute them to a race.');
+p('- The old Ash −1 / Lukasz +1 adjustments were removed (an error on the official graphic, 14 Dec 2026): figures with Ash 100 or Lukasz 40 are out of date.');
 p('- Reasons for retirements, penalties and incidents are not in the data unless a driver said them (then attribute).');
-p('- Records are Season 10 onwards only (the seasons held in the Stats Centre).');
+p('- Records are Season 10 onwards only (the seasons held in Race Control).');
 if (prov.length) p(`- ${prov.join(', ')} provisional: describe as provisional.`);
 p('');
 

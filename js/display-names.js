@@ -1,8 +1,10 @@
-// Race names (Mark, 7 and 11 Dec 2026): every track shows by its city or circuit name ("Shanghai", never "China").
+// Race names: by country (Grand Prix) name since 16 Dec 2026 (was city or circuit names from 7 Dec).
 // The stored data keeps its original name; this renames it once, before any page is drawn.
 (function () {
   // every track by its city or circuit, the same names as the Season 13 team draw (Mark, 11 Dec 2026)
-  const RENAME = { China: 'Shanghai', Japan: 'Suzuka', Brazil: 'Interlagos', Mexico: 'Mexico City', Hungary: 'Hungaroring', Austria: 'Red Bull Ring', Netherlands: 'Zandvoort', 'Abu Dhabi': 'Yas Marina', Madring: 'Madrid' };
+  // country (Grand Prix) names (Mark and Col, 16 Dec 2026: "yes country names please"); the US and Spain have more than
+  // one race, so those keep their city: Miami, Las Vegas, United States (Austin), Barcelona, Madrid
+  const RENAME = { Shanghai: 'China', Suzuka: 'Japan', Interlagos: 'Brazil', Lusail: 'Qatar', 'Mexico City': 'Mexico', Hungaroring: 'Hungary', 'Red Bull Ring': 'Austria', Zandvoort: 'Netherlands', 'Yas Marina': 'Abu Dhabi', Madring: 'Madrid', Melbourne: 'Australia', Monza: 'Italy', Silverstone: 'Great Britain', 'Spa-Francorchamps': 'Belgium', Spa: 'Belgium', Baku: 'Azerbaijan', Austin: 'United States', Jeddah: 'Saudi Arabia', Montreal: 'Canada' };
   const fix = list => (list || []).forEach(x => { if (x && RENAME[x.event]) x.event = RENAME[x.event]; });
   if (typeof DB !== 'undefined') { fix(DB.races); fix(DB.results); }
   if (typeof upcomingRaces !== 'undefined') fix(upcomingRaces);

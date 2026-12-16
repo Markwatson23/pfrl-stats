@@ -11,4 +11,4 @@ const raceArticles = {
   "12-10": {"preview":"https://wirehaired-titanium-b19.notion.site/S12-R10-Melbourne-Grand-Prix-Preview-4287259fb4218101ad02caa2d37cccea","review":"https://wirehaired-titanium-b19.notion.site/S12-R10-Melbourne-Grand-Prix-Race-Review-42b7259fb421819f9149c7c6f170ab32"},
   "12-11": {"preview":"https://wirehaired-titanium-b19.notion.site/S12-R11-Shanghai-Grand-Prix-Preview-42c7259fb42181e38d8feb0cd630e138","review":"https://wirehaired-titanium-b19.notion.site/S12-R11-Shanghai-Grand-Prix-Race-Review-42f7259fb4218146ab0acfe669b540a9"}
 };
-const articleRaceNames = {"12-10":"Melbourne","12-11":"Shanghai"};
+const articleRaceNames = {"12-10":"Australia","12-11":"China"}; // country names (16 Dec 2026)

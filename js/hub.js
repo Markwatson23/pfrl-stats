@@ -72,7 +72,7 @@
     const move = (d, i) => { const k = before.indexOf(d.name); if (!prevRound || k < 0) return '<span class="lvl">new</span>'; const g = k - i; return g > 0 ? '<span class="up">▲' + g + '</span>' : g < 0 ? '<span class="down">▼' + (-g) + '</span>' : '<span class="lvl">=</span>'; };
     const gapCell = (list, i, pts) => '<td class="n muted d2-gapc" data-ahead="' + (i ? (list[i - 1].points - pts ? '−' + (list[i - 1].points - pts) : '=') : 'Leader') + '" data-lead="' + (i ? (lead - pts ? '−' + (lead - pts) : '=') : 'Leader') + '">' + (i ? (list[i - 1].points - pts ? '−' + (list[i - 1].points - pts) : '=') : 'Leader') + '</td>';
     return tbl(compact ? 'hub-standings' : 'hub-standings full', compact ? ['#', 'Driver', 'Pts', 'Gap'] : ['#', 'Driver', 'Team', 'Starts', 'Wins', '+/−', 'Pts', 'Gap'],
-      st.drivers.slice(0, limit || 99).map((d, i) => '<tr class="' + (d.reserve ? 'res' : '') + (d.name === mine ? ' me' : '') + '"><td class="pos">' + (i + 1) + '</td><td>' + flag(d.name) + dLink(d.name) + (compact ? '<small class="hub-sub">' + (d.leftPfrl ? LEFT : d.reserve ? RES : logo(d.team) + '<i style="--c:' + colour(d.team) + '"></i>' + esc(d.team)) + '</small>' : '') + '</td>' +
+      st.drivers.slice(0, limit || 99).map((d, i) => '<tr class="' + (d.reserve || d.leftPfrl ? 'res' : '') + (d.name === mine ? ' me' : '') + '"><td class="pos">' + (i + 1) + '</td><td>' + flag(d.name) + dLink(d.name) + (compact ? '<small class="hub-sub">' + (d.leftPfrl ? LEFT : d.reserve ? RES : logo(d.team) + '<i style="--c:' + colour(d.team) + '"></i>' + esc(d.team)) + '</small>' : '') + '</td>' +
         (compact ? '' : '<td class="d2-teamc">' + (d.leftPfrl ? LEFT : d.reserve ? RES : tLink(d.team, s)) + '</td><td class="n d2-hide-m">' + d.starts + '</td><td class="n d2-hide-m">' + d.wins + '</td><td class="n d2-move">' + move(d, i) + '</td>') +
         '<td class="n b">' + d.points + prov(d.prov) + '</td>' + gapCell(st.drivers, i, d.points) + '</tr>'));
   }
@@ -596,7 +596,7 @@
     return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s, [['#standings/all', 'All-time records']]) + '</div>' + champs + '<div class="d2-standpage"><div class="d2-stk">' + stakesPage(s, true) + '</div><div class="d2-tables">' +
       (!DB.races.some(r => r.season === s && r.round >= 1) ? card('Season ' + s, '<p class="muted">The championship starts with the first race' + (u => u ? ': ' + esc(u.event) + ', ' + shortUk(u.start) : '')(upcomingRaces.filter(u => u.season === s).sort((a, b) => a.round - b.round)[0]) + '.</p>') : '') +
       (!DB.races.some(r => r.season === s && r.round >= 1) ? '' : tools + '<div class="hub-grid wide">' + card('Drivers\' championship', standingsTable(s)) + card('Constructors\' championship', teamsTable(s)) + '</div><p class="muted small">+/− is places gained or lost since the round before.</p>' +
-      (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">Includes provisional results, pending stewarding.</p>' : '') ) + '</div></div>' + progressCard(s, mode);
+      (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">Includes provisional results, pending stewarding.</p>' : '') ) + '</div></div>'; // Points progression removed from Standings (Mark, 16 Dec 2026): a better championship progression feature comes separately
   }
   // Points progression lives on Standings now (Mark, 10 Dec)
   function progressCard(s, mode) {
@@ -893,7 +893,7 @@
     const resNote = reserves.length ? '<p class="d2-note"><b>Reserve drives</b> (drivers\' points only, not counted for the team):</p><ul class="d2-note d2-reserves">' + reserves.join('') + '</ul>' : '';
     const tSeasons = seasons.filter(y => stable(y).teams.some(x => x.name === team));
     const stat = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
-    const drow = d => '<div class="d2-row tm" data-href="' + driverUrl(d.n) + '"><span class="d2-pos">' + (t.points ? Math.round(100 * d.pts / t.points) + '%' : '') + '</span><i style="--c:' + colour(team) + '"></i><span class="d2-name">' + flag(d.n) + dLink(d.n) + '<small>' + d.rs.length + ' starts</small></span><span class="d2-gap">' + (d.best ? 'Best P' + d.best : 'No finish') + '</span><b class="d2-pts">' + d.pts + '</b></div>';
+    const drow = d => '<div class="d2-row tm" data-href="' + driverUrl(d.n) + '"><span class="d2-pos">' + (t.points ? Math.round(100 * d.pts / t.points) + '%' : '') + '</span><i style="--c:' + colour(team) + '"></i><span class="d2-name">' + flag(d.n) + dLink(d.n) + (stable(s).drivers.find(x => x.name === d.n)?.leftPfrl ? ' ' + LEFT : '') + '<small>' + d.rs.length + ' starts</small></span><span class="d2-gap">' + (d.best ? 'Best P' + d.best : 'No finish') + '</span><b class="d2-pts">' + d.pts + '</b></div>';
     let h2h = '';
     if (ds.length >= 2) {
       const [a, b] = ds; let wa = 0, wb = 0;

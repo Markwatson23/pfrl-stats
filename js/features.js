@@ -41,6 +41,10 @@
     // reserves on 0 points who have left the league ('left' in data/drivers.js) don't appear in the standings
     const reg = (typeof DRIVERS !== 'undefined' && DRIVERS.drivers) || {};
     for (const d of D.values()) d.reserve = Number(season) >= (reg[d.name]?.reserveFrom ?? Infinity) || rows.filter(r => r.driver === d.name).every(r => r.constructorEligible === false);
+    // left PFRL (Mark, 16 Dec 2026: Insejnikk "should now just be like left"): in the latest season a driver marked 'left'
+    // shows as Left PFRL instead of a team or Reserve; their points still count, for them and for their team
+    const latestSeason = Math.max(...DB.races.map(r => r.season));
+    for (const d of D.values()) d.leftPfrl = !!reg[d.name]?.left && Number(season) === latestSeason;
     const shown = [...D.values()].filter(d => !(d.reserve && d.points === 0 && reg[d.name]?.left));
     return { drivers: shown.sort(order), teams: [...T.values()].sort(order), rows };
   }

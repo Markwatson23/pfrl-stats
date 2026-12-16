@@ -182,7 +182,18 @@
     return out.join('');
   }
 
+  // Interviews (Articles chat brief, 16 Dec 2026): a signed-in driver with an open interview sees it at the top of Home
+  function interviewCard() {
+    if (!(ONE_SITE || /^(127\.0\.0\.1|localhost)$/.test(location.hostname))) return;
+    fetch('/api/interview').then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+      const box = document.getElementById('content'), open = (d?.items || []).filter(x => x.open);
+      if (!box || !open.length || document.getElementById('d2Interview') || !/^#?(home)?$/.test(location.hash)) return;
+      const x = open[0], sent = open.every(y => y.sentAt);
+      box.insertAdjacentHTML('afterbegin', '<section id="d2Interview" class="hub-card" style="border-left:4px solid #F37901;padding:14px 16px;margin:0 0 14px"><h2 style="margin:0 0 4px">Your PFRL Paddock interview</h2><p style="margin:0 0 10px">' + esc(x.title) + (x.replyBy ? ' · reply by ' + esc(new Date(x.replyBy).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : '') + (sent ? ' · <b>sent</b>, thanks. You can still change your answers.' : '') + '</p><a class="hub-btn" href="/interview">' + (sent ? 'See my answers' : 'Answer my questions') + '</a></section>');
+    });
+  }
   function home() {
+    setTimeout(interviewCard, 0);
     const nx = nextRace(), last = latestRace(), s = current;
     let myDriver = ''; try { myDriver = localStorage.getItem(myDriverKey) || ''; } catch { }
     const evName = r => esc(articleRaceNames?.[r.season + '-' + r.round] || r.event);

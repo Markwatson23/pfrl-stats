@@ -54,7 +54,7 @@
       .map(([k, l]) => '<a class="hub-btn' + (small ? ' small' : '') + '" href="' + esc(a[k]) + '" target="_blank" rel="noopener noreferrer">' + l + ' ↗</a>').join('');
   };
   // Brad's Racing Director: reserved space only (no data yet)
-  const bradSlot = (title, text) => '<div class="brad-slot"><b>' + title + '</b><span>' + text + '</span><small>Coming with the PFRL Racing Director by pfrl-lobster</small></div>';
+  const bradSlot = (title, text) => '<div class="brad-slot"><b>' + title + '</b><span>' + text + '</span><small>Coming soon</small></div>';
   const nextRace = () => upcomingRaces.filter(u => !DB.races.some(r => r.season === u.season && r.round === u.round) && Date.parse(u.start) > Date.now() - 3 * 3600e3).sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0];
   const latestRace = () => DB.races.filter(r => r.round >= 1).sort((a, b) => b.season - a.season || b.round - a.round)[0];
   const countdown = t => { const ms = Date.parse(t) - Date.now(); if (ms <= 0) return 'Racing now'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return d ? 'in ' + d + ' day' + (d > 1 ? 's' : '') + (h ? ' ' + h + ' h' : '') : 'in ' + h + ' h ' + Math.floor(ms % 36e5 / 6e4) + ' min'; };
@@ -445,7 +445,7 @@
       '</select></label><canvas id="d2-mrc" width="1200" height="675" data-driver="' + esc(pick) + '"></canvas>' +
       '<div class="hub-actions"><button type="button" class="hub-btn" onclick="pfrlMyRaceSave()">Download picture</button>' +
       (navigator.canShare ? '<button type="button" class="hub-btn" onclick="pfrlMyRaceShare()">Share</button>' : '') + '</div>' +
-      '<p class="d2-note">Your race as a picture for Discord or social media. Idea from Brad\'s Race Hub (pfrl-lobster).' + (r.provisional ? ' Points are provisional, pending stewarding.' : '') + '</p></div>');
+      '<p class="d2-note">Your race as a picture for Discord or social media.' + (r.provisional ? ' Points are provisional, pending stewarding.' : '') + '</p></div>');
   }
   const img = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
   const hexAlpha = (h, a) => { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
@@ -517,7 +517,7 @@
       let sz = 56; g.font = F(900, sz); while (g.measureText(v).width > bw - 28 && sz > 20) { sz -= 2; g.font = F(900, sz); }
       g.fillText(v, bx + 16, by + 132);
     });
-    g.fillStyle = '#6a6a74'; g.font = F(600, 18, false); g.fillText('Season ' + D.season + ' · Round ' + D.round + (D.r.provisional ? ' · provisional points' : '') + ' · PFRL Stats Centre by PFRL Watson · card idea: pfrl-lobster', 60, 640);
+    g.fillStyle = '#6a6a74'; g.font = F(600, 18, false); g.fillText('Season ' + D.season + ' · Round ' + D.round + (D.r.provisional ? ' · provisional points' : '') + ' · PFRL Watson and PFRL-Lobster', 60, 640);
   };
   const mrcBlob = () => new Promise(ok => document.getElementById('d2-mrc').toBlob(ok, 'image/png'));
   const mrcName = () => { const D = window.pfrlMyRaceData, n = document.getElementById('d2-mrc').dataset.driver; return ('PFRL ' + D.r.event + ' ' + dn(n) + ' my race.png').replace(/[^\w .-]/g, ''); };
@@ -1581,7 +1581,7 @@
       ['Helmets, photos and videos', '<p>Only post things you made or have permission to use. Nothing offensive, nothing that breaks Discord\'s rules or PFRL\'s server rules, and nothing about anyone outside the league. Staff can remove anything, at any time, without notice.</p><p>By posting, you let PFRL show your work on the site, in Discord and on PFRL graphics and social media. You still own it, and you can ask for it to be taken down.</p>'],
       ['Staff pages', '<p>Admin and commentator pages are for the people PFRL gives those roles to. Please don\'t try to get into pages that aren\'t for you.</p>'],
       ['The site itself', '<p>The site is run by volunteers and is provided as it is: it may change, or be unavailable at times. Site content, design and graphics are © PFRL unless marked otherwise. These rules may be updated; the date at the top shows when.</p>'],
-      ['Credits', '<p>PFRL Stats Centre by <b>PFRL Watson</b>. Team draw, My Race card and race tools by <b>pfrl-lobster</b>. Race photos are credited on each photo.</p>']
+      ['Credits', '<p>Built by <b>PFRL Watson</b> and <b>PFRL-Lobster</b>. Race photos are credited on each photo.</p>']
     ]);
   }
   function contactPage() {
@@ -2273,7 +2273,7 @@
     return '<div class="hub-page-head"><h1>More</h1></div><div id="d2MoreStaff"></div>' + involved('more') +
       card('Find it fast', '<div class="d2-menu">' + item('#races/all', 'Every circuit', 'In the Calendar: winners and records at every track') + item('#standings/all', 'All-time records', 'In Standings: career totals, positions gained and achievements') + item('#compare', 'Compare drivers', 'In Drivers: any two drivers, head to head') + '</div>') +
       card('PFRL', '<div class="d2-menu">' + item('#join', 'Join PFRL', 'How the league works, the trial and how to sign up') + item('#league', 'League guide', 'Racing rules, race day times, points, lobby settings, penalties and staff') + item('#standings/all', 'All-time records', 'Career totals, positions gained and achievements') + item('#rules', 'Site rules', 'Not official F1, results, uploads and credits') + item('#privacy', 'Privacy', 'What the site keeps and how to remove it') + item('#contact', 'Contact', 'Questions, corrections and removals') + '</div>') +
-      (DEMO ? card('Demo only', '<div class="d2-menu">' + item('admin.html', 'Admin (League office)', 'What admins see once the site is live') + item('results.html', 'Race results', 'Enter or import a race (Brad\'s template); admins only on the live site') + item('draw.html', 'Team draw', 'Brad\'s draw room by pfrl-lobster, with the Season 13 drivers (admins only on the live site)') + item('#booth', 'Comms box', 'For commentators and admins (on the live site only they see it)') + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
+      (DEMO ? card('Demo only', '<div class="d2-menu">' + item('admin.html', 'Admin (League office)', 'What admins see once the site is live') + item('results.html', 'Race results', 'Enter or import a race (Brad\'s template); admins only on the live site') + item('draw.html', 'Team draw', 'The draw room, with the Season 13 drivers (admins only on the live site)') + item('#booth', 'Comms box', 'For commentators and admins (on the live site only they see it)') + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
   }
   // Older pages: a small Provisional line instead of the big notice
   function provLine() {
@@ -2481,7 +2481,7 @@
     section.querySelectorAll('a[href^="#driver/"]').forEach(a => { if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.closest('.hub-chips') || a.children.length || a.previousElementSibling?.classList.contains('d2-flag') || a.closest('.d2-menu,.hub-actions,.archive-links,.hub-page-head,.d2-mine,.hub-mine')) return; const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0]; const f = flag(n); if (f) a.insertAdjacentHTML('afterbegin', f); });
     markMenu();
     // credit for Brad on every page (Mark, 10 Dec: "make sure Brad is credited everywhere")
-    if (!section.querySelector('.d2-footer')) section.insertAdjacentHTML('beforeend', '<footer class="d2-footer"><p>PFRL is an independent fan league, not connected with Formula 1, the FIA, any Formula 1 team or EA Sports. Team names and logos belong to their owners.</p><p><a href="#join">Join PFRL</a> · <a href="#privacy">Privacy</a> · <a href="#rules">Site rules</a> · <a href="#contact">Contact and removals</a></p><p>Built by <b>PFRL Watson</b> &amp; <b>pfrl-lobster</b> · © PFRL</p></footer>');
+    if (!section.querySelector('.d2-footer')) section.insertAdjacentHTML('beforeend', '<footer class="d2-footer"><p>PFRL is an independent fan league, not connected with Formula 1, the FIA, any Formula 1 team or EA Sports. Team names and logos belong to their owners.</p><p><a href="#join">Join PFRL</a> · <a href="#privacy">Privacy</a> · <a href="#rules">Site rules</a> · <a href="#contact">Contact and removals</a></p><p>Built by <b>PFRL Watson</b> and <b>PFRL-Lobster</b> · © PFRL</p></footer>');
     // a Back button on every page except Home (Mark, 10 Dec: "we need this throughout")
     if (!/^#?(home)?$/.test(location.hash) && !section.querySelector('.d2-backbtn')) section.insertAdjacentHTML('afterbegin', '<button type="button" class="d2-backbtn" onclick="pfrlBack()">← Back</button>');
     if (/^#standings\/\d+\/(teams|drivers)$/.test(location.hash)) setTimeout(() => document.getElementById('progression')?.scrollIntoView(), 0);

@@ -63,7 +63,9 @@
   html body.d2 table.hub-standings.full .d2-teamc .d2-res b{font-size:11px}
   html body.d2 table.hub-standings.full{width:100%;table-layout:auto}
   html body.d2 table.hub-standings.full .d2-gapc,html body.d2 table.hub-standings.full th:nth-last-child(2){display:none}
-  html body.d2 table.hub-standings.full td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+  html body.d2 table.hub-standings.full td:nth-child(2){white-space:normal;overflow-wrap:anywhere;font-size:14px}
+  html body.d2 table.hub-standings.full td,html body.d2 table.hub-standings.full th{padding-left:3px;padding-right:3px}
+  html body.d2 table.hub-standings.full td:nth-child(2) .d2-flag{margin-right:4px}
   html body.d2 table.hub-standings thead th{position:sticky;top:0;z-index:2;background:#111113}
   html body.d2 .m-more{width:44px;min-width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--m-sub);font-size:18px;line-height:44px;cursor:pointer}
   html body.d2 .m-more[aria-expanded="true"]{color:var(--m-green);transform:rotate(180deg)}
@@ -118,7 +120,7 @@
   html body.d2 .m-sort button{min-height:44px;min-width:44px;background:#1d1d23;color:#fff;border:0;font:italic 800 13px 'Exo 2',sans-serif;text-transform:uppercase;padding:0 14px;clip-path:var(--slant)}
   html body.d2 table.m-at td:nth-child(2){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
   html body.d2 table.m-at .m-x{display:none}
-  html body.d2 table.m-at{width:100%}
+  html body.d2 table.m-at{width:100%;table-layout:auto}
   html body.d2 table.m-at td,html body.d2 table.m-at th{padding-left:2px;padding-right:2px}
   html body.d2 table.m-at td:nth-child(2){font-size:14px}
   html body.d2 table.m-at td:nth-child(2) .d2-nt{margin-right:4px}
@@ -140,4 +142,13 @@
 
   /* long names: wrap rather than overlap */
   html body.d2 .hub-driver{overflow-wrap:anywhere}
+}
+/* the smallest phones (360px): long names (DerQuotenPole, SamanthaSays, DeanSherman7) stay on one line beside their flag */
+@media (max-width:370px){
+  html body.d2 table.hub-standings.full td:nth-child(2){font-size:13px}
+  html body.d2 table.hub-standings.full .d2-teamc img{max-width:24px;height:auto}
+  html body.d2 table.hub-standings.full td.d2-move{padding-left:1px;padding-right:1px}
+  html body.d2 table.hub-standings.full td.pos,html body.d2 table.hub-standings.full th:first-child{width:20px;padding-left:0;padding-right:2px}
+  html body.d2 table.hub-standings.full td.d2-teamc{padding-left:0;padding-right:0}
+  html body.d2 table.hub-standings.full td.d2-teamc a.hub-team{padding-left:6px;padding-right:6px;margin-left:-6px;margin-right:-6px}
 }

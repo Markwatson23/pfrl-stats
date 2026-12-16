@@ -442,7 +442,7 @@
     const best = quali.find(x => x.qlap)?.qlap;
     const qrows = quali.map(x => rrow(x, x.qual, '<b class="qt">' + lapTime(x.qlap) + '</b>', x.qlap && best && x.qlap !== best ? '+' + (x.qlap - best).toFixed(3) : '', 'rq' + (x.qual === 1 ? ' pole' : '')));
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/' + season + '">Season ' + season + '</a> · Round ' + round + '</div><h1>' + tflag(r.event) + gp(r.event, r) + prov(r.provisional) + '</h1><p class="muted">' + [ukDate(r.date), r.distance ? esc(r.distance) + ' race' : '', r.entries + ' entries', r.provisional ? 'Provisional result, subject to stewarding' : ''].filter(Boolean).join(' · ') + '</p>' +
-      '<div class="hub-actions">' + articleLinks(r) + '<a class="hub-btn" href="' + circuitUrl(r.event) + '">' + esc(r.event) + ' history</a><a class="hub-btn" href="#standings/' + season + '">Standings after this race</a></div></div>' +
+      '<div class="hub-actions">' + articleLinks(r) + '<a class="hub-btn" href="' + circuitUrl(r.event) + '">' + esc(r.event) + ' history</a><a class="hub-btn" href="#standings/' + season + '">Season standings</a></div></div>' +
       '<div class="hub-awards">' + raceAwards(r, true) + '</div>' + WETS(r) +
       // qualifying in the left column, race in the right (Mark, 11 Dec 2026); stacked on phones
       '<div class="d2-pair">' + card('Qualifying', '<div class="d2-rows full">' + qrows.join('') + '</div>') +
@@ -570,7 +570,7 @@
       const mate = Object.entries(by).sort((a, b) => b[1].n - a[1].n)[0]; if (!mate) return '';
       const [mn, v] = mate, mp = stable(s).drivers.find(d => d.name === mn)?.points || 0;
       const row = (k, a1, b1) => '<div class="d2-mate-row"><small>' + k + '</small><b class="' + (a1 > b1 ? 'up' : a1 < b1 ? 'down' : '') + '">' + a1 + '</b><span>–</span><b>' + b1 + '</b></div>';
-      return card('Team-mate battle · Season ' + s, '<div class="d2-mate-head">' + flag(name) + '<b>' + esc(dn(name)) + '</b><span>v</span>' + flag(mn) + dLink(mn) + '</div>' + row('Races', v.r[0], v.r[1]) + row('Qualifying', v.q[0], v.q[1]) + row('Points', sd?.points || 0, mp) + '<p class="d2-note">Races both drove for the team; the higher classified driver scores.</p>'); })();
+      return card('Team-mate battle · Season ' + s, '<div class="d2-mate-head">' + flag(name) + '<b>' + esc(dn(name)) + '</b><span>v</span>' + flag(mn) + dLink(mn) + '</div>' + row('Races', v.r[0], v.r[1]) + row('Qualifying', v.q[0], v.q[1]) + row('Points', sd?.points || 0, mp) + '<p class="d2-note">Races both drove for the team; the higher classified driver scores. Points are each driver\'s season total, so they can differ from Compare, which counts only races both drivers started.</p>'); })();
     return '<div class="hub-page-head hub-driver-head" style="--c:' + colour(team) + '"><img class="d2-head-helmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(name)) + '?top" alt="" onerror="this.remove()"><div class="hub-crumbs"><a href="#drivers">Drivers</a></div><h1>' + flag(name) + esc(dn(name)) + (num(name) != null ? ' <span class="hub-num-big">#' + num(name) + '</span>' : '') + '</h1>' +
       '<p class="muted">' + (team ? tLink(team, s) + ' · ' : '') + (sd ? 'P' + (i + 1) + ' in Season ' + s + ' · ' + sd.points + ' pts' + prov(sd.prov) : 'Season ' + s) + '</p>' +
       // helmet of the week wins (Mark, 14 Dec 2026), filled in from the members site
@@ -1684,7 +1684,7 @@
       info('Race night', '<ul><li><b>Tuesdays</b>, UK time.</li><li><b>50% race, equal performance</b>, short qualifying.</li><li>Check in on Discord before the race. <b>Check-in closes 4 hours before the race.</b></li></ul>') +
       card('Times (UK)', kv([['Qualifying and race lobby up', '20:00'], ['Lights out', '20:15 (prompt)']]) + '<p class="d2-note">Be in Tue Race Day VC 15 minutes before. Practice sessions are arranged on Discord as and when.</p>') +
       card('Points', kv([[1, 26], [2, 21], [3, 17], [4, 14], [5, 12], [6, 10], [7, 9], [8, 8], [9, 7], [10, 6], [11, 5], [12, 4], [13, 3], [14, 2], [15, 1]].map(([p, n]) => ['P' + p, n + ' pts'])) + '<p class="d2-note">No point for fastest lap. Reserves score for themselves in the drivers\' championship, not for the team. Ties: most wins, then most second places, and so on.</p>') +
-      info('After the race', '<ul><li>Results, standings and race pages update once the race is signed off.</li><li>Incident reports on the <a href="' + STUDIO + '/incidents">Incidents page</a>. Appeals: <b>Thursday 22:00 to Friday 22:00</b>; later appeals are not accepted.</li><li><b>Qualifying bans and race bans must be served at the next race you attend.</b></li><li>The race review comes out on Thursday at 20:00.</li></ul>');
+      info('After the race', '<ul><li>Results show straight after the race as <b>provisional</b>; they become final once the stewards sign the race off.</li><li>Incident reports on the <a href="' + STUDIO + '/incidents">Incidents page</a>, <b>Tuesday 22:00 to Wednesday 22:00</b> after the race; later reports are not accepted. Appeals: <b>Thursday 22:00 to Friday 22:00</b>; later appeals are not accepted.</li><li><b>Qualifying bans and race bans must be served at the next race you attend.</b></li><li>The race review comes out on Thursday at 20:00.</li></ul>');
     if (tab === 'lobby') return head + '<p class="muted">The settings for the Tuesday lobby, as posted in TUE-Lobby-Settings.</p>' +
       card('Lobby options', kv([['Car', 'F1 2026'], ['Car setup', 'Custom']])) +
       card('Assist restrictions', kv([['Steering assist', 'Off'], ['Braking assist', 'Off'], ['Anti-lock brakes', 'Any'], ['Traction control', 'Any'], ['Racing line', 'Any'], ['Gearbox', 'Any'], ['Pit assist', 'Off'], ['Pit release assist', 'Off'], ['ERS assist', 'Off'], ['DRS assist', 'Off'], ['Force cockpit cam', 'Off']])) +
@@ -1694,7 +1694,7 @@
       card('Simulation settings', kv([['Equal cars', 'On'], ['Recovery mode', 'None'], ['Surface type', 'Realistic'], ['Low fuel mode', 'Hard'], ['Race starts', 'Manual'], ['Tyre temperature', 'Surface and carcass'], ['Pit lane tyre sim', 'On'], ['Unsafe pit release', 'Off'], ['Car damage', 'Standard'], ['Car damage rate', 'Standard'], ['Collisions', 'On'], ['Off for griefing', 'On']]));
     if (tab === 'penalties') { setTimeout(fillPenalties, 0); return head + '<p class="muted">The PFRL Penalty Points System. The stewards use it as a guide and can change a penalty to fit what happened.</p><div id="ppBox"><p class="muted">Loading…</p></div>'; }
     const who = (role, names) => '<div class="d2-staff"><span class="d2-tab">' + role + '</span><b>' + names.join(', ') + '</b></div>';
-    return head + '<p class="muted">PFRL staff, as posted on Discord on 16 November 2026. For anything about the league, message an admin on Discord.</p>' +
+    return head + '<p class="muted">PFRL staff, as posted on Discord on 15 December 2026. For anything about the league, message an admin on Discord.</p>' +
       card('Staff', '<div class="d2-staffs">' + who('Owners', ['Ash #20', 'Anxst #86']) + who('Head admin', ['Watson #29']) + who('Head steward', ['Frobo #34']) + who('Stewards', ['FreshOJ #66', 'Watson #29']) + who('Appeal stewards', ['Ash #20', 'Anxst #86']) + who('Comms', ['Lobster #21']) + who('Trial runs', ['Big Wootz #46']) + '</div>') +
       info('Who does what', '<ul><li><b>Stewards</b> look at incident reports and decide penalties. A steward never decides an incident they were part of.</li><li><b>Appeal stewards</b> hear appeals, never the steward who made the decision.</li><li><b>Trial runs</b>: new drivers race a trial before joining. See <a href="#join">Join PFRL</a>.</li></ul>');
   }
@@ -2314,9 +2314,8 @@
       it(STUDIO + '/gallery', 'Vote on helmets', 'Like the best in the gallery', 1) +
       it('#lobby', 'Race night lobby', 'Chat before and after the race') +
       it('#links', 'Stream and socials', 'On your driver page and in the lobby') +
-      (where === 'more' ? it('#join', 'Race with us', 'How to sign up') : '') +
       it('#contact', 'Spotted a mistake?', 'Tell us and we will check it') + '</div>' +
-      '<p class="d2-note">Interview questions come on Discord: answer them and you are in the article.</p>');
+      '<p class="d2-note">Interviews are on the website: when you have one, it shows at the top of your Home page. Answer it and you could be in the article.</p>');
   }
   function morePage() {
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
@@ -2330,8 +2329,8 @@
       if (L.length) el.innerHTML = card('Staff', '<div class="d2-menu">' + L.join('') + '</div>');
     }), 0);
     return '<div class="hub-page-head"><h1>More</h1></div><div id="d2MoreStaff"></div>' + involved('more') +
-      card('Find it fast', '<div class="d2-menu">' + item('#races/all', 'Every circuit', 'In the Calendar: winners and records at every track') + item('#standings/all', 'All-time records', 'In Standings: career totals, positions gained and achievements') + item('#compare', 'Compare drivers', 'In Drivers: any two drivers, head to head') + '</div>') +
-      card('PFRL', '<div class="d2-menu">' + item('#join', 'Join PFRL', 'How the league works, the trial and how to sign up') + item('#league', 'League guide', 'Racing rules, race day times, points, lobby settings, penalties and staff') + item('#standings/all', 'All-time records', 'Career totals, positions gained and achievements') + item('#rules', 'Site rules', 'Not official F1, results, uploads and credits') + item('#privacy', 'Privacy', 'What the site keeps and how to remove it') + item('#contact', 'Contact', 'Questions, corrections and removals') + '</div>') +
+      card('Find it fast', '<div class="d2-menu">' + item('#races/all', 'Every circuit', 'In the Calendar: winners and records at every track') + item('#standings/all', 'All-time records', 'In Standings: career totals, positions gained and achievements') + item('#compare', 'Compare drivers', 'Up to five drivers side by side') + '</div>') +
+      card('PFRL', '<div class="d2-menu">' + item('#join', 'Join PFRL', 'How the league works, the trial and how to sign up') + item('#league', 'League guide', 'Racing rules, race day times, points, lobby settings, penalties and staff') + item('#rules', 'Site rules', 'Not official F1, results, uploads and credits') + item('#privacy', 'Privacy', 'What the site keeps and how to remove it') + item('#contact', 'Contact', 'Questions, corrections and removals') + '</div>') +
       (DEMO ? card('Demo only', '<div class="d2-menu">' + item('admin.html', 'Admin (League office)', 'What admins see once the site is live') + item('results.html', 'Race results', 'Enter or import a race (Brad\'s template); admins only on the live site') + item('draw.html', 'Team draw', 'The draw room, with the Season 13 drivers (admins only on the live site)') + item('#booth', 'Comms box', 'For commentators and admins (on the live site only they see it)') + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
   }
   // Older pages: a small Provisional line instead of the big notice

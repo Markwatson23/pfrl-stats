@@ -171,7 +171,7 @@
     tabIcons(); backInHeading(); standings(); gained(); allTime(); circuits(); penalties(); compare();
   }
   let queued = false;
-  const later = () => { if (queued) return; queued = true; setTimeout(() => { queued = false; enhance(); }, 0); // not requestAnimationFrame: that waits while a tab is in the background };
+  const later = () => { if (queued) return; queued = true; setTimeout(() => { queued = false; enhance(); }, 0); /* not requestAnimationFrame: that waits while a tab is in the background */ };
   new MutationObserver(later).observe(content, { childList: true, subtree: true });
   window.addEventListener('hashchange', later);
   // a window that grows past 760px goes back to the untouched desktop page

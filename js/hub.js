@@ -1102,10 +1102,12 @@
   function records() {
     const races = DB.races.filter(x => x.round !== 0);
     const rows = driverNames.map(n => ({ n, m: metrics(DB.results.filter(r => r.driver === n && (r.round !== 0 || r.season === 12)), races, n) }))
-      .filter(x => x.m.starts).sort((a, b) => b.m.points - a.m.points || b.m.wins - a.m.wins || dn(a.n).localeCompare(dn(b.n)));
+      .filter(x => x.m.starts).map(x => (x.t5 = x.m.finish.filter(f => f.position <= 5).length, x.t10 = x.m.finish.filter(f => f.position <= 10).length, x))
+      // order: wins, then podiums, then poles (Mark, 16 Dec 2026), then top 5s, top 10s and points
+      .sort((a, b) => b.m.wins - a.m.wins || b.m.podiums - a.m.podiums || b.m.poles - a.m.poles || b.t5 - a.t5 || b.t10 - a.t10 || b.m.points - a.m.points || dn(a.n).localeCompare(dn(b.n)));
     return '<div class="hub-page-head"><h1>Records</h1><p class="muted">Career totals for every PFRL driver, across every recorded season.</p></div>' +
-      card('All-time', tbl('hub-records', ['#', 'Driver', 'Starts', 'Wins', 'Podiums', 'Poles', 'DOTD', 'Pts'], rows.map((x, i) =>
-        '<tr><td class="pos">' + (i + 1) + '</td><td>' + flag(x.n) + dLink(x.n) + '</td><td class="n">' + x.m.starts + '</td><td class="n">' + x.m.wins + '</td><td class="n">' + x.m.podiums + '</td><td class="n">' + x.m.poles + '</td><td class="n">' + x.m.dotd + '</td><td class="n b">' + fmt(x.m.points) + '</td></tr>')));
+      card('All-time', tbl('hub-records', ['#', 'Driver', 'Starts', 'Wins', 'Podiums', 'Poles', 'Top 5', 'Top 10', 'DOTD', 'Pts'], rows.map((x, i) =>
+        '<tr><td class="pos">' + (i + 1) + '</td><td>' + flag(x.n) + dLink(x.n) + '</td><td class="n">' + x.m.starts + '</td><td class="n">' + x.m.wins + '</td><td class="n">' + x.m.podiums + '</td><td class="n">' + x.m.poles + '</td><td class="n">' + x.t5 + '</td><td class="n">' + x.t10 + '</td><td class="n">' + x.m.dotd + '</td><td class="n b">' + fmt(x.m.points) + '</td></tr>')));
   }
   // Every circuit, once
   function circuitsPage() {

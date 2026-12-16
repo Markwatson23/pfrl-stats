@@ -2,7 +2,7 @@
 // The stored data keeps its original name; this renames it once, before any page is drawn.
 (function () {
   // every track by its city or circuit, the same names as the Season 13 team draw (Mark, 11 Dec 2026)
-  const RENAME = { China: 'Shanghai', Japan: 'Suzuka', Brazil: 'Interlagos', Qatar: 'Lusail', Mexico: 'Mexico City', Hungary: 'Hungaroring', Austria: 'Red Bull Ring', Netherlands: 'Zandvoort', 'Abu Dhabi': 'Yas Marina', Madring: 'Madrid' };
+  const RENAME = { China: 'Shanghai', Japan: 'Suzuka', Brazil: 'Interlagos', Qatar: 'Lusail', Mexico: 'Mexico City', Hungary: 'Hungaroring', Austria: 'Red Bull Ring', Netherlands: 'Zandvoort', 'Abu Dhabi': 'Yas Marina', Madring: 'Madrid', 'Spa-Francorchamps': 'Spa' };
   const fix = list => (list || []).forEach(x => { if (x && RENAME[x.event]) x.event = RENAME[x.event]; });
   if (typeof DB !== 'undefined') { fix(DB.races); fix(DB.results); }
   if (typeof upcomingRaces !== 'undefined') fix(upcomingRaces);

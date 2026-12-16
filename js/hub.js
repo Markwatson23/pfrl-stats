@@ -298,8 +298,10 @@
     const anyProv = st.drivers.some(d => d.prov);
     const drows = scorers.map((d, i) => '<div class="d2-row lgd' + (d.name === myDriver ? ' me' : '') + '" data-href="' + driverUrl(d.name) + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><span class="d2-lg"' + (d.reserve ? ' title="Reserve"' : ' title="' + esc(normTeam(d.team)) + '"') + '>' + (d.reserve ? '<b class="d2-rbox">R</b>' : logo(d.team)) + '</span><i style="--c:' + (d.reserve ? '#B2A8A0' : colour(d.team)) + '"></i><span class="d2-name">' + flag(d.name) + dLink(d.name) + '</span><span class="d2-gap"' + (i ? ' title="' + (scorers[i - 1].points - d.points) + ' points behind ' + esc(dn(scorers[i - 1].name)) + '"' : '') + '>' + (i ? (scorers[i - 1].points === d.points ? '=' : '−' + (scorers[i - 1].points - d.points)) : 'Leader') + '</span><b class="d2-pts">' + d.points + '</b></div>');
     const trows = st.teams.map((t, i) => '<div class="d2-row team lg" data-href="' + teamUrl(t.name, s) + '"><span class="d2-pos' + (i ? '' : ' g') + '">' + (i + 1) + '</span><span class="d2-lg">' + logo(t.name) + '</span><i style="--c:' + colour(t.name) + '"></i><span class="d2-name"><a class="hub-team" href="' + teamUrl(t.name, s) + '">' + esc(t.name) + '</a></span><span class="d2-bar"><i style="--c:' + colour(t.name) + ';width:' + (tlead ? Math.round(t.points / tlead * 100) : 0) + '%"></i></span><b class="d2-pts">' + t.points + '</b></div>');
-    const ph = last && photos[last.season + '-' + last.round]?.feature;
-    const mkey = last ? last.season + '-' + last.round : '', mcount = (photos[mkey]?.media || []).length;
+    // photos of the latest race that has any (Mark, 16 Dec 2026: no empty space when the latest race has none yet)
+    const withPhotos = [last, ...DB.races.slice().sort((a, b) => b.season - a.season || b.round - a.round)].find(r => r && photos[r.season + '-' + r.round]?.feature);
+    const ph = withPhotos && photos[withPhotos.season + '-' + withPhotos.round]?.feature;
+    const mkey = withPhotos ? withPhotos.season + '-' + withPhotos.round : last ? last.season + '-' + last.round : '', mcount = (photos[mkey]?.media || []).length;
     // Photo of the race (Mark, 11 Dec 2026): the featured photo first, then every other race photo, one every 5 seconds
     const media = photos[mkey]?.media || [], fi = ph ? media.findIndex(m => m.src === ph.src) : -1;
     const slides = ph ? [{ src: ph.src, alt: ph.alt, caption: ph.caption, credit: ph.credit, i: Math.max(0, fi) }, ...media.map((m, i) => ({ ...m, i })).filter(m => m.type === 'photo' && m.src && m.src !== ph.src).map(m => ({ src: m.src, alt: m.caption, caption: m.caption, credit: m.credit, i: m.i }))] : [];
@@ -1128,7 +1130,8 @@
     const pick = items.filter(x => last && x.season === last.season && x.round === last.round), use = pick.length ? pick : items.filter(x => items[0] && x.season === items[0].season && x.round === items[0].round);
     const imgs = [...card.querySelectorAll('img')];
     for (const g of use) { const im = document.createElement('img'); im.className = 'd2-next'; im.loading = 'lazy'; im.alt = ''; im.src = '/p/graphic/' + g.id; im.dataset.kind = 'graphic'; im.dataset.caption = g.caption + ' · S' + g.season + ' R' + g.round; imgs.push(im); }
-    if (!imgs.length) return; // nothing yet: the card stays hidden
+    if (!imgs.length) { // nothing yet anywhere: the card still shows, inviting the first photo (never an empty space)
+      const im = document.createElement('img'); im.src = 'assets/brand/banner.jpg'; im.alt = ''; im.dataset.kind = 'graphic'; im.dataset.empty = '1'; im.dataset.caption = 'Race graphics and photos show here after each race. Add yours.'; imgs.push(im); }
     for (let k = imgs.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [imgs[k], imgs[r]] = [imgs[r], imgs[k]]; } // shuffle
     const add = card.querySelector('.d2-addphoto'); imgs.forEach((im, k) => { im.classList.toggle('on', !k); im.classList.toggle('d2-next', !!k); if (!k) im.loading = 'eager'; card.insertBefore(im, add); });
     card.hidden = false; if (imgs.length > 1) card.dataset.cycle = ''; showShuffle(card, imgs[0]);
@@ -1149,6 +1152,7 @@
   // tap the card: a photo opens the race photos; a graphic opens full size
   document.addEventListener('click', e => { const card = e.target.closest('#d2Shuffle'); if (!card || e.target.closest('a')) return;
     const n = card.querySelector('img.on'); if (!n) return;
+    if (n.dataset.empty) { location.href = '/photos'; return; }
     if (n.dataset.kind === 'photo' && card.dataset.key) openMedia(card.dataset.key, Number(n.dataset.i) || 0); else window.open(n.src, '_blank', 'noopener'); });
   // Every circuit, once
   function circuitsPage() {

@@ -2315,6 +2315,7 @@
       it(STUDIO + '/gallery', 'Vote on helmets', 'Like the best in the gallery', 1) +
       it('#lobby', 'Race night lobby', 'Chat before and after the race') +
       it('#links', 'Stream and socials', 'On your driver page and in the lobby') +
+      (ONE_SITE ? it('/watch', 'Watch the race', 'Every driver\'s onboard on one screen') : '') + // Watch (Mark, 17 Dec 2026)
       it('#contact', 'Spotted a mistake?', 'Tell us and we will check it') + '</div>' +
       '<p class="d2-note">Interviews are on the website: when you have one, it shows at the top of your Home page. Answer it and you could be in the article.</p>');
   }

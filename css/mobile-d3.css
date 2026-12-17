@@ -88,6 +88,14 @@
   html body.d2 .d2-row.lr > .d2-name small{display:block;font-size:12px}
   html body.d2 .d2-row.lr > .d2-gap{grid-area:gap;white-space:normal;font-size:13px;color:var(--m-sub);text-align:left}
   html body.d2 .d2-row.lr > .d2-pts{grid-area:pts;font-size:17px}
+  /* qualifying on phones: the name gets the whole first line (long names like DerQuotenPole showed as "…"), the time and the gap to pole sit under it (Mark, 17 Dec 2026) */
+  html body.d2 .d2-row.rq{display:grid;grid-template-columns:30px 3px auto minmax(0,1fr);grid-template-areas:"pos bar name name" "pos bar qt gp";column-gap:10px;row-gap:2px;align-items:center;padding:9px 0}
+  html body.d2 .d2-row.rq > .d2-pos{grid-area:pos}
+  html body.d2 .d2-row.rq > i{grid-area:bar;align-self:stretch;width:3px}
+  html body.d2 .d2-row.rq > .d2-name{grid-area:name;min-width:0;white-space:nowrap;overflow:visible;text-overflow:clip;font-size:15px}
+  html body.d2 .d2-row.rq > .d2-name a{overflow:visible;text-overflow:clip}
+  html body.d2 .d2-row.rq > .d2-gap{grid-area:qt;text-align:left;white-space:nowrap}
+  html body.d2 .d2-row.rq > .d2-pts{grid-area:gp;text-align:left;white-space:nowrap}
   html body.d2 .m-teamname{color:#fff}
 
   /* ---------- every circuit and the penalty table become stacked cards ---------- */

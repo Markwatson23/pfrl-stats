@@ -61,7 +61,7 @@
   const ukTime = t => new Date(t).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK';
 
   // reserve tag, as on the approved standings graphics: grey R mark and "Reserve" instead of a team
-  const RES = '<span class="d2-res"><b>R</b><i></i>Reserve</span>';
+  const RES = '<span class="d2-res"><b class="rlogo"><img src="assets/brand/reserve-r.png" alt="R" width="20" height="20"></b><i></i>Reserve</span>'; // the reserve R logo (Mark, 20 Dec 2026)
   const LEFT = '<span class="d2-res" title="Left PFRL"><b>L</b><i></i>Left PFRL</span>'; // Mark, 16 Dec 2026 // R box in the logo slot and a grey bar, so "Reserve" lines up with the team names (Mark, 11 Dec)
   function standingsTable(s, limit, compact) {
     const st = stable(s), lead = st.drivers[0]?.points || 0;
@@ -648,7 +648,7 @@
             (seats.length ? seats.map(drow).join('') : '<span class="d2-tm-empty">No race seat filled</span>') + (seats.length === 2 ? h2h(seats[0], seats[1]) : '') + '</section>';
         });
         const res = st.drivers.filter(d => !used.has(d.name)).sort((a, b) => b.points - a.points);
-        const resBlock = res.length ? '<section class="d2-tm d2-tm-res" style="--c:#B2A8A0"><div class="d2-tm-head"><span class="d2-res"><b>R</b><i></i>Reserves</span></div>' + res.map(drow).join('') + '</section>' : '';
+        const resBlock = res.length ? '<section class="d2-tm d2-tm-res" style="--c:#B2A8A0"><div class="d2-tm-head"><span class="d2-res"><b class="rlogo"><img src="assets/brand/reserve-r.png" alt="R" width="20" height="20"></b><i></i>Reserves</span></div>' + res.map(drow).join('') + '</section>' : '';
         return '<div class="d2-tmtools"><input type="search" class="d2-tm-search" placeholder="Find a driver: name or car number" aria-label="Find a driver by name or car number" oninput="const q=this.value.trim().toLowerCase().replace(/^#/,\'\');const hit=r=>!q||r.dataset.name.includes(q)||(/^\\d+$/.test(q)&&r.dataset.num===q);document.querySelectorAll(\'.d2-tm-d\').forEach(r=>r.classList.toggle(\'d2-hide\',!hit(r)));const none=!!q&&![...document.querySelectorAll(\'.d2-tm-d\')].some(r=>!r.classList.contains(\'d2-hide\'));const m=document.getElementById(\'d2TmNone\');if(m){m.hidden=!none;m.textContent=\'No driver found for &quot;\'+this.value.trim()+\'&quot;. Try a name or a car number.\'}document.querySelectorAll(\'.d2-tm\').forEach(t=>t.classList.toggle(\'d2-hide\',!!q&&![...t.querySelectorAll(\'.d2-tm-d\')].some(r=>!r.classList.contains(\'d2-hide\'))))"><p id="d2TmNone" class="d2-none" role="status" hidden></p></div><div class="d2-tms">' + blocks.join('') + resBlock + '</div>';
       })() +
       ''; // no "other drivers" list (Mark, 10 Dec): anyone can still pick themselves under My driver on Home

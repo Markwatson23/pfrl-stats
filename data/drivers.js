@@ -139,7 +139,8 @@ const DRIVERS = {
     },
     "CJ-Drama": {
       "display": "CJ-Drama",
-      "number": 13,
+      "left": "2026-12",
+      "number": null,
       "aliases": [],
       "country": "gb"
     },

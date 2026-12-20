@@ -193,7 +193,7 @@ const DRIVERS = {
     },
     "Anxst": {
       "display": "Anxst",
-      "number": null,
+      "number": 86,
       "aliases": [],
       "country": "gb"
     },
@@ -220,13 +220,13 @@ const DRIVERS = {
     },
     "Lil Majin": {
       "display": "Lil Majin",
-      "number": null,
+      "number": 8,
       "aliases": [],
       "country": "gb"
     },
     "MystiCarl": {
       "display": "MystiCarl",
-      "number": null,
+      "number": 15,
       "aliases": [],
       "country": "gb"
     },
@@ -244,6 +244,42 @@ const DRIVERS = {
       "display": "You Reds",
       "number": null,
       "aliases": []
+    },
+    "Vexed Sloth": {
+      "display": "Vexed Sloth",
+      "number": 21,
+      "aliases": [],
+      "country": "gb"
+    },
+    "[ERL] Jester": {
+      "display": "[ERL] Jester",
+      "number": 28,
+      "aliases": [],
+      "country": "gb"
+    },
+    "SteveO": {
+      "display": "SteveO",
+      "number": 54,
+      "aliases": [],
+      "country": "gb"
+    },
+    "Krzyskrul": {
+      "display": "Krzyskrul",
+      "number": 68,
+      "aliases": [],
+      "country": "pl"
+    },
+    "Johny": {
+      "display": "Johny",
+      "number": 70,
+      "aliases": [],
+      "country": "pl"
+    },
+    "Dix": {
+      "display": "Dix",
+      "number": 99,
+      "aliases": [],
+      "country": "gb"
     }
   },
   "teams": {

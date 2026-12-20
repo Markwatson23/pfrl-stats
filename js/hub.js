@@ -10,7 +10,8 @@
   const STUDIO = ONE_SITE ? '' : 'https://' + STUDIO_HOST;
   // seasons with results, plus a season that's only on the calendar so far (so its tab shows before race 1)
   const seasons = [...new Set([...DB.races.map(r => r.season), ...upcomingRaces.map(u => u.season)])].sort((a, b) => b - a);
-  const current = Math.max(...DB.races.map(r => r.season)); // the latest season with results
+  // the new season is the current one as soon as its calendar is on the site (Mark, 20 Dec 2026: "live like a new season"), so every page shows it before its first race
+  const current = Math.max(...DB.races.map(r => r.season), ...(typeof upcomingRaces !== 'undefined' ? upcomingRaces.map(u => u.season) : []));
   const dn = n => (window.displayName ? displayName(n) : n);
   const colour = t => (window.pfrlTeamColour ? pfrlTeamColour(normTeam(t)) : '#b2a8a0');
   const stable = (s, through) => pfrlSeasonTable(Number(s), through ?? 99);
@@ -329,14 +330,14 @@
       .filter((r, i, a) => a.findIndex(x => x.season === r.season && x.round === r.round) === i).slice(0, 3);
     // one line on where the season is (Mark, 11 Dec 2026)
     const doneRounds = DB.races.filter(r => r.season === s && r.round >= 1).length, allRounds = Math.max(doneRounds, ...upcomingRaces.filter(u => u.season === s).map(u => u.round));
-    const seasonLine = '<p class="d2-seasonline"><b>Season ' + s + '</b> · Round ' + doneRounds + ' of ' + allRounds + ' complete' + (nx ? ' · ' + (nx.round === allRounds ? 'Finale' : 'Next') + ' in ' + esc(nx.event) + ' ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) : '') + '</p>';
+    const seasonLine = '<p class="d2-seasonline"><b>Season ' + s + '</b> · ' + (doneRounds ? 'Round ' + doneRounds + ' of ' + allRounds + ' complete' : allRounds + ' rounds · pre-season') + (nx ? ' · ' + (nx.round === allRounds ? 'Finale' : 'Next') + ' in ' + esc(nx.event) + ' ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) : '') + '</p>';
     setTimeout(() => fillWeek(nx), 0);
     return seasonLine + '<div id="d2-yours"></div>' + '<section class="hub-card d2-mine">' + mine + '</section>' + /* race cards above Your race week (Mark, 14 Dec 2026) */
       '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2HomeStream">' + (window.pfrlLive && ONE_SITE && STREAM_CHANNEL ? streamCard('Live now: the PFRL stream') : '') + '</div>' + '<div id="d2-week"></div>' + (ONE_SITE ? (setTimeout(fillHotwHome, 0), '<div id="d2HotwHome" hidden></div>') : '') + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
       '<div class="d2-main"><div class="d2-side">' +
-      card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + (drows.length > 10 ? '<button type="button" class="hub-btn d2-showall" onclick="this.closest(\'.hub-card\').classList.toggle(\'all-rows\');this.textContent=this.closest(\'.hub-card\').classList.contains(\'all-rows\')?\'Show top 10\':\'Show all ' + drows.length + '\'">Show all ' + drows.length + '</button>' : '') + '<p class="d2-note">Gap is to the driver ahead.' + (anyProv ? ' Includes provisional points, pending stewarding.' : '') + '</p>', more('#standings/' + s, 'Full standings')) +
+      (!drows.length && preSeasonTables(s) ? card('Season ' + s + ' line-up', preSeasonList(s), more('#drivers/' + s, 'Every driver')) + '' : '') + (!drows.length ? '' : card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + (drows.length > 10 ? '<button type="button" class="hub-btn d2-showall" onclick="this.closest(\'.hub-card\').classList.toggle(\'all-rows\');this.textContent=this.closest(\'.hub-card\').classList.contains(\'all-rows\')?\'Show top 10\':\'Show all ' + drows.length + '\'">Show all ' + drows.length + '</button>' : '') + '<p class="d2-note">Gap is to the driver ahead.' + (anyProv ? ' Includes provisional points, pending stewarding.' : '') + '</p>', more('#standings/' + s, 'Full standings')) ) +
       card('Latest articles', '<ul class="hub-list">' + (nx && !raceArticles[nx.season + '-' + nx.round] ? '<li class="d2-art-soon"><a href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '<small>' + new Date(nx.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) + '</small></a><span class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + '</span></li>' : '') + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + (r.date ? '<small>' + new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</small>' : '') + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#races', 'Calendar')) + '</div>' +
-      '<div class="d2-side">' + card('Constructors', '<div class="d2-rows">' + trows.join('') + '</div>', more('#standings/' + s, 'Full standings'))  /* articles back under Drivers and the picture under Constructors (Mark, 16 Dec 2026: "you swapped the sides") */ + photoCard + '</div></div>';
+      '<div class="d2-side">' + (trows.length ? card('Constructors', '<div class="d2-rows">' + trows.join('') + '</div>', more('#standings/' + s, 'Full standings')) : '')  /* articles back under Drivers and the picture under Constructors (Mark, 16 Dec 2026: "you swapped the sides") */ + photoCard + '</div></div>';
   }
 
   // Coming back from "Sign in with Discord" (Driver Studio /stats): #me/<studio id>/<name> or #me/none
@@ -594,7 +595,7 @@
         (c1 ? '<div class="d2-champ" style="--c:' + colour(c1.name) + '"><small>Constructors\' champion</small><b>' + logo(c1.name) + '<a class="hub-team" href="' + teamUrl(c1.name, s) + '">' + esc(normTeam(c1.name)) + '</a></b><span>' + c1.points + ' pts' + (c2 ? ' · won by ' + (c1.points - c2.points) + ' over ' + esc(normTeam(c2.name)) : '') + '</span></div>' : '') + '</div>'); })() : '';
     const tools = '<div class="d2-standtools"><span class="d2-gapsw" role="group" aria-label="Gap to"><small>Gap to</small><button type="button" data-gap="ahead" aria-pressed="true">Car ahead</button><button type="button" data-gap="lead" aria-pressed="false">Leader</button></span>' + (me_ && stable(s).drivers.some(d => d.name === me_) ? '<button type="button" class="hub-btn d2-jumpme" onclick="document.querySelector(\'.hub-standings tr.me\')?.scrollIntoView({behavior:\'smooth\',block:\'center\'})">Jump to me</button>' : '') + '</div>';
     return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s, [['#standings/all', 'All-time records']]) + '</div>' + champs + '<div class="d2-standpage"><div class="d2-stk">' + stakesPage(s, true) + '</div><div class="d2-tables">' +
-      (!DB.races.some(r => r.season === s && r.round >= 1) ? card('Season ' + s, '<p class="muted">The championship starts with the first race' + (u => u ? ': ' + esc(u.event) + ', ' + shortUk(u.start) : '')(upcomingRaces.filter(u => u.season === s).sort((a, b) => a.round - b.round)[0]) + '.</p>') : '') +
+      (!DB.races.some(r => r.season === s && r.round >= 1) ? card('Season ' + s, '<p class="muted">The championship starts with the first race' + (u => u ? ': ' + esc(u.event) + ', ' + shortUk(u.start) : '')(upcomingRaces.filter(u => u.season === s).sort((a, b) => a.round - b.round)[0]) + '.</p>') + preSeasonTables(s) : '') +
       (!DB.races.some(r => r.season === s && r.round >= 1) ? '' : tools + '<div class="hub-grid wide">' + card('Drivers\' championship', standingsTable(s)) + card('Constructors\' championship', teamsTable(s)) + '</div><p class="muted small">+/− is places gained or lost since the round before.</p>' +
       (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">Includes provisional results, pending stewarding.</p>' : '') ) + '</div></div>'; // Points progression removed from Standings (Mark, 16 Dec 2026): a better championship progression feature comes separately
   }
@@ -809,6 +810,25 @@
       out.push('<li class="booth-title"><b>Teams\' title:</b> ' + (r.length ? '<b>' + esc(T[0].name) + '</b> lead ' + r.map(t => '<b>' + esc(t.name) + '</b> by ' + pts(T[0].points - t.points)).join(', ') + '. ' + maxT + ' points still to win per team.' : '<b>' + esc(T[0].name) + '</b> are already champions.') + '</li>'); }
     return out.join('');
   }
+  // Home before the first race: the new line-up, team by team (Mark, 20 Dec 2026)
+  function preSeasonList(s) {
+    const R = (typeof currentRoster !== 'undefined' ? currentRoster : []).filter(r => r.role === 'full-time' && r.team);
+    const teams = [...new Set(R.map(r => normTeam(r.team)))].sort();
+    return '<ul class="hub-list">' + teams.map(t => '<li style="display:flex;justify-content:space-between;gap:10px;align-items:center">' + tLink(t, s) + '<span class="muted" style="font-size:13px;text-align:right">' + R.filter(r => normTeam(r.team) === t).sort((a, b) => (a.number ?? 999) - (b.number ?? 999)).map(r => '#' + r.number + ' ' + esc(r.name)).join(' · ') + '</span></li>').join('') + '</ul>';
+  }
+  // Before the first race of a new season: everyone on 0, in the line-up from the draw (Mark, 20 Dec 2026: "fresh, with the new season")
+  function preSeasonTables(s) {
+    if (s !== current || typeof currentRoster === 'undefined') return '';
+    const sq = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''), byId = new Map(currentRoster.map(r => [r.id, r.name]));
+    const key = id => Object.keys(reg).find(k => sq(k) === sq(id)) || Object.keys(reg).find(k => sq(reg[k]?.display) === sq(byId.get(id)) || sq(k) === sq(byId.get(id))) || byId.get(id) || id;
+    const ft = currentRoster.filter(r => r.role === 'full-time' && r.team).sort((a, b) => normTeam(a.team).localeCompare(normTeam(b.team)) || (a.number ?? 999) - (b.number ?? 999));
+    if (!ft.length) return '';
+    const res = currentRoster.filter(r => /reserve/.test(r.role)).sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
+    const L = 'style="text-align:left"', drow = (r, team) => '<tr><td class="pos" ' + L + '>–</td><td ' + L + '>' + flag(key(r.id)) + dLink(key(r.id)) + '</td><td class="d2-teamc" ' + L + '>' + (team ? tLink(team, s) : RES) + '</td><td class="num">0</td></tr>';
+    const teams = [...new Set(ft.map(r => normTeam(r.team)))];
+    return '<div class="hub-grid wide">' + card('Drivers\' championship', '<table class="hub-standings d2-pre" style="width:100%"><thead><tr><th ' + L + '>#</th><th ' + L + '>Driver</th><th ' + L + '>Team</th><th class="num">Pts</th></tr></thead><tbody>' + ft.map(r => drow(r, r.team)).join('') + res.map(r => drow(r, null)).join('') + '</tbody></table>') +
+      card('Constructors\' championship', '<table class="hub-standings d2-pre" style="width:100%"><thead><tr><th ' + L + '>#</th><th ' + L + '>Team</th><th ' + L + '>Drivers</th><th class="num">Pts</th></tr></thead><tbody>' + teams.map(t => '<tr><td class="pos" ' + L + '>–</td><td class="d2-teamc" ' + L + '>' + tLink(t, s) + '</td><td style="text-align:left;font-size:12px;color:#a9a9b3;white-space:normal">' + ft.filter(r => normTeam(r.team) === t).map(r => esc(dn(key(r.id)))).join(' · ') + '</td><td class="num">0</td></tr>').join('') + '</tbody></table>') + '</div>';
+  }
   // What's at stake (Mark, 10 Dec): rebuilt in the Home format. Facts only: the points table, the points still available,
   // and the countback rule (most wins, then most seconds, and so on). Nothing about who will race.
   function stakesPage(s, raceWeekOnly) {
@@ -818,6 +838,7 @@
     const left = upcomingRaces.filter(u => u.season === s && u.round >= nx.round && !DB.races.some(r => r.season === u.season && r.round === u.round)).length;
     const P = [26, 21, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], maxD = 26 * left, maxT = (26 + 21) * left;
     const st = stable(s), D = st.drivers, T = st.teams;
+    if (!D.length) return ''; // before the season's first race there is nothing at stake yet (Mark, 20 Dec 2026)
     let mine = ''; try { mine = localStorage.getItem(myDriverKey) || ''; } catch { }
     const lowest = pts => { const i = P.findIndex(p => p <= pts); return i < 0 ? 'outside the points' : i === 0 ? 'any position' : 'P' + (i + 1) + ' or lower'; };
     const finale = left === 1;

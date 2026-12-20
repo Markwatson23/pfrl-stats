@@ -948,7 +948,19 @@
   function circuitHub(name) {
     name = DB.races.find(x => x.event.toLowerCase() === String(name).toLowerCase())?.event || name; // #circuit/shanghai works as well as #circuit/Shanghai
     const races = DB.races.filter(x => x.event === name && x.round !== 0).sort((a, b) => b.season - a.season || b.round - a.round);
-    if (!races.length) return null;
+    // a circuit PFRL hasn't raced at yet but is on the calendar, e.g. Canada for Pre-season 1 (Mark, 20 Dec 2026)
+    const allUp = [...(typeof upcomingRaces !== 'undefined' ? upcomingRaces : []), ...(typeof preSeasonRaces !== 'undefined' ? preSeasonRaces : [])];
+    const roundName = u => u.round > 90 ? 'Pre-season ' + (u.round - 90) : 'Round ' + u.round;
+    if (!races.length) {
+      const nx = allUp.filter(u => u.event.toLowerCase() === String(name).toLowerCase() && Date.parse(u.start) > Date.now() - 3 * 3600e3).sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0];
+      if (!nx) return null;
+      name = nx.event; const slug0 = name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), ms = Math.max(0, Date.parse(nx.start) - Date.now());
+      return '<div class="hub-crumbs d2-ccrumb"><a href="#races">Calendar</a> · <a href="#races/all">Every circuit</a></div>' +
+        '<section class="hub-card d2-chero d2-next"><div class="d2-chero-top"><span class="d2-tab p">Next race</span><h1 class="d2-chero-name">' + tflag(name) + esc(name) + '</h1><span class="d2-count"><b>' + Math.floor(ms / 864e5) + '</b><small>days</small> <b>' + Math.floor(ms % 864e5 / 36e5) + '</b><small>hrs</small></span></div>' +
+        '<div class="d2-sub">' + new Date(nx.start).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK · Season ' + nx.season + ' ' + roundName(nx) + (nx.round > 90 ? ' · No championship points' : '') + '</div>' +
+        '<div class="d2-chero-body"><div class="d2-cstats"><p class="muted" style="margin:0">PFRL\'s first race here. Results and records will show after it.</p></div>' +
+        '<img class="d2-chero-map" src="assets/tracks/' + slug0 + '.png" alt="' + esc(name) + ' track map" onerror="this.remove()"></div></section>';
+    }
     const res = DB.results.filter(x => x.event === name && x.round !== 0), mine = myD();
     const by = {};
     for (const r of res) { const d = by[r.driver] ||= { n: r.driver, starts: 0, wins: 0, pods: 0, poles: 0, pts: 0, q: null, l: null }; d.starts++; d.pts += r.points || 0; if (fin(r) && r.position === 1) d.wins++; if (fin(r) && r.position <= 3) d.pods++; if (Number.isFinite(r.qlap) && r.qlap > 0 && (d.q == null || r.qlap < d.q)) d.q = r.qlap; if (Number.isFinite(r.bestlap) && r.bestlap > 0 && (d.l == null || r.bestlap < d.l)) d.l = r.bestlap; }
@@ -976,9 +988,9 @@
     const stat = (k, v, n) => '<div><small>' + k + '</small><b>' + v + '</b>' + (n ? '<span class="d2-stat-who">' + nm(n) + '</span>' : '') + '</div>';
     const podc = i => i < 3 ? ' p' + (i + 1) : '';
     // the top of the page is a big version of the Home "Next race" card: name, next date and countdown, big track map (Mark, 11 Dec 2026)
-    const up = (typeof upcomingRaces !== 'undefined' ? upcomingRaces : []).filter(u => u.event === name && Date.parse(u.start) > Date.now()).sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0];
+    const up = allUp.filter(u => u.event === name && Date.parse(u.start) > Date.now()).sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0];
     const left = up ? (() => { const ms = Date.parse(up.start) - Date.now(), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return '<span class="d2-count"><b>' + d + '</b><small>days</small> <b>' + h + '</b><small>hrs</small></span>'; })() : '';
-    const when = up ? new Date(up.start).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK · Season ' + up.season + ' Round ' + up.round + (up.format ? ' · ' + esc(up.format) : '') : '';
+    const when = up ? new Date(up.start).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK · Season ' + up.season + ' ' + roundName(up) + (up.format ? ' · ' + esc(up.format) : '') : '';
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     return '<div class="hub-crumbs d2-ccrumb"><a href="#races">Calendar</a> · <a href="#races/all">Every circuit</a></div>' +
       '<section class="hub-card d2-chero' + (up ? ' d2-next' : '') + '"><div class="d2-chero-top"><span class="d2-tab' + (up ? ' p' : '') + '">' + (up ? 'Next race' : 'Circuit') + '</span><h1 class="d2-chero-name">' + tflag(name) + esc(name) + '</h1>' + left + '</div>' +

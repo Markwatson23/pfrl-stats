@@ -19,7 +19,9 @@
   const reg = (typeof DRIVERS !== 'undefined' && DRIVERS.drivers) || {};
   // race number: the driver register, else the season roster (a new driver isn't in the register yet)
   const num = name => reg[name]?.number ?? (typeof currentRoster !== 'undefined' ? currentRoster.find(r => String(r.id).toLowerCase().replace(/[^a-z0-9]/g, '') === String(name).toLowerCase().replace(/[^a-z0-9]/g, '') || r.name === name)?.number : null) ?? null;
-  const flag = n => { const c = reg[n]?.country; return c ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12" loading="lazy">' : ''; };
+  // a driver new this season has no country in the register yet: take it from the season line-up (Mark, 20 Dec 2026)
+  const rosterCountry = n => { if (typeof currentRoster === 'undefined') return null; const q = String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''); const r = currentRoster.find(x => x.id.replace(/[^a-z0-9]/g, '') === q || String(x.name).toLowerCase().replace(/[^a-z0-9]/g, '') === q || String(reg[n]?.display || '').toLowerCase().replace(/[^a-z0-9]/g, '') === String(x.name).toLowerCase().replace(/[^a-z0-9]/g, '')); return r?.country || null; };
+  const flag = n => { const c = reg[n]?.country || rosterCountry(n); return c ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12" loading="lazy">' : ''; };
   const fin = r => r.status === 'Finished' && Number.isFinite(r.position);
   const roundsOf = s => DB.races.filter(r => r.season === s && r.round >= 1).sort((a, b) => a.round - b.round);
   const raceRows = r => DB.results.filter(x => x.season === r.season && x.round === r.round)
@@ -56,7 +58,7 @@
   };
   // Brad's Racing Director: reserved space only (no data yet)
   const bradSlot = (title, text) => '<div class="brad-slot"><b>' + title + '</b><span>' + text + '</span><small>Coming soon</small></div>';
-  const nextRace = () => upcomingRaces.filter(u => !DB.races.some(r => r.season === u.season && r.round === u.round) && Date.parse(u.start) > Date.now() - 3 * 3600e3).sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0];
+  const nextRace = () => [...upcomingRaces, ...(typeof preSeasonRaces !== 'undefined' ? preSeasonRaces : [])].filter(u => !DB.races.some(r => r.season === u.season && r.round === u.round) && Date.parse(u.start) > Date.now() - 3 * 3600e3).sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0];
   const latestRace = () => DB.races.filter(r => r.round >= 1).sort((a, b) => b.season - a.season || b.round - a.round)[0];
   const countdown = t => { const ms = Date.parse(t) - Date.now(); if (ms <= 0) return 'Racing now'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return d ? 'in ' + d + ' day' + (d > 1 ? 's' : '') + (h ? ' ' + h + ' h' : '') : 'in ' + h + ' h ' + Math.floor(ms % 36e5 / 6e4) + ' min'; };
   const ukTime = t => new Date(t).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK';
@@ -246,7 +248,7 @@
     const shortTime = t => new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK';
     const nextCard = nx ? '<section class="hub-card d2-hero d2-next">' + bg(photos[nx.season + '-' + nx.round]?.cover?.src || 'assets/brand/streaks.jpg') + '<div class="d2-in">' +
       '<div class="d2-line"><span class="d2-tab p">Next race</span><a class="d2-event" href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '</a><span class="d2-count">' + big(nx.start) + '</span></div>' +
-      '<div class="d2-sub">' + shortTime(nx.start) + ' · Round ' + nx.round + (upcomingRaces.every(u => u.season !== nx.season || u.round <= nx.round) ? ' · Season finale' : '') + (nx.format ? ' · ' + esc(nx.format) : '') + '</div>' +
+      '<div class="d2-sub">' + shortTime(nx.start) + (nx.round >= 90 ? ' · Pre-season ' + (nx.round - 90) : ' · Round ' + nx.round + (upcomingRaces.every(u => u.season !== nx.season || u.round <= nx.round) ? ' · Season finale' : '')) + (nx.format ? ' · ' + esc(nx.format) : '') + '</div>' +
       '<a href="' + circuitUrl(nx.event) + '" class="d2-map-link" aria-label="' + esc(nx.event) + ' track history"><img class="d2-map" src="assets/tracks/' + esc(nx.event.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '.png" alt="' + esc(nx.event) + ' track map" onerror="this.remove()"></a>' +
       // sign-ups from the Discord check-in (Mark, 14 Dec 2026: "a number of drivers signed up currently")
       (lobbyOpen(nx) ? '<div class="hub-actions"><a class="hub-btn primary d2-lb-go" href="#lobby"><i></i>Join the race lobby</a></div>' : '') +
@@ -376,18 +378,19 @@
     if (s === 'all') return racesAll();
     s = Number(s) || current;
     let mine = ''; try { mine = localStorage.getItem(myDriverKey) || ''; } catch { }
-    const list = roundsOf(s), up = upcomingRaces.filter(u => u.season === s && !list.some(r => r.round === u.round)).sort((a, b) => a.round - b.round);
+    // pre-season races first, in date order (Mark, 20 Dec 2026)
+    const list = roundsOf(s), up = [...(typeof preSeasonRaces !== 'undefined' ? preSeasonRaces.filter(u => Date.parse(u.start) > Date.now() - 3 * 3600e3) : []), ...upcomingRaces].filter(u => u.season === s && !list.some(r => r.round === u.round) && !DB.races.some(r => r.season === u.season && r.round === u.round)).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
     const name = r => esc(articleRaceNames?.[r.season + '-' + r.round] || r.event);
     // just the track; tap to see the awards, then on to the full result (Mark, 10 Dec)
     // Calendar rows (Mark, 11 Dec 2026): the winner on every row; your own result on the right; open for the podium and awards
-    const finalRound = Math.max(...list.map(r => r.round), ...up.map(u => u.round));
+    const finalRound = Math.max(...list.map(r => r.round), ...up.filter(u => u.round < 90).map(u => u.round));
     const yours = r => { if (!mine || !driverNames.includes(mine)) return ''; const x = raceRows(r).find(y => y.driver === mine); if (!x) return '<span class="d2-you none">Did not race</span>';
       const g = fin(x) && Number.isFinite(x.grid) && x.grid > 0 ? x.grid - x.position : null;
       return '<span class="d2-you' + (fin(x) && x.position <= 3 ? ' p' + x.position : fin(x) ? '' : ' dnf') + '"><small>You</small><b>' + (fin(x) ? 'P' + x.position : esc(x.status)) + '</b>' + (g == null ? '' : g > 0 ? '<span class="up">▲' + g + '</span>' : g < 0 ? '<span class="down">▼' + (-g) + '</span>' : '<span class="lvl">=</span>') + '</span>'; };
     const winner = r => { const w = raceRows(r).find(x => x.position === 1 && fin(x)); return w ? '<span class="d2-race-win"><span class="d2-nt" title="' + esc(normTeam(w.team)) + '">' + logo(normTeam(w.team)) + '<i style="--c:' + colour(w.team) + '"></i></span>' + flag(w.driver) + '<span>' + esc(dn(w.driver)) + '</span></span>' : ''; };
     const podium = r => '<ol class="d2-podium d2-cal-pod">' + raceRows(r).filter(x => fin(x) && x.position <= 3).sort((a, b) => a.position - b.position).map(x => '<li style="--c:' + colour(x.team) + '"><b class="d2-p">P' + x.position + '</b>' + flag(x.driver) + dLink(x.driver) + '<small>' + esc(normTeam(x.team)) + '</small></li>').join('') + '</ol>';
     const done = list.map(r => '<li><details class="d2-race"><summary class="d2-race-top"><span class="d2-rd">R' + r.round + '</span><span class="d2-race-name">' + tflag(r.event) + name(r) + '</span><span class="d2-wetslot">' + WET(r, 'quali') + WET(r, 'race') + prov(r.provisional) + '</span>' + (r.date ? '<small class="d2-cdate">' + ukDate(r.date) + '</small>' : '<small class="d2-cdate"></small>') + '<span class="d2-race-right">' + (mine ? yours(r) : '') + '</span><i class="d2-open"></i></summary>' + podium(r) + raceAwards(r, false, mine) + '<div class="hub-actions d2-race-act"><a class="hub-btn primary" href="' + raceUrl(r) + '">Full result</a>' + (mine && raceRows(r).some(y => y.driver === mine) ? '<a class="hub-btn" data-card="1" href="' + raceUrl(r) + '">My race card</a>' : '') + articleLinks(r, true) + '</div></details></li>');
-    const next = up.map(u => '<li class="d2-race upcoming d2-upli" id="next"><div class="d2-race-top"><span class="d2-rd">R' + u.round + '</span><span class="d2-race-name">' + tflag(u.event) + esc(u.event) + '</span><small>' + ukTime(u.start) + '</small>' + (u.round === finalRound ? '<span class="d2-tag-td">Title decider</span>' : '') + '<span class="hub-art">' + articleLinks(u, true) + '</span></div><p class="d2-race-up">Upcoming · ' + countdown(u.start) + (raceArticles[u.season + '-' + u.round] ? '' : ' · Preview coming ' + new Date(u.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + ' at 17:00') + '</p></li>');
+    const next = up.map(u => '<li class="d2-race upcoming d2-upli" id="next"><div class="d2-race-top"><span class="d2-rd">' + (u.round >= 90 ? 'PS' + (u.round - 90) : 'R' + u.round) + '</span><span class="d2-race-name">' + tflag(u.event) + esc(u.event) + '</span><small>' + ukTime(u.start) + '</small>' + (u.round === finalRound ? '<span class="d2-tag-td">Title decider</span>' : '') + '<span class="hub-art">' + articleLinks(u, true) + '</span></div><p class="d2-race-up">Upcoming · ' + countdown(u.start) + (raceArticles[u.season + '-' + u.round] ? '' : ' · Preview coming ' + new Date(u.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + ' at 17:00') + '</p></li>');
     const nx = up[0];
     return '<div class="hub-page-head"><h1>Calendar</h1>' + seasonChips('races', s, [['#races/all', 'Every circuit']]) + '</div>' +
       card('Season ' + s, '<ol class="d2-racelist">' + next.join('') + done.slice().reverse().join('') + '</ol>' + (list.some(r => r.wet) ? '<p class="d2-note d2-wetkey">' + TYRE('quali') + ' Wet qualifying &nbsp; ' + TYRE('race') + ' Wet race</p>' : '')) +
@@ -1226,7 +1229,7 @@
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Comms box</h1><p class="muted">Everything for the commentary on one page. Keep it open on a second screen.</p>' +
       '<div class="hub-actions"><a class="hub-btn primary" href="#booth">Back to the Comms box</a>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></div>' +
       '<div class="hub-grid two"><div>' +
-      card(nx ? 'Next race' : 'Last race', '<p class="booth-big">' + tflag(ev) + esc(ev) + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + nx.season + ' · Round ' + nx.round + (nx.format ? ' · ' + esc(nx.format) : '') : last ? ukDate(last.date) : '') + '</p>') +
+      card(nx ? 'Next race' : 'Last race', '<p class="booth-big">' + tflag(ev) + esc(ev) + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + nx.season + (nx.round >= 90 ? ' · Pre-season ' + (nx.round - 90) : ' · Round ' + nx.round) + (nx.format ? ' · ' + esc(nx.format) : '') : last ? ukDate(last.date) : '') + '</p>') +
       card('At this track', here.length ? '<ul class="booth-list">' + here.map(r => '<li><a href="' + raceUrl(r) + '">S' + r.season + ' R' + r.round + '</a>: ' + (winnerOf(r) ? flag(winnerOf(r)) + dLink(winnerOf(r)) + ' won' : 'no result') + (r.pole ? ', pole ' + esc(dn(r.pole)) : '') + '</li>').join('') + '</ul>' : '<p class="muted">First time PFRL races here.</p>') +
       '</div><div>' +
       card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights in the top ten.</p>') +
@@ -1613,7 +1616,7 @@
       .sort((p, q) => (q.live - p.live) || p.gap - q.gap).map(r => r.html).join('');
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Comms box</h1></div>' +
       '<div id="bxPage">' +
-      '<section class="hub-card bx-top" style="--c:#7A3CFF"><div><span class="d2-tab p">' + (nx ? 'Next race' : 'Last race') + '</span><p class="booth-big">' + tflag(ev) + esc(ev || '') + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + s + ' · Round ' + nx.round + (nx.format ? ' · ' + esc(nx.format) : '') + (roundsLeft === 1 ? ' · Season finale' : '') : '') + '</p></div>' +
+      '<section class="hub-card bx-top" style="--c:#7A3CFF"><div><span class="d2-tab p">' + (nx ? 'Next race' : 'Last race') + '</span><p class="booth-big">' + tflag(ev) + esc(ev || '') + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + s + (nx.round >= 90 ? ' · Pre-season ' + (nx.round - 90) : ' · Round ' + nx.round) + (nx.format ? ' · ' + esc(nx.format) : '') + (roundsLeft === 1 ? ' · Season finale' : '') : '') + '</p></div>' +
       '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find: name or car number" title="Type a car number and press Enter to jump to that driver. Two numbers (29 20) and Enter opens a battle." aria-label="Find a driver by name or car number"><button type="button" class="hub-btn" id="bxOpenAll">Open all</button><button type="button" class="hub-btn" id="bxCloseAll">Close all</button><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></section>' +
       // every section can be hidden, moved and resized by each commentator, saved in their browser (Mark, 14 Dec 2026:
       // "it needs to be fully customisable for them so they can do what they need on it")

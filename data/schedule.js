@@ -17,3 +17,8 @@ const upcomingRaces = [
   {"season":13,"round":11,"event":"Austria","track":"Austria \u00b7 Red Bull Ring","start":"2027-03-16T20:15:00Z","format":"50% race"},
   {"season":13,"round":12,"event":"Barcelona","track":"Spain \u00b7 Barcelona","start":"2027-03-23T20:15:00Z","format":"50% race"}
 ];
+// Pre-season races (Mark, 20 Dec 2026): drawn after the team draw, no championship points. Rounds 91 and 92 are the practice rounds in Race results
+const preSeasonRaces = [
+  {"season":13,"round":91,"event":"Canada","track":"Canada · Montreal","start":"2026-12-22T20:15:00Z","format":"No championship points"},
+  {"season":13,"round":92,"event":"Hungary","track":"Hungary · Hungaroring","start":"2026-12-29T20:15:00Z","format":"No championship points"}
+];

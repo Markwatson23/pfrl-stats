@@ -819,10 +819,22 @@
   }
   // Home before the first race: the new line-up, team by team (Mark, 20 Dec 2026)
   function preSeasonList(s) {
-    const R = (typeof currentRoster !== 'undefined' ? currentRoster : []).filter(r => r.role === 'full-time' && r.team);
-    const teams = [...new Set(R.map(r => normTeam(r.team)))].sort();
-    return '<ul class="hub-list">' + teams.map(t => '<li style="display:flex;justify-content:space-between;gap:10px;align-items:center">' + tLink(t, s) + '<span class="muted" style="font-size:13px;text-align:right">' + R.filter(r => normTeam(r.team) === t).sort((a, b) => (a.number ?? 999) - (b.number ?? 999)).map(r => '#' + r.number + ' ' + esc(r.name)).join(' · ') + '</span></li>').join('') + '</ul>';
+    // the line-up graphic on Home, as cards you can tap: team, car, both drivers with helmet, number and flag (Mark, 21 Dec 2026)
+    const R = typeof currentRoster !== 'undefined' ? currentRoster : [];
+    const sq = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const key = r => Object.keys(reg).find(k => sq(k) === sq(r.id)) || Object.keys(reg).find(k => sq(reg[k]?.display) === sq(r.name) || sq(k) === sq(r.name)) || r.name;
+    const ft = R.filter(r => r.role === 'full-time' && r.team);
+    const res = R.filter(r => /reserve/.test(r.role)).sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
+    const teams = [...new Set(ft.map(r => normTeam(r.team)))].sort();
+    const helm = r => '<img class="lu-helm" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(r.id) + '?top" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'/assets/brand/pfrl-default-helmet.png\'">';
+    const drv = r => '<a class="lu-d" href="' + driverUrl(key(r)) + '">' + helm(r) + '<span class="lu-n">' + '<i>' + flag(key(r)) + (r.number != null ? '<b>#' + r.number + '</b>' : '') + '</i><span>' + esc(dn(key(r))) + '</span></span></a>';
+    const car = slug => '<img class="lu-car" src="/assets/teams/cars/' + slug + '.png" alt="" loading="lazy" onerror="this.remove()">';
+    const teamCard = t => '<div class="lu-t" style="--c:' + colour(t) + '"><a class="lu-head" href="' + teamUrl(t, s) + '">' + logo(t) + '<b>' + esc(t) + '</b>' + car(t.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '</a><div class="lu-ds">' +
+      ft.filter(r => normTeam(r.team) === t).sort((a, b) => (a.number ?? 999) - (b.number ?? 999)).map(drv).join('') + '</div></div>';
+    const resCard = res.length ? '<div class="lu-t lu-res" style="--c:#FF5F00"><div class="lu-head"><img class="d2-tl" src="assets/brand/reserve-r.png" alt=""><b>Reserves</b>' + car('pfrl') + '</div><div class="lu-ds">' + res.map(drv).join('') + '</div></div>' : '';
+    return '<div class="lu-grid">' + teams.map(teamCard).join('') + resCard + '</div>';
   }
+
   // Before the first race of a new season: everyone on 0, in the line-up from the draw (Mark, 20 Dec 2026: "fresh, with the new season")
   function preSeasonTables(s) {
     if (s !== current || typeof currentRoster === 'undefined') return '';
@@ -2559,7 +2571,7 @@
       const y = Number((location.hash.match(/^#(?:race|races|standings|stakes|progress|rankings|overtaking|teammate|team\/[^/]+|driver\/[^/]+)\/(\d+)/) || [])[1]) || current;
       const teamOf = n => { const r = DB.results.filter(x => x.driver === n && x.season <= y).sort((a, b) => b.season - a.season || b.round - a.round)[0]; return r && normTeam(r.team); };
       section.querySelectorAll('a[href^="#driver/"]').forEach(a => {
-        if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.style.color || a.closest('tr.res,.d2-who,.d2-tm,.d2-mybar,.d2-champ,.d2-awards,.hub-page-head,.hub-mine,.d2-menu,.hub-actions,.archive-links,.d2-row,.hub-chips,.d2-tiles,.d2-others')) return;
+        if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.style.color || a.closest('tr.res,.d2-who,.d2-tm,.d2-mybar,.d2-champ,.d2-awards,.hub-page-head,.hub-mine,.d2-menu,.hub-actions,.archive-links,.d2-row,.hub-chips,.d2-tiles,.d2-others,.lu-grid')) return;
         const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0];
         const row = a.closest('tr, li, details');
         const rowTeam = row?.querySelector('a[href^="#team/"]');

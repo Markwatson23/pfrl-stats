@@ -1641,3 +1641,23 @@ html.lb-closed a[href="#lobby"]{display:none!important}
 .d2-shuffle.is-graphic img.on{object-fit:contain;object-position:50% 40%;background:#0b0b0d}
 .d2-addphoto{position:absolute;top:8px;right:8px;z-index:3;background:rgba(5,5,6,.82);color:#39FF00;border:1px solid #39FF00;padding:4px 10px;font:italic 800 12px 'Exo 2',sans-serif;text-transform:uppercase;text-decoration:none}
 .d2-addphoto:hover{background:#39FF00;color:#050506}
+
+/* Home: Season line-up as cards, like the line-up graphic, every name a link (Mark, 21 Dec 2026) */
+.lu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.lu-t{background:#0d0d10;border:1px solid #23232a;border-top:4px solid var(--c);position:relative;overflow:hidden}
+.lu-t::before{content:"";position:absolute;inset:0 0 auto;height:74px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 34%,transparent),transparent 75%);pointer-events:none}
+.lu-head{position:relative;display:flex;align-items:center;gap:8px;padding:10px 10px 6px;min-height:62px;color:#fff;text-decoration:none}
+.lu-head b{font-family:'Exo 2',system-ui,sans-serif;font-style:italic;font-weight:900;font-size:19px;text-transform:uppercase;letter-spacing:.01em;flex:1 1 auto;min-width:0;line-height:1.05}
+.lu-head .d2-tl{width:34px;height:24px;object-fit:contain;flex:0 0 auto}
+.lu-car{height:40px;width:auto;max-width:44%;object-fit:contain;flex:0 1 auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.lu-ds{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 10px 12px}
+.lu-res .lu-ds{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.lu-d{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-width:0;padding:8px 4px 8px;background:rgba(255,255,255,.03);color:#fff;text-decoration:none;border-bottom:3px solid var(--c)}
+.lu-d:hover,.lu-d:focus-visible{background:rgba(255,255,255,.08)}
+.lu-helm{width:62px;height:62px;object-fit:contain}
+.lu-n{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%;line-height:1.2}
+.lu-n i{font-style:normal;display:flex;align-items:center;gap:5px}
+.lu-n b{font-family:'Exo 2',system-ui,sans-serif;font-style:italic;font-weight:900;color:var(--c);font-size:15px}
+.lu-n span{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lu-n .d2-flag{width:16px;height:12px}
+@media (min-width:700px){.lu-helm{width:72px;height:72px}.lu-n span{font-size:14px}}

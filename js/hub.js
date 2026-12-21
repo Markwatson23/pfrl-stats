@@ -1179,7 +1179,7 @@
   function records() {
     // only current drivers and staff (Mark, 16 Dec 2026: "anyone not currently in the drivers or staff lists shouldn't be here"):
     // everyone who raced in the latest season and hasn't left, plus the staff list
-    const STAFF = ['Ash', 'Anxst', 'Watson', 'Frobo', 'Schumi', 'FreshOJ', 'Vexed Sloth', 'Big Wootz'];
+    const STAFF = ['Ash', 'Anxst', 'Watson', 'Frobo', 'Schumi', 'FreshOJ', 'PFRL-Lobster', 'Big Wootz'];
     const latest = Math.max(...DB.races.map(r => r.season)), reg = (typeof DRIVERS !== 'undefined' && DRIVERS.drivers) || {};
     const inLatest = new Set(DB.results.filter(r => r.season === latest).map(r => r.driver));
     const isCurrent = n => !reg[n]?.left && (inLatest.has(n) || STAFF.includes(dn(n)));

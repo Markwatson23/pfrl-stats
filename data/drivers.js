@@ -247,9 +247,10 @@ const DRIVERS = {
       "aliases": []
     },
     "Vexed Sloth": {
-      "display": "Vexed Sloth",
+      "display": "PFRL-Lobster",
       "number": 21,
-      "aliases": [],
+      "aliases": ["PFRL-Lobster", "Lobster", "Lag Lobster", "Vexed Sloth"],
+      "_note": "Brad. Shown as PFRL-Lobster everywhere (Mark, 21 Dec 2026)",
       "country": "gb"
     },
     "[ERL] Jester": {

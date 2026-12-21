@@ -695,8 +695,7 @@ function explorePaddock(name,season){
       ['#section/championship','Championship standings'],['#stakes/'+season,'What\'s at stake'],['#progress/'+season,'Points progression'],['#section/race','Race Centre'],
       ['#rankings/'+season,'Power Rankings'],['#section/circuit','Circuit History']
     ]],
-    ['Records and practice',[
-      ['#practice','Practice'],
+    ['Records',[ // practice tools are demo only, not on the live site (Mark, 10 Dec); link removed 21 Dec 2026
       ['#overtaking/'+season,'Positions Gained'],['#section/records','League Records'],
       ...(name?[['#leaderboard','Achievement leaderboard']]:[])
     ]]

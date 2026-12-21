@@ -1661,3 +1661,17 @@ html.lb-closed a[href="#lobby"]{display:none!important}
 .lu-n span{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .lu-n .d2-flag{width:16px;height:12px}
 @media (min-width:700px){.lu-helm{width:72px;height:72px}.lu-n span{font-size:14px}}
+/* Season standings before the first race, on a phone (Mark, 21 Dec 2026): a normal table that fits the screen,
+   team logo only (the name is on the team page), points always visible */
+@media(max-width:760px){
+body.d2 table.hub-standings.d2-pre{width:100%;min-width:0;table-layout:auto}
+body.d2 table.hub-standings.d2-pre td,body.d2 table.hub-standings.d2-pre th{padding-left:4px;padding-right:4px}
+body.d2 table.hub-standings.d2-pre td.pos,body.d2 table.hub-standings.d2-pre th:first-child{width:22px}
+body.d2 table.hub-standings.d2-pre .d2-teamc{white-space:nowrap}
+body.d2 table.hub-standings.d2-pre .d2-teamc a{display:inline-flex;align-items:center}
+body.d2 table.hub-standings.d2-pre .d2-teamc a{font-size:0;gap:6px}
+body.d2 table.hub-standings.d2-pre .d2-teamc .d2-res{font-size:0}
+body.d2 table.hub-standings.d2-pre .d2-teamc .d2-res b{font-size:11px}
+body.d2 table.hub-standings.d2-pre .d2-teamc img{max-width:28px;max-height:20px;width:auto;height:auto}
+body.d2 table.hub-standings.d2-pre td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+}

@@ -32,7 +32,8 @@ dt.textContent=label;dd.innerHTML=cell.innerHTML;item.append(dt,dd);parent.appen
 }
 function enhanceTable(table){
 table.dataset.mobileAudited='true';
-if(table.closest('.desktop-race-history')||table.classList.contains('booth-table'))return;
+// the site's own tables stay tables on a phone (Mark, 21 Dec 2026: the stacked boxes "look terrible")
+if(table.closest('.desktop-race-history')||table.classList.contains('booth-table')||table.matches('.d2-pre,.d2-wd,.d2-grp'))return;
 const headers=[...table.querySelectorAll('thead th')].map(x=>x.textContent.trim());
 if(!headers.length)return;
 const statusIndex=headers.map(clean).indexOf('status'),finishIndex=headers.map(clean).indexOf('finish');

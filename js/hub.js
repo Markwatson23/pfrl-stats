@@ -843,7 +843,10 @@
     // teams in last season's constructors' order, Baku included (Mark, 21 Dec 2026); a team with no result last season goes after
     const lastOrder = (() => { try { return stable(Number(s) - 1).teams.map(t => normTeam(t.name)); } catch { return []; } })();
     const tRank = t => { const i = lastOrder.indexOf(normTeam(t)); return i < 0 ? 99 : i; };
-    const ft = currentRoster.filter(r => r.role === 'full-time' && r.team).sort((a, b) => tRank(a.team) - tRank(b.team) || normTeam(a.team).localeCompare(normTeam(b.team)) || (a.number ?? 999) - (b.number ?? 999));
+    // team-mates: higher in last season's drivers' standings first, then anyone new (Mark, 21 Dec 2026: AngryGuns before SamanthaSays)
+    const lastDrivers = (() => { try { return stable(Number(s) - 1).drivers.map(d => d.name); } catch { return []; } })();
+    const dRank = r => { const i = lastDrivers.indexOf(key(r.id)); return i < 0 ? 999 : i; };
+    const ft = currentRoster.filter(r => r.role === 'full-time' && r.team).sort((a, b) => tRank(a.team) - tRank(b.team) || normTeam(a.team).localeCompare(normTeam(b.team)) || dRank(a) - dRank(b) || (a.number ?? 999) - (b.number ?? 999));
     if (!ft.length) return '';
     const res = currentRoster.filter(r => /reserve/.test(r.role)).sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
     const L = 'style="text-align:left"', drow = (r, team) => '<tr><td class="pos" ' + L + '>–</td><td ' + L + '>' + flag(key(r.id)) + dLink(key(r.id)) + '</td><td class="d2-teamc" ' + L + '>' + (team ? tLink(team, s) : RES) + '</td><td class="num">0</td></tr>';

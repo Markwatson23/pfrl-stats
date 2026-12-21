@@ -20,6 +20,9 @@
   // race number: the driver register, else the season roster (a new driver isn't in the register yet)
   const num = name => reg[name]?.number ?? (typeof currentRoster !== 'undefined' ? currentRoster.find(r => String(r.id).toLowerCase().replace(/[^a-z0-9]/g, '') === String(name).toLowerCase().replace(/[^a-z0-9]/g, '') || r.name === name)?.number : null) ?? null;
   // a driver new this season has no country in the register yet: take it from the season line-up (Mark, 20 Dec 2026)
+  // she/her for drivers marked "pronoun": "she" in drivers.js (Mark, 21 Dec 2026: "Samantha is a her"); he/his otherwise
+  const isShe = n => reg[n]?.pronoun === 'she';
+  const sheText = (n, t) => isShe(n) ? String(t).replace(/\bhimself\b/g, 'herself').replace(/\bhim\b/g, 'her').replace(/\bhis\b/g, 'her').replace(/\bhe\b/g, 'she').replace(/\bHis\b/g, 'Her').replace(/\bHe\b/g, 'She') : t;
   const rosterCountry = n => { if (typeof currentRoster === 'undefined') return null; const q = String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''); const r = currentRoster.find(x => x.id.replace(/[^a-z0-9]/g, '') === q || String(x.name).toLowerCase().replace(/[^a-z0-9]/g, '') === q || String(reg[n]?.display || '').toLowerCase().replace(/[^a-z0-9]/g, '') === String(x.name).toLowerCase().replace(/[^a-z0-9]/g, '')); return r?.country || null; };
   const flag = n => { const c = reg[n]?.country || rosterCountry(n); return c ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12" loading="lazy">' : ''; };
   const fin = r => r.status === 'Finished' && Number.isFinite(r.position);
@@ -763,8 +766,8 @@
         let worst = null; for (const lp of [...Array.from({ length: 15 }, (_, k) => k + 1), 0]) { if (lp === rp && lp) continue; if (safe(lp, rp)) worst = lp; else break; }
         const all = ok.length && worst === 0, none = !ok.length;
         const txt = left === 1
-          ? (all ? nameL + ' is champion whatever he does' : none ? nameC + ' is champion whatever ' + esc(dn(L.name)) + ' does' : nameL + ' needs ' + lab(worst) + ' or higher, otherwise ' + nameC + ' is champion')
-          : (all ? nameL + ' wins the title this race whatever he does' : none ? 'The title can\'t be decided this race' : nameL + ' wins the title this race with ' + lab(worst) + ' or higher');
+          ? (all ? nameL + sheText(L.name, ' is champion whatever he does') : none ? nameC + ' is champion whatever ' + esc(dn(L.name)) + ' does' : nameL + ' needs ' + lab(worst) + ' or higher, otherwise ' + nameC + ' is champion')
+          : (all ? nameL + sheText(L.name, ' wins the title this race whatever he does') : none ? 'The title can\'t be decided this race' : nameL + ' wins the title this race with ' + lab(worst) + ' or higher');
         const last = rows[rows.length - 1];
         if (last && last.txt === txt) last.to = rp; else rows.push({ from: rp, to: rp, txt });
       }
@@ -850,7 +853,7 @@
     const L = D[0], rivals = D.slice(1).filter(d => d.points + maxD >= L.points);
     let title;
     if (!rivals.length) title = '<p class="d2-stake-big">' + flag(L.name) + dLink(L.name) + ' is already champion.</p>';
-    else title = '<p class="d2-stake-lead">' + flag(L.name) + dLink(L.name) + ' leads on <b>' + L.points + '</b>. ' + (rivals.length === 1 ? 'Only ' + dn(rivals[0].name) + ' can still catch him.' : rivals.length + ' drivers can still catch him.') + '</p>' +
+    else title = '<p class="d2-stake-lead">' + flag(L.name) + dLink(L.name) + ' leads on <b>' + L.points + '</b>. ' + (rivals.length === 1 ? 'Only ' + dn(rivals[0].name) + sheText(L.name, ' can still catch him.') : rivals.length + ' drivers can still catch him.') + '</p>' +
       rivals.map(c => {
         let line = '';
         if (finale) {
@@ -1406,7 +1409,7 @@
       const seasons = [...new Set(seq.map(x => x.season))];
       if (seasons.length > 1) out.push(ord(seasons.length + (start && !seasons.includes(s) ? 1 : 0)) + ' PFRL season (raced in ' + seasons.map(y => 'S' + y).join(', ') + ').');
       if (f.c.starts) out.push('Career: ' + plural(f.c.starts, 'start') + ', ' + f.c.points + ' points' + (f.c.wins ? ', ' + plural(f.c.wins, 'win') : '') + (f.c.podiums ? ', ' + plural(f.c.podiums, 'podium') : '') + '.');
-      return out; };
+      return out.map(t => sheText(n, t)); };
     const mine = f => { const k = '<b>' + esc(dn(f.d.name)) + '</b>'; return story(f).concat(tp.filter(x => x.includes(k))); };
     const general = () => tp.filter(x => !facts.some(f => x.includes('<b>' + esc(dn(f.d.name)) + '</b>')));
     // talking points: a list of drivers in order; tap a name to open everything about him (Mark, 14 Dec 2026)
@@ -1619,7 +1622,7 @@
         if (b === A.points) { const fa = A.finishes || {}, fb = { ...(B.finishes || {}) }; fb[k] = (fb[k] || 0) + 1; let c = 0; for (let q = 1; q <= 40 && !c; q++) c = (fb[q] || 0) - (fa[q] || 0); if (c > 0) best = k; } } return best; };
     const fightList = st.drivers.map((d, i, a) => i && a[i - 1].points - d.points <= 10 && (a[i - 1].points > 0 || d.points > 0) ? { A: a[i - 1], B: d, i, gap: a[i - 1].points - d.points } : null).filter(Boolean).sort((x, y) => x.gap - y.gap || x.i - y.i);
     const fights = titleFights(s, st) + fightList.map(({ A, B, i, gap }) => { const k = passWith(A, B);
-      const onlyA = esc(dn(B.name)) + ' not racing: <b>' + esc(dn(A.name)) + ' keeps P' + i + '</b>.', onlyB = esc(dn(A.name)) + ' not racing: <b>' + esc(dn(B.name)) + (k ? ' passes him with P' + k + (k > 1 ? ' or higher' : '') : ' can\'t pass him') + '</b>.';
+      const onlyA = esc(dn(B.name)) + ' not racing: <b>' + esc(dn(A.name)) + ' keeps P' + i + '</b>.', onlyB = esc(dn(A.name)) + ' not racing: <b>' + esc(dn(B.name)) + (k ? sheText(A.name, ' passes him with P') + k + (k > 1 ? ' or higher' : '') : ' can\'t pass him') + '</b>.';
       return '<li class="bx-fight" data-a="' + esc(A.name) + '" data-b="' + esc(B.name) + '" data-no-a="' + (num(A.name) ?? '') + '" data-no-b="' + (num(B.name) ?? '') + '" data-only-a="' + esc(onlyA) + '" data-only-b="' + esc(onlyB) + '"><details><summary>' + flag(A.name) + esc(dn(A.name)) + ' vs ' + flag(B.name) + esc(dn(B.name)) + ' for P' + i + ': ' + (gap ? plural(gap, 'point') + ' apart' : 'level on points') + '<span class="bx-fnote"></span></summary>' + (roundsLeft ? pairNeeds(A, B, roundsLeft) : '') + '</details><p class="bx-fone" hidden></p></li>'; }).join('');
     // team-mate battles: the ones that can still swap at this race are highlighted, closest first (Mark, 14 Dec 2026: "highlight if important or changeable")
     const teams = [...new Set(st.drivers.map(d => d.team))].map(t => facts.filter(f => f.d.team === t && !f.d.reserve)).filter(x => x.length === 2).map(([a, b]) => { const [x, y] = a.d.points >= b.d.points ? [a, b] : [b, a];
@@ -1641,7 +1644,7 @@
       (ONE_SITE && false ? sec('stream', 'Stream', 'wide', streamCard('Stream')) : '') + /* Comms box unchanged: no stream here (Mark, 15 Dec 2026) */
       // a plain link to the official stream (Mark asked, 15 Dec 2026): no player, just the link
       (ONE_SITE && STREAM_CHANNEL ? sec('streamlink', 'Live broadcast', 'wide', '<p class="bx-slink"><a class="hub-btn primary" href="https://twitch.tv/' + STREAM_CHANNEL + '" target="_blank" rel="noopener">Open twitch.tv/' + STREAM_CHANNEL + ' ↗</a></p>') : '') +
-      sec('talking', 'Talking points', '', card('Talking points', '<p class="tk-meta">Tap a driver to see everything about him.</p>' + tpHtml())) +
+      sec('talking', 'Talking points', '', card('Talking points', '<p class="tk-meta">Tap a driver to see everything about them.</p>' + tpHtml())) +
       sec('fights', 'Fights to watch', '', card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights.</p>')) +
       sec('track', 'At this track', '', card('At ' + esc(ev || 'this track'), trackHtml())) +
       // every driver streaming right now, as little live pictures; tap one to watch it here (Mark, 15 Dec 2026: "run like 20 little twitch streams")

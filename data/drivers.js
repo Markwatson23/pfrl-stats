@@ -72,6 +72,7 @@ const DRIVERS = {
     },
     "SamanthaSays": { "gamertags": ["Samantha Says"],
       "display": "SamanthaSays",
+      "pronoun": "she",
       "number": 72,
       "aliases": [
         "Samantha"

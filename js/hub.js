@@ -49,8 +49,9 @@
   const raceOf = r => r && (r.wet !== undefined || r.winner !== undefined ? r : DB.races.find(x => x.season === r.season && x.round === r.round));
   // wet tyre icons (Mark, 11 Dec 2026): green band and Q for wet qualifying, blue band and R for a wet race
   const TYRE = part => { const c = part === 'quali' ? '#2DBE5A' : '#2F7BFF', l = part === 'quali' ? 'Q' : 'R'; return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0b0b0d" stroke="' + c + '" stroke-width="3.6"/><text x="12" y="16.4" text-anchor="middle" font-family="Exo 2,Arial,sans-serif" font-weight="900" font-size="12.5" fill="#fff">' + l + '</text></svg>'; };
-  const WET = (r, part) => { const rc = raceOf(r); return rc && (rc.wet === part || rc.wet === 'both') ? '<span class="d2-wet" title="Wet ' + (part === 'quali' ? 'qualifying' : 'race') + '" aria-label="Wet ' + (part === 'quali' ? 'qualifying' : 'race') + '">' + TYRE(part) + '</span>' : ''; };
-  const WETS = r => WET(r, 'quali') || WET(r, 'race') ? '<span class="d2-wettag">' + (WET(r, 'quali') && WET(r, 'race') ? WET(r, 'race') + 'Wet qualifying and race' : WET(r, 'quali') ? WET(r, 'quali') + 'Wet qualifying' : WET(r, 'race') + 'Wet race') + '</span>' : '';
+  const WET = (r, part) => { const rc = raceOf(r); return rc && (rc.wet === part || rc.wet === 'both' || part === 'quali' && rc.wet === 'quali-mixed') ? '<span class="d2-wet" title="Wet ' + (part === 'quali' ? 'qualifying' : 'race') + '" aria-label="Wet ' + (part === 'quali' ? 'qualifying' : 'race') + '">' + TYRE(part) + '</span>' : ''; };
+  const MIXED = r => ['mixed', 'quali-mixed'].includes(raceOf(r)?.wet); // a wet spell in a dry race (Mark, 22 Dec 2026)
+  const WETS = r => WET(r, 'quali') || WET(r, 'race') || MIXED(r) ? '<span class="d2-wettag">' + (WET(r, 'quali') && WET(r, 'race') ? WET(r, 'race') + 'Wet qualifying and race' : WET(r, 'quali') && MIXED(r) ? WET(r, 'quali') + 'Wet qualifying, mixed conditions in the race' : WET(r, 'quali') ? WET(r, 'quali') + 'Wet qualifying' : MIXED(r) ? TYRE('race') + 'Mixed conditions in the race' : WET(r, 'race') + 'Wet race') + '</span>' : '';
   const card = (title, body, more) => '<section class="hub-card"><div class="hub-card-head"><h2>' + title + '</h2>' + (more || '') + '</div>' + body + '</section>';
   const more = (href, label) => '<a class="hub-more" href="' + href + '">' + label + ' →</a>';
   const articles = r => raceArticles[r.season + '-' + r.round] || {};
@@ -733,7 +734,7 @@
     if (!rows.length) return '';
     const rc = r => DB.races.find(x => x.season === r.season && x.round === r.round) || {};
     const hasQ = r => !!rc(r).qualiConditions || DB.results.some(x => x.season === r.season && x.round === r.round && x.qlap > 0);
-    const qWet = r => ['quali', 'both'].includes(rc(r).wet), rWet = r => ['race', 'both'].includes(rc(r).wet);
+    const qWet = r => ['quali', 'both', 'quali-mixed'].includes(rc(r).wet), rWet = r => ['race', 'both'].includes(rc(r).wet);
     const avg = (xs, d = 1) => xs.length ? (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(d) : '-';
     const q = wet => rows.filter(r => Number.isFinite(r.qual) && hasQ(r) && qWet(r) === wet);
     const r_ = wet => rows.filter(r => rWet(r) === wet);
@@ -1430,7 +1431,7 @@
           if (f.d.points > mp.pts) out.push('Already his most points in a PFRL season: ' + f.d.points + ' (before this, ' + mp.pts + ' in Season ' + mp.y + ').'); } }
       // wet and dry (Mark, 14 Dec 2026: "my only 4 podiums have come from wet races… things like that should be picked up on")
       const raceOf = x => DB.races.find(r => r.season === x.season && r.round === x.round) || {};
-      const wetR = x => ['race', 'both'].includes(raceOf(x).wet), wetQ = x => ['quali', 'both'].includes(raceOf(x).wet);
+      const wetR = x => ['race', 'both'].includes(raceOf(x).wet), wetQ = x => ['quali', 'both', 'quali-mixed'].includes(raceOf(x).wet);
       const cw = seq.filter(wetR), cd = seq.filter(x => !wetR(x));
       const list = a => a.map(x => esc(x.event) + ' S' + x.season).join(', ');
       const wPods = cw.filter(x => fin(x) && x.position <= 3), dPods = cd.filter(x => fin(x) && x.position <= 3);

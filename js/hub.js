@@ -339,7 +339,7 @@
     const seasonLine = '<p class="d2-seasonline"><b>Season ' + s + '</b> · ' + (doneRounds ? 'Round ' + doneRounds + ' of ' + allRounds + ' complete' : allRounds + ' rounds · pre-season') + (nx ? ' · ' + (nx.round === allRounds ? 'Finale' : 'Next') + ' in ' + esc(nx.event) + ' ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) : '') + '</p>';
     setTimeout(() => fillWeek(nx), 0);
     return seasonLine + '<div id="d2-yours"></div>' + '<section class="hub-card d2-mine">' + mine + '</section>' + /* race cards above Your race week (Mark, 14 Dec 2026) */
-      '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2HomeStream">' + (window.pfrlLive && ONE_SITE && STREAM_CHANNEL ? streamCard('Live now: the PFRL stream') : '') + '</div>' + '<div id="d2-week"></div>' + (ONE_SITE ? (setTimeout(fillHotwHome, 0), '<div id="d2HotwHome" hidden></div>') : '') + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
+      (setTimeout(() => preSeasonLatest(last), 0), '') + '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2HomeStream">' + (window.pfrlLive && ONE_SITE && STREAM_CHANNEL ? streamCard('Live now: the PFRL stream') : '') + '</div>' + '<div id="d2-week"></div>' + (ONE_SITE ? (setTimeout(fillHotwHome, 0), '<div id="d2HotwHome" hidden></div>') : '') + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
       '<div class="d2-main"><div class="d2-side">' +
       (!drows.length && preSeasonTables(s) ? card('Season ' + s + ' line-up', preSeasonList(s), more('#drivers/' + s, 'Every driver')) + '' : '') + (!drows.length ? '' : card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + (drows.length > 10 ? '<button type="button" class="hub-btn d2-showall" onclick="this.closest(\'.hub-card\').classList.toggle(\'all-rows\');this.textContent=this.closest(\'.hub-card\').classList.contains(\'all-rows\')?\'Show top 10\':\'Show all ' + drows.length + '\'">Show all ' + drows.length + '</button>' : '') + '<p class="d2-note">Gap is to the driver ahead.' + (anyProv ? ' Includes provisional points, pending stewarding.' : '') + '</p>', more('#standings/' + s, 'Full standings')) ) +
       card('Latest articles', '<ul class="hub-list">' + (nx && nx.round < 90 && !raceArticles[nx.season + '-' + nx.round] ? '<li class="d2-art-soon"><a href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '<small>' + new Date(nx.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) + '</small></a><span class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + '</span></li>' : '') + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + (r.date ? '<small>' + new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</small>' : '') + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#races', 'Calendar')) + '</div>' +
@@ -403,6 +403,23 @@
   }
   // Practice races (Mark, 14 Dec 2026): recorded with their results, but no points and never in the standings,
   // stats or records. Kept apart, under the season's calendar.
+  // Home: a pre-season race newer than the last championship round is the Latest result (Mark, 22 Dec 2026)
+  async function preSeasonLatest(last) {
+    const j = await fetch((ONE_SITE ? '' : STUDIO) + '/data/practice-results.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    const x = (j?.races || []).filter(y => y.race?.date && y.results?.length).sort((a, b) => b.race.date.localeCompare(a.race.date))[0];
+    const box = document.querySelector('.d2-top .d2-result'); if (!x || !box) return;
+    if (last && last.date && x.race.date < last.date) return;
+    const r = x.race, rows = x.results, row = n => rows.find(y => y.driver === n);
+    const podium = rows.filter(y => y.status === 'Finished' && y.position <= 3).sort((a, b) => a.position - b.position);
+    const poleRow = row(r.pole);
+    const aw = [['Pole position', r.pole, poleRow && poleRow.qlap ? lapTime(poleRow.qlap) : ''], ['Driver of the Day', r.dotd || r.gameDotd], ['Cleanest driver', r.cleanest], ['Fastest lap', r.fastestLapDriver, r.fastestLap ? lapTime(r.fastestLap) : '']].filter(a => a[1] && row(a[1]));
+    const html = '<section class="hub-card d2-hero d2-result"><div class="d2-in">' +
+      '<div class="d2-line"><span class="d2-tab o">Latest result</span><a class="d2-event" href="#races/' + r.season + '">' + tflag(r.event) + esc(r.event) + '</a><span class="d2-prov">Pre-season ' + (r.round - 90) + ' · no points</span></div>' +
+      '<ol class="d2-podium">' + podium.map(y => '<li style="--c:' + colour(y.team) + '"><b class="d2-p' + (y.position === 1 ? ' first' : '') + '">P' + y.position + '</b>' + flag(y.driver) + dLink(y.driver) + '<span class="d2-teamtxt">' + esc(normTeam(y.team)) + '</span></li>').join('') + '</ol>' +
+      (aw.length ? '<ul class="d2-awards">' + aw.map(([k, n, t]) => { const y = row(n); return '<li style="--c:' + colour(y.team) + '"><small>' + k + '</small><span>' + flag(n) + dLink(n) + (t ? '<b>' + t + '</b>' : '') + '</span></li>'; }).join('') + '</ul>' : '') +
+      '<div class="hub-actions"><a class="hub-btn primary" href="#races/' + r.season + '">Full result</a></div></div></section>';
+    box.outerHTML = html;
+  }
   async function fillPractice(season) {
     const box = document.getElementById('pracBox'); if (!box) return;
     const j = await fetch((ONE_SITE ? '' : STUDIO) + '/data/practice-results.json').then(r => r.ok ? r.json() : null).catch(() => null);

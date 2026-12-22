@@ -1699,3 +1699,10 @@ body.d2 table.hub-standings.d2-pre td:nth-child(2){white-space:normal;overflow-w
 .rr-aw span{color:#a7abb6;font-size:.85rem}
 .rr-table td{white-space:nowrap}
 .rr-aw b a{color:#fff;text-decoration:none}
+/* Home Latest result: the rest of the order under the podium (Mark, 22 Dec 2026) */
+.d2-rest{list-style:none;margin:12px 0 4px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.d2-rest li{display:flex;align-items:center;gap:7px;padding:5px 8px;background:rgba(255,255,255,.03);border-left:3px solid var(--c);font-size:.9rem;min-width:0}
+.d2-rest li b{font-family:"Exo 2",sans-serif;font-style:italic;font-weight:800;min-width:2.6em;color:#cdd1da}
+.d2-rest li small{color:#8f93a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d2-rest li em{margin-left:auto;font-style:normal;color:#a7abb6;font-size:.8rem;white-space:nowrap}
+@media (max-width:700px){.d2-rest{grid-template-columns:1fr}}

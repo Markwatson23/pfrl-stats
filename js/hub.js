@@ -245,7 +245,7 @@
           const aw = [['Pole position', last.pole, poleRow && poleRow.qlap ? lapTime(poleRow.qlap) : ''], ['Driver of the Day', last.dotd || last.gameDotd], ['Cleanest driver', last.cleanest], ['Fastest lap', last.fastestLapDriver, last.fastestLap ? lapTime(last.fastestLap) : '']].filter(x => x[1] && row(x[1]));
           return aw.length ? '<ul class="d2-awards">' + aw.map(([k, n, t]) => { const r = row(n); return '<li style="--c:' + colour(r.team) + '"><small>' + k + '</small><span>' + flag(n) + dLink(n) + (t ? '<b>' + t + '</b>' : '') + '</span></li>'; }).join('') + '</ul>' : '';
         })() +
-        '<div class="hub-actions"><a class="hub-btn primary" href="' + raceUrl(last) + '">Full result</a>' + ((lr => lr && lr.season === last.season && lr.round === last.round && Date.now() > Date.parse(lr.start) ? '<a class="hub-btn d2-lb-go" href="#lobby"><i></i>Cooldown room</a>' : '')(lobbyRace())) + articleLinks(last) + '</div></div>' +
+        (ph.hero?.src ? '' : restOfResult(raceRows(last))) + '<div class="hub-actions"><a class="hub-btn primary" href="' + raceUrl(last) + '">Full result</a>' + ((lr => lr && lr.season === last.season && lr.round === last.round && Date.now() > Date.parse(lr.start) ? '<a class="hub-btn d2-lb-go" href="#lobby"><i></i>Cooldown room</a>' : '')(lobbyRace())) + articleLinks(last) + '</div></div>' +
         '</section>';
     }
     const big = t => { const ms = Date.parse(t) - Date.now(); if (ms <= 0) return '<b>Racing now</b>'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return d ? '<b>' + d + '</b><small>' + (d > 1 ? 'days' : 'day') + '</small><b class="o">' + h + '</b><small>hrs</small>' : '<b>' + h + '</b><small>hrs</small><b class="o">' + m + '</b><small>min</small>'; };
@@ -403,6 +403,13 @@
   }
   // Practice races (Mark, 14 Dec 2026): recorded with their results, but no points and never in the standings,
   // stats or records. Kept apart, under the season's calendar.
+  // the rest of the finishing order under the podium, so the result card isn't half empty (Mark, 22 Dec 2026: "too much gap here")
+  function restOfResult(rows) {
+    const fins = rows.filter(y => y.status === 'Finished' && y.position > 3).sort((a, b) => a.position - b.position), out = rows.filter(y => y.status !== 'Finished');
+    const lead = Math.max(0, ...rows.filter(y => y.status === 'Finished').map(y => y.laps || 0));
+    const li = (pos, y, extra) => '<li style="--c:' + colour(y.team) + '"><b>' + esc(String(pos)) + '</b>' + flag(y.driver) + dLink(y.driver) + '<small>' + esc(normTeam(y.team)) + '</small>' + (extra ? '<em>' + esc(extra) + '</em>' : '') + '</li>';
+    return fins.length || out.length ? '<ol class="d2-rest">' + fins.map(y => li('P' + y.position, y, lead && y.laps && y.laps < lead ? '+' + (lead - y.laps) + ' lap' + (lead - y.laps > 1 ? 's' : '') : '')).join('') + out.map(y => li(y.status, y)).join('') + '</ol>' : '';
+  }
   // Home: a pre-season race newer than the last championship round is the Latest result (Mark, 22 Dec 2026)
   async function preSeasonLatest(last) {
     const j = await fetch((ONE_SITE ? '' : STUDIO) + '/data/practice-results.json').then(r => r.ok ? r.json() : null).catch(() => null);
@@ -417,7 +424,7 @@
       '<div class="d2-line"><span class="d2-tab o">Latest result</span><a class="d2-event" href="#races/' + r.season + '">' + tflag(r.event) + esc(r.event) + '</a><span class="d2-prov">Pre-season ' + (r.round - 90) + ' · no points</span></div>' +
       '<ol class="d2-podium">' + podium.map(y => '<li style="--c:' + colour(y.team) + '"><b class="d2-p' + (y.position === 1 ? ' first' : '') + '">P' + y.position + '</b>' + flag(y.driver) + dLink(y.driver) + '<span class="d2-teamtxt">' + esc(normTeam(y.team)) + '</span></li>').join('') + '</ol>' +
       (aw.length ? '<ul class="d2-awards">' + aw.map(([k, n, t]) => { const y = row(n); return '<li style="--c:' + colour(y.team) + '"><small>' + k + '</small><span>' + flag(n) + dLink(n) + (t ? '<b>' + t + '</b>' : '') + '</span></li>'; }).join('') + '</ul>' : '') +
-      '<div class="hub-actions"><a class="hub-btn primary" href="#races/' + r.season + '">Full result</a></div></div></section>';
+      restOfResult(rows) + '<div class="hub-actions"><a class="hub-btn primary" href="#races/' + r.season + '">Full result</a></div></div></section>';
     box.outerHTML = html;
   }
   async function fillPractice(season) {

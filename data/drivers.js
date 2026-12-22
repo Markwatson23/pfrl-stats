@@ -274,7 +274,9 @@ const DRIVERS = {
     "Johny": {
       "display": "Johny",
       "number": 70,
-      "aliases": [],
+      "aliases": [
+        "SRRT | Bóg csa"
+      ],
       "country": "pl"
     },
     "Dix": {

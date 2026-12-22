@@ -456,11 +456,31 @@
       // qualifying in the left column, race in the right (Mark, 11 Dec 2026); stacked on phones
       '<div class="d2-pair">' + card('Qualifying', '<div class="d2-rows full">' + qrows.join('') + '</div>') +
       card('Race classification', '<div class="d2-rows full">' + cls.join('') + '</div>') + '</div>' +
+      raceReportCard(r, rows) +
       myRaceCard(r, rows, season, round, prev) +
       mediaGrid(season + '-' + round) +
       '<nav class="hub-prevnext">' + (prev ? '<a href="' + raceUrl(prev) + '">← R' + prev.round + ' ' + esc(prev.event) + '</a>' : '<span></span>') + (next ? '<a href="' + raceUrl(next) + '">R' + next.round + ' ' + esc(next.event) + ' →</a>' : '') + '</nav>';
   }
 
+
+  // Race report: Brad's PFRL Commentator extras, from Season 13 (Mark, 22 Dec 2026: "add all the new things")
+  function raceReportCard(r, rows) {
+    const has = rows.filter(x => x.paceMedian != null || x.lapsLed != null || Array.isArray(x.stints)); if (!has.length) return '';
+    const TC = { Soft: '#FF3B3B', Medium: '#FFD400', Hard: '#F2F2F2', Intermediate: '#3DDC84', Wet: '#2F8CFF' }, rep = r.report || {};
+    const laps = Math.max(1, ...rows.map(x => x.laps || 0), ...has.flatMap(x => (x.stints || []).map(y => y.to || 0)));
+    const who = d => d ? '<a href="' + driverUrl(d) + '">' + esc(dn(d)) + '</a>' : '';
+    const aw = [['Most laps led', rep.mostLapsLed, x => x.lapsLed + ' laps'], ['Best race pace', rep.bestPace, x => lapTime(x.paceMedian)], ['Most consistent', rep.mostConsistent, x => x.consistency + '/100'],
+      ['Longest stint', rep.longestStint, x => x.longestStint + ' laps on ' + x.longestOn]].filter(([, d]) => d)
+      .map(([k, d, f]) => { const x = rows.find(y => y.driver === d); return '<div class="rr-aw"><small>' + k + '</small><b>' + who(d) + '</b>' + (x ? '<span>' + esc(f(x)) + '</span>' : '') + '</div>'; }).join('');
+    const bar = x => '<span class="rr-tyres" role="img" aria-label="' + esc((x.stints || []).map(y => y.compound + ' laps ' + y.from + ' to ' + y.to).join(', ')) + '">' + (x.stints || []).map(y => '<i title="' + esc(y.compound + ' L' + y.from + '–' + y.to) + '" style="left:' + ((y.from - 1) / laps * 100).toFixed(2) + '%;width:' + ((y.to - y.from + 1) / laps * 100).toFixed(2) + '%;background:' + (TC[y.compound] || '#888') + '"></i>').join('') + '</span>';
+    const order = rows.slice().sort((a, b) => (a.position ?? 999) - (b.position ?? 999));
+    return card('Race report', '<p class="tk-meta">From the PFRL Commentator race report. Race pace leaves out the start, pit laps, safety cars, contacts and off-track moments.</p>' +
+      (aw ? '<div class="rr-aws">' + aw + '</div>' : '') +
+      '<div class="hub-tablewrap"><table class="hub-table rr-table"><thead><tr><th>Driver</th><th>Laps led</th><th>Race pace</th><th>Consistency</th><th>Longest stint</th><th>Tyres</th></tr></thead><tbody>' +
+      order.map(x => '<tr><td>' + who(x.driver) + '</td><td>' + (x.lapsLed ? x.lapsLed + (x.ledLaps ? ' <small class="muted">(' + esc(x.ledLaps) + ')</small>' : '') : '-') + '</td><td>' + (x.paceMedian != null ? lapTime(x.paceMedian) : '-') + '</td><td>' +
+        (x.consistency != null ? x.consistency + '/100' : '-') + '</td><td>' + (x.longestStint ? x.longestStint + ' on ' + esc(x.longestOn || '') : '-') + '</td><td>' + (Array.isArray(x.stints) ? bar(x) : '-') + '</td></tr>').join('') + '</tbody></table></div>' +
+      '<p class="rr-key">' + Object.entries(TC).map(([k, c]) => '<span><i style="background:' + c + '"></i>' + k + '</span>').join('') + '</p>');
+  }
 
   // My Race card (from Brad's Race Hub, Mark 10 Dec: "i want all the good bits"): one driver's race as a picture to share
   function myRaceCard(r, rows, season, round, prevRace) {

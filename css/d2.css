@@ -1687,3 +1687,15 @@ body.d2 table.hub-standings.d2-pre td:nth-child(2){white-space:normal;overflow-w
 .bx-nm-out{display:none;color:#FF6B6B !important;font-weight:600}
 #bxPage.ci-on .bx-nm-d.ci-out{display:flex;opacity:.6}
 #bxPage.ci-on .bx-nm-d.ci-out .bx-nm-out{display:inline}
+/* Race report: tyre strategy bar and key (Mark, 22 Dec 2026) */
+.rr-tyres{position:relative;display:inline-block;width:220px;max-width:100%;height:12px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;vertical-align:middle}
+.rr-tyres i{position:absolute;top:0;bottom:0;border-right:2px solid #101014}
+.rr-key{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:#a7abb6;margin-top:10px}
+.rr-key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+@media (max-width:700px){.rr-tyres{width:140px}}
+.rr-aws{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.rr-aw{background:rgba(255,255,255,.035);border-left:3px solid #39FF00;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.rr-aw small{color:#a7abb6;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+.rr-aw span{color:#a7abb6;font-size:.85rem}
+.rr-table td{white-space:nowrap}
+.rr-aw b a{color:#fff;text-decoration:none}

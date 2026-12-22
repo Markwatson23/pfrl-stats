@@ -1683,3 +1683,7 @@ body.d2 table.hub-standings.d2-pre td:nth-child(2){white-space:normal;overflow-w
 .bx-nm-d small{color:#a7abb6}
 .bx-nm-d .bx-no{font-size:1rem;min-width:2.4em}
 .bx-nm[hidden]{display:none}
+/* a team-mate who isn't checked in stays, marked (Mark, 22 Dec 2026) */
+.bx-nm-out{display:none;color:#FF6B6B !important;font-weight:600}
+#bxPage.ci-on .bx-nm-d.ci-out{display:flex;opacity:.6}
+#bxPage.ci-on .bx-nm-d.ci-out .bx-nm-out{display:inline}

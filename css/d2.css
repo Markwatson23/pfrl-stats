@@ -1675,3 +1675,11 @@ body.d2 table.hub-standings.d2-pre .d2-teamc .d2-res b{font-size:11px}
 body.d2 table.hub-standings.d2-pre .d2-teamc img{max-width:28px;max-height:20px;width:auto;height:auto}
 body.d2 table.hub-standings.d2-pre td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
 }
+/* Comms box: New team-mates (Mark, 22 Dec 2026) */
+.bx-nms{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.bx-nm{background:rgba(255,255,255,.035);border-left:4px solid var(--c);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.bx-nm-t{font-family:"Exo 2",sans-serif;font-style:italic;text-transform:uppercase;font-size:.85rem;letter-spacing:.02em;color:var(--c)}
+.bx-nm-d{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bx-nm-d small{color:#a7abb6}
+.bx-nm-d .bx-no{font-size:1rem;min-width:2.4em}
+.bx-nm[hidden]{display:none}

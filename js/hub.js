@@ -1317,19 +1317,20 @@
         poles: DB.races.filter(r => r.season === s && r.pole === d.name).length, past: start ? past(d.name) : [] };
     });
     // ---- talking points: every line from the data ----
-    const tp = [];
+    const tp = [], gridTp = []; // gridTp: season-start headlines also shown under Around the grid (Mark, 22 Dec 2026)
     if (start) {
       const Lx = n => flag(n) + '<b>' + esc(dn(n)) + '</b>';
       const prev = stable(s - 1), champ = prev.drivers[0], tchamp = prev.teams[0];
-      if (champ) tp.push(Lx(champ.name) + ' starts as reigning champion (Season ' + (s - 1) + ', ' + champ.points + ' points).' + (D.some(d => d.name === champ.name) ? '' : ' He is not on the Season ' + s + ' roster.'));
+      if (champ) gridTp.push(Lx(champ.name) + ' starts as reigning champion (Season ' + (s - 1) + ', ' + champ.points + ' points).' + (D.some(d => d.name === champ.name) ? '' : ' He is not on the Season ' + s + ' roster.'));
       if (tchamp) tp.push(esc(tchamp.name) + ' are the reigning teams\' champions.');
       const fresh = facts.filter(f => !f.c.starts).map(f => f.d.name);
-      if (fresh.length) tp.push('New to PFRL this season: ' + fresh.map(n => '<b>' + esc(dn(n)) + '</b>' + (num(n) != null || D.find(d => d.name === n)?.rosterNo != null ? ' (#' + (num(n) ?? D.find(d => d.name === n).rosterNo) + ')' : '')).join(', ') + '.');
+      if (fresh.length) gridTp.push('New to PFRL this season: ' + fresh.map(n => '<b>' + esc(dn(n)) + '</b>' + (num(n) != null || D.find(d => d.name === n)?.rosterNo != null ? ' (#' + (num(n) ?? D.find(d => d.name === n).rosterNo) + ')' : '')).join(', ') + '.');
       facts.filter(f => f.past[0] && f.d.team && !/Reserve|after the draw/.test(f.d.team) && normTeam(f.past[0].team) !== f.d.team).forEach(f => tp.push(Lx(f.d.name) + ' moves from ' + esc(f.past[0].team) + ' to ' + esc(f.d.team) + '.'));
       facts.filter(f => f.past.length && f.past[0].season < s - 1).forEach(f => tp.push(Lx(f.d.name) + ' is back: last raced in Season ' + f.past[0].season + '.'));
       const titles = facts.map(f => ({ f, n: f.past.filter(p => p.pos === 1).length })).filter(x => x.n).sort((a, b) => b.n - a.n);
       titles.forEach(x => tp.push(Lx(x.f.d.name) + ' has won ' + plural(x.n, 'PFRL title') + ' (Season ' + x.f.past.filter(p => p.pos === 1).map(p => p.season).reverse().join(', ') + ').'));
-      const mostW = facts.filter(f => f.c.wins).sort((a, b) => b.c.wins - a.c.wins)[0]; if (mostW) tp.push(Lx(mostW.d.name) + ' has the most PFRL wins on the grid: ' + mostW.c.wins + '.');
+      const mostW = facts.filter(f => f.c.wins).sort((a, b) => b.c.wins - a.c.wins)[0]; if (mostW) gridTp.push(Lx(mostW.d.name) + ' has the most PFRL wins on the grid: ' + mostW.c.wins + '.');
+      tp.push(...gridTp);
     }
     const L = n => flag(n) + '<b>' + esc(dn(n)) + '</b>';
     if (st.drivers[1]) { const g = lead - st.drivers[1].points, max = roundsLeft * 26; tp.push(L(st.drivers[0].name) + ' leads ' + L(st.drivers[1].name) + ' by ' + plural(g, 'point') + (roundsLeft ? ' with ' + plural(roundsLeft, 'race') + ' left (' + max + ' points still to win)' : '') + '.'); }
@@ -1433,7 +1434,7 @@
       if (f.c.starts) out.push('Career: ' + plural(f.c.starts, 'start') + ', ' + f.c.points + ' points' + (f.c.wins ? ', ' + plural(f.c.wins, 'win') : '') + (f.c.podiums ? ', ' + plural(f.c.podiums, 'podium') : '') + '.');
       return out.map(t => sheText(n, t)); };
     const mine = f => { const k = '<b>' + esc(dn(f.d.name)) + '</b>'; return story(f).concat(tp.filter(x => x.includes(k))); };
-    const general = () => tp.filter(x => !facts.some(f => x.includes('<b>' + esc(dn(f.d.name)) + '</b>')));
+    const general = () => [...gridTp, ...tp.filter(x => !gridTp.includes(x) && !facts.some(f => x.includes('<b>' + esc(dn(f.d.name)) + '</b>')))];
     // talking points: a list of drivers in order; tap a name to open everything about him (Mark, 14 Dec 2026)
     const tpHtml = () => '<div class="bx-story-list">' + (general().length ? '<details class="bx-story" open><summary><b>Around the grid</b><small>' + general().length + '</small></summary><ul class="booth-list">' + general().map(x => '<li>' + x + '</li>').join('') + '</ul></details>' : '') +
       facts.map(f => { const l = mine(f), no = num(f.d.name) ?? f.d.rosterNo; return '<details class="bx-story" data-ci="' + esc(f.d.name) + '" data-no="' + (no ?? '') + '" style="--c:' + colour(f.d.team) + '"><summary>' + (start ? '' : '<span class="bx-pos">P' + (f.i + 1) + '</span>') + (no != null ? '<span class="bx-no">' + no + '</span>' : '') + flag(f.d.name) + '<b>' + esc(dn(f.d.name)) + '</b><small>' + l.length + '</small></summary>' +
@@ -1443,7 +1444,7 @@
     // ---- at this track (Mark, 14 Dec 2026: "only contains the winners from that race"): every past race here with podium,
     // pole, fastest lap and driver of the day; track records; this season's drivers' best here and who races here for the first time
     const trackHtml = () => {
-      if (!here.length) return '<p class="muted">First time PFRL races here.</p>';
+      if (!here.length) return '<p class="muted">No PFRL race here in our results. They go back to Season ' + Math.min(...DB.races.map(r => r.season)) + ', so check older seasons before saying it\'s a first.</p>'; // (Mark, 22 Dec 2026)
       const rows = r => DB.results.filter(x => x.season === r.season && x.round === r.round);
       const who = n => flag(n) + '<b>' + esc(dn(n)) + '</b>';
       const races = here.slice().reverse().map(r => { const rs = rows(r), pod = rs.filter(x => fin(x) && x.position <= 3).sort((a, b) => a.position - b.position);
@@ -1471,8 +1472,8 @@
         '<div class="bx-form">' + (last5 || '<span class="muted">No races yet</span>') + '</div>') +
         '<dl class="bx-stats">' + (start ? '<div><dt>Season ' + s + '</dt><dd>' + esc(d.team) + '</dd></div>' + (f.past[0] ? '<div><dt>Last season raced</dt><dd>S' + f.past[0].season + ': P' + f.past[0].pos + ', ' + f.past[0].pts + ' pts, ' + esc(f.past[0].team) + '</dd></div>' + '<div><dt>Best season</dt><dd>' + (b => 'P' + b.pos + ' in S' + b.season)(f.past.slice().sort((a, c) => a.pos - c.pos)[0]) + (f.past.some(p => p.pos === 1) ? ' · ' + plural(f.past.filter(p => p.pos === 1).length, 'title') : '') + '</dd></div>' : '') :
         '<div><dt>Season</dt><dd>' + d.wins + 'W · ' + f.rs.filter(x => fin(x) && x.position <= 3).length + ' pod · ' + f.poles + ' pole' + (f.poles === 1 ? '' : 's') + '</dd></div>') +
-        '<div><dt>Best / avg quali</dt><dd>' + (f.best ? 'P' + f.best : '-') + ' · ' + (f.avgQ != null ? f.avgQ.toFixed(1) : '-') + '</dd></div>' +
-        '<div><dt>At ' + esc(ev || 'this track') + '</dt><dd>' + (f.bestHere ? 'best P' + f.bestHere.position + ' (' + plural(f.hereRs.length, 'race') + ')' : f.hereRs.length ? plural(f.hereRs.length, 'race') + ', no finish' : 'first time') + '</dd></div>' +
+        (start ? '' : '<div><dt>Best / avg quali</dt><dd>' + (f.best ? 'P' + f.best : '-') + ' · ' + (f.avgQ != null ? f.avgQ.toFixed(1) : '-') + '</dd></div>') + // hidden before the season (Mark, 22 Dec 2026)
+        (!here.length ? '' : '<div><dt>At ' + esc(ev || 'this track') + '</dt><dd>' + (f.bestHere ? 'best P' + f.bestHere.position + ' (' + plural(f.hereRs.length, 'race') + ')' : f.hereRs.length ? plural(f.hereRs.length, 'race') + ', no finish' : 'first time') + '</dd></div>') +
         '<div><dt>Career</dt><dd>' + f.c.starts + ' starts · ' + f.c.wins + 'W · ' + f.c.podiums + ' pod</dd></div>' +
         (f.h2h ? '<div><dt>vs ' + esc(dn(f.h2h.mate)) + '</dt><dd>' + f.h2h.a + '-' + f.h2h.b + ' in races</dd></div>' : '') +
         '<div class="bx-pp" data-pp="' + esc(n) + '"></div></dl>' +
@@ -1624,6 +1625,8 @@
         page.querySelectorAll('tr[data-a]').forEach(tr => { const outA = !isIn(tr.dataset.a, tr.dataset.noA), outB = !isIn(tr.dataset.b, tr.dataset.noB), t = tr.lastElementChild; if (!tr.dataset.tag) tr.dataset.tag = t.innerHTML;
           tr.classList.toggle('tm-out', outA || outB); t.innerHTML = outA && outB ? '<span class="tm-tag off">Neither signed up</span>' : outB ? '<span class="tm-tag off">' + esc(dn(tr.dataset.b)) + ' not signed up</span>' : outA ? tr.dataset.tag + ' <span class="tm-tag off">' + esc(dn(tr.dataset.a)) + ' not signed up</span>' : tr.dataset.tag; });
         page.querySelectorAll('[data-ci]').forEach(el => el.classList.toggle('ci-out', !isIn(el.dataset.ci, el.dataset.no)));
+        page.querySelectorAll('option[data-ci]').forEach(o => { o.hidden = o.disabled = !showAll && !isIn(o.dataset.ci, o.dataset.no); });
+        page.querySelectorAll('.bx-nm').forEach(li => { li.hidden = !showAll && ![...li.querySelectorAll('.bx-nm-d')].some(x => isIn(x.dataset.ci, x.dataset.no)); }); // no empty team boxes // Battle lists only tonight's drivers (Mark, 22 Dec 2026)
         page.classList.toggle('ci-on', !showAll);
         note.innerHTML = (showAll ? 'Showing everyone. ' : 'Showing the <b>' + n + '</b> drivers signed up on Discord (updates every minute). ') + '<button type="button" class="bx-ciall">' + (showAll ? 'Only signed up' : 'Show everyone') + '</button>'; };
       note.addEventListener('click', e => { if (e.target.closest('.bx-ciall')) { showAll = !showAll; tick(); } });
@@ -1655,19 +1658,25 @@
     return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#explore">More</a> · Commentators and admins</div><h1>Comms box</h1></div>' +
       '<div id="bxPage">' +
       '<section class="hub-card bx-top" style="--c:#7A3CFF"><div><span class="d2-tab p">' + (nx ? 'Next race' : 'Last race') + '</span><p class="booth-big">' + tflag(ev) + esc(ev || '') + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + s + (nx.round >= 90 ? ' · Pre-season ' + (nx.round - 90) : ' · Round ' + nx.round) + (nx.format ? ' · ' + esc(nx.format) : '') + (roundsLeft === 1 ? ' · Season finale' : '') : '') + '</p></div>' +
-      '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find: name or car number" title="Type a car number and press Enter to jump to that driver. Two numbers (29 20) and Enter opens a battle." aria-label="Find a driver by name or car number"><button type="button" class="hub-btn" id="bxOpenAll">Open all</button><button type="button" class="hub-btn" id="bxCloseAll">Close all</button><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></section>' +
+      '<div class="hub-actions"><input id="bxFind" type="search" placeholder="Find: name or car number" title="Type a car number and press Enter to jump to that driver. Two numbers (29 20) and Enter opens a battle." aria-label="Find a driver by name or car number"><button type="button" class="hub-btn" id="bxOpenAll">Open all</button><button type="button" class="hub-btn" id="bxCloseAll">Close all</button><button type="button" class="hub-btn" id="bxCustom">Customise</button><button type="button" class="hub-btn" id="bxSmaller" aria-label="Smaller text">A−</button><button type="button" class="hub-btn" id="bxBigger" aria-label="Bigger text">A+</button>' + (nx && !start && nx.round < 90 ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></section>' +
       // every section can be hidden, moved and resized by each commentator, saved in their browser (Mark, 14 Dec 2026:
       // "it needs to be fully customisable for them so they can do what they need on it")
       '<div class="bx-ticks" id="bxTicks" aria-label="What to show" hidden></div>' +
       '<div class="bx-custom" id="bxCustomBox" hidden></div>' +
       '<div class="bx-secs" id="bxSecs">' +
       (nx && !start ? (() => { const tc = titleCalc(s), sk = stakesPage(s, 'home'); return tc || sk ? sec('perms', 'Title permutations', 'wide', '<div class="hub-grid two bx-perms">' + sk + tc + '</div>') : ''; })() : '') +
-      sec('battle', 'Battle', 'wide', card('Battle', '<div class="bt-pick"><select id="btA" aria-label="First driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select><button type="button" class="hub-btn" id="btSwap" aria-label="Swap">⇄</button><select id="btB" aria-label="Second driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select></div><p class="d2-note">Or type two car numbers in Find (29 20) and press Enter.</p><div id="bxBattle"><p class="muted">Pick two drivers.</p></div>')) +
+      sec('battle', 'Battle', 'wide', card('Battle', '<div class="bt-pick"><select id="btA" aria-label="First driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '" data-ci="' + esc(f.d.name) + '" data-no="' + (num(f.d.name) ?? f.d.rosterNo ?? '') + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select><button type="button" class="hub-btn" id="btSwap" aria-label="Swap">⇄</button><select id="btB" aria-label="Second driver"><option value="">Driver</option>' + facts.map(f => '<option value="' + esc(f.d.name) + '" data-ci="' + esc(f.d.name) + '" data-no="' + (num(f.d.name) ?? f.d.rosterNo ?? '') + '">' + esc(dn(f.d.name)) + '</option>').join('') + '</select></div><p class="d2-note">Or type two car numbers in Find (29 20) and press Enter.</p><div id="bxBattle"><p class="muted">Pick two drivers.</p></div>')) +
       (ONE_SITE && false ? sec('stream', 'Stream', 'wide', streamCard('Stream')) : '') + /* Comms box unchanged: no stream here (Mark, 15 Dec 2026) */
       // a plain link to the official stream (Mark asked, 15 Dec 2026): no player, just the link
       (ONE_SITE && STREAM_CHANNEL ? sec('streamlink', 'Live broadcast', 'wide', '<p class="bx-slink"><a class="hub-btn primary" href="https://twitch.tv/' + STREAM_CHANNEL + '" target="_blank" rel="noopener">Open twitch.tv/' + STREAM_CHANNEL + ' ↗</a></p>') : '') +
+      (start ? (() => { // the new line-ups for the first races of a season (Mark, 22 Dec 2026)
+        const prevT = stable(s - 1).teams.map(t => t.name), by = {}; facts.filter(f => f.d.team && !/Reserve|after the draw/.test(f.d.team)).forEach(f => (by[f.d.team] ??= []).push(f));
+        const order = Object.keys(by).sort((a, b) => ((prevT.indexOf(a) + 1) || 99) - ((prevT.indexOf(b) + 1) || 99) || a.localeCompare(b)); if (!order.length) return '';
+        const was = f => !f.c.starts ? 'New to PFRL' : !f.past[0] ? '' : f.past[0].season < s - 1 ? 'Back (last raced S' + f.past[0].season + ')' : normTeam(f.past[0].team) === f.d.team ? 'Stays at ' + esc(f.d.team) : 'From ' + esc(f.past[0].team);
+        const row = t => '<li class="bx-nm" style="--c:' + colour(t) + '"><b class="bx-nm-t">' + esc(t) + '</b>' + by[t].map(f => { const no = num(f.d.name) ?? f.d.rosterNo; return '<span class="bx-nm-d" data-ci="' + esc(f.d.name) + '" data-no="' + (no ?? '') + '">' + (no != null ? '<span class="bx-no">' + no + '</span>' : '') + flag(f.d.name) + '<b>' + esc(dn(f.d.name)) + '</b> <small>' + was(f) + '</small></span>'; }).join('') + '</li>';
+        return sec('newmates', 'New team-mates', 'wide', card('New team-mates · Season ' + s, '<p class="tk-meta">Each team\'s pairing for Season ' + s + ', and where each driver raced last season.</p><ul class="bx-nms">' + order.map(row).join('') + '</ul>')); })() : '') +
       sec('talking', 'Talking points', '', card('Talking points', '<p class="tk-meta">Tap a driver to see everything about them.</p>' + tpHtml())) +
-      sec('fights', 'Fights to watch', '', card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights.</p>')) +
+      (start && !fights ? '' : sec('fights', 'Fights to watch', '', card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights.</p>'))) +
       sec('track', 'At this track', '', card('At ' + esc(ev || 'this track'), trackHtml())) +
       // every driver streaming right now, as little live pictures; tap one to watch it here (Mark, 15 Dec 2026: "run like 20 little twitch streams")
       (ONE_SITE ? (setTimeout(boothLive, 0), sec('dlive', 'Driver streams live', 'wide', card('Driver streams live', '<div class="bx-onair-bar"><span>On air: <b id="bxOnAir">checking…</b></span><button type="button" class="bx-sl" id="bxOffAir">Take off air</button><button type="button" class="bx-sl" id="bxObsLink">Copy OBS link</button></div><div id="bxLiveWatch" class="bx-livewatch"></div><div id="bxLive" class="bx-live"><p class="muted">Checking who\'s live…</p></div>'))) : '') +

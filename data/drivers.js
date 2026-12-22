@@ -195,7 +195,9 @@ const DRIVERS = {
     "Anxst": {
       "display": "Anxst",
       "number": 86,
-      "aliases": [],
+      "aliases": [
+        "PFRL I Anxst"
+      ],
       "country": "gb"
     },
     "GavBoi": {
@@ -262,7 +264,9 @@ const DRIVERS = {
     "SteveO": {
       "display": "SteveO",
       "number": 54,
-      "aliases": [],
+      "aliases": [
+        "ZeroSix_SteveO"
+      ],
       "country": "gb"
     },
     "Krzyskrul": {

@@ -1056,7 +1056,7 @@
       return '<div class="hub-crumbs d2-ccrumb"><a href="#races">Calendar</a> · <a href="#races/all">Every circuit</a></div>' +
         '<section class="hub-card d2-chero d2-next"><div class="d2-chero-top"><span class="d2-tab p">Next race</span><h1 class="d2-chero-name">' + tflag(name) + esc(name) + '</h1><span class="d2-count"><b>' + Math.floor(ms / 864e5) + '</b><small>days</small> <b>' + Math.floor(ms % 864e5 / 36e5) + '</b><small>hrs</small></span></div>' +
         '<div class="d2-sub">' + new Date(nx.start).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK · Season ' + nx.season + ' ' + roundName(nx) + (nx.round > 90 ? ' · No championship points' : '') + '</div>' +
-        '<div class="d2-chero-body"><div class="d2-cstats"><p class="muted" style="margin:0">PFRL\'s first race here. Results and records will show after it.</p></div>' +
+        '<div class="d2-chero-body"><div class="d2-cstats"><p class="muted" style="margin:0">No PFRL race here in our results, which go back to Season ' + Math.min(...DB.races.map(r => r.season)) + '. Results and records will show after this one.</p></div>' +
         '<img class="d2-chero-map" src="assets/tracks/' + slug0 + '.png" alt="' + esc(name) + ' track map" onerror="this.remove()"></div></section>';
     }
     const res = DB.results.filter(x => x.event === name && x.round !== 0), mine = myD();
@@ -1343,7 +1343,7 @@
       '<div class="hub-actions"><a class="hub-btn primary" href="#booth">Back to the Comms box</a>' + (nx ? '<a class="hub-btn" href="#stakes/' + s + '">What\'s at stake</a>' : '') + '</div></div>' +
       '<div class="hub-grid two"><div>' +
       card(nx ? 'Next race' : 'Last race', '<p class="booth-big">' + tflag(ev) + esc(ev) + '</p><p class="muted">' + (nx ? ukTime(nx.start) + ' · Season ' + nx.season + (nx.round >= 90 ? ' · Pre-season ' + (nx.round - 90) : ' · Round ' + nx.round) + (nx.format ? ' · ' + esc(nx.format) : '') : last ? ukDate(last.date) : '') + '</p>') +
-      card('At this track', here.length ? '<ul class="booth-list">' + here.map(r => '<li><a href="' + raceUrl(r) + '">S' + r.season + ' R' + r.round + '</a>: ' + (winnerOf(r) ? flag(winnerOf(r)) + dLink(winnerOf(r)) + ' won' : 'no result') + (r.pole ? ', pole ' + esc(dn(r.pole)) : '') + '</li>').join('') + '</ul>' : '<p class="muted">First time PFRL races here.</p>') +
+      card('At this track', here.length ? '<ul class="booth-list">' + here.map(r => '<li><a href="' + raceUrl(r) + '">S' + r.season + ' R' + r.round + '</a>: ' + (winnerOf(r) ? flag(winnerOf(r)) + dLink(winnerOf(r)) + ' won' : 'no result') + (r.pole ? ', pole ' + esc(dn(r.pole)) : '') + '</li>').join('') + '</ul>' : '<p class="muted">No PFRL race here in our results (they go back to Season ' + Math.min(...DB.races.map(r => r.season)) + ').</p>') +
       '</div><div>' +
       card('Fights to watch', fights ? '<ul class="booth-list">' + fights + '</ul>' : '<p class="muted">No close fights in the top ten.</p>') +
       '</div></div>' +
@@ -1536,7 +1536,7 @@
       const grid = facts.filter(f => f.bestHere).sort((a, b) => a.bestHere.position - b.bestHere.position).slice(0, 6).map(f => '<span data-ci="' + esc(f.d.name) + '" data-no="' + (num(f.d.name) ?? '') + '">' + who(f.d.name) + ' P' + f.bestHere.position + '</span>');
       const fresh = facts.filter(f => !f.hereRs.length).map(f => '<span data-ci="' + esc(f.d.name) + '" data-no="' + (num(f.d.name) ?? '') + '">' + esc(dn(f.d.name)) + '</span>');
       return '<div class="tk-wrap">' + races + '</div>' + (recs.length ? '<h3 class="d2-wd-h">Track records</h3><ul class="booth-list">' + recs.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') +
-        (grid.length ? '<h3 class="d2-wd-h">Best here on this grid</h3><p class="tk-meta">' + grid.join('') + '</p>' : '') + (fresh.length ? '<h3 class="d2-wd-h">First time here</h3><p class="tk-meta">' + fresh.join('') + '</p>' : '');
+        (grid.length ? '<h3 class="d2-wd-h">Best here on this grid</h3><p class="tk-meta">' + grid.join('') + '</p>' : '') + (fresh.length ? '<h3 class="d2-wd-h">First time here since Season ' + Math.min(...DB.races.map(r => r.season)) + '</h3><p class="tk-meta">' + fresh.join('') + '</p>' : '');
     };
     // ---- driver card ----
     const cardOf = f => { const d = f.d, n = d.name, no = num(n) ?? d.rosterNo;
@@ -1548,7 +1548,7 @@
         '<dl class="bx-stats">' + (start ? '<div><dt>Season ' + s + '</dt><dd>' + esc(d.team) + '</dd></div>' + (f.past[0] ? '<div><dt>Last season raced</dt><dd>S' + f.past[0].season + ': P' + f.past[0].pos + ', ' + f.past[0].pts + ' pts, ' + esc(f.past[0].team) + '</dd></div>' + '<div><dt>Best season</dt><dd>' + (b => 'P' + b.pos + ' in S' + b.season)(f.past.slice().sort((a, c) => a.pos - c.pos)[0]) + (f.past.some(p => p.pos === 1) ? ' · ' + plural(f.past.filter(p => p.pos === 1).length, 'title') : '') + '</dd></div>' : '') :
         '<div><dt>Season</dt><dd>' + d.wins + 'W · ' + f.rs.filter(x => fin(x) && x.position <= 3).length + ' pod · ' + f.poles + ' pole' + (f.poles === 1 ? '' : 's') + '</dd></div>') +
         (start ? '' : '<div><dt>Best / avg quali</dt><dd>' + (f.best ? 'P' + f.best : '-') + ' · ' + (f.avgQ != null ? f.avgQ.toFixed(1) : '-') + '</dd></div>') + // hidden before the season (Mark, 22 Dec 2026)
-        (!here.length ? '' : '<div><dt>At ' + esc(ev || 'this track') + '</dt><dd>' + (f.bestHere ? 'best P' + f.bestHere.position + ' (' + plural(f.hereRs.length, 'race') + ')' : f.hereRs.length ? plural(f.hereRs.length, 'race') + ', no finish' : 'first time') + '</dd></div>') +
+        (!here.length ? '' : '<div><dt>At ' + esc(ev || 'this track') + '</dt><dd>' + (f.bestHere ? 'best P' + f.bestHere.position + ' (' + plural(f.hereRs.length, 'race') + ')' : f.hereRs.length ? plural(f.hereRs.length, 'race') + ', no finish' : 'not since S' + Math.min(...DB.races.map(r => r.season))) + '</dd></div>') +
         '<div><dt>Career</dt><dd>' + f.c.starts + ' starts · ' + f.c.wins + 'W · ' + f.c.podiums + ' pod</dd></div>' +
         (f.h2h ? '<div><dt>vs ' + esc(dn(f.h2h.mate)) + '</dt><dd>' + f.h2h.a + '-' + f.h2h.b + ' in races</dd></div>' : '') +
         '<div class="bx-pp" data-pre="' + esc(n) + '"></div><div class="bx-pp" data-pp="' + esc(n) + '"></div></dl>' +
@@ -1656,7 +1656,7 @@
         '<dl><div><dt>Championship</dt><dd>P' + (f.i + 1) + ' · ' + f.d.points + ' pts</dd></div><div><dt>Around them</dt><dd>' + around(f) + '</dd></div>' +
         '<div><dt>Form</dt><dd>' + (f.rs.slice(-5).reverse().map(x => pos(x)).join(' ') || '-') + '</dd></div>' +
         '<div><dt>Qualifying</dt><dd>best P' + (f.bestQ ?? '-') + ' · avg ' + (f.avgQ != null ? f.avgQ.toFixed(1) : '-') + '</dd></div>' +
-        '<div><dt>At ' + esc(ev || 'this track') + '</dt><dd>' + (f.hereRs.length ? f.hereRs.map(x => 'S' + x.season + ' ' + pos(x)).join(', ') : 'first time') + '</dd></div>' +
+        '<div><dt>At ' + esc(ev || 'this track') + '</dt><dd>' + (f.hereRs.length ? f.hereRs.map(x => 'S' + x.season + ' ' + pos(x)).join(', ') : 'not since S' + Math.min(...DB.races.map(r => r.season))) + '</dd></div>' +
         '<div><dt>Season</dt><dd>' + f.d.wins + 'W · ' + f.rs.filter(x => fin(x) && x.position <= 3).length + ' pod · ' + f.dnfs + ' DNF</dd></div>' +
         (f.h2h ? '<div><dt>Team-mate</dt><dd>' + esc(dn(f.h2h.mate)) + ' (' + f.h2h.a + '-' + f.h2h.b + ')</dd></div>' : '') +
         '<div class="bx-pp" data-pp="' + esc(f.d.name) + '"></div></dl></div>';
@@ -2530,7 +2530,9 @@
     if (p[0] === 'records') return recordsPage(['gained', 'achievements', 'sheet'].includes(p[1]) ? p[1] : 'career', p[2]);
     if (h === 'section/compare') return go('#compare');
     if (p[0] === 'compare') { // one page now (Mark, 10 Dec): Compare opens the head-to-head with two drivers chosen
-      const st = stable(current).drivers, mine = driverNames.includes(p[1]) ? p[1] : myD(), i = st.findIndex(d => d.name === mine);
+      // before a season's first race, last season's table (23 Dec 2026: Compare opened an empty menu)
+      const cs = DB.results.some(r => r.season === current && r.round >= 1) ? current : Math.max(...DB.results.filter(r => r.round >= 1).map(r => r.season));
+      const st = stable(cs).drivers, mine = driverNames.includes(p[1]) ? p[1] : myD(), i = st.findIndex(d => d.name === mine);
       const A = i >= 0 ? mine : st[0]?.name, B = i > 0 ? st[i - 1].name : st[1]?.name;
       return go('#group/' + encodeURIComponent(A) + '|' + encodeURIComponent(B) + '/all'); // up to five drivers (Mark, 14 Dec 2026)
     }

@@ -477,7 +477,7 @@
     const quali = rows.filter(x => Number.isFinite(x.qual)).sort((a, b) => a.qual - b.qual);
     const best = quali.find(x => x.qlap)?.qlap;
     const qrows = quali.map(x => rrow(x, x.qual, '<b class="qt">' + lapTime(x.qlap) + '</b>', x.qlap && best && x.qlap !== best ? '+' + (x.qlap - best).toFixed(3) : '', 'rq' + (x.qual === 1 ? ' pole' : '')));
-    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/' + season + '">Season ' + season + '</a> · Round ' + round + '</div><h1>' + tflag(r.event) + gp(r.event, r) + prov(r.provisional) + '</h1><p class="muted">' + [ukDate(r.date), r.distance ? esc(r.distance) + ' race' : '', r.entries + ' entries', r.provisional ? 'Provisional result, subject to stewarding' : ''].filter(Boolean).join(' · ') + '</p>' +
+    return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/' + season + '">Season ' + season + '</a> · ' + (round === 0 ? 'Pre-season race · no points' : 'Round ' + round) + '</div><h1>' + tflag(r.event) + gp(r.event, r) + prov(r.provisional) + '</h1><p class="muted">' + [ukDate(r.date), r.distance ? esc(r.distance) + ' race' : '', r.entries + ' entries', r.provisional ? 'Provisional result, subject to stewarding' : ''].filter(Boolean).join(' · ') + '</p>' +
       '<div class="hub-actions">' + articleLinks(r) + '<a class="hub-btn" href="' + circuitUrl(r.event) + '">' + esc(r.event) + ' history</a><a class="hub-btn" href="#standings/' + season + '">Season standings</a></div></div>' +
       '<div class="hub-awards">' + raceAwards(r, true) + '</div>' + WETS(r) +
       // qualifying in the left column, race in the right (Mark, 11 Dec 2026); stacked on phones
@@ -623,7 +623,8 @@
     if (!driverNames.includes(name)) return newDriver(name);
     const all = DB.results.filter(r => r.driver === name).sort((a, b) => b.season - a.season || b.round - a.round);
     const m = metrics(all.filter(x => x.round !== 0 || x.season === 12), DB.races.filter(x => x.round !== 0), name); // same totals as the full career page
-    const mySeasons = [...new Set(all.map(r => r.season))].sort((a, b) => b - a);
+    // seasons with a championship race; a Round 0 pre-season race alone doesn't make a season (Anxst opened on an empty Season 12, 23 Dec 2026)
+    const mySeasons = [...new Set((all.some(r => r.round >= 1) ? all.filter(r => r.round >= 1) : all).map(r => r.season))].sort((a, b) => b - a);
     s = Number(s) || mySeasons[0];
     const st = stable(s), i = st.drivers.findIndex(d => d.name === name), sd = st.drivers[i];
     const team = sd?.team || normTeam(all[0]?.team);
@@ -1409,7 +1410,7 @@
     const L = n => flag(n) + '<b>' + esc(dn(n)) + '</b>';
     if (st.drivers[1]) { const g = lead - st.drivers[1].points, max = roundsLeft * 26; tp.push(L(st.drivers[0].name) + ' leads ' + L(st.drivers[1].name) + ' by ' + plural(g, 'point') + (roundsLeft ? ' with ' + plural(roundsLeft, 'race') + ' left (' + max + ' points still to win)' : '') + '.'); }
     facts.filter(f => f.c.podiums > 0 && f.c.wins === 0).slice(0, 4).forEach(f => tp.push(L(f.d.name) + ' is still chasing a first PFRL win (' + plural(f.c.podiums, 'podium') + ' so far).'));
-    here.filter(r => r.winner).forEach(r => tp.push(L(r.winner) + ' won here in Season ' + r.season + (r.pole && r.pole !== r.winner ? ' (pole: ' + esc(dn(r.pole)) + ')' : r.pole === r.winner ? ' from pole' : '') + '.'));
+    here.filter(r => r.winner && facts.some(f => f.d.name === r.winner)).forEach(r => tp.push(L(r.winner) + ' won here in Season ' + r.season + (r.pole && r.pole !== r.winner ? ' (pole: ' + esc(dn(r.pole)) + ')' : r.pole === r.winner ? ' from pole' : '') + '.'));
     const firstHere = facts.filter(f => !f.hereRs.length).map(f => f.d.name);
     if (false) tp.push('First PFRL race at ' + esc(ev) + ' for ' + firstHere.map(n => esc(dn(n))).join(', ') + '.');
     [25, 50, 75, 100].forEach(m => facts.filter(f => f.c.starts === m - 1).forEach(f => tp.push(L(f.d.name) + ' would start PFRL race number ' + m + ' at ' + esc(ev) + '.')));
@@ -1550,11 +1551,19 @@
         (!here.length ? '' : '<div><dt>At ' + esc(ev || 'this track') + '</dt><dd>' + (f.bestHere ? 'best P' + f.bestHere.position + ' (' + plural(f.hereRs.length, 'race') + ')' : f.hereRs.length ? plural(f.hereRs.length, 'race') + ', no finish' : 'first time') + '</dd></div>') +
         '<div><dt>Career</dt><dd>' + f.c.starts + ' starts · ' + f.c.wins + 'W · ' + f.c.podiums + ' pod</dd></div>' +
         (f.h2h ? '<div><dt>vs ' + esc(dn(f.h2h.mate)) + '</dt><dd>' + f.h2h.a + '-' + f.h2h.b + ' in races</dd></div>' : '') +
-        '<div class="bx-pp" data-pp="' + esc(n) + '"></div></dl>' +
+        '<div class="bx-pp" data-pre="' + esc(n) + '"></div><div class="bx-pp" data-pp="' + esc(n) + '"></div></dl>' +
         '<div class="bx-streams" data-sn="' + esc(n) + '" hidden></div>' +
         // this driver's talking points on his own card (Mark, 14 Dec 2026)
         ((m => m.length ? '<details class="bx-cardstory"><summary>Talking points <small>' + m.length + '</small></summary><ul class="bx-cardtp">' + m.map(x => '<li>' + x + '</li>').join('') + '</ul></details>' : '')(mine(f))) + '</article>'; };
     // ---- penalty points and bans, after the page shows ----
+    // this season's pre-season races on each card (no points, so not in the stats): Canada P2 from P3 (23 Dec 2026)
+    setTimeout(() => { fetch((ONE_SITE ? '' : STUDIO) + '/data/practice-results.json').then(r => r.ok ? r.json() : null).then(j => {
+      const races = (j?.races || []).filter(x => x.race?.season === s).sort((a, b) => a.race.round - b.race.round); if (!races.length) return;
+      const key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const fill = () => document.querySelectorAll('[data-pre]:not([data-done])').forEach(el => { el.dataset.done = '1'; const n = el.dataset.pre;
+        const mine = races.map(x => ({ r: x.race, me: (x.results || []).find(y => key(y.driver) === key(n) || key(y.driver) === key(dn(n))) })).filter(x => x.me);
+        el.innerHTML = '<dt>Pre-season</dt><dd>' + (mine.length ? mine.map(({ r, me }) => esc(r.event) + ' ' + (me.status === 'Finished' ? 'P' + me.position : esc(me.status)) + (me.grid ? ' <small>(from P' + me.grid + ')</small>' : '')).join(', ') : '<small>Didn\'t race</small>') + '</dd>'; });
+      fill(); document.addEventListener('pfrl-booth-refresh', fill); }).catch(() => { }); }, 0);
     setTimeout(() => { if (!ONE_SITE) return; fetch('/api/booth?season=' + s).then(r => r.ok ? r.json() : null).then(j => { if (!j) return;
       const key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       const fillPP = () => document.querySelectorAll('.bx-pp:not([data-done])').forEach(el => { el.dataset.done = '1'; const n = el.dataset.pp, p = j.penalties.find(x => key(x.driver) === key(n) || key(x.driver) === key(dn(n))), b = j.bans.filter(x => key(x.driver) === key(n) || key(x.driver) === key(dn(n)));

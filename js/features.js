@@ -246,7 +246,13 @@
     season = Number(season) || latestSeason();
     const st = table(season, lastRound(season));
     const t = st.teams.find(x => x.name === team);
-    if (!t) return head('Team', team, '') + '<div class="panel"><p>No Season ' + season + ' results for this team.</p></div>';
+    if (!t) { // before a season's first race: the line-up from the roster, and the team's last season (23 Dec 2026)
+      const key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''), reg = (typeof DRIVERS !== 'undefined' && DRIVERS.drivers) || {};
+      const R = (typeof currentRoster !== 'undefined' ? currentRoster : []).filter(e => e.team && key(e.team) === key(team));
+      const prev = [season - 1, season - 2].find(y => table(y, lastRound(y)).teams.some(x => x.name === team));
+      const who = e => { const k = Object.keys(reg).find(n => key(n) === key(e.name) || key(n) === key(e.id)); const shown = k ? (reg[k].display || k) : e.name; return k ? '<a href="#driver/' + encodeURIComponent(k) + '">' + esc(shown) + '</a>' : esc(shown); };
+      return head('Team', team, '') + '<div class="panel">' + (R.length ? '<h3>Season ' + season + ' line-up</h3><p>' + R.map(e => (e.number != null ? '#' + e.number + ' ' : '') + who(e)).join(' · ') + '</p>' : '') +
+        '<p class="muted">No Season ' + season + ' results yet' + (R.length ? ': the season starts with Round 1.' : '.') + '</p>' + (prev ? '<p><a href="#team/' + encodeURIComponent(team) + '/' + prev + '">' + esc(team) + ' in Season ' + prev + ' →</a></p>' : '') + '</div>'; }
     const pos = st.teams.indexOf(t) + 1;
     const rows = st.rows.filter(r => normTeam(r.team) === team && r.constructorEligible !== false);
     const drivers = [...t.drivers].map(n => {

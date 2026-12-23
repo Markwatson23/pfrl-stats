@@ -163,7 +163,9 @@
   function pickable() {
     const key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const ids = new Set((typeof currentDriverIds !== 'undefined' ? currentDriverIds : []).map(key));
-    const list = ids.size ? driverNames.filter(n => ids.has(key(n)) || ids.has(key(dn(n)))) : driverNames;
+    const list = ids.size ? driverNames.filter(n => ids.has(key(n)) || ids.has(key(dn(n)))) : driverNames.slice();
+    // new drivers with no PFRL results yet (Johny, SteveO, Dix…) are on the roster too (23 Dec 2026)
+    if (ids.size && typeof currentRoster !== 'undefined') for (const e of currentRoster) if (e.role !== 'commentator' && !list.some(n => key(n) === key(e.id) || key(dn(n)) === key(e.name) || key(n) === key(e.name))) list.push(Object.keys(reg).find(k => key(k) === key(e.name) || key(k) === key(e.id)) || e.name);
     return list.sort((a, b) => dn(a).localeCompare(dn(b)));
   }
   // Driver Studio id for a Stats Centre driver (for their helmet)
@@ -596,8 +598,29 @@
   window.pfrlMyRaceSave = async () => { const a = document.createElement('a'); a.href = URL.createObjectURL(await mrcBlob()); a.download = mrcName(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   window.pfrlMyRaceShare = async () => { const f = new File([await mrcBlob()], mrcName(), { type: 'image/png' }); try { if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'My race' }); else pfrlMyRaceSave(); } catch { } };
 
+  // the season roster entry for a driver (number, team), matched by register name, display name, id or alias
+  function rosterOf(name) { if (typeof currentRoster === 'undefined') return null; const k = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const keys = new Set([k(name), k(dn(name)), ...(reg[name]?.aliases || []).map(k)]); return currentRoster.find(e => keys.has(k(e.name)) || keys.has(k(e.id))) || null; }
+  const rosterTeam = e => e?.team ? normTeam(String(e.team).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())) : '';
+  // pre-season races on a driver page (no points, kept out of the stats): filled in from the saved results
+  async function fillPreSeason(name, id) { const el = document.getElementById(id); if (!el) return;
+    const j = await fetch((ONE_SITE ? '' : STUDIO) + '/data/practice-results.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    const k = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''), mine = x => k(x) === k(name) || k(x) === k(dn(name));
+    const rows = (j?.races || []).map(x => ({ r: x.race, me: (x.results || []).find(y => mine(y.driver)) })).filter(x => x.me).sort((a, b) => (b.r.date || '').localeCompare(a.r.date || ''));
+    if (!rows.length) return;
+    el.innerHTML = card('Pre-season races', '<p class="tk-meta">No points: not in the standings, stats or records.</p><ul class="booth-list">' + rows.map(({ r, me }) => '<li>' + tflag(r.event) + '<b>Pre-season ' + (r.round - 90) + ' · ' + esc(r.event) + '</b>: ' + (me.status === 'Finished' ? 'P' + me.position : esc(me.status)) + (me.grid ? ' from P' + me.grid + ' on the grid' : '') + (me.team ? ' · ' + esc(normTeam(me.team)) : '') + '</li>').join('') + '</ul>'); el.hidden = false; }
+  // a driver on the season roster with no PFRL results yet (Johny, SteveO…): a page instead of "not found" (23 Dec 2026)
+  function newDriver(name) { const e = rosterOf(name); if (!e) return null;
+    const team = rosterTeam(e), reserve = /reserve/.test(e.role || ''), u = (typeof upcomingRaces !== 'undefined' ? upcomingRaces : []).filter(x => x.season === current && x.round >= 1).sort((a, b) => a.round - b.round)[0];
+    setTimeout(() => fillPreSeason(name, 'd2PreSeason'), 0);
+    return '<div class="hub-page-head hub-driver-head" style="--c:' + (team ? colour(team) : 'var(--d2-edge)') + '"><img class="d2-head-helmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(e.id) + '?top" alt="" onerror="this.remove()"><div class="hub-crumbs"><a href="#drivers">Drivers</a></div>' +
+      '<h1>' + flag(name) + esc(dn(name) || e.name) + (e.number != null ? ' <span class="muted">#' + e.number + '</span>' : '') + '</h1>' +
+      '<p class="muted">' + (team ? tLink(team, current) + ' · ' : reserve ? 'Reserve · ' : '') + 'Season ' + current + ' · New to PFRL</p>' +
+      '<div class="hub-actions"><a class="hub-btn" href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(e.id) + '" target="_blank" rel="noopener">Helmet ↗</a></div></div>' +
+      card('Season ' + current, '<p class="muted">No PFRL championship races yet.' + (u ? ' The first is ' + esc(u.event) + ', ' + shortUk(u.start) + '.' : '') + '</p>') +
+      '<div id="d2PreSeason" hidden></div>'; }
   function driver(name, s) {
-    if (!driverNames.includes(name)) return null;
+    if (!driverNames.includes(name)) return newDriver(name);
     const all = DB.results.filter(r => r.driver === name).sort((a, b) => b.season - a.season || b.round - a.round);
     const m = metrics(all.filter(x => x.round !== 0 || x.season === 12), DB.races.filter(x => x.round !== 0), name); // same totals as the full career page
     const mySeasons = [...new Set(all.map(r => r.season))].sort((a, b) => b - a);
@@ -626,10 +649,13 @@
       const row = (k, a1, b1) => '<div class="d2-mate-row"><small>' + k + '</small><b class="' + (a1 > b1 ? 'up' : a1 < b1 ? 'down' : '') + '">' + a1 + '</b><span>–</span><b>' + b1 + '</b></div>';
       return card('Team-mate battle · Season ' + s, '<div class="d2-mate-head">' + flag(name) + '<b>' + esc(dn(name)) + '</b><span>v</span>' + flag(mn) + dLink(mn) + '</div>' + row('Races', v.r[0], v.r[1]) + row('Qualifying', v.q[0], v.q[1]) + row('Points', sd?.points || 0, mp) + '<p class="d2-note">Races both drove for the team; the higher classified driver scores. Points are each driver\'s season total, so they can differ from Compare, which counts only races both drivers started.</p>'); })();
     return '<div class="hub-page-head hub-driver-head" style="--c:' + colour(team) + '"><img class="d2-head-helmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(name)) + '?top" alt="" onerror="this.remove()"><div class="hub-crumbs"><a href="#drivers">Drivers</a></div><h1>' + flag(name) + esc(dn(name)) + (num(name) != null ? ' <span class="hub-num-big">#' + num(name) + '</span>' : '') + '</h1>' +
+      ((e => { const t13 = rosterTeam(e); return e && s !== current && !DB.results.some(x => x.season === current && x.driver === name) ? '<p class="muted"><b>Season ' + current + ':</b> ' + (t13 ? tLink(t13, current) : /reserve/.test(e.role || '') ? 'Reserve' : 'on the roster') + (e.number != null ? ' · #' + e.number : '') + '</p>' : ''; })(rosterOf(name))) + // this season's team before its first race (23 Dec 2026)
       '<p class="muted">' + (team ? tLink(team, s) + ' · ' : '') + (sd ? 'P' + (i + 1) + ' in Season ' + s + ' · ' + sd.points + ' pts' + prov(sd.prov) : 'Season ' + s) + '</p>' +
+      (setTimeout(() => fillPreSeason(name, 'd2PreSeason'), 0), '') +
       // helmet of the week wins (Mark, 14 Dec 2026), filled in from the members site
       (ONE_SITE ? (setTimeout(() => fillHotw(studioId(name)), 0), '<p class="d2-hotw-line" id="d2Hotw" hidden></p>') : '') +
       '<div class="hub-actions"><a class="hub-btn" href="#compare/' + encodeURIComponent(name) + '">Compare</a><a class="hub-btn" href="#achievements/' + encodeURIComponent(name) + '">Medals ' + ((m => m.got + '/' + m.total)(medalData(name))) + '</a>' + (team ? '<a class="hub-btn" href="' + teamUrl(team, s) + '">Team-mate battle</a>' : '') + '<a class="hub-btn" href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(name)) + '" target="_blank" rel="noopener">Helmet ↗</a></div></div>' +
+      (s === current || !DB.results.some(x => x.season === current) ? '<div id="d2PreSeason" hidden></div>' : '') +
       driverLinks(name) +
       '<div class="hub-statrow">' + stat('Starts', m.starts) + stat('Wins', m.wins) + stat('Podiums', m.podiums) + stat('Poles', m.poles) + stat('Fastest laps', fls) + stat('DOTD', m.dotd) + stat('Best season', bestChamp ? 'P' + bestChamp : '-') + stat('Career points', fmt(m.points)) + '</div>' +
       '<div class="hub-grid wide"><div>' + card('Season ' + s + ' results', (mySeasons.length > 1 ? chips(mySeasons.map(y => [driverUrl(name) + '/' + y, 'Season ' + y]), 'Season ' + s) : '') + tbl('hub-dres', ['Rd', 'Grand Prix', 'Qual', 'Finish', '+/−', 'Pts'], res.concat(seasonRows.length ? (() => { const adj = seasonAdjustmentFor(name, DB.results.filter(r => r.season === s)), raw = seasonRows.reduce((n, r) => n + (r.points || 0), 0); /* the same total as the standings (FreshOJ, 14 Dec 2026) */ return (adj ? ['<tr class="d2-adj"><td></td><td>Official standings adjustment</td><td></td><td></td><td></td><td class="n">' + (adj > 0 ? '+' : '−') + Math.abs(adj) + '</td></tr>'] : []).concat(['<tr class="d2-total"><td></td><td>Season ' + s + ' total</td><td></td><td></td><td></td><td class="n b">' + (raw + adj) + '</td></tr>']); })() : []))) + '</div>' +
@@ -1232,7 +1258,9 @@
     const STAFF = ['Ash', 'Anxst', 'Watson', 'Frobo', 'Schumi', 'FreshOJ', 'PFRL-Lobster', 'Big Wootz'];
     const latest = Math.max(...DB.races.map(r => r.season)), reg = (typeof DRIVERS !== 'undefined' && DRIVERS.drivers) || {};
     const inLatest = new Set(DB.results.filter(r => r.season === latest).map(r => r.driver));
-    const isCurrent = n => !reg[n]?.left && (inLatest.has(n) || STAFF.includes(dn(n)));
+    // once the next season's roster exists, "current" means on that roster (23 Dec 2026: Percival showed before Season 13)
+    const flatN = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, ''), onRoster = typeof currentRoster !== 'undefined' && currentRoster.length ? new Set(currentRoster.flatMap(e => [flatN(e.name), flatN(e.id)])) : null;
+    const isCurrent = n => !reg[n]?.left && (onRoster ? onRoster.has(flatN(n)) || onRoster.has(flatN(dn(n))) || (reg[n]?.aliases || []).some(a => onRoster.has(flatN(a))) : inLatest.has(n)) || STAFF.includes(dn(n));
     const races = DB.races.filter(x => x.round !== 0);
     const rows = driverNames.map(n => ({ n, m: metrics(DB.results.filter(r => r.driver === n && (r.round !== 0 || r.season === 12)), races, n) }))
       .filter(x => x.m.starts && isCurrent(x.n)).map(x => (x.t5 = x.m.finish.filter(f => f.position <= 5).length, x.t10 = x.m.finish.filter(f => f.position <= 10).length, x))

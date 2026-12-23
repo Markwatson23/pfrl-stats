@@ -1086,7 +1086,8 @@
 
   // Rivalry: any two drivers
   // driver lists: Current drivers first, then Previous drivers (Mark, 14 Dec 2026)
-  const nowDrivers = () => new Set(DB.results.filter(x => x.season === current).map(x => x.driver));
+  // this season's drivers; before Round 1 that's the season roster (23 Dec 2026)
+  const nowDrivers = () => { const r = new Set(DB.results.filter(x => x.season === current).map(x => x.driver)); if (!r.size && typeof currentRoster !== 'undefined') for (const e of currentRoster) if (e.role !== 'commentator') { const f = String(e.name).toLowerCase().replace(/[^a-z0-9]/g, ''); r.add(Object.keys(reg).find(k => k.toLowerCase().replace(/[^a-z0-9]/g, '') === f) || e.name); } return r; };
   const groupedOpts = (sel, hide) => { const cur = nowDrivers(), all = driverNames.slice().sort((x, y) => dn(x).localeCompare(dn(y))).filter(n => n === sel || !hide.includes(n));
     const o = n => '<option value="' + esc(n) + '"' + (n === sel ? ' selected' : '') + '>' + esc(dn(n)) + '</option>';
     return '<optgroup label="Current drivers">' + all.filter(n => cur.has(n)).map(o).join('') + '</optgroup><optgroup label="Previous drivers">' + all.filter(n => !cur.has(n)).map(o).join('') + '</optgroup>'; };

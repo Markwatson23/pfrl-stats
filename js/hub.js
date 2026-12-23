@@ -280,7 +280,7 @@
     const leagueView = () => { const R = typeof currentRoster !== 'undefined' ? currentRoster : [], ft = R.filter(r => r.role === 'full-time').length, res = R.filter(r => /reserve/.test(r.role)).length, com = R.filter(r => r.role === 'commentator').length, seats = typeof currentSeats !== 'undefined' ? currentSeats : 0;
       const st = (k, v, cls) => '<span class="d2-stat sm"><small>' + k + '</small><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></span>';
       return '<div class="hub-mine d2-league"><span class="d2-tab o">The league</span><strong>Season 13 line-up</strong>' + st('Full-time drivers', ft) + st('Reserves', res) + st('Full-time seats left', Math.max(0, seats - ft), seats - ft > 0 ? 'g' : '') + (com ? st('Commentators', com) : '') + '<small class="d2-league-note">From the Season 13 number list, before the team draw.</small><button class="hub-link-btn" data-forget>Change</button></div>'; };
-    const mine = myDriver === '__league' ? leagueView() : myDriver && driverNames.includes(myDriver) ? (() => {
+    const mine = myDriver === '__league' ? leagueView() : myDriver && (driverNames.includes(myDriver) || rosterOf(myDriver)) ? (() => { // a new driver on the roster has a bar too (23 Dec 2026)
       const st = stable(s), i = st.drivers.findIndex(d => d.name === myDriver), d = st.drivers[i];
       const lr = DB.results.filter(r => r.driver === myDriver && r.round >= 1).sort((a, b) => b.season - a.season || b.round - a.round)[0];
       const lrace = lr && (DB.races.find(r => r.season === lr.season && r.round === lr.round) || lr);

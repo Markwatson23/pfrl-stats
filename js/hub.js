@@ -1876,7 +1876,9 @@
   function waitingFor(c) {
     if (c.closed) return '';
     const rounds = DB.results.filter(x => x.season === current).map(x => x.round), last = Math.max(...rounds);
-    const regulars = [...new Set(DB.results.filter(x => x.season === current && x.round >= last - 1).map(x => x.driver))];
+    // before Round 1 there are no results yet, so it's the season's full-time drivers from the roster (Mark, 23 Dec 2026: "Everyone has answered?" with 5 in)
+    const fromRoster = () => (typeof currentRoster !== 'undefined' ? currentRoster : []).filter(r => r.role === 'full-time').map(r => reg[r.name] ? r.name : (Object.keys(reg).find(k => k.toLowerCase().replace(/[^a-z0-9]/g, '') === String(r.name).toLowerCase().replace(/[^a-z0-9]/g, '')) || r.name));
+    const regulars = rounds.length ? [...new Set(DB.results.filter(x => x.season === current && x.round >= last - 1).map(x => x.driver))] : fromRoster();
     const lines = [...c.teams.flatMap(t => t.drivers), ...c.reserves, ...c.commentators, ...c.declined];
     const nums = new Set(lines.map(l => (/-\s*#?(\d{1,2})\s*$/.exec(l) || [])[1]).filter(Boolean).map(Number)); // "Frobby-34" or "Frobby-#34"
     const flat = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');

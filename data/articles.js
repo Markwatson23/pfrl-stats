@@ -11,6 +11,6 @@ const raceArticles = {
   "12-10": {"preview":"https://wirehaired-titanium-b19.notion.site/S12-R10-Melbourne-Grand-Prix-Preview-4287259fb4218101ad02caa2d37cccea","review":"https://wirehaired-titanium-b19.notion.site/S12-R10-Melbourne-Grand-Prix-Race-Review-42b7259fb421819f9149c7c6f170ab32"},
   "12-11": {"preview":"https://wirehaired-titanium-b19.notion.site/S12-R11-Shanghai-Grand-Prix-Preview-42c7259fb42181e38d8feb0cd630e138","review":"https://wirehaired-titanium-b19.notion.site/S12-R11-Shanghai-Grand-Prix-Race-Review-42f7259fb4218146ab0acfe669b540a9"}
 ,
-  "12-12": {"preview":"https://wirehaired-titanium-b19.notion.site/S12-R12-Baku-Grand-Prix-Preview-4337259fb4218159bcd7ddff28c3f20b"}
+  "12-12": {"preview":"https://wirehaired-titanium-b19.notion.site/S12-R12-Baku-Grand-Prix-Preview-4337259fb4218159bcd7ddff28c3f20b","review":"https://wirehaired-titanium-b19.notion.site/S12-R12-Baku-Grand-Prix-Race-Review-4387259fb42181d2b9e0c872acb3b789"}
 };
 const articleRaceNames = {"12-10":"Australia","12-11":"China","12-12":"Azerbaijan"}; // country names (16 Dec 2026)

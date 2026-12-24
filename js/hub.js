@@ -901,12 +901,15 @@
     const last = (() => { try { return stable(Number(s) - 1); } catch { return { teams: [], drivers: [] }; } })();
     const tOrder = last.teams.map(t => normTeam(t.name)), dOrder = last.drivers.map(d => d.name);
     const tRank = t => { const i = tOrder.indexOf(normTeam(t)); return i < 0 ? 99 : i; }, dRank = r => { const i = dOrder.indexOf(key(r)); return i < 0 ? 999 : i; };
-    const teams = [...new Set(ft.map(r => normTeam(r.team)))].sort((a, b) => tRank(a) - tRank(b) || a.localeCompare(b));
+    // every team shows two seats; an empty one is a "Free seat" tile (Mark, 24 Dec 2026)
+    const ALL = ['Cadillac', 'Mercedes', 'Racing Bulls', 'Alpine', 'Red Bull', 'Ferrari', 'Williams', 'Aston Martin', 'Audi', 'McLaren', 'Haas'];
+    const teams = [...new Set([...ft.map(r => normTeam(r.team)), ...(ft.length ? ALL : [])])].sort((a, b) => tRank(a) - tRank(b) || a.localeCompare(b));
+    const free = '<div class="lu-d lu-free"><img class="lu-helm" src="/assets/brand/pfrl-default-helmet.png" alt=""><span class="lu-n"><i>&nbsp;</i><span>Free seat</span></span></div>';
     const helm = r => '<img class="lu-helm" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(r.id) + '?top" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'/assets/brand/pfrl-default-helmet.png\'">';
     const drv = r => '<a class="lu-d" href="' + driverUrl(key(r)) + '">' + helm(r) + '<span class="lu-n">' + '<i>' + flag(key(r)) + (r.number != null ? '<b>#' + r.number + '</b>' : '') + '</i><span>' + esc(dn(key(r))) + '</span></span></a>';
     const car = slug => '<img class="lu-car" src="/assets/teams/cars/' + slug + '.png" alt="" loading="lazy" onerror="this.remove()">';
     const teamCard = t => '<div class="lu-t" style="--c:' + colour(t) + '"><a class="lu-head" href="' + teamUrl(t, s) + '">' + logo(t) + '<b>' + esc(t) + '</b>' + car(t.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '</a><div class="lu-ds">' +
-      ft.filter(r => normTeam(r.team) === t).sort((a, b) => dRank(a) - dRank(b) || (a.number ?? 999) - (b.number ?? 999)).map(drv).join('') + '</div></div>';
+      ft.filter(r => normTeam(r.team) === t).sort((a, b) => dRank(a) - dRank(b) || (a.number ?? 999) - (b.number ?? 999)).map(drv).join('') + free.repeat(Math.max(0, 2 - ft.filter(r => normTeam(r.team) === t).length)) + '</div></div>';
     const resCard = res.length ? '<div class="lu-t lu-res" style="--c:#FF5F00"><div class="lu-head"><img class="d2-tl" src="assets/brand/reserve-r.png" alt=""><b>Reserves</b>' + car('pfrl') + '</div><div class="lu-ds">' + res.map(drv).join('') + '</div></div>' : '';
     return '<div class="lu-grid">' + teams.map(teamCard).join('') + resCard + '</div>';
   }

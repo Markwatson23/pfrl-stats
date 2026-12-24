@@ -1654,6 +1654,8 @@ html.lb-closed a[href="#lobby"]{display:none!important}
 .lu-res .lu-ds{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .lu-d{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-width:0;padding:8px 4px 8px;background:rgba(255,255,255,.03);color:#fff;text-decoration:none;border-bottom:3px solid var(--c)}
 .lu-d:hover,.lu-d:focus-visible{background:rgba(255,255,255,.08)}
+.lu-free{opacity:.55;border-bottom-style:dashed}
+.lu-free .lu-n span{color:#8A8A94;font-style:italic}
 .lu-helm{width:62px;height:62px;object-fit:contain}
 .lu-n{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%;line-height:1.2}
 .lu-n i{font-style:normal;display:flex;align-items:center;gap:5px}

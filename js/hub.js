@@ -620,7 +620,10 @@
       card('Season ' + current, '<p class="muted">No PFRL championship races yet.' + (u ? ' The first is ' + esc(u.event) + ', ' + shortUk(u.start) + '.' : '') + '</p>') +
       '<div id="d2PreSeason" hidden></div>'; }
   function driver(name, s) {
-    if (!driverNames.includes(name)) return newDriver(name);
+    // a link by display name, alias or gamertag (#driver/WOO13Y) opens the driver's own page, not "New to PFRL" (Mark, 24 Dec 2026)
+    if (!driverNames.includes(name)) { const sq = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const hit = driverNames.find(x => [x, reg[x]?.display, ...(reg[x]?.aliases || []), ...(reg[x]?.gamertags || [])].some(n => n && sq(n) === sq(name)));
+      if (!hit) return newDriver(name); name = hit; }
     const all = DB.results.filter(r => r.driver === name).sort((a, b) => b.season - a.season || b.round - a.round);
     const m = metrics(all.filter(x => x.round !== 0 || x.season === 12), DB.races.filter(x => x.round !== 0), name); // same totals as the full career page
     // seasons with a championship race; a Round 0 pre-season race alone doesn't make a season (Anxst opened on an empty Season 12, 23 Dec 2026)

@@ -18,14 +18,17 @@
   const teamUrl = (t, s) => '#team/' + encodeURIComponent(normTeam(t)) + '/' + s;
   const reg = (typeof DRIVERS !== 'undefined' && DRIVERS.drivers) || {};
   // race number: the driver register, else the season roster (a new driver isn't in the register yet)
-  const num = name => reg[name]?.number ?? (typeof currentRoster !== 'undefined' ? currentRoster.find(r => String(r.id).toLowerCase().replace(/[^a-z0-9]/g, '') === String(name).toLowerCase().replace(/[^a-z0-9]/g, '') || r.name === name)?.number : null) ?? null;
+  // the Season roster comes first for number and flag, so a change or a new driver shows on every page (Mark, 25 Dec 2026)
+  const rosterNum = name => typeof currentRoster !== 'undefined' ? currentRoster.find(r => String(r.id).toLowerCase().replace(/[^a-z0-9]/g, '') === String(name).toLowerCase().replace(/[^a-z0-9]/g, '') || r.name === name || String(r.name).toLowerCase().replace(/[^a-z0-9]/g, '') === String(reg[name]?.display || '').toLowerCase().replace(/[^a-z0-9]/g, ''))?.number ?? null : null;
+  const num = name => rosterNum(name) ?? reg[name]?.number ?? null; window.pfrlNum = num;
   // a driver new this season has no country in the register yet: take it from the season line-up (Mark, 20 Dec 2026)
   // she/her for drivers marked "pronoun": "she" in drivers.js (Mark, 21 Dec 2026: "Samantha is a her"); he/his otherwise
   const isShe = n => reg[n]?.pronoun === 'she';
   const sheText = (n, t) => isShe(n) ? String(t).replace(/\bhimself\b/g, 'herself').replace(/\bhim\b/g, 'her').replace(/\bhis\b/g, 'her').replace(/\bhe\b/g, 'she').replace(/\bHis\b/g, 'Her').replace(/\bHe\b/g, 'She') : t;
   const rosterCountry = n => { if (typeof currentRoster === 'undefined') return null; const q = String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''); const r = currentRoster.find(x => x.id.replace(/[^a-z0-9]/g, '') === q || String(x.name).toLowerCase().replace(/[^a-z0-9]/g, '') === q || String(reg[n]?.display || '').toLowerCase().replace(/[^a-z0-9]/g, '') === String(x.name).toLowerCase().replace(/[^a-z0-9]/g, '')); return r?.country || null; };
   const cflag = c => /^[a-z]{2}(-[a-z]{3})?$/.test(String(c || '')) ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12" loading="lazy">' : ''; // a roster flag for a driver with no results yet (25 Dec 2026)
-  const flag = n => { const c = reg[n]?.country || rosterCountry(n); return c ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12" loading="lazy">' : ''; };
+  const countryOf = n => rosterCountry(n) || reg[n]?.country || null;
+  const flag = n => { const c = countryOf(n); return c ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12" loading="lazy">' : ''; };
   const fin = r => r.status === 'Finished' && Number.isFinite(r.position);
   const roundsOf = s => DB.races.filter(r => r.season === s && r.round >= 1).sort((a, b) => a.round - b.round);
   const raceRows = r => DB.results.filter(x => x.season === r.season && x.round === r.round)
@@ -293,7 +296,7 @@
       const tc = d ? colour(d.team) : '', hex = tc.replace('#', ''), lum = hex.length === 6 ? (0.299 * parseInt(hex.slice(0, 2), 16) + 0.587 * parseInt(hex.slice(2, 4), 16) + 0.114 * parseInt(hex.slice(4, 6), 16)) : 0;
       // My driver bar, laid out the way a driver reads it (Mark, 11 Dec 2026): who I am, where I am in the championship,
       // how my last race went, the next race, and my season bests
-      const num = reg[myDriver]?.number;
+      const num = window.pfrlNum ? window.pfrlNum(myDriver) : reg[myDriver]?.number;
       const lrRace = lr && lr.season === s ? lr : null, lrName = lrRace ? esc(articleRaceNames?.[s + '-' + lrRace.round] || lrRace.event) : '';
       const gain = lrRace && fin(lrRace) && Number.isFinite(lrRace.grid) ? lrRace.grid - lrRace.position : null;
       const gainTxt = gain == null ? '' : gain > 0 ? '<span class="up">▲' + gain + '</span>' : gain < 0 ? '<span class="down">▼' + (-gain) + '</span>' : '<span class="lvl">=</span>';
@@ -539,7 +542,7 @@
     try { await Promise.all(['italic 900 10px "Exo 2"', 'italic 800 10px "Exo 2"', '700 10px "Exo 2"', '600 10px "Exo 2"'].map(f => document.fonts.load(f))); } catch { }
     const place = (s, through) => { if (through == null) return null; const i = stable(s, through).drivers.findIndex(d => d.name === name); return i < 0 ? null : i + 1; };
     const now = place(D.season, D.round), before = place(D.season, D.prev);
-    const slug = team.toLowerCase().replace(/[^a-z0-9]+/g, '-'), country = reg[name]?.country, tcode = TRACK_FLAGS[D.r.event];
+    const slug = team.toLowerCase().replace(/[^a-z0-9]+/g, '-'), country = countryOf(name), tcode = TRACK_FLAGS[D.r.event];
     const [bg, logo, tlogo, fl, tfl] = await Promise.all([img('assets/brand/streaks.jpg'), img('assets/pfrl-logo.png'), img('assets/teams/' + slug + '.png'), country ? img('assets/flags/' + country + '.png') : null, tcode ? img('assets/flags/' + tcode + '.png') : null]);
     if (c.dataset.driver !== name) return; // a newer pick is drawing
     const W = 1200, H = 675, F = (w, sz, it = true) => (it ? 'italic ' : '') + w + ' ' + sz + 'px "Exo 2", sans-serif';

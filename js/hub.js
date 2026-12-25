@@ -24,6 +24,7 @@
   const isShe = n => reg[n]?.pronoun === 'she';
   const sheText = (n, t) => isShe(n) ? String(t).replace(/\bhimself\b/g, 'herself').replace(/\bhim\b/g, 'her').replace(/\bhis\b/g, 'her').replace(/\bhe\b/g, 'she').replace(/\bHis\b/g, 'Her').replace(/\bHe\b/g, 'She') : t;
   const rosterCountry = n => { if (typeof currentRoster === 'undefined') return null; const q = String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''); const r = currentRoster.find(x => x.id.replace(/[^a-z0-9]/g, '') === q || String(x.name).toLowerCase().replace(/[^a-z0-9]/g, '') === q || String(reg[n]?.display || '').toLowerCase().replace(/[^a-z0-9]/g, '') === String(x.name).toLowerCase().replace(/[^a-z0-9]/g, '')); return r?.country || null; };
+  const cflag = c => /^[a-z]{2}(-[a-z]{3})?$/.test(String(c || '')) ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12" loading="lazy">' : ''; // a roster flag for a driver with no results yet (25 Dec 2026)
   const flag = n => { const c = reg[n]?.country || rosterCountry(n); return c ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12" loading="lazy">' : ''; };
   const fin = r => r.status === 'Finished' && Number.isFinite(r.position);
   const roundsOf = s => DB.races.filter(r => r.season === s && r.round >= 1).sort((a, b) => a.round - b.round);
@@ -700,9 +701,20 @@
     const list = R.slice().sort((a, b) => order(a) - order(b) || String(a.team || '').localeCompare(String(b.team || '')) || (a.number ?? 99) - (b.number ?? 99));
     const nx = upcomingRaces.filter(u => u.season === s).sort((a, b) => a.round - b.round)[0];
     const tile = r => { const n = nameOf(r), team = r.team ? normTeam(r.team.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())) : '';
-      return '<' + (n ? 'a href="' + driverUrl(n) + '"' : 'div') + ' class="d2-tile" style="--c:' + (team ? colour(team) : 'var(--d2-edge)') + '"><span class="d2-tile-num">' + (r.number ?? '') + '</span><b>' + (n ? flag(n) + esc(dn(n)) : esc(r.name)) + '</b><small' + (team ? '' : ' class="tbc"') + '>' + (team ? esc(team) : /reserve/.test(r.role) ? 'Reserve' : 'Team after the draw') + '</small>' + (n ? '' : '<em>New to PFRL</em>') + '</' + (n ? 'a' : 'div') + '>'; };
+      return '<' + (n ? 'a href="' + driverUrl(n) + '"' : 'div') + ' class="d2-tile" style="--c:' + (team ? colour(team) : 'var(--d2-edge)') + '"><span class="d2-tile-num">' + (r.number ?? '') + '</span><b>' + ((n ? flag(n) : flag(r.name)) || cflag(r.country)) + (n ? esc(dn(n)) : esc(r.name)) + '</b><small' + (team ? '' : ' class="tbc"') + '>' + (team ? esc(team) : /reserve/.test(r.role) ? 'Reserve' : 'Team after the draw') + '</small>' + (n ? '' : '<em>New to PFRL</em>') + '</' + (n ? 'a' : 'div') + '>'; };
+    // two by two, one team per pair, in last season's constructors' order; an empty seat stays as a gap (Mark, 25 Dec 2026)
+    const tName = r => normTeam(String(r.team).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()));
+    const lastT = (() => { try { return stable(s - 1).teams.map(t => normTeam(t.name)); } catch { return []; } })();
+    const lastD = (() => { try { return stable(s - 1).drivers.map(d => d.name); } catch { return []; } })();
+    const by = {}; list.filter(r => r.team).forEach(r => (by[tName(r)] ??= []).push(r));
+    const rank = t => { const i = lastT.indexOf(t); return i < 0 ? 99 : i; };
+    const dRank = r => { const n = nameOf(r), i = n ? lastD.indexOf(n) : -1; return i < 0 ? 99 : i; };
+    const teams = Object.keys(by).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+    const gap = '<div class="d2-tile d2-tile-gap" aria-hidden="true"></div>';
+    const paired = teams.map(t => { const ds = by[t].sort((a, b) => dRank(a) - dRank(b) || (a.number ?? 99) - (b.number ?? 99)).map(tile); while (ds.length % 2) ds.push(gap); return ds.join(''); }).join('');
+    const rest = list.filter(r => !r.team);
     return '<div class="hub-page-head"><h1>Drivers</h1>' + seasonChips('drivers', s) + '<div class="hub-actions"><a class="hub-btn" href="#compare">Compare two drivers</a></div><p class="muted">Season ' + s + ' line-up' + (nx ? ' · starts ' + shortUk(nx.start) + ' in ' + esc(nx.event) : '') + '</p></div>' +
-      '<div class="d2-tiles">' + list.map(tile).join('') + '</div>';
+      '<div class="d2-tiles pairs">' + paired + '</div>' + (rest.length ? '<div class="d2-tiles pairs" style="margin-top:14px">' + rest.map(tile).join('') + '</div>' : '');
   }
   function drivers(s) {
     s = Number(s) || current;

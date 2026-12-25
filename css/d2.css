@@ -1674,7 +1674,11 @@ body.d2 table.hub-standings.d2-pre .d2-teamc a{display:inline-flex;align-items:c
 body.d2 table.hub-standings.d2-pre .d2-teamc a{font-size:0;gap:6px}
 body.d2 table.hub-standings.d2-pre .d2-teamc .d2-res{font-size:0}
 body.d2 table.hub-standings.d2-pre .d2-teamc .d2-res b{font-size:11px}
-body.d2 table.hub-standings.d2-pre .d2-teamc img{max-width:28px;max-height:20px;width:auto;height:auto}
+body.d2 table.hub-standings.d2-pre .d2-teamc img{width:30px;max-width:30px;height:20px;max-height:20px;object-fit:contain;object-position:center;margin:0;vertical-align:middle;flex:none}
+body.d2 table.hub-standings.d2-pre .d2-teamc a,body.d2 table.hub-standings.d2-pre .d2-teamc .d2-res{display:inline-flex!important;align-items:center!important;gap:6px!important;vertical-align:middle;line-height:1}
+body.d2 table.hub-standings.d2-pre .d2-teamc a i,body.d2 table.hub-standings.d2-pre .d2-teamc .d2-res i{display:inline-block!important;width:3px!important;height:16px!important;margin:0!important;align-self:center;flex:none;vertical-align:middle}
+body.d2 table.hub-standings.d2-pre .d2-teamc .d2-res b.rlogo{display:inline-flex;width:30px;height:20px;justify-content:center;align-items:center;margin:0;flex:none}
+body.d2 table.hub-standings.d2-pre .d2-teamc .d2-res b.rlogo img{width:20px;height:20px}
 body.d2 table.hub-standings.d2-pre td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
 }
 /* Comms box: New team-mates (Mark, 22 Dec 2026) */
@@ -1708,3 +1712,14 @@ body.d2 table.hub-standings.d2-pre td:nth-child(2){white-space:normal;overflow-w
 .d2-rest li small{color:#8f93a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .d2-rest li em{margin-left:auto;font-style:normal;color:#a7abb6;font-size:.8rem;white-space:nowrap}
 @media (max-width:700px){.d2-rest{grid-template-columns:1fr}}
+
+/* Drivers line-up: two by two, one team per pair (Mark, 25 Dec 2026) */
+.d2-tiles.pairs{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){.d2-tiles.pairs{grid-template-columns:1fr 1fr}}
+.d2-tile-gap{background:transparent!important;border:1px dashed #2a2b31!important;box-shadow:none!important}
+.d2-tile-gap::before,.d2-tile-gap::after{display:none!important}
+/* Team logo, colour bar and name line up on one centre line everywhere (Mark, 25 Dec 2026) */
+body.d2 a.hub-team:has(> img.d2-tl){display:inline-flex!important;align-items:center;vertical-align:middle;line-height:1.2}
+body.d2 a.hub-team:has(> img.d2-tl)>img.d2-tl{flex:none;width:30px!important;max-width:30px!important;height:20px!important;object-fit:contain;object-position:center;vertical-align:middle;margin:0 6px 0 0!important}
+body.d2 a.hub-team:has(> img.d2-tl)>i{flex:none;align-self:center;vertical-align:middle;margin:0 8px 0 0!important}
+body.d2 table.hub-standings.d2-pre .d2-teamc a>img.d2-tl,body.d2 table.hub-standings.d2-pre .d2-teamc a>i{margin:0!important}

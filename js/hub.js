@@ -27,6 +27,12 @@
   const sheText = (n, t) => isShe(n) ? String(t).replace(/\bhimself\b/g, 'herself').replace(/\bhim\b/g, 'her').replace(/\bhis\b/g, 'her').replace(/\bhe\b/g, 'she').replace(/\bHis\b/g, 'Her').replace(/\bHe\b/g, 'She') : t;
   const rosterCountry = n => { if (typeof currentRoster === 'undefined') return null; const q = String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''); const r = currentRoster.find(x => x.id.replace(/[^a-z0-9]/g, '') === q || String(x.name).toLowerCase().replace(/[^a-z0-9]/g, '') === q || String(reg[n]?.display || '').toLowerCase().replace(/[^a-z0-9]/g, '') === String(x.name).toLowerCase().replace(/[^a-z0-9]/g, '')); return r?.country || null; };
   const cflag = c => /^[a-z]{2}(-[a-z]{3})?$/.test(String(c || '')) ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12" loading="lazy">' : ''; // a roster flag for a driver with no results yet (25 Dec 2026)
+  // reserves: how they get a seat, and the full-time seats still free (Mark, 27 Dec 2026)
+  const resNote = myDriver => (ro => { if (!ro || !/reserve/.test(ro.role || '')) return ''; const R = currentRoster, ft = R.filter(r => r.role === 'full-time').length, seats = typeof currentSeats !== 'undefined' ? currentSeats : 22, left = Math.max(0, seats - ft);
+          setTimeout(() => fetch('/p/checkin').then(r => r.ok ? r.json() : null).then(j => { const c = j?.checkin, el = document.getElementById('d2-resfree'); if (!c || !el || !(c.teams || []).length) return; const ins = c.teams.reduce((n, t) => n + (t.drivers || []).length, 0), free = Math.max(0, c.teams.length * 2 - ins);
+            el.textContent = ' Check-in is open: ' + free + ' seat' + (free === 1 ? '' : 's') + ' free so far.'; }).catch(() => { }), 0);
+          return '<div class="d2-mb d2-resnote" style="grid-column:1/-1"><small>You\'re a reserve</small><em>Check in on Discord for each race you can do. If there\'s a free seat, you race.<span id="d2-resfree"></span></em>' +
+            (left ? '<em class="d2-resft"><b>' + left + ' full-time seat' + (left === 1 ? '' : 's') + ' left.</b> Want to race every week? <a href="/driversignup">Ask for a full-time seat</a></em>' : '') + '</div>'; })(typeof currentRoster !== 'undefined' ? currentRoster.find(r => String(r.id).replace(/[^a-z0-9]/g, '') === String(myDriver).toLowerCase().replace(/[^a-z0-9]/g, '') || String(r.name).toLowerCase().replace(/[^a-z0-9]/g, '') === String(myDriver).toLowerCase().replace(/[^a-z0-9]/g, '')) : null);
   const countryOf = n => rosterCountry(n) || reg[n]?.country || null;
   const flag = n => { const c = countryOf(n); return c ? '<img class="d2-flag" src="assets/flags/' + c + '.png" alt="" width="16" height="12" loading="lazy">' : ''; };
   const fin = r => r.status === 'Finished' && Number.isFinite(r.position);
@@ -283,7 +289,7 @@
     // owners, stewards and staff (Mark, 10 Dec): a league view instead of a driver
     const leagueView = () => { const R = typeof currentRoster !== 'undefined' ? currentRoster : [], ft = R.filter(r => r.role === 'full-time').length, res = R.filter(r => /reserve/.test(r.role)).length, com = R.filter(r => r.role === 'commentator').length, seats = typeof currentSeats !== 'undefined' ? currentSeats : 0;
       const st = (k, v, cls) => '<span class="d2-stat sm"><small>' + k + '</small><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></span>';
-      return '<div class="hub-mine d2-league"><span class="d2-tab o">The league</span><strong>Season 13 line-up</strong>' + st('Full-time drivers', ft) + st('Reserves', res) + st('Full-time seats left', Math.max(0, seats - ft), seats - ft > 0 ? 'g' : '') + (com ? st('Commentators', com) : '') + '<small class="d2-league-note">From the Season 13 number list, before the team draw.</small><button class="hub-link-btn" data-forget>Change</button></div>'; };
+      return '<div class="hub-mine d2-league"><span class="d2-tab o">The league</span><strong>Season ' + current + ' line-up</strong>' + st('Full-time drivers', ft) + st('Reserves', res) + st('Full-time seats left', Math.max(0, seats - ft), seats - ft > 0 ? 'g' : '') + (com ? st('Commentators', com) : '') + '<small class="d2-league-note">From the Season ' + current + ' roster.</small><button class="hub-link-btn" data-forget>Change</button></div>'; };
     const mine = myDriver === '__league' ? leagueView() : myDriver && (driverNames.includes(myDriver) || rosterOf(myDriver)) ? (() => { // a new driver on the roster has a bar too (23 Dec 2026)
       const st = stable(s), i = st.drivers.findIndex(d => d.name === myDriver), d = st.drivers[i];
       const lr = DB.results.filter(r => r.driver === myDriver && r.round >= 1).sort((a, b) => b.season - a.season || b.round - a.round)[0];
@@ -315,6 +321,7 @@
         (lrRace ? box(raceUrl(lrRace) + '" data-card="1', 'Last race · ' + lrName, fin(lrRace) ? 'P' + lrRace.position : esc(lrRace.status), (Number.isFinite(lrRace.grid) ? 'from P' + lrRace.grid + ' ' : '') + gainTxt + ' · ' + (lrRace.points ? '+' + lrRace.points : '0') + ' pts', fin(lrRace) ? pc(lrRace.position) : 'dnf') : '') +
         (bestF ? box('#race/' + s + '/' + bestF.round, 'Best finish', 'P' + bestF.position, rn(bestF), pc(bestF.position)) : '') +
         (bestQ ? box('#race/' + s + '/' + bestQ.round, 'Best quali', 'P' + bestQ.qual, rn(bestQ), bestQ.qual === 1 ? 'pole' : '') : '') +
+        resNote(myDriver) +
         (nxr ? box(circuitUrl(nxr.event), 'Next race', tflag(nxr.event) + esc(nxr.event), countdown(nxr.start), 'next') : '') +
         '<span class="d2-mb-links"><a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></span></div>';
     })() : '<div class="hub-pick d2-welcome"><span class="d2-tab o">Welcome</span><div class="d2-welcome-txt"><b>PFRL, Pure F1 Racing League</b><span>An F1 sim racing league on Discord, racing on Tuesday evenings. Results, standings and every driver\'s story are here.</span></div>' + joinBtn('primary') + '<a class="hub-btn d2-discord" href="' + STUDIO + '/stats' + (ONE_SITE ? '' : '?site=gh') + '">Sign in</a>' +
@@ -359,6 +366,9 @@
     history.replaceState(null, '', location.pathname + location.search + '#home');
     if (hit) { try { localStorage.setItem(myDriverKey, hit); } catch { } return '<div class="notice d2-hello">Welcome, <b>' + esc(dn(hit)) + '</b>. Your season is now on the Home page on this device.</div>' + home(); }
     // Discord only (Mark, 10 Dec): not linked to a driver (owners, stewards, staff, new drivers) -> the league view
+    // a new driver on the Season roster with no results yet gets their own Home too (Mark, 27 Dec 2026 overview: Krzyskrul saw the league view)
+    const ro = id && id !== 'none' ? (rosterOf(name) || rosterOf(id)) : null;
+    if (ro) { try { localStorage.setItem(myDriverKey, ro.name); } catch { } return '<div class="notice d2-hello">Welcome, <b>' + esc(ro.name) + '</b>. Your season is now on the Home page on this device.</div>' + home(); }
     if (id && id !== 'none') { try { localStorage.setItem(myDriverKey, '__league'); } catch { } return '<div class="notice d2-hello">Signed in. Your driver has no PFRL results yet, so Home shows the league view for now.</div>' + home(); }
     try { localStorage.setItem(myDriverKey, '__league'); } catch { }
     return '<div class="notice d2-hello">Signed in. Your Discord name didn\'t match a PFRL driver, so Home shows the league view. If you race in PFRL, ask an admin to link your account.</div>' + home();
@@ -2455,7 +2465,9 @@
       const bits = [nf ? '<img src="/assets/brand/pfrl-fire.gif" alt="" width="22" height="22"> <b>' + nf + '</b> new fire' + (nf === 1 ? '' : 's') : '', nr ? '<span class="d2-act-star">★</span> <b>' + nr + '</b> new star rating' + (nr === 1 ? '' : 's') : ''].filter(Boolean).join(' and ');
       box.insertAdjacentHTML('afterbegin', '<a class="d2-activity" href="/gallery?mine=1">' + (seen ? 'Since you were last here: ' : 'Your helmets so far: ') + bits + ' on your helmets. See them →</a>'); }).catch(() => { });
     const top = document.getElementById('d2-yours');
-    if (top) { const items = [['Helmet', helmet, STUDIO + '/studio'], ['Signature', !!sig, STUDIO + '/studio'], ['Stream and socials', Object.keys(links?.links || {}).length > 0, '#links']], done = items.filter(i => i[1]).length;
+    // signed in but not a PFRL driver: point them at the sign-up instead of helmet set-up (Mark, 26 Dec 2026 overview)
+    if (top && !who?.driver) top.innerHTML = '<section class="d2-yours"><div class="d2-yours-l"><span class="d2-tab">Want to race?</span><b>Sign up for a full-time seat or as a reserve. Staff get back to you on Discord.</b></div><div class="d2-yours-r"><a class="d2-yours-i" href="/driversignup"><i>+</i>Sign up to race</a><a class="d2-yours-i" href="#join"><i>?</i>How joining works</a></div></section>';
+    else if (top) { const items = [['Helmet', helmet, STUDIO + '/studio'], ['Signature', !!sig, STUDIO + '/studio'], ['Stream and socials', Object.keys(links?.links || {}).length > 0, '#links']], done = items.filter(i => i[1]).length;
       if (done === items.length) { top.innerHTML = ''; } else // all three done: the strip goes (Mark, 16 Dec 2026: "once done this can go")
       top.innerHTML = '<section class="d2-yours' + (done === items.length ? ' all' : '') + '"><div class="d2-yours-l"><span class="d2-tab">Make it yours</span><b>' + (done === items.length ? 'All set. Your helmet and signature are on your cards all season.' : 'Add your helmet, signature and stream. They show on your driver page and award cards all season.') + '</b></div>' +
         '<div class="d2-yours-r">' + items.map(([t, ok, href]) => '<a class="d2-yours-i' + (ok ? ' ok' : '') + '" href="' + href + '"><i>' + (ok ? '✓' : '+') + '</i>' + t + '</a>').join('') + '<span class="d2-yours-n">' + done + ' of ' + items.length + '</span></div></section>'; }

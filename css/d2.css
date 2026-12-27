@@ -1723,3 +1723,9 @@ body.d2 a.hub-team:has(> img.d2-tl){display:inline-flex!important;align-items:ce
 body.d2 a.hub-team:has(> img.d2-tl)>img.d2-tl{flex:none;width:30px!important;max-width:30px!important;height:20px!important;object-fit:contain;object-position:center;vertical-align:middle;margin:0 6px 0 0!important}
 body.d2 a.hub-team:has(> img.d2-tl)>i{flex:none;align-self:center;vertical-align:middle;margin:0 8px 0 0!important}
 body.d2 table.hub-standings.d2-pre .d2-teamc a>img.d2-tl,body.d2 table.hub-standings.d2-pre .d2-teamc a>i{margin:0!important}
+
+/* Home: reserve note (Mark, 27 Dec 2026) */
+body.d2 .d2-mb.d2-resnote{display:flex;flex-direction:column;gap:6px;cursor:default}
+body.d2 .d2-mb.d2-resnote em{font-style:normal;color:#ddd;line-height:1.4}
+body.d2 .d2-mb.d2-resnote .d2-resft b{color:#39FF00;font-size:inherit;display:inline}
+body.d2 .d2-mb.d2-resnote a{color:#39FF00;font-weight:700}

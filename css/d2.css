@@ -1729,3 +1729,7 @@ body.d2 .d2-mb.d2-resnote{display:flex;flex-direction:column;gap:6px;cursor:defa
 body.d2 .d2-mb.d2-resnote em{font-style:normal;color:#ddd;line-height:1.4}
 body.d2 .d2-mb.d2-resnote .d2-resft b{color:#39FF00;font-size:inherit;display:inline}
 body.d2 .d2-mb.d2-resnote a{color:#39FF00;font-weight:700}
+
+/* Driver page: pre-season line, kept apart like football friendlies (Mark, 28 Dec 2026) */
+body.d2 .hub-statrow.d2-prerow{opacity:.85;border-top:1px dashed var(--d2-edge);margin-top:4px}
+body.d2 .hub-statrow.d2-prerow .d2-pretitle b{font-size:12px;color:var(--d2-mut)}

@@ -414,8 +414,36 @@
     const next = up.map((u, i) => '<li class="d2-race upcoming d2-upli"' + (i ? '' : ' id="next"') + '><div class="d2-race-top"><span class="d2-rd">' + (u.round >= 90 ? 'PS' + (u.round - 90) : 'R' + u.round) + '</span><span class="d2-race-name">' + tflag(u.event) + esc(u.event) + '</span><small>' + ukTime(u.start) + '</small>' + (u.round === finalRound ? '<span class="d2-tag-td">Title decider</span>' : '') + '<span class="hub-art">' + articleLinks(u, true) + '</span></div><p class="d2-race-up">' + (i ? 'Upcoming' : 'Next race · ' + countdown(u.start) + (raceArticles[u.season + '-' + u.round] || u.round > 90 ? '' : ' · Preview coming ' + new Date(u.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + ' at 17:00')) + '</p></li>');
     const nx = up[0];
     return '<div class="hub-page-head"><h1>Calendar</h1>' + seasonChips('races', s, [['#races/all', 'Every circuit']]) + '</div>' +
-      card('Season ' + s, '<ol class="d2-racelist">' + next.join('') + done.slice().reverse().join('') + '</ol>' + (list.some(r => r.wet) ? '<p class="d2-note d2-wetkey">' + TYRE('quali') + ' Wet qualifying &nbsp; ' + TYRE('race') + ' Wet race</p>' : '')) +
+      // the calendar graphic itself, made fresh from the results each visit, with the race names and winners as links (Mark, 30 Dec 2026);
+      // the list stays as a fallback if the picture can't be drawn
+      (ONE_SITE ? (setTimeout(() => calImage(s, list, up), 0), '<div id="calImg" class="d2-calimg" aria-busy="true"></div>') : '') +
+      '<div id="calList"' + (ONE_SITE ? ' class="d2-callist-wide-hide"' : '') + '>' + card('Season ' + s, '<ol class="d2-racelist">' + next.join('') + done.slice().reverse().join('') + '</ol>' + (list.some(r => r.wet) ? '<p class="d2-note d2-wetkey">' + TYRE('quali') + ' Wet qualifying &nbsp; ' + TYRE('race') + ' Wet race</p>' : '')) + '</div>' +
       (setTimeout(() => fillPractice(s), 0), '<div id="pracBox"></div>');
+  }
+  // Calendar page: the season calendar graphic (the same as Graphics and posts makes) with links over it (Mark, 30 Dec 2026)
+  let gfxLoad = null;
+  const loadGfx = () => gfxLoad ||= new Promise((ok, no) => { if (window.PFRL_GRAPHICS) return ok(); const t = document.createElement('script'); t.src = '/graphics.js'; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
+  async function calImage(s, list, up) {
+    const box = document.getElementById('calImg'); if (!box) return;
+    const showList = () => { box.remove(); const l = document.getElementById('calList'); if (l) l.className = ''; };
+    try {
+      await loadGfx(); if (!window.PFRL_GRAPHICS?.calendar) return showList();
+      const pr = await fetch('/data/practice-results.json').then(r => r.ok ? r.json() : null).catch(() => null);
+      const day = iso => { const t = new Date(iso), o = { timeZone: 'Europe/London' }; return t.toLocaleDateString('en-GB', { ...o, weekday: 'short' }) + ' ' + t.toLocaleDateString('en-GB', { ...o, day: 'numeric', month: 'short' }); };
+      const win = rows => rows.find(x => x.position === 1 && fin(x));
+      const pre = (typeof preSeasonRaces !== 'undefined' ? preSeasonRaces : []).filter(u => u.season === s).map(u => { const x = (pr?.races || []).find(q => q.race.season === s && q.race.round === u.round), w = x && win(x.results);
+        return { round: 'PS' + (u.round - 90), event: u.event, date: day(u.start), winner: w ? dn(w.driver) : '', team: w ? normTeam(w.team) : '', color: w ? colour(w.team) : null, go: circuitUrl(u.event), who: w?.driver }; });
+      const champ = [...list.map(r => { const w = win(raceRows(r)); return { round: r.round, event: articleRaceNames?.[r.season + '-' + r.round] || r.event, date: day(r.date ? r.date + 'T20:15:00Z' : (upcomingRaces.find(u => u.season === s && u.round === r.round)?.start || '')), winner: w ? dn(w.driver) : '', team: w ? normTeam(w.team) : '', color: w ? colour(w.team) : null, go: raceUrl(r), who: w?.driver }; }),
+        ...up.filter(u => u.round < 90).map(u => ({ round: u.round, event: u.event, date: day(u.start), winner: '', team: '', color: null, go: circuitUrl(u.event) }))].sort((a, b) => a.round - b.round);
+      const rows = [...pre.sort((a, b) => a.round.localeCompare(b.round)), ...champ]; if (!rows.length) return showList();
+      const nR = champ.length, nP = pre.length, cv = document.createElement('canvas');
+      await PFRL_GRAPHICS.calendar(cv, { season: s, rows, note: nR + (nR === 1 ? ' round' : ' rounds') + (nP ? ' + ' + nP + ' pre-season' : '') });
+      const W = cv.width, H = cv.height, pc = (v, of) => (100 * v / of).toFixed(3) + '%', ev = cv._cols?.find(c => c.k === 'driver'), wc = cv._cols?.find(c => c.k === 'main');
+      const links = (cv._rows || []).map((b, i) => { const r = rows[i]; if (!r) return '';
+        return '<a class="d2-calhit" href="' + r.go + '" style="left:' + pc(ev ? ev.x : 210, W) + ';top:' + pc(b.y, H) + ';width:' + pc(ev?.w || 380, W) + ';height:' + pc(b.h, H) + '" aria-label="' + esc((typeof r.round === 'number' ? 'Round ' + r.round : 'Pre-season ' + r.round.slice(2)) + ': ' + r.event + ', ' + r.date) + '"></a>' +
+          (r.who ? '<a class="d2-calhit" href="' + driverUrl(r.who) + '" style="left:' + pc((wc ? wc.x : 1240) - 300, W) + ';top:' + pc(b.y, H) + ';width:' + pc(300, W) + ';height:' + pc(b.h, H) + '" aria-label="' + esc('Winner: ' + r.winner) + '"></a>' : ''); }).join('');
+      box.innerHTML = '<img src="' + cv.toDataURL('image/png') + '" alt="Season ' + s + ' calendar">' + links; box.removeAttribute('aria-busy');
+    } catch { showList(); }
   }
   // Practice races (Mark, 14 Dec 2026): recorded with their results, but no points and never in the standings,
   // stats or records. Kept apart, under the season's calendar.

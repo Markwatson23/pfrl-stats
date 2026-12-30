@@ -43,7 +43,9 @@
   const gp = (e, r) => esc((r && typeof articleRaceNames !== 'undefined' && articleRaceNames[r.season + '-' + r.round]) || e) + ' Grand Prix';
 
   // ---------- small building blocks ----------
-  const dLink = (name, extra = '') => '<a class="hub-driver" href="' + driverUrl(name) + '">' + esc(dn(name)) + '</a>' + extra;
+  // a name that is no PFRL driver (an unmatched in-game name like DIX38259) is plain text, not a link to "Page not found" (Mark, 30 Dec 2026)
+  const isDriver = n => driverNames.includes(n) || (typeof rosterOf === 'function' && !!rosterOf(n)) || !!(window.DRIVERS?.drivers?.[n]);
+  const dLink = (name, extra = '') => (isDriver(name) ? '<a class="hub-driver" href="' + driverUrl(name) + '">' + esc(dn(name)) + '</a>' : '<span class="hub-driver">' + esc(dn(name)) + '</span>') + extra;
   // only teams with a logo file (Season 10's Kick Sauber and the 'Reserve' entries have none): no missing-file requests
   const LOGOS = new Set(['alpine', 'aston-martin', 'audi', 'cadillac', 'ferrari', 'haas', 'mclaren', 'mercedes', 'racing-bulls', 'red-bull', 'williams']);
   const logo = t => { const slug = normTeam(t).toLowerCase().replace(/[^a-z0-9]+/g, '-'); if (!LOGOS.has(slug)) return ''; return '<img class="d2-tl" src="assets/teams/mark/' + slug + '.png" alt="" onerror="this.remove()">'; };
@@ -315,7 +317,7 @@
       return '<div class="hub-mine d2-mybar"' + (tc ? ' style="--tc:' + tc + ';--tct:' + (lum > 140 ? '#050506' : '#fff') + '"' : '') + '>' +
         '<div class="d2-mb-id"><span class="d2-tab o">My driver</span><a href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(myDriver)) + '" target="_blank" rel="noopener" class="d2-helm-link" aria-label="' + esc(dn(myDriver)) + '\'s helmets"><img class="d2-myhelmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(myDriver)) + '?top" alt="' + esc(dn(myDriver)) + '\'s latest helmet" onerror="this.parentNode.remove()"></a>' +
         '<span class="d2-mb-who"><strong>' + flag(myDriver) + dLink(myDriver) + '</strong><span class="d2-mb-team">' + (d ? '<a href="' + teamUrl(d.team, s) + '">' + logo(d.team) + esc(d.reserve ? 'Reserve' : normTeam(d.team)) + '</a>' : (rt => rt ? (rt.team ? '<a href="' + teamUrl(rt.team, s) + '">' + logo(rt.team) + esc(normTeam(rt.team)) + '</a>' : /reserve/.test(rt.role || '') ? 'Reserve' : 'Team after the draw') : '')(typeof currentRoster !== 'undefined' ? currentRoster.find(r => r.id.replace(/[^a-z0-9]/g, '') === String(myDriver).toLowerCase().replace(/[^a-z0-9]/g, '') || String(r.name).toLowerCase() === String(dn(myDriver)).toLowerCase()) : null)) + (num != null ? ' · #' + num : '') + '</span></span></div>' +
-        (d ? box('#standings/' + s, 'Championship', 'P' + (i + 1), d.points + ' pts' + (ahead ? ' · ' + (ga ? ga + ' behind ' : 'level with ') + esc(dn(ahead.name)) : behind ? ' · ' + gb + ' ahead of ' + esc(dn(behind.name)) : ''), 'champ') : '<span class="muted">Season ' + s + ' hasn\'t started yet</span>') +
+        (d ? box('#standings/' + s, 'Championship', 'P' + (i + 1), d.points + ' pts' + (ahead ? ' · ' + (ga ? ga + ' behind ' : 'level with ') + esc(dn(ahead.name)) : behind ? ' · ' + gb + ' ahead of ' + esc(dn(behind.name)) : ''), 'champ') : ((u1 => box('#races/' + s, 'Season ' + s, u1 ? 'Starts ' + new Date(u1.start).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' }) : 'Not started', u1 ? esc(u1.event) : '', 'champ'))(upcomingRaces.filter(u => u.season === s && u.round >= 1 && u.round < 90).sort((a, b) => a.round - b.round)[0]))) + // a box of its own, so it can't run into the name (Mark, 30 Dec 2026)
         // your last five races as small blocks (Mark, 11 Dec 2026)
         (mineRows.length ? '<a class="d2-mb d2-form" href="' + driverUrl(myDriver) + '"><small>Form · last ' + Math.min(5, mineRows.length) + '</small><span class="d2-form-row">' + mineRows.slice().sort((a, b) => b.round - a.round).slice(0, 5).reverse().map(r => '<i class="' + (fin(r) ? (r.position <= 3 ? 'p' + r.position : r.points ? 'pts' : 'np') : 'dnf') + '" title="R' + r.round + ' ' + esc(articleRaceNames?.[s + '-' + r.round] || r.event) + '">' + (fin(r) ? r.position : esc(r.status)) + '</i>').join('') + '</span></a>' : '') +
         (lrRace ? box(raceUrl(lrRace) + '" data-card="1', 'Last race · ' + lrName, fin(lrRace) ? 'P' + lrRace.position : esc(lrRace.status), (Number.isFinite(lrRace.grid) ? 'from P' + lrRace.grid + ' ' : '') + gainTxt + ' · ' + (lrRace.points ? '+' + lrRace.points : '0') + ' pts', fin(lrRace) ? pc(lrRace.position) : 'dnf') : '') +
@@ -349,12 +351,17 @@
       .filter((r, i, a) => a.findIndex(x => x.season === r.season && x.round === r.round) === i).slice(0, 3);
     // one line on where the season is (Mark, 11 Dec 2026)
     const doneRounds = DB.races.filter(r => r.season === s && r.round >= 1).length, allRounds = Math.max(doneRounds, ...upcomingRaces.filter(u => u.season === s).map(u => u.round));
-    const seasonLine = '<p class="d2-seasonline"><b>Season ' + s + '</b> · ' + (doneRounds ? 'Round ' + doneRounds + ' of ' + allRounds + ' complete' : allRounds + ' rounds · pre-season') + (nx ? ' · ' + (nx.round === allRounds ? 'Finale' : 'Next') + ' in ' + esc(nx.event) + ' ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) : '') + '</p>';
+    // in plain words (Mark, 30 Dec 2026: "needs to be worded better")
+    const longDay = iso => new Date(iso).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' });
+    const firstR = upcomingRaces.filter(u => u.season === s && u.round >= 1 && u.round < 90).sort((a, b) => a.round - b.round)[0];
+    const seasonLine = '<p class="d2-seasonline">' + (!doneRounds
+      ? (nx && nx.round >= 90 ? 'Next: <b>pre-season ' + (nx.round - 90) + '</b> in ' + esc(nx.event) + ' on ' + longDay(nx.start) + '. ' : '') + (firstR ? '<b>Season ' + s + '</b> starts on ' + longDay(firstR.start) + ' in ' + esc(firstR.event) + ', ' + allRounds + ' rounds.' : '<b>Season ' + s + '</b>, ' + allRounds + ' rounds.')
+      : '<b>Season ' + s + '</b>: ' + doneRounds + ' of ' + allRounds + ' rounds done.' + (nx ? ' ' + (nx.round === allRounds ? 'Final round' : 'Next') + ': ' + esc(nx.event) + ' on ' + longDay(nx.start) + '.' : '')) + '</p>';
     setTimeout(() => fillWeek(nx), 0);
     return seasonLine + '<div id="d2-yours"></div>' + '<section class="hub-card d2-mine">' + mine + '</section>' + /* race cards above Your race week (Mark, 14 Dec 2026) */
       (setTimeout(() => preSeasonLatest(last), 0), '') + '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2HomeStream">' + (window.pfrlLive && ONE_SITE && STREAM_CHANNEL ? streamCard('Live now: the PFRL stream') : '') + '</div>' + '<div id="d2-week"></div>' + (ONE_SITE ? (setTimeout(fillHotwHome, 0), '<div id="d2HotwHome" hidden></div>') : '') + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
       '<div class="d2-main"><div class="d2-side">' +
-      (!drows.length && preSeasonTables(s) ? card('Season ' + s + ' line-up', preSeasonList(s), more('#drivers/' + s, 'Every driver')) + '' : '') + (!drows.length ? '' : card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + (drows.length > 10 ? '<button type="button" class="hub-btn d2-showall" onclick="this.closest(\'.hub-card\').classList.toggle(\'all-rows\');this.textContent=this.closest(\'.hub-card\').classList.contains(\'all-rows\')?\'Show top 10\':\'Show all ' + drows.length + '\'">Show all ' + drows.length + '</button>' : '') + '<p class="d2-note">Gap is to the driver ahead.' + (anyProv ? ' Includes provisional points, pending stewarding.' : '') + '</p>', more('#standings/' + s, 'Full standings')) ) +
+      (!drows.length && preSeasonTables(s) ? preSeasonTables(s) /* the tables, not the line-up graphic, on Home (Mark, 30 Dec 2026) */ : '') + (!drows.length ? '' : card('Drivers · Season ' + s, '<div class="d2-rows two" style="--n:' + Math.ceil(drows.length / 2) + '">' + drows.join('') + '</div>' + (drows.length > 10 ? '<button type="button" class="hub-btn d2-showall" onclick="this.closest(\'.hub-card\').classList.toggle(\'all-rows\');this.textContent=this.closest(\'.hub-card\').classList.contains(\'all-rows\')?\'Show top 10\':\'Show all ' + drows.length + '\'">Show all ' + drows.length + '</button>' : '') + '<p class="d2-note">Gap is to the driver ahead.' + (anyProv ? ' Includes provisional points, pending stewarding.' : '') + '</p>', more('#standings/' + s, 'Full standings')) ) +
       card('Latest articles', '<ul class="hub-list">' + (nx && nx.round < 90 && !raceArticles[nx.season + '-' + nx.round] ? '<li class="d2-art-soon"><a href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '<small>' + new Date(nx.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) + '</small></a><span class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + '</span></li>' : '') + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + (r.date ? '<small>' + new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</small>' : '') + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#races', 'Calendar')) + '</div>' +
       '<div class="d2-side">' + (trows.length ? card('Constructors', '<div class="d2-rows">' + trows.join('') + '</div>', more('#standings/' + s, 'Full standings')) : '')  /* articles back under Drivers and the picture under Constructors (Mark, 16 Dec 2026: "you swapped the sides") */ + photoCard + '</div></div>';
   }
@@ -432,7 +439,7 @@
       const day = iso => { const t = new Date(iso), o = { timeZone: 'Europe/London' }; return t.toLocaleDateString('en-GB', { ...o, weekday: 'short' }) + ' ' + t.toLocaleDateString('en-GB', { ...o, day: 'numeric', month: 'short' }); };
       const win = rows => rows.find(x => x.position === 1 && fin(x));
       const pre = (typeof preSeasonRaces !== 'undefined' ? preSeasonRaces : []).filter(u => u.season === s).map(u => { const x = (pr?.races || []).find(q => q.race.season === s && q.race.round === u.round), w = x && win(x.results);
-        return { round: 'PS' + (u.round - 90), event: u.event, date: day(u.start), winner: w ? dn(w.driver) : '', team: w ? normTeam(w.team) : '', color: w ? colour(w.team) : null, go: circuitUrl(u.event), who: w?.driver }; });
+        return { round: 'PS' + (u.round - 90), event: u.event, date: day(u.start), winner: w ? dn(w.driver) : '', team: w ? normTeam(w.team) : '', color: w ? colour(w.team) : null, go: x ? '#races/' + s + '/ps' + (u.round - 90) : circuitUrl(u.event), who: w && isDriver(w.driver) ? w.driver : null }; });
       const champ = [...list.map(r => { const w = win(raceRows(r)); return { round: r.round, event: articleRaceNames?.[r.season + '-' + r.round] || r.event, date: day(r.date ? r.date + 'T20:15:00Z' : (upcomingRaces.find(u => u.season === s && u.round === r.round)?.start || '')), winner: w ? dn(w.driver) : '', team: w ? normTeam(w.team) : '', color: w ? colour(w.team) : null, go: raceUrl(r), who: w?.driver }; }),
         ...up.filter(u => u.round < 90).map(u => ({ round: u.round, event: u.event, date: day(u.start), winner: '', team: '', color: null, go: circuitUrl(u.event) }))].sort((a, b) => a.round - b.round);
       const rows = [...pre.sort((a, b) => a.round.localeCompare(b.round)), ...champ]; if (!rows.length) return showList();
@@ -465,10 +472,10 @@
     const poleRow = row(r.pole);
     const aw = [['Pole position', r.pole, poleRow && poleRow.qlap ? lapTime(poleRow.qlap) : ''], ['Driver of the Day', r.dotd || r.gameDotd], ['Cleanest driver', r.cleanest], ['Fastest lap', r.fastestLapDriver, r.fastestLap ? lapTime(r.fastestLap) : '']].filter(a => a[1] && row(a[1]));
     const html = '<section class="hub-card d2-hero d2-result"><div class="d2-in">' +
-      '<div class="d2-line"><span class="d2-tab o">Latest result</span><a class="d2-event" href="#races/' + r.season + '">' + tflag(r.event) + esc(r.event) + '</a><span class="d2-prov">Pre-season ' + (r.round - 90) + ' · no points</span></div>' +
+      '<div class="d2-line"><span class="d2-tab o">Latest result</span><a class="d2-event" href="#races/' + r.season + '/ps' + (r.round - 90) + '">' + tflag(r.event) + esc(r.event) + '</a><span class="d2-prov">Pre-season ' + (r.round - 90) + ' · no points</span></div>' +
       '<ol class="d2-podium">' + podium.map(y => '<li style="--c:' + colour(y.team) + '"><b class="d2-p' + (y.position === 1 ? ' first' : '') + '">P' + y.position + '</b>' + flag(y.driver) + dLink(y.driver) + '<span class="d2-teamtxt">' + esc(normTeam(y.team)) + '</span></li>').join('') + '</ol>' +
       (aw.length ? '<ul class="d2-awards">' + aw.map(([k, n, t]) => { const y = row(n); return '<li style="--c:' + colour(y.team) + '"><small>' + k + '</small><span>' + flag(n) + dLink(n) + (t ? '<b>' + t + '</b>' : '') + '</span></li>'; }).join('') + '</ul>' : '') +
-      restOfResult(rows) + '<div class="hub-actions"><a class="hub-btn primary" href="#races/' + r.season + '">Full result</a></div></div></section>';
+      restOfResult(rows) + '<div class="hub-actions"><a class="hub-btn primary" href="#races/' + r.season + '/ps' + (r.round - 90) + '">Full result</a></div></div></section>';
     box.outerHTML = html;
   }
   async function fillPractice(season) {
@@ -480,7 +487,7 @@
     box.innerHTML = card('Pre-season races', '<p class="d2-note" style="margin-top:0">No points: not in the standings, stats or records.</p>' + list.map(x => {
       const rs = x.results.slice().sort((a, b) => (a.position || 99) - (b.position || 99));
       const when = x.race.date ? new Date(x.race.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
-      return '<details class="d2-prac"><summary><b>' + (x.race.season !== +season ? 'Season ' + x.race.season + ' ' : '') + 'Pre-season ' + (x.race.round - 90) + ' · ' + esc(x.race.event) + '</b>' + (when ? ' <small>' + when + '</small>' : '') + (rs[0]?.position === 1 ? ' <small>Won by ' + esc(dn(rs[0].driver)) + '</small>' : '') + '</summary>' +
+      return '<details class="d2-prac" id="pre-ps' + (x.race.round - 90) + '"><summary><b>' + (x.race.season !== +season ? 'Season ' + x.race.season + ' ' : '') + 'Pre-season ' + (x.race.round - 90) + ' · ' + esc(x.race.event) + '</b>' + (when ? ' <small>' + when + '</small>' : '') + (rs[0]?.position === 1 ? ' <small>Won by ' + esc(dn(rs[0].driver)) + '</small>' : '') + '</summary>' +
         tbl('d2-pracres', ['Pos', 'Driver', 'Team', 'Best lap'], rs.map(y => '<tr><td class="pos">' + (y.status === 'Finished' ? y.position : esc(y.status)) + '</td><td>' + flag(y.driver) + esc(dn(y.driver)) + '</td><td>' + esc(normTeam(y.team)) + '</td><td class="n">' + lapT(y.bestlap) + '</td></tr>')) + '</details>';
     }).join(''));
   }
@@ -767,7 +774,29 @@
     const paired = teams.map(t => { const ds = by[t].sort((a, b) => dRank(a) - dRank(b) || (a.number ?? 99) - (b.number ?? 99)).map(tile); while (ds.length % 2) ds.push(gap); return ds.join(''); }).join('');
     const rest = list.filter(r => !r.team);
     return '<div class="hub-page-head"><h1>Drivers</h1>' + seasonChips('drivers', s) + '<div class="hub-actions"><a class="hub-btn" href="#compare">Compare two drivers</a></div><p class="muted">Season ' + s + ' line-up' + (nx ? ' · starts ' + shortUk(nx.start) + ' in ' + esc(nx.event) : '') + '</p></div>' +
-      '<div class="d2-tiles pairs">' + paired + '</div>' + (rest.length ? '<div class="d2-tiles pairs" style="margin-top:14px">' + rest.map(tile).join('') + '</div>' : '');
+      // the season line-up graphic, made fresh from the roster each visit, with every team and driver clickable (Mark, 30 Dec 2026);
+      // on a phone the tiles stay under it, and they're the fallback if the picture can't be drawn
+      (ONE_SITE ? (setTimeout(() => lineupImage(s, list, lastT, dRank, nameOf), 0), '<div id="luImg" class="d2-calimg" aria-busy="true"></div>') : '') +
+      '<div id="luList"' + (ONE_SITE ? ' class="d2-callist-wide-hide"' : '') + '><div class="d2-tiles pairs">' + paired + '</div>' + (rest.length ? '<div class="d2-tiles pairs" style="margin-top:14px">' + rest.map(tile).join('') + '</div>' : '') + '</div>';
+  }
+  async function lineupImage(s, list, lastT, dRank, nameOf) {
+    const box = document.getElementById('luImg'); if (!box) return;
+    const fallback = () => { box.remove(); const l = document.getElementById('luList'); if (l) l.className = ''; };
+    try {
+      await loadGfx(); if (!window.PFRL_GRAPHICS?.lineupAll) return fallback();
+      const tj = await fetch('/data/seasons/' + s + '/teams.json').then(r => r.ok ? r.json() : null).catch(() => null); if (!tj?.teams) return fallback();
+      const sqT = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), rank = t => { const i = lastT.findIndex(n => sqT(n) === sqT(t.name)); return i < 0 ? 99 : i; };
+      const who = r => nameOf(r) || r.name, D = r => ({ name: dn(who(r)) || r.name, number: r.number, nat: r.country || reg[who(r)]?.country || '', href: driverUrl(who(r)) });
+      const teams = tj.teams.filter(t => t.id !== 'tbc').map(t => ({ id: t.id, name: t.name, color: t.chart, logo: t.logo ? '/' + t.logo : null, href: teamUrl(t.name, s),
+        livery: t.livery ? [t.livery.primary, t.livery.accent || t.livery.secondary, t.livery.secondary] : null,
+        drivers: list.filter(r => r.team && sqT(String(r.team)) === sqT(t.id) || sqT(normTeam(String(r.team || ''))) === sqT(t.name)).sort((a, b) => dRank(a) - dRank(b) || (a.number ?? 99) - (b.number ?? 99)).map(D) })).sort((a, b) => rank(a) - rank(b));
+      const rsv = list.filter(r => !r.team).sort((a, b) => (a.number ?? 999) - (b.number ?? 999)).map(D);
+      if (rsv.length && teams.length < 12) teams.push({ name: 'Reserves', color: '#B2A8A0', logo: null, reserve: true, drivers: rsv });
+      const cv = document.createElement('canvas'); await PFRL_GRAPHICS.lineupAll(cv, { season: s, teams, subtitle: 'F1 26', footer: '' });
+      const W = cv.width, H = cv.height, pc = (v, of) => (100 * v / of).toFixed(3) + '%';
+      box.innerHTML = '<img src="' + cv.toDataURL('image/png') + '" alt="Season ' + s + ' line-up">' + (cv._hits || []).map(h => '<a class="d2-calhit" href="' + h.href + '" style="left:' + pc(h.x, W) + ';top:' + pc(h.y, H) + ';width:' + pc(h.w, W) + ';height:' + pc(h.h, H) + '" aria-label="' + esc(h.label) + '"></a>').join('');
+      box.removeAttribute('aria-busy');
+    } catch { fallback(); }
   }
   function drivers(s) {
     s = Number(s) || current;
@@ -2612,10 +2641,14 @@
     // anything that doesn't exist gets the friendly Not found page (visitors, old or mistyped links)
     if (!KNOWN_ROUTES.has(p[0])) return notFound();
     if (['races', 'standings', 'drivers'].includes(p[0]) && p[1] && p[1] !== 'all' && !seasons.includes(Number(p[1]))) return notFound('season');
-    if (p[0] === 'team' && p[1] && !DB.results.some(r => normTeam(r.team) === normTeam(p[1])) && !['Cadillac', 'Mercedes', 'Racing Bulls', 'Alpine', 'Red Bull', 'Ferrari', 'Williams', 'Aston Martin', 'Audi', 'McLaren', 'Haas'].includes(p[1])) return notFound('team');
+    if (p[0] === 'team' && p[1] && !DB.results.some(r => normTeam(r.team) === normTeam(p[1])) && !['cadillac', 'mercedes', 'racingbulls', 'alpine', 'redbull', 'ferrari', 'williams', 'astonmartin', 'audi', 'mclaren', 'haas'].includes(decodeURIComponent(p[1]).toLowerCase().replace(/[^a-z]/g, ''))) return notFound('team');
     const oldName = p[0] === 'circuit' && Object.keys(window.PFRL_EVENT_RENAME || {}).find(k => k.toLowerCase() === String(p[1]).toLowerCase());
     if (oldName) return go('#circuit/' + encodeURIComponent(window.PFRL_EVENT_RENAME[oldName])); // old #circuit/China links
-    if (p[0] === 'circuit' && p[1]) { const out = circuitHub(p[1]); return out || notFound('circuit'); }
+    if (p[0] === 'circuit' && p[1]) { const out = circuitHub(p[1]); if (out) return out;
+      const ev = decodeURIComponent(p[1]), sq_ = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), all = [...(typeof preSeasonRaces !== 'undefined' ? preSeasonRaces : []), ...(typeof upcomingRaces !== 'undefined' ? upcomingRaces : [])].filter(u => sq_(u.event) === sq_(ev));
+      if (!all.length) return notFound('circuit');
+      return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/all">Every circuit</a></div><h1>' + tflag(all[0].event) + esc(all[0].event) + '</h1><p class="muted">No PFRL championship race here yet.</p></div>' +
+        card('On the calendar', '<ul class="booth-list">' + all.sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).map(u => '<li><b>' + (u.round >= 90 ? '<a href="#races/' + u.season + '/ps' + (u.round - 90) + '">Season ' + u.season + ' pre-season ' + (u.round - 90) + '</a>' : 'Season ' + u.season + ' round ' + u.round) + '</b> · ' + esc(ukTime(u.start)) + (u.round >= 90 ? ' · no points' : '') + '</li>').join('') + '</ul>'); }
     if (p[0] === 'overtaking') return go('#records/gained' + (p[1] ? '/' + p[1] : ''));
     if (p[0] === 'group' && p[1]) { const out = groupHub(decodeURIComponent(p[1]).split('|'), p[2] || 'all'); if (out) return out; }
     if (p[0] === 'rivalry' && p.length >= 3) { const out = rivalryHub(p[1], p[2], p[3] || 'all'); if (out) return out; }
@@ -2628,6 +2661,8 @@
     if (p[0] === 'stakes') return go('#standings/' + (Number(p[1]) || current));
     if (h === 'circuits') return circuitsPage();
     if (h === '' || h === 'home') return home();
+    // #races/13/ps2: the Calendar, scrolled to that pre-season race's result (Mark, 30 Dec 2026: Full result went to the top of the Calendar)
+    if (p[0] === 'races' && /^ps\d+$/.test(p[2] || '')) { const k = p[2]; setTimeout(function look(n = 0) { const el = document.getElementById('pre-' + k) || (n > 20 && document.getElementById('pracBox')); if (el && el.offsetHeight) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ block: 'start' }); el.classList.add('d2-flash'); } else if (n < 40) setTimeout(() => look(n + 1), 150); }, 50); return races(p[1]); }
     if (p[0] === 'races' || h === 'section/race') return races(p[1]);
     if (p[0] === 'standings' || h === 'section/championship') return standings(p[1], p[2]);
     if (p[0] === 'drivers') return drivers(p[1]);

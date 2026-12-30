@@ -1746,3 +1746,6 @@ body.d2 .d2-calhit{position:absolute;display:block}
 body.d2 .d2-calhit:hover,body.d2 .d2-calhit:focus-visible{outline:2px solid #39FF00;outline-offset:-2px;background:rgba(57,255,0,.08)}
 /* on a computer the picture alone; on a phone the picture is small, so the list stays under it */
 @media(min-width:761px){body.d2 .d2-callist-wide-hide{display:none}}
+
+/* My driver bar: a long name or note never runs into the next box (Mark, 30 Dec 2026) */
+@media (min-width:821px){.d2-mybar .d2-mb-id{min-width:0;flex:0 1 auto}.d2-mybar .d2-mb-who strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;display:block}.d2-mybar .d2-mb{flex:0 1 auto;min-width:0}.d2-mybar .d2-mb em{white-space:normal}}

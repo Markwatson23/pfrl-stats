@@ -223,9 +223,11 @@
       if (!box || !open.length || document.getElementById('d2Interview') || !/^#?(home)?$/.test(location.hash)) return;
       const x = open[0], sent = open.every(y => y.sentAt);
       // themed with the presenters, so it's there after the pop-up is closed (Mark, 31 Dec 2026)
+      const NM = { jess: 'Jess', jack: 'Jack', holly: 'Holly', dusty: 'Dusty', ollie: 'Ollie' }, cast = ['jess', ...['jack', 'holly', 'dusty', 'ollie'].filter(w => (x.voices || []).includes(w))]; if (cast.length < 2) cast.push('jack', 'dusty');
+      const castNames = cast.map(w => NM[w]).slice(0, -1).join(', ') + ' and ' + NM[cast.at(-1)];
       const last = !x.sentAt && x.replyBy && Date.parse(x.replyBy) - Date.now() < 24 * 3600e3, ans = (x.answers || []).filter(a => String(a || '').trim()).length, n = (x.questions || []).length, by = x.replyBy ? new Date(x.replyBy).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-      box.insertAdjacentHTML('afterbegin', '<section id="d2Interview" class="hub-card d2-ivcard' + (last ? ' last' : '') + '"><div class="d2-ivfaces">' + ['jess', 'jack', 'dusty'].map(w => '<img src="/p/presenter?who=' + w + '" alt="" loading="lazy">').join('') + '</div><div class="d2-ivtxt"><span class="d2-tab o">PFRL Paddock interview</span><h2>' +
-        (x.article ? 'Your words are in the article!' : sent ? 'Answers sent, thank you!' : last ? 'Last chance! Replies close at ' + esc(new Date(x.replyBy).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })) : 'Jess, Jack and Dusty have ' + (n ? n + ' ' : '') + 'questions for you') + '</h2><p>' + esc(x.title) + (by ? ' · reply by ' + esc(by) : '') + '</p>' +
+      box.insertAdjacentHTML('afterbegin', '<section id="d2Interview" class="hub-card d2-ivcard' + (last ? ' last' : '') + '"><div class="d2-ivfaces">' + cast.map(w => '<img src="/p/presenter?who=' + w + '" alt="" loading="lazy">').join('') + '</div><div class="d2-ivtxt"><span class="d2-tab o">PFRL Paddock interview</span><h2>' +
+        (x.article ? 'Your words are in the article!' : sent ? 'Answers sent, thank you!' : last ? 'Last chance! Replies close at ' + esc(new Date(x.replyBy).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })) : castNames + ' have ' + (n ? n + ' ' : '') + 'questions for you') + '</h2><p>' + esc(x.title) + (by ? ' · reply by ' + esc(by) : '') + '</p>' +
         (n ? '<p class="d2-ivprog"><span class="bar"><i style="width:' + Math.round(100 * ans / n) + '%"></i></span> ' + ans + ' of ' + n + ' answered' + (sent ? ' · you can still change them' : '') + '</p>' : '') +
         (x.article ? '<a class="hub-btn" href="' + esc(x.article) + '">Read the article</a>' : '<a class="hub-btn" href="/interview">' + (sent ? 'See my answers' : ans ? 'Carry on answering' : 'Answer my questions') + '</a>') + '</div></section>');
     });
@@ -2803,7 +2805,7 @@
     const week = nx ? [
       // race day times from the league's Race-Day-Times-and-Info post (Mark, 13 Dec 2026)
       // check-in numbers and Waiting for sit in this row (Mark, 14 Dec 2026), filled from the Discord check-in
-      row('Before race day', 'Your interview', '<span id="d2WkIv">Jess, Jack and Dusty\'s questions for the preview</span>', '', '', ''),
+      row('Before race day', 'Your interview', '<span id="d2WkIv">The PFRL Paddock questions</span>', '', '', ''),
       row('Race day', 'Check in on Discord', '<span id="d2Checkin">Closes ' + hm(S - 4 * 36e5) + ', 4 hours before</span>', st(S - 3 * 864e5, S - 4 * 36e5), '', '', true),
       row('12:00', 'Race lobby', 'Chat, see who is streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join'),
       row('17:00', 'Helmet of the week', 'Vote until 17:00 the next day', st(S - 3.25 * 3600e3, S + 20.75 * 3600e3), STUDIO + '/gallery', 'Vote'),
@@ -2830,7 +2832,7 @@
       it(STUDIO + '/photos', 'Race photos', 'Approved shots go on the race page', 1) +
       it(STUDIO + '/studio', 'Your helmet', 'Shows beside your name everywhere', 1) +
       it(STUDIO + '/gallery', 'Vote on helmets', 'Like the best in the gallery', 1) +
-      (ONE_SITE ? it('/interview', 'Your interview', 'Answer Jess, Jack and Dusty for the articles') : '') +
+      (ONE_SITE ? it('/interview', 'Your interview', 'Answer the PFRL Paddock presenters for the articles') : '') +
       it('#lobby', 'Race night lobby', 'Chat before and after the race') +
       it('#links', 'Stream and socials', 'On your driver page and in the lobby') +
       (ONE_SITE ? it('/watch', 'Watch the race', 'Every driver\'s onboard on one screen') : '') + // Watch (Mark, 17 Dec 2026)

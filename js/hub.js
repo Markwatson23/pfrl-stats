@@ -320,9 +320,12 @@
         (d ? box('#standings/' + s, 'Championship', 'P' + (i + 1), d.points + ' pts' + (ahead ? ' · ' + (ga ? ga + ' behind ' : 'level with ') + esc(dn(ahead.name)) : behind ? ' · ' + gb + ' ahead of ' + esc(dn(behind.name)) : ''), 'champ') : ((u1 => box('#races/' + s, 'Season ' + s, u1 ? 'Starts ' + new Date(u1.start).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' }) : 'Not started', u1 ? esc(u1.event) : '', 'champ'))(upcomingRaces.filter(u => u.season === s && u.round >= 1 && u.round < 90).sort((a, b) => a.round - b.round)[0]))) + // a box of its own, so it can't run into the name (Mark, 30 Dec 2026)
         // your last five races as small blocks (Mark, 11 Dec 2026)
         (mineRows.length ? '<a class="d2-mb d2-form" href="' + driverUrl(myDriver) + '"><small>Form · last ' + Math.min(5, mineRows.length) + '</small><span class="d2-form-row">' + mineRows.slice().sort((a, b) => b.round - a.round).slice(0, 5).reverse().map(r => '<i class="' + (fin(r) ? (r.position <= 3 ? 'p' + r.position : r.points ? 'pts' : 'np') : 'dnf') + '" title="R' + r.round + ' ' + esc(articleRaceNames?.[s + '-' + r.round] || r.event) + '">' + (fin(r) ? r.position : esc(r.status)) + '</i>').join('') + '</span></a>' : '') +
+        (!lrRace ? (setTimeout(() => fillMyPre(myDriver), 0), '<a class="d2-mb" id="d2MbPre" hidden><small></small><b></b><em></em></a>') : '') + /* before Round 1: the latest pre-season race (Mark, 31 Dec 2026) */
         (lrRace ? box(raceUrl(lrRace) + '" data-card="1', 'Last race · ' + lrName, fin(lrRace) ? 'P' + lrRace.position : esc(lrRace.status), (Number.isFinite(lrRace.grid) ? 'from P' + lrRace.grid + ' ' : '') + gainTxt + ' · ' + (lrRace.points ? '+' + lrRace.points : '0') + ' pts', fin(lrRace) ? pc(lrRace.position) : 'dnf') : '') +
         (bestF ? box('#race/' + s + '/' + bestF.round, 'Best finish', 'P' + bestF.position, rn(bestF), pc(bestF.position)) : '') +
         (bestQ ? box('#race/' + s + '/' + bestQ.round, 'Best quali', 'P' + bestQ.qual, rn(bestQ), bestQ.qual === 1 ? 'pole' : '') : '') +
+        // your check-in for the next race, from the Discord bot (Mark, 31 Dec 2026: "optimise this")
+        (nxr ? (setTimeout(() => fillMyCi(myDriver), 0), '<a class="d2-mb d2-mb-ci" id="d2MbCi" href="' + circuitUrl(nxr.event) + '"><small>Check-in</small><b>…</b><em></em></a>') : '') +
         resNote(myDriver) +
         (nxr ? box(circuitUrl(nxr.event), 'Next race', tflag(nxr.event) + esc(nxr.event), countdown(nxr.start), 'next') : '') +
         '<span class="d2-mb-links"><a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></span></div>';
@@ -2100,15 +2103,49 @@
     return mine + (waiting.length ? '<details class="d2-ci-wait"><summary>' + waiting.length + ' not answered yet</summary>' + waiting.map(n => '<a href="' + driverUrl(n) + '">' + esc(dn(n)) + '</a>').join(', ') + '</details>' : '<span class="d2-ci-wait">Everyone has answered</span>');
   }
   // the next race's page: who has checked in, team by team, and who hasn't answered yet (Mark, 31 Dec 2026)
+  async function fillMyPre(me) {
+    const el = document.getElementById('d2MbPre'); if (!el) return;
+    const j = await fetch('/data/practice-results.json').then(r => r.ok ? r.json() : null).catch(() => null), sq = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const x = (j?.races || []).filter(q => q.race.season === current).sort((a, b) => b.race.round - a.race.round).map(q => ({ q, y: q.results.find(y => sq(y.driver) === sq(me) || sq(y.driver) === sq(dn(me))) })).find(z => z.y);
+    if (!x) return;
+    const { q, y } = x, g = fin(y) && y.grid ? y.grid - y.position : null;
+    el.href = '#race/' + q.race.season + '/' + q.race.round; el.hidden = false;
+    el.querySelector('small').textContent = 'Last race · ' + q.race.event + ' (pre-season)';
+    el.querySelector('b').textContent = fin(y) ? 'P' + y.position : y.status;
+    el.querySelector('em').textContent = (y.grid ? 'from P' + y.grid : '') + (g ? (g > 0 ? ' ▲' + g : ' ▼' + (-g)) : '') + ' · no points';
+  }
+  async function fillMyCi(me) {
+    const el = document.getElementById('d2MbCi'); if (!el) return;
+    const set = (b, em, cls) => { el.querySelector('b').textContent = b; el.querySelector('em').textContent = em || ''; el.classList.remove('ok', 'no'); if (cls) el.classList.add(cls); };
+    const c = await fetch('/p/checkin', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(x => x?.checkin).catch(() => null);
+    if (!c?.counts) return set('Not open yet', 'opens race week');
+    const R = typeof currentRoster !== 'undefined' ? currentRoster : [], sq = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const e = R.find(r => sq(r.name) === sq(me) || sq(r.id) === sq(me) || sq(r.name) === sq(dn(me))), myNum = e?.number ?? num(me);
+    const mine = l => { const m = /-\s*#?(\d{1,2})\s*$/.exec(l); return m ? myNum != null && +m[1] === +myNum : sq(l).startsWith(sq(dn(me))); };
+    const t = c.teams.find(t => t.drivers.some(mine));
+    if (t) return set('In ✓', normTeam(t.name) + ' · ' + c.counts.racing + ' racing', 'ok');
+    if (c.reserves.some(mine)) return set('In ✓', 'as a reserve', 'ok');
+    if (c.declined.some(mine)) return set('Declined', c.counts.racing + ' racing');
+    set(c.closed ? 'Closed' : 'Not yet', c.closed ? 'you didn\'t answer' : 'check in on Discord', 'no');
+  }
   async function fillCiCircuit() {
     const box = document.getElementById('ciCircuit'); if (!box) return;
     const c = await fetch('/p/checkin', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(x => x?.checkin).catch(() => null);
     if (!c?.counts) { box.innerHTML = card('Check-in', '<p class="muted" style="margin:0">Check-in for this race isn\'t open yet. It opens in Discord on race week.</p>'); return; }
     const n = c.counts, nm = l => esc(String(l).replace(/\s*-\s*#?\d{1,2}\s*$/, '')), list = a => a.length ? a.map(nm).join(', ') : '<span class="muted">nobody yet</span>';
     const head = '<p class="d2-ci-line"><b class="d2-ci-n">' + n.racing + '</b> racing · ' + n.seatsFree + ' seat' + (n.seatsFree === 1 ? '' : 's') + ' free · ' + n.reserves + ' reserve' + (n.reserves === 1 ? '' : 's') + ' · ' + n.declined + ' declined' + (c.closed ? ' · <b>closed</b>' : ' · closes ' + new Date(c.close * 1000).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })) + '</p>';
-    const teams = '<div class="d2-ci-teams">' + c.teams.map(t => '<div class="d2-ci-team" style="--c:' + colour(t.name) + '"><b>' + logo(normTeam(t.name)) + esc(normTeam(t.name)) + '</b><span>' + (t.drivers.length ? t.drivers.map(nm).join('<br>') : '<span class="muted">no one yet</span>') + '</span>' + (t.drivers.length < (t.seats || 2) ? '<small>' + ((t.seats || 2) - t.drivers.length) + ' free</small>' : '') + '</div>').join('') + '</div>';
+    // the team boxes look like the line-up graphic (Mark, 31 Dec 2026): a banner in the team's livery, then number, flag and name
+    const tj = await fetch('/data/seasons/' + current + '/teams.json').then(r => r.ok ? r.json() : null).catch(() => null), sq = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const liv = t => { const x = (tj?.teams || []).find(y => sq(y.name) === sq(t) || sq(y.id) === sq(t)); return x?.livery ? [x.livery.primary, x.livery.accent || x.livery.secondary, x.livery.secondary] : [colour(t), '#0b0b0d', '#0b0b0d']; };
+    const R = typeof currentRoster !== 'undefined' ? currentRoster : [];
+    const who = l => { const m = /-\s*#?(\d{1,2})\s*$/.exec(l), e = m ? R.find(r => +r.number === +m[1]) : R.find(r => sq(r.name) === sq(l)); return { name: e ? (dn(e.name) || e.name) : String(l).replace(/\s*-\s*#?\d{1,2}\s*$/, ''), num: e?.number ?? (m ? m[1] : ''), nat: e?.country || '' }; };
+    const drow = l => { const w = who(l); return '<div class="cilu-row"><i>' + (w.num !== '' ? '#' + esc(String(w.num)) : '') + '</i>' + (w.nat ? '<img src="/assets/flags/' + esc(w.nat) + '.png" alt="">' : '') + '<b>' + esc(w.name) + '</b></div>'; };
+    const lum = h => { const v = parseInt(String(h || '#888').slice(1), 16); return (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255; };
+    const box3 = (name, L, rows, cls) => '<div class="cilu-box ' + (cls || '') + '" style="--l0:' + L[0] + ';--l1:' + L[1] + ';--l2:' + L[2] + ';--ink:' + (lum(L[0]) > .55 ? '#050506' : '#fff') + ';--num:' + (lum(L[0]) < .2 ? L[1] : L[0]) + '"><div class="cilu-ban' + (lum(L[0]) > .55 && !/ferrari|red ?bull/i.test(name) ? ' dark' : '') + '">' + (cls ? '' : logo(normTeam(name))) + '<span>' + esc(name) + '</span></div><div class="cilu-ds">' + rows + '</div></div>';
+    const teams = '<div class="cilu-grid">' + c.teams.map(t => box3(normTeam(t.name), liv(t.name), t.drivers.map(drow).join('') + Array.from({ length: Math.max(0, (t.seats || 2) - t.drivers.length) }, () => '<div class="cilu-row cilu-free">FREE SEAT</div>').join(''))).join('') +
+      (c.reserves.length ? box3('Reserves in', ['#2a2a31', '#39FF00', '#FF5F00'], c.reserves.map(drow).join(''), 'cilu-res') : '') + '</div>';
     const wait = waitingFor(c);
-    box.innerHTML = card('Check-in · who\'s racing', head + teams + '<div class="d2-ci-rest"><p><b>Reserves in:</b> ' + list(c.reserves) + '</p><p><b>Declined:</b> ' + list(c.declined) + '</p>' + (c.commentators?.length ? '<p><b>Commentating:</b> ' + list(c.commentators) + '</p>' : '') + '<div><b>Not answered:</b> ' + (wait ? wait.replace('<details class="d2-ci-wait">', '<details class="d2-ci-wait" open>') : '<span class="muted">check-in closed</span>') + '</div></div>');
+    box.innerHTML = card('Check-in · who\'s racing', head + teams + '<div class="d2-ci-rest"><p><b>Declined:</b> ' + list(c.declined) + '</p>' + (c.commentators?.length ? '<p><b>Commentating:</b> ' + list(c.commentators) + '</p>' : '') + '<div><b>Not answered:</b> ' + (wait ? wait.replace('<details class="d2-ci-wait">', '<details class="d2-ci-wait" open>') : '<span class="muted">check-in closed</span>') + '</div></div>');
   }
   async function fillCheckin() {
     const j = await fetch('/p/checkin').then(r => r.ok ? r.json() : null).catch(() => null), el = document.getElementById('d2Checkin'), c = j?.checkin;

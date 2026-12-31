@@ -1787,3 +1787,22 @@ body.d2 .d2-ci-teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(
 body.d2 .d2-ci-team{background:#16161a;border-top:3px solid var(--c);padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:14px}
 body.d2 .d2-ci-team b{display:flex;align-items:center;gap:6px}body.d2 .d2-ci-team b img{height:18px;width:auto}
 body.d2 .d2-ci-team small{color:#39FF00;font-weight:700}body.d2 .d2-ci-rest p{margin:4px 0}
+
+/* check-in boxes in the line-up graphic look (Mark, 31 Dec 2026) */
+body.d2 .cilu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+@media(max-width:1000px){body.d2 .cilu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){body.d2 .cilu-grid{grid-template-columns:1fr}}
+body.d2 .cilu-box{background:#0b0b0d;border:2px solid #26262c}
+body.d2 .cilu-ban{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;height:56px;padding:0 14px;background:linear-gradient(105deg,var(--l0) 0 78%,var(--l1) 78% 85%,var(--l2) 85%);color:var(--ink);font:italic 900 19px 'Exo 2',sans-serif;text-transform:uppercase;letter-spacing:.3px}
+body.d2 .cilu-ban img{height:30px;width:auto;max-width:70px}body.d2 .cilu-ban span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.d2 .cilu-ds{padding:8px 14px 10px}
+body.d2 .cilu-row{display:flex;align-items:center;gap:10px;font:italic 900 17px 'Exo 2',sans-serif;text-transform:uppercase;color:#fff;min-height:32px}
+body.d2 .cilu-row i{color:var(--num);font-style:italic;min-width:38px}body.d2 .cilu-row img{width:24px;height:18px}
+body.d2 .cilu-row b{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.d2 .cilu-free{color:#6f6f78;border-bottom:2px dashed #3a3a42;min-height:28px;margin-bottom:4px}
+body.d2 .cilu-res .cilu-row{font-size:13px;min-height:22px}body.d2 .cilu-res .cilu-row i{color:#B2A8A0;min-width:30px}
+body.d2 .cilu-ds{display:block!important}body.d2 .cilu-ban.dark img{filter:brightness(0)}
+
+body.d2 .cilu-ban.dark img{filter:brightness(0)!important}
+/* My driver bar: boxes share the width, and the check-in box (Mark, 31 Dec 2026) */
+@media (min-width:821px){body.d2 .d2-mybar>.d2-mb:not(.d2-resnote){flex:1 1 0}body.d2 .d2-mybar .d2-mb-links{flex:none}}
+body.d2 .d2-mb-ci.ok b{color:#39FF00}body.d2 .d2-mb-ci.no b{color:#FF5F00}

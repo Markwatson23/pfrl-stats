@@ -1817,3 +1817,26 @@ body.d2 .cilu-ban span.long{font-size:15px}body.d2 .cilu-ban span{max-width:calc
 #d2PreList .booth-list a{color:inherit;text-decoration:none}#d2PreList .booth-list a:hover{color:var(--d2-green,#39FF00)}
 /* My driver bar on a phone (31 Dec 2026, Mark's screenshot): long values and labels wrap instead of being cut off */
 @media (max-width:820px){body.d2 .d2-mybar .d2-mb small,body.d2 .d2-mybar .d2-mb b{white-space:normal;overflow-wrap:break-word;text-overflow:clip}body.d2 .d2-mybar .d2-mb.champ b{font-size:20px;line-height:1.15}body.d2 .d2-mybar .d2-mb{min-width:0}}
+/* PFRL Paddock articles on the site (31 Dec 2026) */
+.d2-story{max-width:880px;margin:0 auto}
+.d2-story-draft{border:2px dashed #FF5F00;border-radius:8px;padding:12px 14px;margin:0 0 16px;color:#eee;line-height:1.5}
+.d2-story-cover{position:relative;padding:26px 22px 20px;margin:0 0 16px;border-top:4px solid var(--c);background:linear-gradient(135deg,rgba(255,95,0,.18),rgba(57,255,0,.06) 60%,transparent),#121216;border-radius:6px}
+.d2-story-cover h1{font:italic 900 clamp(28px,6vw,52px)/1.05 'Exo 2',sans-serif;text-transform:uppercase;margin:12px 0 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.d2-story-cover h1 img{height:.7em;width:auto}
+.d2-story-body p{font-size:17px;line-height:1.65;margin:0 0 12px}
+.d2-story-h{font:italic 900 24px 'Exo 2',sans-serif;text-transform:uppercase;margin:28px 0 12px;padding-left:10px;border-left:4px solid #39FF00}
+.d2-story-img{margin:0 0 8px}
+.d2-story-team{border-left:4px solid var(--c);background:#121216;border-radius:6px;padding:14px 18px;margin:0 0 14px}
+.d2-story-team h3{font:italic 900 22px 'Exo 2',sans-serif;text-transform:uppercase;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.d2-story-team h3 a{color:var(--c);text-decoration:none}
+.d2-story-team h3 img{height:26px;width:auto}
+.d2-story-driver{padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
+.d2-story-driver:first-of-type{border-top:0}
+.d2-story-driver h4{font:800 19px 'Exo 2',sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.d2-story-driver h4 a{color:#fff;text-decoration:none}
+.d2-story-fact{color:#9a9aa5;font-size:14px;margin:0 0 8px}
+.d2-story-qa{margin:10px 0}
+.d2-story-q{font-weight:700;color:#39FF00;margin:0 0 4px;font-size:15px}
+.d2-story-qa blockquote{margin:0;padding:2px 0 2px 14px;border-left:3px solid rgba(255,255,255,.2);font-size:17px;line-height:1.6;color:#eee;white-space:pre-line;overflow-wrap:anywhere}
+@media (max-width:600px){.d2-story-cover{padding:18px 14px}.d2-story-team{padding:12px}.d2-story-body p,.d2-story-qa blockquote{font-size:16px}}
+.d2-story a{color:#39FF00;text-decoration:none}.d2-story a:hover{text-decoration:underline}.d2-story .d2-story-team h3 a{color:var(--c)}.d2-story .d2-story-driver h4 a{color:#fff}

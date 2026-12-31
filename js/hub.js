@@ -223,11 +223,11 @@
       if (!box || !open.length || document.getElementById('d2Interview') || !/^#?(home)?$/.test(location.hash)) return;
       const x = open[0], sent = open.every(y => y.sentAt);
       // themed with the presenters, so it's there after the pop-up is closed (Mark, 31 Dec 2026)
-      const ans = (x.answers || []).filter(a => String(a || '').trim()).length, n = (x.questions || []).length, by = x.replyBy ? new Date(x.replyBy).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-      box.insertAdjacentHTML('afterbegin', '<section id="d2Interview" class="hub-card d2-ivcard"><div class="d2-ivfaces">' + ['jess', 'jack', 'dusty'].map(w => '<img src="/p/presenter?who=' + w + '" alt="" loading="lazy">').join('') + '</div><div class="d2-ivtxt"><span class="d2-tab o">PFRL Paddock interview</span><h2>' +
-        (sent ? 'Answers sent, thank you!' : 'Jess, Jack and Dusty have ' + (n ? n + ' ' : '') + 'questions for you') + '</h2><p>' + esc(x.title) + (by ? ' · reply by ' + esc(by) : '') + '</p>' +
+      const last = !x.sentAt && x.replyBy && Date.parse(x.replyBy) - Date.now() < 24 * 3600e3, ans = (x.answers || []).filter(a => String(a || '').trim()).length, n = (x.questions || []).length, by = x.replyBy ? new Date(x.replyBy).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+      box.insertAdjacentHTML('afterbegin', '<section id="d2Interview" class="hub-card d2-ivcard' + (last ? ' last' : '') + '"><div class="d2-ivfaces">' + ['jess', 'jack', 'dusty'].map(w => '<img src="/p/presenter?who=' + w + '" alt="" loading="lazy">').join('') + '</div><div class="d2-ivtxt"><span class="d2-tab o">PFRL Paddock interview</span><h2>' +
+        (x.article ? 'Your words are in the article!' : sent ? 'Answers sent, thank you!' : last ? 'Last chance! Replies close at ' + esc(new Date(x.replyBy).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })) : 'Jess, Jack and Dusty have ' + (n ? n + ' ' : '') + 'questions for you') + '</h2><p>' + esc(x.title) + (by ? ' · reply by ' + esc(by) : '') + '</p>' +
         (n ? '<p class="d2-ivprog"><span class="bar"><i style="width:' + Math.round(100 * ans / n) + '%"></i></span> ' + ans + ' of ' + n + ' answered' + (sent ? ' · you can still change them' : '') + '</p>' : '') +
-        '<a class="hub-btn" href="/interview">' + (sent ? 'See my answers' : ans ? 'Carry on answering' : 'Answer my questions') + '</a></div></section>');
+        (x.article ? '<a class="hub-btn" href="' + esc(x.article) + '">Read the article</a>' : '<a class="hub-btn" href="/interview">' + (sent ? 'See my answers' : ans ? 'Carry on answering' : 'Answer my questions') + '</a>') + '</div></section>');
     });
   }
   function home() {
@@ -901,8 +901,9 @@
     const race = (typeof upcomingRaces !== 'undefined' ? upcomingRaces : []).find(u => u.season === s && u.round === rd) || DB.races.find(r => r.season === s && r.round === rd);
     if (!race) { box.innerHTML = notFound('article'); return; }
     const when = t => new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
-    if (!j.ok) { box.removeAttribute('aria-busy'); box.innerHTML = card('Season ' + s + ' Round ' + rd + ' preview', '<p class="muted">' + (j.publishAt ? 'This preview goes up on ' + esc(when(j.publishAt)) + ' UK.' : 'This article isn’t here.') + '</p>'); return; }
+    if (!j.ok) { box.removeAttribute('aria-busy'); box.innerHTML = card('Season ' + s + ' Round ' + rd + ' ' + kind, '<p class="muted">' + (j.publishAt ? 'This ' + kind + ' goes up on ' + esc(when(j.publishAt)) + ' UK.' : 'This article isn’t here.') + '</p>'); return; }
     const ed = n => (n === 'Frobo' ? 'Frobby' : n); // editorial names (Articles chat, 16 Dec 2026)
+    if (kind === 'review') return fillReview(box, j, s, rd, race, when, ed);
     const dL = n => isDriver(n) ? '<a href="' + driverUrl(n) + '">' + esc(ed(dn(n))) + '</a>' : esc(ed(dn(n)));
     const R = (typeof currentRoster !== 'undefined' ? currentRoster : []).filter(r => r.role !== 'commentator');
     const key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''), nameOf = r => driverNames.find(n => key(n) === key(r.id) || key(dn(n)) === key(r.id) || key(dn(n)) === key(r.name)) || null;
@@ -935,7 +936,7 @@
       const b = n && first ? preBest(n) : null; if (b) out.push(`best pre-season result P${b.p} (${esc(b.ev)})`);
       return out.length ? '<p class="d2-story-fact">' + out.join(' · ') + '</p>' : ''; };
     const qa = r => { const q = qOf(r); if (!q) return ''; return q.qa.map(x => '<div class="d2-story-qa"><p class="d2-story-q">' + esc(x.q) + '</p><blockquote>“' + esc(x.a).replace(/\n+/g, '</p><p>').replace(/^/, '') + '”</blockquote></div>').join(''); };
-    const who = r => '<div class="d2-story-driver"><h4>' + flag(nameOf(r) || r.name) + nm(r) + (r.number != null ? ' <span class="muted">#' + r.number + '</span>' : '') + '</h4>' + fact(r) + qa(r) + '</div>';
+    const who = r => '<div class="d2-story-driver"><h4><img class="d2-story-helm" src="/p/helmet/' + encodeURIComponent(r.id) + '?top" alt="" loading="lazy" onerror="this.remove()">' + flag(nameOf(r) || r.name) + nm(r) + (r.number != null ? ' <span class="muted">#' + r.number + '</span>' : '') + '</h4>' + fact(r) + qa(r) + '</div>';
     const by = {}; ft.forEach(r => (by[tName(r)] ??= []).push(r));
     const rank = t => { const i = lastT.indexOf(t); return i < 0 ? 99 : i; };
     const teams = Object.keys(by).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
@@ -960,6 +961,29 @@
       (first ? '<h2 class="d2-story-h">The Season ' + s + ' calendar</h2>' + (setTimeout(() => calImage(s, DB.races.filter(r => r.season === s && r.round >= 1 && r.round < 90), (typeof upcomingRaces !== 'undefined' ? upcomingRaces : []).filter(u => u.season === s)), 0), '<div id="calImg" class="d2-calimg d2-story-img" aria-busy="true"></div>') : '') +
       '<section class="hub-card d2-story-body"><p><b>' + ev + '</b> · ' + esc(when(race.start)) + ' UK' + (race.format ? ' · ' + esc(race.format) : '') + '. <a href="#races/' + s + '">Full calendar</a> · <a href="#standings/' + s + '">Standings</a></p>' +
       (quotes.size ? '<p class="muted">Drivers’ answers are printed exactly as they sent them.</p>' : '') + '</section>';
+  }
+  // the race review, written by the site from the result and the post-race answers (Mark, 31 Dec 2026: "all"), Thursday 20:00
+  function fillReview(box, j, s, rd, race, when, ed) {
+    const r = DB.races.find(x => x.season === s && x.round === rd), rows = r ? raceRows(r).slice().sort((a, b) => (fin(a) ? a.position : 99) - (fin(b) ? b.position : 99)) : [];
+    const R = (typeof currentRoster !== 'undefined' ? currentRoster : []), key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const quotes = j.quotes || [], qOf = name => quotes.find(q => key(q.name) === key(name) || key(q.name) === key(dn(name)));
+    const dL = n => isDriver(n) ? '<a href="' + driverUrl(n) + '">' + esc(ed(dn(n))) + '</a>' : esc(ed(dn(n)));
+    const w = rows.find(x => fin(x) && x.position === 1), p2 = rows.find(x => fin(x) && x.position === 2), p3 = rows.find(x => fin(x) && x.position === 3);
+    const intro = [w ? dL(w.driver) + ' won Round ' + rd + ' in ' + esc(race.event) + (w.team ? ' for ' + esc(normTeam(w.team)) : '') + '.' : '',
+      p2 && p3 ? dL(p2.driver) + ' and ' + dL(p3.driver) + ' completed the podium.' : '',
+      r?.pole ? 'Pole position: ' + dL(r.pole) + '.' : '', r?.fastestLapDriver ? 'Fastest lap: ' + dL(r.fastestLapDriver) + '.' : '',
+      r && r.final === false ? 'The result is provisional until stewarding closes.' : ''].filter(Boolean).map(t => '<p>' + t + '</p>').join('');
+    const table = '<ol class="d2-story-res">' + rows.map(x => '<li><b>' + (fin(x) ? 'P' + x.position : esc(x.status)) + '</b> ' + flag(x.driver) + dL(x.driver) + ' <span class="muted">' + esc(normTeam(x.team || '')) + '</span></li>').join('') + '</ol>';
+    const words = rows.map(x => { const q = qOf(x.driver); if (!q) return ''; const e = R.find(y => key(y.name) === key(dn(x.driver)) || key(y.id) === key(x.driver));
+      return '<div class="d2-story-driver" style="--c:' + colour(x.team) + '"><h4>' + (e ? '<img class="d2-story-helm" src="/p/helmet/' + encodeURIComponent(e.id) + '?top" alt="" loading="lazy" onerror="this.remove()">' : '') + flag(x.driver) + dL(x.driver) + ' <span class="muted">' + (fin(x) ? 'P' + x.position : esc(x.status)) + '</span></h4>' +
+        q.qa.map(a => '<div class="d2-story-qa"><p class="d2-story-q">' + esc(a.q) + '</p><blockquote>“' + esc(a.a) + '”</blockquote></div>').join('') + '</div>'; }).join('');
+    const draft = j.published ? '' : '<div class="d2-story-draft"><b>Draft, only admins can see this.</b> ' + (j.approved ? 'Approved: it goes up by itself on ' + esc(when(j.publishAt)) + ' UK.' : '<b>Not approved</b>: nothing is published until it’s approved on Admin › Interviews.') + ' ' + quotes.length + ' drivers have sent answers so far.</div>';
+    box.removeAttribute('aria-busy');
+    box.innerHTML = draft + '<header class="d2-story-cover" style="--c:#39FF00"><span class="d2-tab o">PFRL Paddock · Race review</span><h1>' + tflag(race.event) + esc(race.event) + '</h1><p class="muted">Season ' + s + ' · Round ' + rd + (j.published ? ' · Published ' + esc(when(j.publishAt)) + ' UK' : '') + '</p></header>' +
+      '<section class="hub-card d2-story-body">' + (intro || '<p class="muted">The result isn’t on the site yet.</p>') + '</section>' +
+      (rows.length ? '<h2 class="d2-story-h">The result</h2><section class="hub-card d2-story-body">' + table + '<p><a href="#race/' + s + '/' + rd + '">Full result, laps and graphics</a> · <a href="#standings/' + s + '">Standings</a></p></section>' : '') +
+      (words ? '<h2 class="d2-story-h">The drivers, in their own words</h2><section class="d2-story-team" style="--c:#FF5F00">' + words + '</section>' : '') +
+      (quotes.length ? '<section class="hub-card d2-story-body"><p class="muted">Drivers’ answers are printed exactly as they sent them.</p></section>' : '');
   }
   const longDayUk = t => new Date(t).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' });
   const hhmm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });

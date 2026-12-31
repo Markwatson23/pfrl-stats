@@ -1857,3 +1857,7 @@ body.d2 .d2-ivprog{display:flex;align-items:center;gap:8px;font-size:14px}body.d
 @media (max-width:600px){body.d2 .d2-ivcard{flex-direction:column;align-items:flex-start}}
 body.d2 .d2-ivcard .d2-ivtxt h2{background:none!important;color:#fff!important;clip-path:none!important;padding:0!important;font:italic 900 20px/1.2 'Exo 2',sans-serif;text-transform:uppercase;display:block;width:auto;transform:none!important}
 body.d2 .d2-ivcard .d2-ivtxt h2{font-size:22px!important;line-height:1.2!important;margin:8px 0 4px!important}body.d2 .d2-ivcard .hub-btn{background:#FF5F00;color:#111;border-color:#FF5F00}
+.d2-story-helm{width:44px;height:44px;object-fit:contain;margin-right:2px}
+.d2-story-res{list-style:none;padding:0;margin:0 0 10px;columns:2;column-gap:24px}.d2-story-res li{padding:3px 0;break-inside:avoid}.d2-story-res b{display:inline-block;min-width:40px;color:#39FF00}
+@media (max-width:600px){.d2-story-res{columns:1}}
+body.d2 .d2-ivcard.last{border-left-color:#FF5F00;box-shadow:0 0 0 2px #FF5F00 inset}

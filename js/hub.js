@@ -964,6 +964,11 @@ window.pfrlPush=window.pfrlPush||(function(){
     const draft = j.published ? '' : '<div class="d2-story-draft"><b>Draft, only admins can see this.</b> ' + (j.approved ? 'Approved by ' + esc(j.approved.by) + ': it goes up by itself on ' + esc(when(j.publishAt)) + ' UK with every answer sent by then. ' : '<b>Not approved</b>: nothing is published until it’s approved on Admin › Interviews. ') +
       (j.sent ? (j.quotes || []).length + ' of ' + j.asked + ' drivers have sent their answers so far.' : (j.quotes || []).length ? (j.quotes || []).length + ' answer' + ((j.quotes || []).length > 1 ? 's' : '') + ' so far (sent to ' + (j.sentTo || []).length + ' driver' + ((j.sentTo || []).length === 1 ? '' : 's') + ' only).' : 'The questions haven’t been sent to the whole grid yet (Admin › Interviews).') +
       ((j.held || []).length ? '<br><b>Held back (not in the article):</b> ' + j.held.map(h => esc(h.name) + ': ' + esc(h.why)).join(', ') : '') + '</div>';
+    if (j.written) { box.removeAttribute('aria-busy'); // the written article from the Articles chat (Mark, 31 Dec 2026)
+      box.innerHTML = draft + storyMd(j.written, { tag: 'PFRL Paddock · ' + (first ? 'Season ' + s + ' preview' : 'Race preview'), title: tflag(race.event) + (first ? 'Season ' + s + ' starts in ' : '') + ev, meta: 'Season ' + s + ' · Round ' + rd + ' · ' + esc(when(race.start)) + ' UK' + (race.format ? ' · ' + esc(race.format) : '') + (pubTxt ? ' · ' + pubTxt : ''), colour: '#FF5F00',
+        lineup: () => (setTimeout(() => lineupImage(s, R.slice(), lastT, dRank, nameOf), 0), '<div id="luImg" class="d2-calimg d2-story-img" aria-busy="true"></div>'),
+        calendar: () => (setTimeout(() => calImage(s, DB.races.filter(r => r.season === s && r.round >= 1 && r.round < 90), (typeof upcomingRaces !== 'undefined' ? upcomingRaces : []).filter(u => u.season === s)), 0), '<div id="calImg" class="d2-calimg d2-story-img" aria-busy="true"></div>') });
+      return; }
     box.removeAttribute('aria-busy');
     box.innerHTML = draft +
       '<header class="d2-story-cover" style="--c:#FF5F00"><span class="d2-tab o">PFRL Paddock · ' + (first ? 'Season ' + s + ' preview' : 'Race preview') + '</span><h1>' + tflag(race.event) + (first ? 'Season ' + s + ' starts in ' : '') + ev + '</h1>' +
@@ -979,6 +984,31 @@ window.pfrlPush=window.pfrlPush||(function(){
       (first ? '<h2 class="d2-story-h">The Season ' + s + ' calendar</h2>' + (setTimeout(() => calImage(s, DB.races.filter(r => r.season === s && r.round >= 1 && r.round < 90), (typeof upcomingRaces !== 'undefined' ? upcomingRaces : []).filter(u => u.season === s)), 0), '<div id="calImg" class="d2-calimg d2-story-img" aria-busy="true"></div>') : '') +
       '<section class="hub-card d2-story-body"><p><b>' + ev + '</b> · ' + esc(when(race.start)) + ' UK' + (race.format ? ' · ' + esc(race.format) : '') + '. <a href="#races/' + s + '">Full calendar</a> · <a href="#standings/' + s + '">Standings</a></p>' +
       (quotes.size ? '<p class="muted">Drivers’ answers are printed exactly as they sent them.</p>' : '') + '</section>';
+  }
+  // the written article (markdown from the Articles chat) as a site page: # title, ## sections, ### sub-heads, **bold**,
+  // *italic*, > quotes, - lists, [links](url), ![pictures](/site/path), --- dividers, {{lineup}} and {{calendar}} graphics.
+  // Everything is escaped; links only to this site or https; pictures only from this site.
+  function storyMd(md, o) {
+    const okUrl = u => /^(\/(?!\/)|#)/.test(u) || /^https:\/\//.test(u), okImg = u => /^\/(?!\/)/.test(u) || /^https:\/\/pfrl\.co\.uk\//.test(u);
+    const inl = t => esc(t).replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, a, u) => okImg(u) ? '<img class="d2-story-pic" src="' + u + '" alt="' + a + '" loading="lazy">' : '')
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, a, u) => okUrl(u) ? '<a href="' + u + '"' + (/^https:/.test(u) && !/^https:\/\/pfrl\.co\.uk/.test(u) ? ' target="_blank" rel="noopener"' : '') + '>' + a + '</a>' : a)
+      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<i>$2</i>');
+    let title = o.title, out = '', body = '', para = [], list = [], quote = [];
+    const flushP = () => { if (para.length) body += '<p>' + inl(para.join(' ')) + '</p>'; para = []; if (list.length) body += '<ul>' + list.map(x => '<li>' + inl(x) + '</li>').join('') + '</ul>'; list = [];
+      if (quote.length) body += '<blockquote>' + quote.map(inl).join('<br>') + '</blockquote>'; quote = []; };
+    const flush = () => { flushP(); if (body) out += '<section class="hub-card d2-story-body">' + body + '</section>'; body = ''; };
+    String(md).split('\n').forEach((raw, n) => { const l = raw.trim();
+      if (!l) return flushP();
+      if (/^# /.test(l)) { flushP(); if (!out && !body) title = inl(l.slice(2)); else { flush(); out += '<h2 class="d2-story-h">' + inl(l.slice(2)) + '</h2>'; } return; }
+      if (/^## /.test(l)) { flush(); out += '<h2 class="d2-story-h">' + inl(l.slice(3)) + '</h2>'; return; }
+      if (/^#{3,} /.test(l)) { flushP(); body += '<h3>' + inl(l.replace(/^#+ /, '')) + '</h3>'; return; }
+      if (/^(-{3,}|\*{3,})$/.test(l)) { flushP(); body += '<hr>'; return; }
+      const tk = l.match(/^\{\{(lineup|calendar)\}\}$/); if (tk) { flush(); if (o[tk[1]]) out += o[tk[1]](); return; }
+      if (/^>\s?/.test(l)) { if (para.length || list.length) { const q = quote; quote = []; flushP(); quote = q; } quote.push(l.replace(/^>\s?/, '')); return; }
+      if (/^[-*] /.test(l)) { if (para.length || quote.length) { const k = list; list = []; flushP(); list = k; } list.push(l.slice(2)); return; }
+      if (list.length || quote.length) flushP(); para.push(l); });
+    flush();
+    return '<header class="d2-story-cover" style="--c:' + o.colour + '"><span class="d2-tab o">' + o.tag + '</span><h1>' + title + '</h1><p class="muted">' + o.meta + '</p></header>' + out;
   }
   // the race review, written by the site from the result and the post-race answers (Mark, 31 Dec 2026: "all"), Thursday 20:00
   function fillReview(box, j, s, rd, race, when, ed) {
@@ -996,6 +1026,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       return '<div class="d2-story-driver" style="--c:' + colour(x.team) + '"><h4>' + (e ? '<img class="d2-story-helm" src="/p/helmet/' + encodeURIComponent(e.id) + '?top" alt="" loading="lazy" onerror="this.remove()">' : '') + flag(x.driver) + dL(x.driver) + ' <span class="muted">' + (fin(x) ? 'P' + x.position : esc(x.status)) + '</span></h4>' +
         q.qa.map(a => '<div class="d2-story-qa"><p class="d2-story-q">' + esc(a.q) + '</p><blockquote>“' + esc(a.a) + '”</blockquote></div>').join('') + '</div>'; }).join('');
     const draft = j.published ? '' : '<div class="d2-story-draft"><b>Draft, only admins can see this.</b> ' + (j.approved ? 'Approved: it goes up by itself on ' + esc(when(j.publishAt)) + ' UK.' : '<b>Not approved</b>: nothing is published until it’s approved on Admin › Interviews.') + ' ' + quotes.length + ' drivers have sent answers so far.</div>';
+    if (j.written) { box.removeAttribute('aria-busy'); box.innerHTML = draft + storyMd(j.written, { tag: 'PFRL Paddock · Race review', title: tflag(race.event) + esc(race.event), meta: 'Season ' + s + ' · Round ' + rd + (j.published ? ' · Published ' + esc(when(j.publishAt)) + ' UK' : ''), colour: '#39FF00' }); return; }
     box.removeAttribute('aria-busy');
     box.innerHTML = draft + '<header class="d2-story-cover" style="--c:#39FF00"><span class="d2-tab o">PFRL Paddock · Race review</span><h1>' + tflag(race.event) + esc(race.event) + '</h1><p class="muted">Season ' + s + ' · Round ' + rd + (j.published ? ' · Published ' + esc(when(j.publishAt)) + ' UK' : '') + '</p></header>' +
       '<section class="hub-card d2-story-body">' + (intro || '<p class="muted">The result isn’t on the site yet.</p>') + '</section>' +

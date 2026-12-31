@@ -1862,3 +1862,4 @@ body.d2 .d2-ivcard .d2-ivtxt h2{font-size:22px!important;line-height:1.2!importa
 @media (max-width:600px){.d2-story-res{columns:1}}
 body.d2 .d2-ivcard.last{border-left-color:#FF5F00;box-shadow:0 0 0 2px #FF5F00 inset}
 body.d2 .d2-push{margin-top:10px;font-size:14px;color:#ccc}body.d2 .d2-push button{background:#FF5F00;color:#000;border:0;padding:7px 11px;font:inherit;font-weight:700;cursor:pointer}body.d2 .d2-push button[data-push=off]{background:#2a2a30;color:#eee}body.d2 .pusherr{color:#ff7b7b}
+.d2-story-pic{max-width:100%;height:auto;display:block;margin:10px 0}

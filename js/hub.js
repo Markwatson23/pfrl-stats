@@ -1197,7 +1197,10 @@
       card('Race by race', '<div class="d2-rrs">' + byRound.join('') + '</div>') + '</div>';
   }
   // ---------- the remaining pages in the Home format (Mark, 10 Dec) ----------
-  const teamIn = (n, y) => { const r = DB.results.filter(x => x.driver === n && (!y || x.season <= y)).sort((a, b) => b.season - a.season || b.round - a.round)[0]; return r ? normTeam(r.team) : ''; };
+  // a driver's team now: from the Season roster as soon as the team draw is saved, else their last race (Mark, 31 Dec 2026:
+  // Compare still showed Watson at Mercedes after the draw put him at Haas)
+  const teamIn = (n, y) => { if (!y || y >= current) { const e = rosterOf(n); if (e) { const t = rosterTeam(e); if (t) return t; if (/reserve/.test(e.role || '')) return 'Reserve'; } }
+    const r = DB.results.filter(x => x.driver === n && (!y || x.season <= y)).sort((a, b) => b.season - a.season || b.round - a.round)[0]; return r ? normTeam(r.team) : ''; };
   const nm = n => driverNames.includes(n) ? flag(n) + dLink(n) : esc(n || '-');
   const pageHead = (crumb, title, sub, extra) => '<div class="hub-page-head">' + (crumb ? '<div class="hub-crumbs">' + crumb + '</div>' : '') + '<h1>' + title + '</h1>' + (sub ? '<p class="muted">' + sub + '</p>' : '') + (extra || '') + '</div>';
   // a list of rows like Home's driver list
@@ -1293,7 +1296,7 @@
     const rows = DB.results.filter(x => (x.round !== 0 || x.season === 12) && (scope === 'all' || String(x.season) === String(scope)));
     const races = DB.races.filter(r => r.round !== 0 && (scope === 'all' || String(r.season) === String(scope)));
     const st = ds.map(n => { const r = rows.filter(x => x.driver === n), m = metrics(r, races, n), f = r.filter(fin), q = r.filter(x => Number.isFinite(x.qual));
-      return { n, c: colour(teamIn(n)), m, best: f.length ? Math.min(...f.map(x => x.position)) : null, avgF: f.length ? f.reduce((a, x) => a + x.position, 0) / f.length : null,
+      return { n, c: colour(teamIn(n, scope === 'all' ? undefined : Number(scope))), m, best: f.length ? Math.min(...f.map(x => x.position)) : null, avgF: f.length ? f.reduce((a, x) => a + x.position, 0) / f.length : null,
         avgQ: q.length ? q.reduce((a, x) => a + x.qual, 0) / q.length : null, ppr: r.length ? (m.points / r.length) : null }; });
     const enc = encodeURIComponent, url = (l, sc = scope) => '#group/' + l.map(enc).join('|') + '/' + enc(String(sc));
     const names = driverNames.slice().sort((x, y) => dn(x).localeCompare(dn(y)));
@@ -1303,13 +1306,13 @@
       f.onclick = e => { const x = e.target.closest('[data-rm]'), add = e.target.closest('[data-add]');
         if (x) { e.preventDefault(); location.hash = url(ds.filter((_, i) => i !== +x.dataset.rm)); }
         if (add) { e.preventDefault(); location.hash = url([...ds, '']); } }; }, 0);
-    const box = (n, i) => '<span class="d2-grp-slot" style="--c:' + colour(teamIn(n)) + '"><select aria-label="Driver ' + (i + 1) + '">' + groupedOpts(n, ds) + '</select>' + (ds.length > 2 ? '<button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(dn(n)) + '">×</button>' : '') + '</span>';
+    const box = (n, i) => '<span class="d2-grp-slot" style="--c:' + colour(teamIn(n, scope === 'all' ? undefined : Number(scope))) + '"><select aria-label="Driver ' + (i + 1) + '">' + groupedOpts(n, ds) + '</select>' + (ds.length > 2 ? '<button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(dn(n)) + '">×</button>' : '') + '</span>';
     const picker = '<form id="grpForm" class="d2-grp-pick">' + ds.map(box).join('') + (blank ? '<span class="d2-grp-slot" style="--c:#3a3a42"><select aria-label="Choose a driver"><option value="" selected>Choose a driver</option>' + groupedOpts('', ds) + '</select></span>' : '') + (ds.length < 5 && !blank ? '<button type="button" class="hub-btn" data-add="1">+ Add a driver</button>' : '<span class="muted">Up to 5 drivers</span>') + '</form>';
     const scopes = [['all', 'All seasons'], ...seasons.filter(y => DB.races.some(r => r.season === y)).map(y => [String(y), 'Season ' + y])];
     // the stats table: best in each row in bold with the team colour
     const row = (label, val, fmtv, better) => { const v = st.map(val), ok = v.filter(x => x != null), top = ok.length ? (better === 'low' ? Math.min(...ok) : Math.max(...ok)) : null;
       return '<tr><th>' + label + '</th>' + st.map((s, i) => '<td class="n' + (v[i] != null && v[i] === top && ok.length > 1 && (better !== 'high' || top > 0) ? ' best' : '') + '" style="--c:' + s.c + '">' + (v[i] == null ? '-' : fmtv ? fmtv(v[i]) : v[i]) + '</td>').join('') + '</tr>'; };
-    const head = '<tr><th></th>' + st.map(s => '<th class="d2-grp-h" style="--c:' + s.c + '">' + flag(s.n) + '<a href="' + driverUrl(s.n) + '">' + esc(dn(s.n)) + '</a><small>' + esc(teamIn(s.n) || '') + '</small></th>').join('') + '</tr>';
+    const head = '<tr><th></th>' + st.map(s => '<th class="d2-grp-h" style="--c:' + s.c + '">' + flag(s.n) + '<a href="' + driverUrl(s.n) + '">' + esc(dn(s.n)) + '</a><small>' + esc(teamIn(s.n, scope === 'all' ? undefined : Number(scope)) || '') + '</small></th>').join('') + '</tr>';
     const table = '<div class="hub-tablewrap"><table class="hub-table d2-grp">' + '<thead>' + head + '</thead><tbody>' +
       row('Races', s => s.m.starts, null, 'high') + row('Wins', s => s.m.wins, null, 'high') + row('Podiums', s => s.m.podiums, null, 'high') + row('Poles', s => s.m.poles, null, 'high') +
       row('Driver of the day', s => s.m.dotd, null, 'high') + row('Points', s => s.m.points, fmt, 'high') + row('Points per race', s => s.ppr, x => x.toFixed(1), 'high') +
@@ -2910,7 +2913,7 @@
     // team logo and colour bar before driver names (Mark, 11 Dec): the team in that row's race if there is one, else the driver's team that season
     if (!document.body.classList.contains('d2-home')) {
       const y = Number((location.hash.match(/^#(?:race|races|standings|stakes|progress|rankings|overtaking|teammate|team\/[^/]+|driver\/[^/]+)\/(\d+)/) || [])[1]) || current;
-      const teamOf = n => { const r = DB.results.filter(x => x.driver === n && x.season <= y).sort((a, b) => b.season - a.season || b.round - a.round)[0]; return r && normTeam(r.team); };
+      const teamOf = n => { if (y >= current) { const t = teamIn(n); if (t && t !== 'Reserve') return t; } const r = DB.results.filter(x => x.driver === n && x.season <= y).sort((a, b) => b.season - a.season || b.round - a.round)[0]; return r && normTeam(r.team); }; // this season: the roster team after the draw
       section.querySelectorAll('a[href^="#driver/"]').forEach(a => {
         if (!/^#driver\/[^/]+$/.test(a.getAttribute('href')) || a.style.color || a.closest('tr.res,.d2-who,.d2-tm,.d2-mybar,.d2-champ,.d2-awards,.hub-page-head,.hub-mine,.d2-menu,.hub-actions,.archive-links,.d2-row,.hub-chips,.d2-tiles,.d2-others,.lu-grid')) return;
         const n = decodeURIComponent(a.getAttribute('href').slice(8)).split('/')[0];

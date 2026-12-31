@@ -753,7 +753,10 @@
         (c1 ? '<div class="d2-champ" style="--c:' + colour(c1.name) + '"><small>Constructors\' champion</small><b>' + logo(c1.name) + '<a class="hub-team" href="' + teamUrl(c1.name, s) + '">' + esc(normTeam(c1.name)) + '</a></b><span>' + c1.points + ' pts' + (c2 ? ' · won by ' + (c1.points - c2.points) + ' over ' + esc(normTeam(c2.name)) : '') + '</span></div>' : '') + '</div>'); })() : '';
     const tools = '<div class="d2-standtools"><span class="d2-gapsw" role="group" aria-label="Gap to"><small>Gap to</small><button type="button" data-gap="ahead" aria-pressed="true">Car ahead</button><button type="button" data-gap="lead" aria-pressed="false">Leader</button></span>' + (me_ && stable(s).drivers.some(d => d.name === me_) ? '<button type="button" class="hub-btn d2-jumpme" onclick="document.querySelector(\'.hub-standings tr.me\')?.scrollIntoView({behavior:\'smooth\',block:\'center\'})">Jump to me</button>' : '') + '</div>';
     return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s, [['#standings/all', 'All-time records']]) + '</div>' + champs + '<div class="d2-standpage"><div class="d2-stk">' + stakesPage(s, true) + '</div><div class="d2-tables">' +
-      (!DB.races.some(r => r.season === s && r.round >= 1) ? card('Season ' + s, '<p class="muted">The championship starts with the first race' + (u => u ? ': ' + esc(u.event) + ', ' + shortUk(u.start) : '')(upcomingRaces.filter(u => u.season === s).sort((a, b) => a.round - b.round)[0]) + '.</p>') + preSeasonTables(s) : '') +
+      (!DB.races.some(r => r.season === s && r.round >= 1) ? card('Season ' + s, '<p class="muted">The championship starts with the first race' + (u => u ? ': ' + esc(u.event) + ', ' + shortUk(u.start) : '')(upcomingRaces.filter(u => u.season === s).sort((a, b) => a.round - b.round)[0]) + '.</p>') +
+        // before Round 1 the standings graphics too, everyone on 0, drawn from the tables below (Mark, 31 Dec 2026)
+        (ONE_SITE && preSeasonTables(s) ? (setTimeout(() => standingsImages(s, true), 0), '<div id="stImgD" class="d2-calimg"></div><div id="stImgT" class="d2-calimg"></div>') : '') +
+        '<div id="stList"' + (ONE_SITE ? ' class="d2-callist-wide-hide"' : '') + '>' + preSeasonTables(s) + '</div>' : '') +
       // the latest standings graphics, the same as Graphics and posts makes, drawn fresh each visit, every driver and team clickable
       // (Mark, 31 Dec 2026); on a phone the tables stay under them, and they're the fallback if the pictures can't be drawn
       (!DB.races.some(r => r.season === s && r.round >= 1) ? '' : (ONE_SITE ? (setTimeout(() => standingsImages(s), 0), '<div id="stImgD" class="d2-calimg"></div><div id="stImgT" class="d2-calimg"></div>') : '') +
@@ -797,11 +800,25 @@
       (ONE_SITE ? (setTimeout(() => lineupImage(s, list, lastT, dRank, nameOf), 0), '<div id="luImg" class="d2-calimg" aria-busy="true"></div>') : '') +
       '<div id="luList"' + (ONE_SITE ? ' class="d2-callist-wide-hide"' : '') + '><div class="d2-tiles pairs">' + paired + '</div>' + (rest.length ? '<div class="d2-tiles pairs" style="margin-top:14px">' + rest.map(tile).join('') + '</div>' : '') + '</div>';
   }
-  async function standingsImages(s) {
+  async function standingsImages(s, pre) {
     const bD = document.getElementById('stImgD'), bT = document.getElementById('stImgT'); if (!bD || !bT) return;
     const fallback = () => { bD.remove(); bT.remove(); const l = document.getElementById('stList'); if (l) l.className = ''; };
     try {
       await loadGfx(); if (!window.PFRL_GRAPHICS?.driverStandings) return fallback();
+      if (pre) { // before Round 1: the rows of the tables on the page, everyone on 0
+        const tabs = [...document.querySelectorAll('#stList table.hub-standings')]; if (tabs.length < 2) return fallback();
+        const txt = el => (el?.innerText || '').trim(), hrefOf = el => el?.querySelector('a')?.getAttribute('href') || null;
+        const rowsD = [...tabs[0].querySelectorAll('tbody tr')].map((tr, i) => { const td = tr.children, team = txt(td[2]) || 'Reserve', nat = (/flags\/([a-z-]+)\.png/.exec(td[1].innerHTML) || [])[1] || '';
+          return { pos: '–', driver: txt(td[1]), nat, team, color: team === 'Reserve' ? '#8a8a94' : colour(team), points: 0, _href: hrefOf(td[1]), _team: team === 'Reserve' ? null : hrefOf(td[2]) }; });
+        const rowsT = [...tabs[1].querySelectorAll('tbody tr')].map((tr, i) => { const td = tr.children; return { pos: '–', team: txt(td[1]), color: colour(txt(td[1])), points: 0, _href: hrefOf(td[1]), split: [] }; });
+        const base = { season: s, round: 0, title: 'Season ' + s, note: 'Before round 1', final: true, noRound: true, noPanel: true };
+        const draw = async (box, fn, d, rows, linkCols) => { const cv = document.createElement('canvas'); await fn(cv, d); const W = cv.width, H = cv.height, pc = (v, of) => (100 * v / of).toFixed(3) + '%', cols = cv._cols || [], hits = [];
+          (cv._rows || []).forEach((b, i) => { const r = rows[i]; if (!r) return; for (const [k, href, w0] of linkCols(r)) { const c = cols.find(x => x.k === k); if (!c || !href) continue; const w = c.w || w0;
+            hits.push('<a class="d2-calhit" href="' + href + '" style="left:' + pc(c.align === 'right' ? c.x - w : c.x, W) + ';top:' + pc(b.y, H) + ';width:' + pc(w, W) + ';height:' + pc(b.h, H) + '" aria-label="' + esc(k === 'team' ? r.team : (r.driver || r.team)) + '"></a>'); } });
+          box.innerHTML = '<img src="' + cv.toDataURL('image/png') + '" alt="">' + hits.join(''); };
+        await draw(bD, PFRL_GRAPHICS.driverStandings, { ...base, rows: rowsD }, rowsD, r => [['driver', r._href, 450], ['team', r._team, 380]]);
+        await draw(bT, PFRL_GRAPHICS.constructorStandings, { ...base, rows: rowsT }, rowsT, r => [['team', r._href, 440]]);
+        return; }
       const races = roundsOf(s).filter(r => r.round < 90), last = races[races.length - 1]; if (!last) return fallback();
       const st = stable(s), before = races.length > 1 ? stable(s, races[races.length - 2].round) : null;
       const res = DB.results.filter(r => r.season === s && r.round >= 1 && r.round < 90);

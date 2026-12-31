@@ -2782,8 +2782,7 @@
     if (oldName) return go('#circuit/' + encodeURIComponent(window.PFRL_EVENT_RENAME[oldName])); // old #circuit/China links
     if (p[0] === 'circuit' && p[1]) { const nxr = nextRace(), sqc = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), isNext = nxr && sqc(nxr.event) === sqc(decodeURIComponent(p[1]));
       if (isNext) setTimeout(fillCiCircuit, 0); const ciBox = isNext ? '<div id="ciCircuit"></div>' : '';
-      { const sqe = sqc(decodeURIComponent(p[1])); setTimeout(() => fillPreList('d2PreList', x => sqc(x.race.event) === sqe || sqc(x.race.circuitId) === sqe, 'Pre-season races here'), 0); }
-      const out = circuitHub(p[1]); if (out) return out + ciBox + '<div id="d2PreList"></div>';
+      const out = circuitHub(p[1]); if (out) return out + ciBox;
       const ev = decodeURIComponent(p[1]), sq_ = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), all = [...(typeof preSeasonRaces !== 'undefined' ? preSeasonRaces : []), ...(typeof upcomingRaces !== 'undefined' ? upcomingRaces : [])].filter(u => sq_(u.event) === sq_(ev));
       if (!all.length) return notFound('circuit');
       return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/all">Every circuit</a></div><h1>' + tflag(all[0].event) + esc(all[0].event) + '</h1><p class="muted">No PFRL championship race here yet.</p></div>' +
@@ -2796,8 +2795,7 @@
     if (p[0] === 'achievements' && p[1]) { const out = achievementsHub(p[1]); if (out) return out; }
     if (p[0] === 'progress') return go('#standings/' + (p[1] || current) + (p[2] === 'teams' ? '/teams' : ''));
     if (p[0] === 'teamvs' && p[2]) { const out = teamVsHub(p[1], p[2], p[3]); if (out) return out; }
-    if (p[0] === 'team' && p[1]) { const out = teamHub(p[1], p[2]); if (out) { const tn = normTeam(decodeURIComponent(p[1])), pick = x => (x.results || []).some(y => normTeam(y.team) === tn);
-      pick.rows = x => (x.results || []).filter(y => normTeam(y.team) === tn).sort((a, b) => (a.position || 99) - (b.position || 99)); setTimeout(() => fillPreList('d2PreList', pick, 'Pre-season races'), 0); return out + '<div id="d2PreList"></div>'; } }
+    if (p[0] === 'team' && p[1]) { const out = teamHub(p[1], p[2]); if (out) return out; }
     if (p[0] === 'stakes') return go('#standings/' + (Number(p[1]) || current));
     if (h === 'circuits') return circuitsPage();
     if (h === '' || h === 'home') return home();
@@ -2815,6 +2813,15 @@
     if (p[0] === 'driver' || p[0] === 'race') return notFound(p[0]);
     return coreRoute();
   };
+
+  // every team and circuit page, whichever way it is built, ends with its pre-season races (31 Dec 2026)
+  { const inner = archiveRoute; archiveRoute = function () { const out = inner.apply(this, arguments), p = decodeURIComponent(location.hash.slice(1)).split('/');
+    if (typeof out !== 'string' || !out || !p[1] || !['team', 'circuit'].includes(p[0])) return out;
+    const sq = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), key = sq(p[1]);
+    if (p[0] === 'circuit') setTimeout(() => fillPreList('d2PreList', x => sq(x.race.event) === key || sq(x.race.circuitId) === key || (typeof articleRaceNames !== 'undefined' && sq(articleRaceNames[x.race.season + '-' + x.race.round]) === key), 'Pre-season races here'), 0);
+    else { const tn = normTeam(p[1]), pick = x => (x.results || []).some(y => normTeam(y.team) === tn);
+      pick.rows = x => (x.results || []).filter(y => normTeam(y.team) === tn).sort((a, b) => (a.position || 99) - (b.position || 99)); setTimeout(() => fillPreList('d2PreList', pick, 'Pre-season races'), 0); }
+    return out + '<div id="d2PreList"></div>'; }; }
 
   // ---------- one header and menu on every page ----------
   const MENU = [['#home', 'Home', /^(#|#home|#mypaddock)?$/], ['#races', 'Calendar', /^#(races|race|section\/race|circuit|lobby)\b/], ['#standings', 'Standings', /^#(standings|stakes|progress|team|teamvs|teams|records|leaderboard|overtaking)\b/], ['#drivers', 'Drivers', /^#(drivers|driver|profile|metric|achievements|teammate|compare|rivalry|group|section\/compare)\b/], ['#explore', 'More', /^#(explore|practice|paddock|join|about|league|community|privacy|rules|contact|booth|links)\b/]];

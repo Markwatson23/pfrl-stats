@@ -2931,7 +2931,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       if (me.commentator || me.helmetAdmin) L.push(item('#booth', 'Comms box', 'Stories, battles, helmets and stats for the commentary'));
       if (me.steward || me.helmetAdmin) L.push(item(STUDIO + '/stewards', "Stewards' room", 'Incident reports and decisions'));
       if (me.helmetAdmin) L.push(item('/admin', 'Admin (League office)', 'Results, helmets, photos, ideas and messages'));
-      if (L.length) el.innerHTML = card('Staff', '<div class="d2-menu">' + L.join('') + '</div>');
+      if (L.length) el.innerHTML = card('Staff', '<div class="d2-menu d2-staff">' + L.join('') + '</div>'); // staff in PFRL orange (Mark, 31 Dec 2026)
     }), 0);
     return '<div class="hub-page-head"><h1>More</h1></div><div id="d2MoreStaff"></div>' + involved('more') +
       card('Find it fast', '<div class="d2-menu">' + item('#races/all', 'Every circuit', 'In the Calendar: winners and records at every track') + item('#standings/all', 'All-time records', 'In Standings: career totals, positions gained and achievements') + item('#compare', 'Compare drivers', 'Up to five drivers side by side') + '</div>') +

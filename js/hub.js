@@ -345,6 +345,7 @@
     const photoCard = '<section class="hub-card d2-photo d2-shuffle" id="d2Shuffle" role="button" tabindex="0" data-key="' + esc(mkey) + '" data-count="' + mcount + '" aria-label="Race graphics and photos"' + (shufPhotos.length ? '' : ' hidden') + '>' +
       shufPhotos.map((x, k) => '<img' + (k ? ' class="d2-next" loading="lazy"' : ' class="on"') + ' src="' + esc(x.src) + '" alt="" data-kind="photo" data-i="' + x.i + '" data-caption="' + esc(x.caption) + '" data-credit="' + esc(x.credit) + '">').join('') +
       '<a class="d2-addphoto" href="/photos" onclick="event.stopPropagation()">+ Add your photo</a>' +
+      '<button type="button" class="d2-shuf-btn prev" aria-label="Previous picture">‹</button><button type="button" class="d2-shuf-btn next" aria-label="Next picture">›</button>' + /* flick through quicker (Mark, 31 Dec 2026) */
       '<div class="d2-cap"><span class="d2-tab gold">' + (shufPhotos.length ? 'Photo of the race' : 'Race graphics') + '</span><span class="d2-capt">' + esc(shufPhotos[0]?.caption || '') + '</span><small>' + (shufPhotos[0]?.credit ? 'Photo: ' + esc(shufPhotos[0].credit) : '') + '</small></div></section>';
     setTimeout(() => fillShuffle(last), 0);
     const latestArticles = DB.races.concat(upcomingRaces).filter(r => raceArticles[r.season + '-' + r.round]).sort((a, b) => b.season - a.season || b.round - a.round)
@@ -361,11 +362,11 @@
     return /* the season line is in the My driver bar and Next race card now (Mark, 31 Dec 2026) */ '<div id="d2-yours"></div>' + '<section class="hub-card d2-mine">' + mine + '</section>' + /* race cards above Your race week (Mark, 14 Dec 2026) */
       (setTimeout(() => preSeasonLatest(last), 0), '') + '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2HomeStream">' + (window.pfrlLive && ONE_SITE && STREAM_CHANNEL ? streamCard('Live now: the PFRL stream') : '') + '</div>' + '<div id="d2-week"></div>' + (ONE_SITE ? (setTimeout(fillHotwHome, 0), '<div id="d2HotwHome" hidden></div>') : '') + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
       // Championship (top 5 drivers, top 3 teams) beside Latest articles and the photo of the race (Mark, 31 Dec 2026)
-      '<div class="d2-main"><div class="d2-side">' +
+      '<div class="d2-wide">' + /* Championship and Latest articles each full width (Mark, 31 Dec 2026) */
       // before Round 1, one small card, not the full tables (Mark, 31 Dec 2026: "messy")
       (!drows.length ? card('Championship · Season ' + s, '<p class="muted" style="margin:0">' + (firstR ? 'Starts on ' + longDay(firstR.start) + ' in ' + esc(firstR.event) + '. ' : '') + allRounds + ' rounds' + (typeof currentRoster !== 'undefined' ? ', ' + currentRoster.filter(r => r.role === 'full-time').length + ' full-time drivers' : '') + '.</p>', more('#standings/' + s, 'Line-up and standings')) : '') +
       (drows.length ? card('Championship · Season ' + s, '<div class="d2-rows">' + drows.slice(0, 5).join('') + '</div>' + (trows.length ? '<h3 class="d2-champsub">Constructors</h3><div class="d2-rows">' + trows.slice(0, 3).join('') + '</div>' : ''), more('#standings/' + s, 'Full standings')) : '') +
-      '</div><div class="d2-side">' + card('Latest articles', '<ul class="hub-list">' + (nx && nx.round < 90 && !raceArticles[nx.season + '-' + nx.round] ? '<li class="d2-art-soon"><a href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '<small>' + new Date(nx.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) + '</small></a><span class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + '</span></li>' : '') + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + (r.date ? '<small>' + new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</small>' : '') + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#races', 'Calendar')) + '</div>' + '</div></div>' + '<div class="d2-photo-wide">' + photoCard + '</div>'; /* the photo of the race full width: most are wide graphics (Mark, 31 Dec 2026) */
+      '</div><div class="d2-wide">' + card('Latest articles', '<ul class="hub-list">' + (nx && nx.round < 90 && !raceArticles[nx.season + '-' + nx.round] ? '<li class="d2-art-soon"><a href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '<small>' + new Date(nx.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) + '</small></a><span class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + '</span></li>' : '') + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + (r.date ? '<small>' + new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</small>' : '') + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#races', 'Calendar')) + '</div>' + '</div>' + '<div class="d2-photo-wide">' + photoCard + '</div>'; /* the photo of the race full width: most are wide graphics (Mark, 31 Dec 2026) */
   }
 
   // Coming back from "Sign in with Discord" (Driver Studio /stats): #me/<studio id>/<name> or #me/none
@@ -1435,15 +1436,25 @@
     if (cap) cap.textContent = n.dataset.caption || ''; if (cr) cr.textContent = n.dataset.credit ? 'Photo: ' + n.dataset.credit : '';
     card.classList.toggle('is-graphic', g);
   }
+  // step through the pictures: arrows, swipe, keyboard, and by itself every 3.5 s (paused a while after you step by hand)
+  let shufHold = 0;
+  function stepShuffle(card, by, hand) {
+    const imgs = [...card.querySelectorAll('img')]; if (imgs.length < 2) return;
+    const i = Math.max(0, imgs.findIndex(x => x.classList.contains('on'))), n = imgs[(i + by + imgs.length) % imgs.length];
+    if (!hand && (!n.complete || !n.naturalWidth)) { n.loading = 'eager'; return; }
+    n.loading = 'eager'; imgs[(i + 2 * by + imgs.length) % imgs.length].loading = 'eager'; // the one after is ready too
+    imgs[i].classList.remove('on'); n.classList.add('on'); showShuffle(card, n); if (hand) shufHold = Date.now() + 10000;
+  }
   if (!window.__pfrlShuf) window.__pfrlShuf = setInterval(() => {
-    if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const card = document.querySelector('#d2Shuffle[data-cycle]'); if (!card) return;
-    const imgs = [...card.querySelectorAll('img')], i = imgs.findIndex(x => x.classList.contains('on')), n = imgs[(i + 1) % imgs.length];
-    if (!n.complete || !n.naturalWidth) { n.loading = 'eager'; return; }
-    imgs[i]?.classList.remove('on'); n.classList.add('on'); showShuffle(card, n);
-  }, 5000);
+    if (document.hidden || Date.now() < shufHold || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const card = document.querySelector('#d2Shuffle[data-cycle]'); if (card) stepShuffle(card, 1, false);
+  }, 3500);
+  document.addEventListener('click', e => { const b = e.target.closest('.d2-shuf-btn'); if (!b) return; e.stopPropagation(); e.preventDefault(); const card = b.closest('#d2Shuffle'); if (card) stepShuffle(card, b.classList.contains('prev') ? -1 : 1, true); }, true);
+  document.addEventListener('keydown', e => { const card = e.target.closest?.('#d2Shuffle'); if (!card || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; e.preventDefault(); stepShuffle(card, e.key === 'ArrowLeft' ? -1 : 1, true); });
+  { let x0 = null; document.addEventListener('touchstart', e => { x0 = e.target.closest('#d2Shuffle') ? e.touches[0].clientX : null; }, { passive: true });
+    document.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, card = e.target.closest('#d2Shuffle'); x0 = null; if (card && Math.abs(dx) > 40) { stepShuffle(card, dx < 0 ? 1 : -1, true); card.dataset.swiped = '1'; setTimeout(() => delete card.dataset.swiped, 400); } }, { passive: true }); }
   // tap the card: a photo opens the race photos; a graphic opens full size
-  document.addEventListener('click', e => { const card = e.target.closest('#d2Shuffle'); if (!card || e.target.closest('a')) return;
+  document.addEventListener('click', e => { const card = e.target.closest('#d2Shuffle'); if (!card || e.target.closest('a') || card.dataset.swiped) return;
     const n = card.querySelector('img.on'); if (!n) return;
     if (n.dataset.empty) { location.href = '/photos'; return; }
     if (n.dataset.kind === 'photo' && card.dataset.key) openMedia(card.dataset.key, Number(n.dataset.i) || 0); else window.open(n.src, '_blank', 'noopener'); });

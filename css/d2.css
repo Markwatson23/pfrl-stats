@@ -1748,4 +1748,7 @@ body.d2 .d2-calhit:hover,body.d2 .d2-calhit:focus-visible{outline:2px solid #39F
 @media(min-width:761px){body.d2 .d2-callist-wide-hide{display:none}}
 
 /* My driver bar: a long name or note never runs into the next box (Mark, 30 Dec 2026) */
-@media (min-width:821px){.d2-mybar .d2-mb-id{min-width:0;flex:0 1 auto}.d2-mybar .d2-mb-who strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;display:block}.d2-mybar .d2-mb{flex:0 1 auto;min-width:0}.d2-mybar .d2-mb em{white-space:normal}}
+@media (min-width:821px){.d2-mybar .d2-mb-id{flex:none}.d2-mybar .d2-mb-who strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;display:block}.d2-mybar .d2-mb{flex:0 1 auto;min-width:0}.d2-mybar .d2-mb em{white-space:normal}}
+/* My driver bar (Mark, 31 Dec 2026): the reserve note gets its own row under the bar; the name always shows; the Season box text a little smaller */
+@media (min-width:821px){body.d2 .d2-mybar{flex-wrap:wrap!important}body.d2 .d2-mybar .d2-mb.d2-resnote{flex:1 1 100%;order:99;border-left:0;border-top:1px solid rgba(255,255,255,.08);margin-top:10px;padding:10px 4px 2px;flex-direction:row;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+body.d2 .d2-mybar .d2-mb.d2-resnote small{flex:none}body.d2 .d2-mybar .d2-mb.champ b{font-size:19px;white-space:nowrap}body.d2 .d2-mybar .d2-mb-who strong{max-width:240px}}

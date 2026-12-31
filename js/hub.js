@@ -264,7 +264,7 @@
     }
     const big = t => { const ms = Date.parse(t) - Date.now(); if (ms <= 0) return '<b>Racing now</b>'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return d ? '<b>' + d + '</b><small>' + (d > 1 ? 'days' : 'day') + '</small><b class="o">' + h + '</b><small>hrs</small>' : '<b>' + h + '</b><small>hrs</small><b class="o">' + m + '</b><small>min</small>'; };
     const shortTime = t => new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) + ' UK';
-    const nextCard = nx ? '<section class="hub-card d2-hero d2-next">' + bg(photos[nx.season + '-' + nx.round]?.cover?.src || 'assets/brand/streaks.jpg') + '<div class="d2-in">' +
+    const nextCard = nx ? '<section class="hub-card d2-hero d2-next" data-href="' + circuitUrl(nx.event) + '" style="cursor:pointer">' /* the whole card opens the race (Mark, 31 Dec 2026) */ + bg(photos[nx.season + '-' + nx.round]?.cover?.src || 'assets/brand/streaks.jpg') + '<div class="d2-in">' +
       '<div class="d2-line"><span class="d2-tab p">Next race</span><a class="d2-event" href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '</a><span class="d2-count">' + big(nx.start) + '</span></div>' +
       '<div class="d2-sub">' + shortTime(nx.start) + (nx.round >= 90 ? ' · Pre-season ' + (nx.round - 90) : ' · Round ' + nx.round + (upcomingRaces.every(u => u.season !== nx.season || u.round <= nx.round) ? ' · Season finale' : '')) + (nx.format ? ' · ' + esc(nx.format) : '') + '</div>' +
       '<a href="' + circuitUrl(nx.event) + '" class="d2-map-link" aria-label="' + esc(nx.event) + ' track history"><img class="d2-map" src="assets/tracks/' + esc(nx.event.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '.png" alt="' + esc(nx.event) + ' track map" onerror="this.remove()"></a>' +
@@ -2099,6 +2099,17 @@
     const mine = me && regulars.includes(me) ? (waiting.includes(me) ? '<span class="d2-ci-me no">You haven\'t checked in yet</span>' : '<span class="d2-ci-me yes">You\'ve answered ✓</span>') : '';
     return mine + (waiting.length ? '<details class="d2-ci-wait"><summary>' + waiting.length + ' not answered yet</summary>' + waiting.map(n => '<a href="' + driverUrl(n) + '">' + esc(dn(n)) + '</a>').join(', ') + '</details>' : '<span class="d2-ci-wait">Everyone has answered</span>');
   }
+  // the next race's page: who has checked in, team by team, and who hasn't answered yet (Mark, 31 Dec 2026)
+  async function fillCiCircuit() {
+    const box = document.getElementById('ciCircuit'); if (!box) return;
+    const c = await fetch('/p/checkin', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(x => x?.checkin).catch(() => null);
+    if (!c?.counts) { box.innerHTML = card('Check-in', '<p class="muted" style="margin:0">Check-in for this race isn\'t open yet. It opens in Discord on race week.</p>'); return; }
+    const n = c.counts, nm = l => esc(String(l).replace(/\s*-\s*#?\d{1,2}\s*$/, '')), list = a => a.length ? a.map(nm).join(', ') : '<span class="muted">nobody yet</span>';
+    const head = '<p class="d2-ci-line"><b class="d2-ci-n">' + n.racing + '</b> racing · ' + n.seatsFree + ' seat' + (n.seatsFree === 1 ? '' : 's') + ' free · ' + n.reserves + ' reserve' + (n.reserves === 1 ? '' : 's') + ' · ' + n.declined + ' out' + (c.closed ? ' · <b>closed</b>' : ' · closes ' + new Date(c.close * 1000).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })) + '</p>';
+    const teams = '<div class="d2-ci-teams">' + c.teams.map(t => '<div class="d2-ci-team" style="--c:' + colour(t.name) + '"><b>' + logo(normTeam(t.name)) + esc(normTeam(t.name)) + '</b><span>' + (t.drivers.length ? t.drivers.map(nm).join('<br>') : '<span class="muted">no one yet</span>') + '</span>' + (t.drivers.length < (t.seats || 2) ? '<small>' + ((t.seats || 2) - t.drivers.length) + ' free</small>' : '') + '</div>').join('') + '</div>';
+    const wait = waitingFor(c);
+    box.innerHTML = card('Check-in · who\'s racing', head + teams + '<div class="d2-ci-rest"><p><b>Reserves in:</b> ' + list(c.reserves) + '</p><p><b>Out:</b> ' + list(c.declined) + '</p>' + (c.commentators?.length ? '<p><b>Commentating:</b> ' + list(c.commentators) + '</p>' : '') + '<div><b>Not answered:</b> ' + (wait ? wait.replace('<details class="d2-ci-wait">', '<details class="d2-ci-wait" open>') : '<span class="muted">check-in closed</span>') + '</div></div>');
+  }
   async function fillCheckin() {
     const j = await fetch('/p/checkin').then(r => r.ok ? r.json() : null).catch(() => null), el = document.getElementById('d2Checkin'), c = j?.checkin;
     if (!el || !c?.counts) return;
@@ -2719,11 +2730,13 @@
     if (p[0] === 'team' && p[1] && !DB.results.some(r => normTeam(r.team) === normTeam(p[1])) && !['cadillac', 'mercedes', 'racingbulls', 'alpine', 'redbull', 'ferrari', 'williams', 'astonmartin', 'audi', 'mclaren', 'haas'].includes(decodeURIComponent(p[1]).toLowerCase().replace(/[^a-z]/g, ''))) return notFound('team');
     const oldName = p[0] === 'circuit' && Object.keys(window.PFRL_EVENT_RENAME || {}).find(k => k.toLowerCase() === String(p[1]).toLowerCase());
     if (oldName) return go('#circuit/' + encodeURIComponent(window.PFRL_EVENT_RENAME[oldName])); // old #circuit/China links
-    if (p[0] === 'circuit' && p[1]) { const out = circuitHub(p[1]); if (out) return out;
+    if (p[0] === 'circuit' && p[1]) { const nxr = nextRace(), sqc = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), isNext = nxr && sqc(nxr.event) === sqc(decodeURIComponent(p[1]));
+      if (isNext) setTimeout(fillCiCircuit, 0); const ciBox = isNext ? '<div id="ciCircuit"></div>' : '';
+      const out = circuitHub(p[1]); if (out) return out + ciBox;
       const ev = decodeURIComponent(p[1]), sq_ = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), all = [...(typeof preSeasonRaces !== 'undefined' ? preSeasonRaces : []), ...(typeof upcomingRaces !== 'undefined' ? upcomingRaces : [])].filter(u => sq_(u.event) === sq_(ev));
       if (!all.length) return notFound('circuit');
       return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/all">Every circuit</a></div><h1>' + tflag(all[0].event) + esc(all[0].event) + '</h1><p class="muted">No PFRL championship race here yet.</p></div>' +
-        card('On the calendar', '<ul class="booth-list">' + all.sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).map(u => '<li><b>' + (u.round >= 90 ? '<a href="#races/' + u.season + '/ps' + (u.round - 90) + '">Season ' + u.season + ' pre-season ' + (u.round - 90) + '</a>' : 'Season ' + u.season + ' round ' + u.round) + '</b> · ' + esc(ukTime(u.start)) + (u.round >= 90 ? ' · no points' : '') + '</li>').join('') + '</ul>'); }
+        ciBox + card('On the calendar', '<ul class="booth-list">' + all.sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).map(u => '<li><b>' + (u.round >= 90 ? '<a href="#races/' + u.season + '/ps' + (u.round - 90) + '">Season ' + u.season + ' pre-season ' + (u.round - 90) + '</a>' : 'Season ' + u.season + ' round ' + u.round) + '</b> · ' + esc(ukTime(u.start)) + (u.round >= 90 ? ' · no points' : '') + '</li>').join('') + '</ul>'); }
     if (p[0] === 'overtaking') return go('#records/gained' + (p[1] ? '/' + p[1] : ''));
     if (p[0] === 'group' && p[1]) { const out = groupHub(decodeURIComponent(p[1]).split('|'), p[2] || 'all'); if (out) return out; }
     if (p[0] === 'rivalry' && p.length >= 3) { const out = rivalryHub(p[1], p[2], p[3] || 'all'); if (out) return out; }

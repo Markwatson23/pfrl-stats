@@ -1781,3 +1781,9 @@ body.d2 .d2-shuf-btn.prev{left:0}body.d2 .d2-shuf-btn.next{right:0}
 body.d2 #d2Shuffle:not([data-cycle]) .d2-shuf-btn{display:none}
 
 body.d2 .d2-wide{margin-top:18px}body.d2 .d2-wide>.hub-card{width:100%}
+
+/* next race page: check-in, team by team (Mark, 31 Dec 2026) */
+body.d2 .d2-ci-teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:10px 0}
+body.d2 .d2-ci-team{background:#16161a;border-top:3px solid var(--c);padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+body.d2 .d2-ci-team b{display:flex;align-items:center;gap:6px}body.d2 .d2-ci-team b img{height:18px;width:auto}
+body.d2 .d2-ci-team small{color:#39FF00;font-weight:700}body.d2 .d2-ci-rest p{margin:4px 0}

@@ -212,6 +212,16 @@
       if (!box || !open.length || document.getElementById('d2Interview') || !/^#?(home)?$/.test(location.hash)) return;
       const x = open[0], sent = open.every(y => y.sentAt);
       box.insertAdjacentHTML('afterbegin', '<section id="d2Interview" class="hub-card" style="border-left:4px solid #F37901;padding:14px 16px;margin:0 0 14px"><h2 style="margin:0 0 4px">Your PFRL Paddock interview</h2><p style="margin:0 0 10px">' + esc(x.title) + (x.replyBy ? ' · reply by ' + esc(new Date(x.replyBy).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : '') + (sent ? ' · <b>sent</b>, thanks. You can still change your answers.' : '') + '</p><a class="hub-btn" href="/interview">' + (sent ? 'See my answers' : 'Answer my questions') + '</a></section>');
+      // a pop-up as well, once a visit, until they've sent their answers (Mark, 31 Dec 2026)
+      const todo = open.find(y => !y.sentAt); let seen = null; try { seen = sessionStorage.getItem('pfrl.ivpop'); } catch { }
+      if (!todo || seen === todo.id || document.getElementById('d2IvPop')) return;
+      try { sessionStorage.setItem('pfrl.ivpop', todo.id); } catch { }
+      const n = (todo.questions || []).length, pop = document.createElement('div'); pop.id = 'd2IvPop'; pop.className = 'd2-ivpop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-labelledby', 'd2IvPopT');
+      pop.innerHTML = '<div class="d2-ivpop-box"><span class="d2-tab o">PFRL Paddock</span><h2 id="d2IvPopT">' + (todo.name ? esc(dn(todo.name)) + ', you' : 'You') + '’ve got ' + (n ? n + ' ' : '') + 'questions waiting</h2><p>' + esc(todo.title) + '. Your answers go into the article, word for word.' +
+        (todo.replyBy ? ' Reply by ' + esc(new Date(todo.replyBy).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '.' : '') + '</p><div class="d2-ivpop-acts"><a class="hub-btn" href="/interview">Answer my questions</a><button type="button" class="d2-ivpop-later">Later</button></div></div>';
+      const close = () => pop.remove(); pop.addEventListener('click', e => { if (e.target === pop || e.target.closest('.d2-ivpop-later')) close(); });
+      document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
+      document.body.append(pop); pop.querySelector('a').focus();
     });
   }
   function home() {

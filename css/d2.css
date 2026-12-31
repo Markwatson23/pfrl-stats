@@ -1840,3 +1840,10 @@ body.d2 .cilu-ban span.long{font-size:15px}body.d2 .cilu-ban span{max-width:calc
 .d2-story-qa blockquote{margin:0;padding:2px 0 2px 14px;border-left:3px solid rgba(255,255,255,.2);font-size:17px;line-height:1.6;color:#eee;white-space:pre-line;overflow-wrap:anywhere}
 @media (max-width:600px){.d2-story-cover{padding:18px 14px}.d2-story-team{padding:12px}.d2-story-body p,.d2-story-qa blockquote{font-size:16px}}
 .d2-story a{color:#39FF00;text-decoration:none}.d2-story a:hover{text-decoration:underline}.d2-story .d2-story-team h3 a{color:var(--c)}.d2-story .d2-story-driver h4 a{color:#fff}
+/* interview pop-up (31 Dec 2026) */
+.d2-ivpop{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.d2-ivpop-box{background:#141418;border-top:4px solid #FF5F00;border-radius:8px;max-width:440px;width:100%;padding:20px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.d2-ivpop-box h2{font:italic 900 24px/1.15 'Exo 2',sans-serif;text-transform:uppercase;margin:10px 0 8px}
+.d2-ivpop-box p{color:#ddd;line-height:1.5;margin:0 0 14px}
+.d2-ivpop-acts{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.d2-ivpop-later{background:none;border:0;color:#9a9aa5;font:600 15px 'Exo 2',sans-serif;cursor:pointer;text-decoration:underline}

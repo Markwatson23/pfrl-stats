@@ -1,3 +1,18 @@
+/* notifications (Mark, 31 Dec 2026): new questions, last chance, your article */
+window.pfrlPush=window.pfrlPush||(function(){
+ const u8=k=>{const p='='.repeat((4-k.length%4)%4),b=atob((k+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0));};
+ const ok=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+ const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
+ async function reg(){return navigator.serviceWorker.register('/push-sw.js',{scope:'/push/'});}
+ async function state(){if(!ok())return ios()?'ios':'no';if(Notification.permission==='denied')return 'blocked';try{const r=await navigator.serviceWorker.getRegistration('/push/');const s=r&&await r.pushManager.getSubscription();return s&&Notification.permission==='granted'?'on':'off';}catch{return 'off';}}
+ async function on(){if(!ok())return state();if(await Notification.requestPermission()!=='granted')return state();const r=await reg();await navigator.serviceWorker.ready.catch(()=>{});const key=await (await fetch('/api/push/key')).text();
+  let s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});
+  const res=await fetch('/api/push/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(s.toJSON())});if(!res.ok){await s.unsubscribe().catch(()=>{});throw new Error((await res.json().catch(()=>({}))).error||'Could not turn them on.');}return 'on';}
+ async function off(){const r=await navigator.serviceWorker.getRegistration('/push/');const s=r&&await r.pushManager.getSubscription();if(s){await fetch('/api/push/sub',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:s.endpoint})});await s.unsubscribe();}return 'off';}
+ const TXT={on:'🔔 Notifications are on. <button type="button" data-push="off">Turn off</button>',off:'<button type="button" class="pushbtn" data-push="on">🔔 Turn on notifications</button> <span>Get told when there are questions for you, and when your article is up.</span>',blocked:'Notifications are blocked for this site. Allow them in your browser settings to get them.',ios:'On iPhone: tap Share, then Add to Home Screen, open PFRL from your home screen, and turn notifications on there.',no:'This browser can’t show notifications.'};
+ async function mount(el){if(!el)return;const draw=async st=>{el.innerHTML=TXT[st||await state()];};await draw();el.addEventListener('click',async e=>{const b=e.target.closest('[data-push]');if(!b)return;b.disabled=true;try{await draw(b.dataset.push==='on'?await on():await off());}catch(x){el.insertAdjacentHTML('beforeend','<span class="pusherr"> '+String(x.message||x).replace(/</g,'&lt;')+'</span>');b.disabled=false;}});}
+ return {mount,state};})();
+
 // PFRL one-place hub (Dec 2026): a compact header and menu on every page, and compact, fully linked
 // Home, Races, Race, Standings, Drivers, Teams and Articles pages. Older deep pages (driver, team,
 // circuit, records, practice, explore, What's at stake, progression) keep working inside the same shell.
@@ -229,7 +244,8 @@
       box.insertAdjacentHTML('afterbegin', '<section id="d2Interview" class="hub-card d2-ivcard' + (last ? ' last' : '') + '"><div class="d2-ivfaces">' + cast.map(w => '<img src="/p/presenter?v=7&who=' + w + '" alt="" loading="lazy">').join('') + '</div><div class="d2-ivtxt"><span class="d2-tab o">PFRL Paddock interview</span><h2>' +
         (x.article ? 'Your words are in the article!' : sent ? 'Answers sent, thank you!' : last ? 'Last chance! Replies close at ' + esc(new Date(x.replyBy).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })) : castNames + ' have ' + (n ? n + ' ' : '') + 'questions for you') + '</h2><p>' + esc(x.title) + (by ? ' · reply by ' + esc(by) : '') + '</p>' +
         (n ? '<p class="d2-ivprog"><span class="bar"><i style="width:' + Math.round(100 * ans / n) + '%"></i></span> ' + ans + ' of ' + n + ' answered' + (sent ? ' · you can still change them' : '') + '</p>' : '') +
-        (x.article ? '<a class="hub-btn" href="' + esc(x.article) + '">Read the article</a>' : '<a class="hub-btn" href="/interview">' + (sent ? 'See my answers' : ans ? 'Carry on answering' : 'Answer my questions') + '</a>') + '</div></section>');
+        (x.article ? '<a class="hub-btn" href="' + esc(x.article) + '">Read the article</a>' : '<a class="hub-btn" href="/interview">' + (sent ? 'See my answers' : ans ? 'Carry on answering' : 'Answer my questions') + '</a>') + '<div class="d2-push" id="d2Push"></div></div></section>');
+      window.pfrlPush?.mount(document.getElementById('d2Push'));
     });
   }
   function home() {

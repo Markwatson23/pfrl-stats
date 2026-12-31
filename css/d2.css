@@ -1812,3 +1812,6 @@ body.d2 .cilu-ban span{max-width:calc(78% - 70px)}
 @media(max-width:600px){body.d2 .d2-involved,body.d2 .d2-inv-grid,body.d2 .d2-get{grid-template-columns:1fr 1fr!important}}
 @media(max-width:600px){body.d2 .d2-gis{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}body.d2 .d2-gis .d2-gi{padding:6px 8px!important;margin:0!important}body.d2 .d2-gis .d2-gi small,body.d2 .d2-gis .d2-gi span{font-size:12px}}
 body.d2 .cilu-ban span.long{font-size:15px}body.d2 .cilu-ban span{max-width:calc(80% - 62px)}body.d2 .cilu-ban img{max-width:56px}
+/* My driver bar (31 Dec 2026): boxes keep their width and move to a second row instead of overlapping */
+@media (min-width:821px){body.d2 .d2-mybar>.d2-mb:not(.d2-resnote){flex:1 0 auto}body.d2 .d2-mybar .d2-mb b,body.d2 .d2-mybar .d2-mb small{white-space:nowrap}}
+#d2PreList .booth-list a{color:inherit;text-decoration:none}#d2PreList .booth-list a:hover{color:var(--d2-green,#39FF00)}

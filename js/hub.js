@@ -687,6 +687,15 @@
         '<div class="hub-statrow d2-prerow"><div class="d2-pretitle"><small>Pre-season</small><b>No points</b></div>' + Object.entries(pre).map(([k, v]) => '<div><small>' + k + '</small><b>' + v + '</b></div>').join('') + '</div>'); }
     if (!el) return;
     el.innerHTML = card('Pre-season races', '<p class="tk-meta">No points, and not in the standings or records. Each one counts as a start.</p><ul class="booth-list">' + rows.map(({ r, me }) => '<li>' + tflag(r.event) + '<b>Pre-season ' + (r.round - 90) + ' · ' + esc(r.event) + '</b>: ' + (me.status === 'Finished' ? 'P' + me.position : esc(me.status)) + (me.grid ? ' from P' + me.grid + ' on the grid' : '') + (me.team ? ' · ' + esc(normTeam(me.team)) : '') + '</li>').join('') + '</ul>'); el.hidden = false; }
+  // pre-season races on team and circuit pages too (Mark, 31 Dec 2026: "the whole website updates everywhere"), kept apart like friendlies
+  async function fillPreList(id, pick, title) { const j = await fetch((ONE_SITE ? '' : STUDIO) + '/data/practice-results.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    const el = document.getElementById(id); if (!el) return;
+    const rows = (j?.races || []).filter(x => pick(x)).sort((a, b) => (b.race.date || '').localeCompare(a.race.date || ''));
+    if (!rows.length) return;
+    el.innerHTML = card(title, '<p class="tk-meta">No points, and not in the standings or records.</p><ul class="booth-list">' + rows.map(x => { const r = x.race, w = (x.results || []).find(y => y.status === 'Finished' && y.position === 1);
+      const mine = pick.rows ? pick.rows(x) : [];
+      return '<li>' + tflag(r.event) + '<b><a href="#race/' + r.season + '/' + r.round + '">Pre-season ' + (r.round - 90) + ' · ' + esc(r.event) + '</a></b> · Season ' + r.season +
+        (mine.length ? ': ' + mine.map(y => (isDriver(y.driver) ? dLink(y.driver) : esc(dn(y.driver))) + ' ' + (y.status === 'Finished' ? 'P' + y.position : esc(y.status))).join(', ') : w ? ': won by ' + (isDriver(w.driver) ? dLink(w.driver) : esc(dn(w.driver))) : '') + '</li>'; }).join('') + '</ul>'); }
   // a driver on the season roster with no PFRL results yet (Johny, SteveO…): a page instead of "not found" (23 Dec 2026)
   function newDriver(name) { const e = rosterOf(name); if (!e) return null;
     const team = rosterTeam(e), reserve = /reserve/.test(e.role || ''), u = (typeof upcomingRaces !== 'undefined' ? upcomingRaces : []).filter(x => x.season === current && x.round >= 1).sort((a, b) => a.round - b.round)[0];
@@ -1129,6 +1138,7 @@
       '<p class="d2-stake-lead"><a class="hub-team" href="' + teamUrl(TL.name, s) + '" style="color:' + colour(TL.name) + '">' + esc(TL.name) + '</a> lead on <b>' + TL.points + '</b>.</p>' +
       trivals.map(t => { const gap = TL.points - t.points; return '<div class="d2-stake-row" style="--c:' + colour(t.name) + '"><i></i><span><a class="hub-team" href="' + teamUrl(t.name, s) + '" style="color:' + colour(t.name) + '">' + esc(t.name) + '</a> <em>' + t.points + ' pts · ' + gap + ' behind</em><br>' + (finale ? (t.wins > TL.wins + 1 ? 'need to outscore ' + esc(TL.name) + ' by ' + gap + ' or more in ' + esc(nx.event) + '. Level on points goes their way on countback (wins: ' + esc(t.name) + ' ' + t.wins + ', ' + esc(TL.name) + ' ' + TL.wins + ').' : 'need to outscore ' + esc(TL.name) + ' by ' + (gap + 1) + ' or more in ' + esc(nx.event) + '. By exactly ' + gap + ' leaves them level, settled on countback (wins so far: ' + esc(t.name) + ' ' + t.wins + ', ' + esc(TL.name) + ' ' + TL.wins + ').') : 'can still close the gap: ' + maxT + ' points still available per team.') + '</span></div>'; }).join('');
     // Home (Mark, 11 Dec 2026): the title fight in one card
+    if (raceWeekOnly === 'home' && left > 3) return ''; // Home: only for the last three races (31 Dec 2026: after Round 1 it listed all 19 drivers)
     if (raceWeekOnly === 'home') return card((finale ? 'Title decider · ' : 'Title fight · ') + esc(nx.event), '<div class="d2-td"><div><h3 class="d2-wd-h">Drivers</h3>' + title + '</div><div><h3 class="d2-wd-h">Constructors</h3>' + ttitle + '</div></div>', more('#standings/' + s, 'What\'s at stake'));
     // every driver: the highest and lowest place still possible
     const range = D.filter(d => d.points > 0).map((d, i) => {
@@ -2772,7 +2782,8 @@
     if (oldName) return go('#circuit/' + encodeURIComponent(window.PFRL_EVENT_RENAME[oldName])); // old #circuit/China links
     if (p[0] === 'circuit' && p[1]) { const nxr = nextRace(), sqc = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), isNext = nxr && sqc(nxr.event) === sqc(decodeURIComponent(p[1]));
       if (isNext) setTimeout(fillCiCircuit, 0); const ciBox = isNext ? '<div id="ciCircuit"></div>' : '';
-      const out = circuitHub(p[1]); if (out) return out + ciBox;
+      { const sqe = sqc(decodeURIComponent(p[1])); setTimeout(() => fillPreList('d2PreList', x => sqc(x.race.event) === sqe || sqc(x.race.circuitId) === sqe, 'Pre-season races here'), 0); }
+      const out = circuitHub(p[1]); if (out) return out + ciBox + '<div id="d2PreList"></div>';
       const ev = decodeURIComponent(p[1]), sq_ = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), all = [...(typeof preSeasonRaces !== 'undefined' ? preSeasonRaces : []), ...(typeof upcomingRaces !== 'undefined' ? upcomingRaces : [])].filter(u => sq_(u.event) === sq_(ev));
       if (!all.length) return notFound('circuit');
       return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#races/all">Every circuit</a></div><h1>' + tflag(all[0].event) + esc(all[0].event) + '</h1><p class="muted">No PFRL championship race here yet.</p></div>' +
@@ -2785,7 +2796,8 @@
     if (p[0] === 'achievements' && p[1]) { const out = achievementsHub(p[1]); if (out) return out; }
     if (p[0] === 'progress') return go('#standings/' + (p[1] || current) + (p[2] === 'teams' ? '/teams' : ''));
     if (p[0] === 'teamvs' && p[2]) { const out = teamVsHub(p[1], p[2], p[3]); if (out) return out; }
-    if (p[0] === 'team' && p[1]) { const out = teamHub(p[1], p[2]); if (out) return out; }
+    if (p[0] === 'team' && p[1]) { const out = teamHub(p[1], p[2]); if (out) { const tn = normTeam(decodeURIComponent(p[1])), pick = x => (x.results || []).some(y => normTeam(y.team) === tn);
+      pick.rows = x => (x.results || []).filter(y => normTeam(y.team) === tn).sort((a, b) => (a.position || 99) - (b.position || 99)); setTimeout(() => fillPreList('d2PreList', pick, 'Pre-season races'), 0); return out + '<div id="d2PreList"></div>'; } }
     if (p[0] === 'stakes') return go('#standings/' + (Number(p[1]) || current));
     if (h === 'circuits') return circuitsPage();
     if (h === '' || h === 'home') return home();

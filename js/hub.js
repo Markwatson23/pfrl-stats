@@ -436,7 +436,7 @@
     try {
       await loadGfx(); if (!window.PFRL_GRAPHICS?.calendar) return showList();
       const pr = await fetch('/data/practice-results.json').then(r => r.ok ? r.json() : null).catch(() => null);
-      const day = iso => { const t = new Date(iso), o = { timeZone: 'Europe/London' }; return t.toLocaleDateString('en-GB', { ...o, weekday: 'short' }) + ' ' + t.toLocaleDateString('en-GB', { ...o, day: 'numeric', month: 'short' }); };
+      const day = iso => { const t = new Date(iso || ''), o = { timeZone: 'Europe/London' }; if (!iso || isNaN(t)) return ''; /* no date saved (Season 11): left blank (Mark, 31 Dec 2026) */ return t.toLocaleDateString('en-GB', { ...o, weekday: 'short' }) + ' ' + t.toLocaleDateString('en-GB', { ...o, day: 'numeric', month: 'short' }); };
       const win = rows => rows.find(x => x.position === 1 && fin(x));
       const pre = (typeof preSeasonRaces !== 'undefined' ? preSeasonRaces : []).filter(u => u.season === s).map(u => { const x = (pr?.races || []).find(q => q.race.season === s && q.race.round === u.round), w = x && win(x.results);
         return { round: 'PS' + (u.round - 90), event: u.event, date: day(u.start), winner: w ? dn(w.driver) : '', team: w ? normTeam(w.team) : '', color: w ? colour(w.team) : null, go: x ? '#race/' + s + '/' + u.round : circuitUrl(u.event), who: w && isDriver(w.driver) ? w.driver : null }; });
@@ -447,7 +447,7 @@
       await PFRL_GRAPHICS.calendar(cv, { season: s, rows, note: nR + (nR === 1 ? ' round' : ' rounds') + (nP ? ' + ' + nP + ' pre-season' : '') });
       const W = cv.width, H = cv.height, pc = (v, of) => (100 * v / of).toFixed(3) + '%', ev = cv._cols?.find(c => c.k === 'driver'), wc = cv._cols?.find(c => c.k === 'main');
       const links = (cv._rows || []).map((b, i) => { const r = rows[i]; if (!r) return '';
-        return '<a class="d2-calhit" href="' + r.go + '" style="left:' + pc(ev ? ev.x : 210, W) + ';top:' + pc(b.y, H) + ';width:' + pc(ev?.w || 380, W) + ';height:' + pc(b.h, H) + '" aria-label="' + esc((typeof r.round === 'number' ? 'Round ' + r.round : 'Pre-season ' + r.round.slice(2)) + ': ' + r.event + ', ' + r.date) + '"></a>' +
+        return '<a class="d2-calhit" href="' + r.go + '" style="left:' + pc(ev ? ev.x : 210, W) + ';top:' + pc(b.y, H) + ';width:' + pc(ev?.w || 380, W) + ';height:' + pc(b.h, H) + '" aria-label="' + esc((typeof r.round === 'number' ? 'Round ' + r.round : 'Pre-season ' + r.round.slice(2)) + ': ' + r.event + (r.date ? ', ' + r.date : '')) + '"></a>' +
           (r.who ? '<a class="d2-calhit" href="' + driverUrl(r.who) + '" style="left:' + pc((wc ? wc.x : 1240) - 300, W) + ';top:' + pc(b.y, H) + ';width:' + pc(300, W) + ';height:' + pc(b.h, H) + '" aria-label="' + esc('Winner: ' + r.winner) + '"></a>' : ''); }).join('');
       box.innerHTML = '<img src="' + cv.toDataURL('image/png') + '" alt="Season ' + s + ' calendar">' + links; box.removeAttribute('aria-busy');
     } catch { showList(); }

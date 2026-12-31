@@ -545,7 +545,7 @@
       '<div class="d2-pair">' + card('Qualifying', '<div class="d2-rows full">' + qrows.join('') + '</div>') +
       card('Race classification', '<div class="d2-rows full">' + cls.join('') + '</div>') + '</div>' +
       raceReportCard(r, rows) +
-      myRaceCard(r, rows, season, round, prev) +
+      /* My race card removed from race pages (Mark, 31 Dec 2026: "don't think we need these anymore") */
       mediaGrid(season + '-' + round) +
       '<nav class="hub-prevnext">' + (prev ? '<a href="' + raceUrl(prev) + '">← R' + prev.round + ' ' + esc(prev.event) + '</a>' : '<span></span>') + (next ? '<a href="' + raceUrl(next) + '">R' + next.round + ' ' + esc(next.event) + ' →</a>' : '') + '</nav>';
   }
@@ -2600,7 +2600,7 @@
       row(hm(S - 15 * 60e3), 'Qualifying and race', 'In Race Day VC, lights out ' + hm(S), st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby'),
       row('After the race', 'Cooldown room', 'Chat until the next morning', st(raceEnd, coolTo), '#lobby', 'Join'),
       row('22:00', 'Incidents', 'Reports open 22:00, close Wed 22:00', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Open'),
-      row('Next day', 'Race card and photos', 'Download your card, add photos', '', '', ''),
+      row('Next day', 'Race photos', 'Add your photos from the race', '', '', ''),
       row('Thursday 20:00', 'Race review', 'The full story, with your quotes', '', '', '')] : [];
     box.innerHTML = card('Your race week',
       /* the season setup lives in the Make it yours strip at the top, so it isn't shown twice */

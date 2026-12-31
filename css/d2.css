@@ -1752,3 +1752,10 @@ body.d2 .d2-calhit:hover,body.d2 .d2-calhit:focus-visible{outline:2px solid #39F
 /* My driver bar (Mark, 31 Dec 2026): the reserve note gets its own row under the bar; the name always shows; the Season box text a little smaller */
 @media (min-width:821px){body.d2 .d2-mybar{flex-wrap:wrap!important}body.d2 .d2-mybar .d2-mb.d2-resnote{flex:1 1 100%;order:99;border-left:0;border-top:1px solid rgba(255,255,255,.08);margin-top:10px;padding:10px 4px 2px;flex-direction:row;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
 body.d2 .d2-mybar .d2-mb.d2-resnote small{flex:none}body.d2 .d2-mybar .d2-mb.champ b{font-size:19px;white-space:nowrap}body.d2 .d2-mybar .d2-mb-who strong{max-width:240px}}
+
+/* Home pre-season tables, compact (Mark, 31 Dec 2026) */
+body.d2 .d2-compact table.hub-standings td,body.d2 .d2-compact table.hub-standings th{padding-top:5px!important;padding-bottom:5px!important;font-size:13px}
+body.d2 .d2-compact .d2-teamc img.d2-tl{height:16px!important}
+
+/* wet tyre icons in line with their text (Mark, 31 Dec 2026) */
+body.d2 svg.d2-tyreic{vertical-align:middle;position:relative;top:-1px;margin-right:4px;flex:none}

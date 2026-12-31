@@ -964,8 +964,8 @@ window.pfrlPush=window.pfrlPush||(function(){
     const draft = j.published ? '' : '<div class="d2-story-draft"><b>Draft, only admins can see this.</b> ' + (j.approved ? 'Approved by ' + esc(j.approved.by) + ': it goes up by itself on ' + esc(when(j.publishAt)) + ' UK with every answer sent by then. ' : '<b>Not approved</b>: nothing is published until it’s approved on Admin › Interviews. ') +
       (j.sent ? (j.quotes || []).length + ' of ' + j.asked + ' drivers have sent their answers so far.' : (j.quotes || []).length ? (j.quotes || []).length + ' answer' + ((j.quotes || []).length > 1 ? 's' : '') + ' so far (sent to ' + (j.sentTo || []).length + ' driver' + ((j.sentTo || []).length === 1 ? '' : 's') + ' only).' : 'The questions haven’t been sent to the whole grid yet (Admin › Interviews).') +
       ((j.held || []).length ? '<br><b>Held back (not in the article):</b> ' + j.held.map(h => esc(h.name) + ': ' + esc(h.why)).join(', ') : '') + '</div>';
-    if (j.written) { box.removeAttribute('aria-busy'); // the written article from the Articles chat (Mark, 31 Dec 2026)
-      box.innerHTML = draft + storyMd(j.written, { tag: 'PFRL Paddock · ' + (first ? 'Season ' + s + ' preview' : 'Race preview'), title: tflag(race.event) + (first ? 'Season ' + s + ' starts in ' : '') + ev, meta: 'Season ' + s + ' · Round ' + rd + ' · ' + esc(when(race.start)) + ' UK' + (race.format ? ' · ' + esc(race.format) : '') + (pubTxt ? ' · ' + pubTxt : ''), colour: '#FF5F00',
+    if (j.written) { const wmd = autoGraphics(j.written, await articleGraphics(s, rd, 'preview', first)); box.removeAttribute('aria-busy'); // the written article from the Articles chat (Mark, 31 Dec 2026)
+      box.innerHTML = draft + storyMd(wmd, { tag: 'PFRL Paddock · ' + (first ? 'Season ' + s + ' preview' : 'Race preview'), title: tflag(race.event) + (first ? 'Season ' + s + ' starts in ' : '') + ev, meta: 'Season ' + s + ' · Round ' + rd + ' · ' + esc(when(race.start)) + ' UK' + (race.format ? ' · ' + esc(race.format) : '') + (pubTxt ? ' · ' + pubTxt : ''), colour: '#FF5F00',
         lineup: () => (setTimeout(() => lineupImage(s, R.slice(), lastT, dRank, nameOf), 0), '<div id="luImg" class="d2-calimg d2-story-img" aria-busy="true"></div>'),
         calendar: () => (setTimeout(() => calImage(s, DB.races.filter(r => r.season === s && r.round >= 1 && r.round < 90), (typeof upcomingRaces !== 'undefined' ? upcomingRaces : []).filter(u => u.season === s)), 0), '<div id="calImg" class="d2-calimg d2-story-img" aria-busy="true"></div>') });
       return; }
@@ -988,6 +988,40 @@ window.pfrlPush=window.pfrlPush||(function(){
   // the written article (markdown from the Articles chat) as a site page: # title, ## sections, ### sub-heads, **bold**,
   // *italic*, > quotes, - lists, [links](url), ![pictures](/site/path), --- dividers, {{lineup}} and {{calendar}} graphics.
   // Everything is escaped; links only to this site or https; pictures only from this site.
+  // the relevant graphics, put in by themselves and the right amount (Mark, 31 Dec 2026; editorial guide: no more than about
+  // three sections in a row without a picture, and no graphics just to fill space). Each official graphic goes under the
+  // section it belongs to (results under the race summary, standings under the championship, and so on); then any run of
+  // three sections without a picture gets the next relevant one. If the article already places its own pictures, it's left alone.
+  // The official race graphics are saved pictures, so a published article never changes.
+  function autoGraphics(md, list) {
+    if (/\{\{|!\[/.test(md) || !list.length) return md;
+    const L = String(md).split('\n'), secs = []; L.forEach((l, i) => { if (/^## /.test(l.trim())) secs.push({ i, t: l.trim().slice(3).toLowerCase(), g: [] }); });
+    if (!secs.length) return md;
+    const used = new Set(), give = (sec, g) => { sec.g.push(g); used.add(g); (g.with || []).forEach(w => { if (!used.has(w)) { sec.g.push(w); used.add(w); } }); };
+    for (const g of list) { if (used.has(g) || !g.re) continue; const sec = secs.find(x => g.re.test(x.t) && x.g.length < 2); if (sec) give(sec, g); }
+    let run = 0; for (const sec of secs) { if (sec.g.length) { run = 0; continue; } if (++run >= 4) { const g = list.find(x => !used.has(x) && !x.only); if (g) { give(sec, g); run = 0; } } }
+    for (const sec of [...secs].reverse()) if (sec.g.length) L.splice(sec.i + 1, 0, '', ...sec.g.map(g => g.token), '');
+    return L.join('\n');
+  }
+  async function articleGraphics(s, rd, kind, first) {
+    const j = await fetch('/p/race-graphics.json').then(r => r.ok ? r.json() : null).catch(() => null), items = j?.items || [];
+    const of = (S, R, cap) => items.find(x => x.season === S && x.round === R && (cap instanceof RegExp ? cap.test(x.caption) : x.caption === cap));
+    const G = (x, re, extra = {}) => x ? { token: '{{g:' + x.id + '|' + x.caption.replace(/[{}|]/g, '') + '}}', re, ...extra } : null;
+    if (kind === 'review') {
+      const ct = G(of(s, rd, "Constructors' standings"), null, { only: true });
+      return [G(of(s, rd, 'Race results'), /60 seconds|result|summary|classification/), G(of(s, rd, /^Race Winner/), /winner|podium|race story|the story/),
+        G(of(s, rd, "Drivers' standings"), /championship|standings|title/, { with: ct ? [ct] : [] }), G(of(s, rd, 'Starting grid'), /starting grid|the start\b|lights out|first lap/),
+        G(of(s, rd, /^Driver of the Day/), /driver of the day|dotd|around the grid/), G(of(s, rd, /^Fastest Lap/), /fastest/), G(of(s, rd, 'Qualifying'), /qualif/),
+        G(of(s, rd, /^Cleanest Driver/), /clean/), G(of(s, rd, /^Pole Position/), /pole/)].filter(Boolean);
+    }
+    // a preview: the line-up and calendar for the opener; the standings as they stand before this race
+    const prior = items.filter(x => x.season === s && x.round < rd && x.round >= 1 && x.round < 90).sort((a, b) => b.round - a.round)[0];
+    const lastS = prior ? null : items.filter(x => x.season === s - 1 && x.round < 90).sort((a, b) => b.round - a.round)[0];
+    const pr = prior || lastS, ct = pr ? G(of(pr.season, pr.round, "Constructors' standings"), null, { only: true }) : null;
+    return [first ? { token: '{{lineup}}', re: /grid guide|line-up|lineup|the teams|team by team/ } : null,
+      pr ? G(of(pr.season, pr.round, "Drivers' standings"), prior ? /championship|standings|title|maths|hook/ : /last season|season \d+ (review|recap)|champion/, { with: ct ? [ct] : [], only: !prior }) : null,
+      first ? { token: '{{calendar}}', re: /calendar|season ahead|the season|closing|together|ahead|final word/, only: true } : null].filter(Boolean);
+  }
   function storyMd(md, o) {
     const okUrl = u => /^(\/(?!\/)|#)/.test(u) || /^https:\/\//.test(u), okImg = u => /^\/(?!\/)/.test(u) || /^https:\/\/pfrl\.co\.uk\//.test(u);
     const inl = t => esc(t).replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, a, u) => okImg(u) ? '<img class="d2-story-pic" src="' + u + '" alt="' + a + '" loading="lazy">' : '')
@@ -1003,6 +1037,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       if (/^## /.test(l)) { flush(); out += '<h2 class="d2-story-h">' + inl(l.slice(3)) + '</h2>'; return; }
       if (/^#{3,} /.test(l)) { flushP(); body += '<h3>' + inl(l.replace(/^#+ /, '')) + '</h3>'; return; }
       if (/^(-{3,}|\*{3,})$/.test(l)) { flushP(); body += '<hr>'; return; }
+      const gk = l.match(/^\{\{g:([a-f0-9]{8,40})(?:\|([^}]*))?\}\}$/); if (gk) { flush(); out += '<figure class="d2-story-gfx"><img src="/p/graphic/' + gk[1] + '" alt="' + esc(gk[2] || '') + '" loading="lazy"></figure>'; return; }
       const tk = l.match(/^\{\{(lineup|calendar)\}\}$/); if (tk) { flush(); if (o[tk[1]]) out += o[tk[1]](); return; }
       if (/^>\s?/.test(l)) { if (para.length || list.length) { const q = quote; quote = []; flushP(); quote = q; } quote.push(l.replace(/^>\s?/, '')); return; }
       if (/^[-*] /.test(l)) { if (para.length || quote.length) { const k = list; list = []; flushP(); list = k; } list.push(l.slice(2)); return; }
@@ -1011,7 +1046,7 @@ window.pfrlPush=window.pfrlPush||(function(){
     return '<header class="d2-story-cover" style="--c:' + o.colour + '"><span class="d2-tab o">' + o.tag + '</span><h1>' + title + '</h1><p class="muted">' + o.meta + '</p></header>' + out;
   }
   // the race review, written by the site from the result and the post-race answers (Mark, 31 Dec 2026: "all"), Thursday 20:00
-  function fillReview(box, j, s, rd, race, when, ed) {
+  async function fillReview(box, j, s, rd, race, when, ed) {
     const r = DB.races.find(x => x.season === s && x.round === rd), rows = r ? raceRows(r).slice().sort((a, b) => (fin(a) ? a.position : 99) - (fin(b) ? b.position : 99)) : [];
     const R = (typeof currentRoster !== 'undefined' ? currentRoster : []), key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const quotes = j.quotes || [], qOf = name => quotes.find(q => key(q.name) === key(name) || key(q.name) === key(dn(name)));
@@ -1026,7 +1061,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       return '<div class="d2-story-driver" style="--c:' + colour(x.team) + '"><h4>' + (e ? '<img class="d2-story-helm" src="/p/helmet/' + encodeURIComponent(e.id) + '?top" alt="" loading="lazy" onerror="this.remove()">' : '') + flag(x.driver) + dL(x.driver) + ' <span class="muted">' + (fin(x) ? 'P' + x.position : esc(x.status)) + '</span></h4>' +
         q.qa.map(a => '<div class="d2-story-qa"><p class="d2-story-q">' + esc(a.q) + '</p><blockquote>“' + esc(a.a) + '”</blockquote></div>').join('') + '</div>'; }).join('');
     const draft = j.published ? '' : '<div class="d2-story-draft"><b>Draft, only admins can see this.</b> ' + (j.approved ? 'Approved: it goes up by itself on ' + esc(when(j.publishAt)) + ' UK.' : '<b>Not approved</b>: nothing is published until it’s approved on Admin › Interviews.') + ' ' + quotes.length + ' drivers have sent answers so far.</div>';
-    if (j.written) { box.removeAttribute('aria-busy'); box.innerHTML = draft + storyMd(j.written, { tag: 'PFRL Paddock · Race review', title: tflag(race.event) + esc(race.event), meta: 'Season ' + s + ' · Round ' + rd + (j.published ? ' · Published ' + esc(when(j.publishAt)) + ' UK' : ''), colour: '#39FF00' }); return; }
+    if (j.written) { const wmd = autoGraphics(j.written, await articleGraphics(s, rd, 'review', false)); box.removeAttribute('aria-busy'); box.innerHTML = draft + storyMd(wmd, { tag: 'PFRL Paddock · Race review', title: tflag(race.event) + esc(race.event), meta: 'Season ' + s + ' · Round ' + rd + (j.published ? ' · Published ' + esc(when(j.publishAt)) + ' UK' : ''), colour: '#39FF00' }); return; }
     box.removeAttribute('aria-busy');
     box.innerHTML = draft + '<header class="d2-story-cover" style="--c:#39FF00"><span class="d2-tab o">PFRL Paddock · Race review</span><h1>' + tflag(race.event) + esc(race.event) + '</h1><p class="muted">Season ' + s + ' · Round ' + rd + (j.published ? ' · Published ' + esc(when(j.publishAt)) + ' UK' : '') + '</p></header>' +
       '<section class="hub-card d2-story-body">' + (intro || '<p class="muted">The result isn’t on the site yet.</p>') + '</section>' +

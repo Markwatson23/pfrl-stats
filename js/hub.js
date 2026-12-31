@@ -237,6 +237,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       }
       if (!box || !open.length || document.getElementById('d2Interview') || !/^#?(home)?$/.test(location.hash)) return;
       const x = open[0], sent = open.every(y => y.sentAt);
+      if (sent && !x.article) return; // gone from Home once their answers are sent; back only when the article with their words is up (Mark, 31 Dec 2026)
       // themed with the presenters, so it's there after the pop-up is closed (Mark, 31 Dec 2026)
       const NM = { jess: 'Jess', jack: 'Jack', holly: 'Holly', dusty: 'Dusty', ollie: 'Ollie' }, cast = ['jess', ...['jack', 'holly', 'dusty', 'ollie'].filter(w => (x.voices || []).includes(w))]; if (cast.length < 2) cast.push('jack', 'dusty');
       const castNames = cast.map(w => NM[w]).slice(0, -1).join(', ') + ' and ' + NM[cast.at(-1)];

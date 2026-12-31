@@ -207,7 +207,7 @@
   // Interviews (Articles chat brief, 16 Dec 2026): a signed-in driver with an open interview sees it at the top of Home
   function interviewCard() {
     if (!(ONE_SITE || /^(127\.0\.0\.1|localhost)$/.test(location.hostname))) return;
-    (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => me ? fetch('/api/interview').then(r => r.ok ? r.json() : null).catch(() => null) : null).then(d => { // signed-in only (no error for visitors, 21 Dec 2026)
+    (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(me => me ? (window.pfrlIv ??= fetch('/api/interview').then(r => r.ok ? r.json() : null).catch(() => null)) : null).then(d => { // signed-in only (no error for visitors, 21 Dec 2026)
       const box = document.getElementById('content'), open = (d?.items || []).filter(x => x.open);
       // a pop-up as well, once a visit, until they've sent their answers (Mark, 31 Dec 2026)
       const todo = open.find(y => !y.sentAt); let seen = null; try { seen = sessionStorage.getItem('pfrl.ivpop'); } catch { }
@@ -222,7 +222,12 @@
       }
       if (!box || !open.length || document.getElementById('d2Interview') || !/^#?(home)?$/.test(location.hash)) return;
       const x = open[0], sent = open.every(y => y.sentAt);
-      box.insertAdjacentHTML('afterbegin', '<section id="d2Interview" class="hub-card" style="border-left:4px solid #F37901;padding:14px 16px;margin:0 0 14px"><h2 style="margin:0 0 4px">Your PFRL Paddock interview</h2><p style="margin:0 0 10px">' + esc(x.title) + (x.replyBy ? ' · reply by ' + esc(new Date(x.replyBy).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : '') + (sent ? ' · <b>sent</b>, thanks. You can still change your answers.' : '') + '</p><a class="hub-btn" href="/interview">' + (sent ? 'See my answers' : 'Answer my questions') + '</a></section>');
+      // themed with the presenters, so it's there after the pop-up is closed (Mark, 31 Dec 2026)
+      const ans = (x.answers || []).filter(a => String(a || '').trim()).length, n = (x.questions || []).length, by = x.replyBy ? new Date(x.replyBy).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+      box.insertAdjacentHTML('afterbegin', '<section id="d2Interview" class="hub-card d2-ivcard"><div class="d2-ivfaces">' + ['jess', 'jack', 'dusty'].map(w => '<img src="/p/presenter?who=' + w + '" alt="" loading="lazy">').join('') + '</div><div class="d2-ivtxt"><span class="d2-tab o">PFRL Paddock interview</span><h2>' +
+        (sent ? 'Answers sent, thank you!' : 'Jess, Jack and Dusty have ' + (n ? n + ' ' : '') + 'questions for you') + '</h2><p>' + esc(x.title) + (by ? ' · reply by ' + esc(by) : '') + '</p>' +
+        (n ? '<p class="d2-ivprog"><span class="bar"><i style="width:' + Math.round(100 * ans / n) + '%"></i></span> ' + ans + ' of ' + n + ' answered' + (sent ? ' · you can still change them' : '') + '</p>' : '') +
+        '<a class="hub-btn" href="/interview">' + (sent ? 'See my answers' : ans ? 'Carry on answering' : 'Answer my questions') + '</a></div></section>');
     });
   }
   function home() {
@@ -2774,6 +2779,7 @@
     const week = nx ? [
       // race day times from the league's Race-Day-Times-and-Info post (Mark, 13 Dec 2026)
       // check-in numbers and Waiting for sit in this row (Mark, 14 Dec 2026), filled from the Discord check-in
+      row('Before race day', 'Your interview', '<span id="d2WkIv">Jess, Jack and Dusty\'s questions for the preview</span>', '', '', ''),
       row('Race day', 'Check in on Discord', '<span id="d2Checkin">Closes ' + hm(S - 4 * 36e5) + ', 4 hours before</span>', st(S - 3 * 864e5, S - 4 * 36e5), '', '', true),
       row('12:00', 'Race lobby', 'Chat, see who is streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join'),
       row('17:00', 'Helmet of the week', 'Vote until 17:00 the next day', st(S - 3.25 * 3600e3, S + 20.75 * 3600e3), STUDIO + '/gallery', 'Vote'),
@@ -2787,6 +2793,12 @@
       /* the season setup lives in the Make it yours strip at the top, so it isn't shown twice */
       (nx ? '<h3 class="d2-wk-h">' + esc(nx.event) + ' race week <small>Only check-in is required</small></h3><ol class="d2-wk-list">' + week.join('') + '</ol>' : ''));
     if (nx && ONE_SITE) fillCheckin();
+    // the interview in the race week list (Mark, 31 Dec 2026): open now with progress, or sent
+    (window.pfrlIv ??= fetch('/api/interview').then(r => r.ok ? r.json() : null).catch(() => null)).then(d => { const el = document.getElementById('d2WkIv'), li = el?.closest('li'); if (!li) return;
+      const x = (d?.items || []).find(y => y.open) || (d?.items || [])[0]; if (!x) { li.remove(); return; }
+      const ans = (x.answers || []).filter(a => String(a || '').trim()).length, n = (x.questions || []).length;
+      el.textContent = x.sentAt ? 'Sent ✓ Thanks! It goes in the preview' : x.open ? ans + ' of ' + n + ' answered' + (x.replyBy ? ', reply by ' + new Date(x.replyBy).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '') : 'Closed';
+      if (x.open) { li.classList.add(x.sentAt ? 'past' : 'now'); if (!x.sentAt) li.insertAdjacentHTML('beforeend', '<a class="d2-wk-go" href="/interview">' + (ans ? 'Carry on' : 'Answer') + '</a>'); } else li.classList.add('past'); });
   }
   function involved(where) {
     const it = (href, title, text, ext) => '<a class="d2-gi" href="' + href + '"' + (ext && !ONE_SITE ? ' target="_blank" rel="noopener"' : '') + '><b>' + title + '</b><span>' + text + '</span></a>';
@@ -2794,6 +2806,7 @@
       it(STUDIO + '/photos', 'Race photos', 'Approved shots go on the race page', 1) +
       it(STUDIO + '/studio', 'Your helmet', 'Shows beside your name everywhere', 1) +
       it(STUDIO + '/gallery', 'Vote on helmets', 'Like the best in the gallery', 1) +
+      (ONE_SITE ? it('/interview', 'Your interview', 'Answer Jess, Jack and Dusty for the articles') : '') +
       it('#lobby', 'Race night lobby', 'Chat before and after the race') +
       it('#links', 'Stream and socials', 'On your driver page and in the lobby') +
       (ONE_SITE ? it('/watch', 'Watch the race', 'Every driver\'s onboard on one screen') : '') + // Watch (Mark, 17 Dec 2026)

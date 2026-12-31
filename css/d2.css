@@ -1759,3 +1759,12 @@ body.d2 .d2-compact .d2-teamc img.d2-tl{height:16px!important}
 
 /* wet tyre icons in line with their text (Mark, 31 Dec 2026) */
 body.d2 svg.d2-tyreic{vertical-align:middle;position:relative;top:-1px;margin-right:4px;flex:none}
+
+body.d2 .d2-champsub{font:italic 800 13px 'Exo 2',sans-serif;text-transform:uppercase;color:var(--d2-mut);margin:14px 0 6px}
+
+/* race week check-in tile, tidy (Mark, 31 Dec 2026) */
+body.d2 .d2-ci-me{display:block;font-weight:800;margin:4px 0}body.d2 .d2-ci-me.no{color:#FF5F00}body.d2 .d2-ci-me.yes{color:#39FF00}
+body.d2 details.d2-ci-wait{display:block;margin-top:4px;font-size:12px;color:var(--d2-mut)}body.d2 details.d2-ci-wait summary{cursor:pointer;color:#cfd0d8;font-weight:600}
+
+/* Home: the next race map smaller, so the Latest result card beside it has no big gap (Mark, 31 Dec 2026) */
+body.d2 .d2-next .d2-map{max-height:230px;width:auto;max-width:100%;display:block;margin:6px auto 0}

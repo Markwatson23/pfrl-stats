@@ -1806,3 +1806,8 @@ body.d2 .cilu-ban.dark img{filter:brightness(0)!important}
 /* My driver bar: boxes share the width, and the check-in box (Mark, 31 Dec 2026) */
 @media (min-width:821px){body.d2 .d2-mybar>.d2-mb:not(.d2-resnote){flex:1 1 0}body.d2 .d2-mybar .d2-mb-links{flex:none}}
 body.d2 .d2-mb-ci.ok b{color:#39FF00}body.d2 .d2-mb-ci.no b{color:#FF5F00}
+/* check-in banners: the team name stops before the colour stripes (live check, 31 Dec 2026: "ASTON MART|N") */
+body.d2 .cilu-ban span{max-width:calc(78% - 70px)}
+/* Get involved on a phone: two columns, shorter (live check, 31 Dec 2026) */
+@media(max-width:600px){body.d2 .d2-involved,body.d2 .d2-inv-grid,body.d2 .d2-get{grid-template-columns:1fr 1fr!important}}
+@media(max-width:600px){body.d2 .d2-gis{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}body.d2 .d2-gis .d2-gi{padding:6px 8px!important;margin:0!important}body.d2 .d2-gis .d2-gi small,body.d2 .d2-gis .d2-gi span{font-size:12px}}

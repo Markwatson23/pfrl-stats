@@ -751,7 +751,10 @@
     const tools = '<div class="d2-standtools"><span class="d2-gapsw" role="group" aria-label="Gap to"><small>Gap to</small><button type="button" data-gap="ahead" aria-pressed="true">Car ahead</button><button type="button" data-gap="lead" aria-pressed="false">Leader</button></span>' + (me_ && stable(s).drivers.some(d => d.name === me_) ? '<button type="button" class="hub-btn d2-jumpme" onclick="document.querySelector(\'.hub-standings tr.me\')?.scrollIntoView({behavior:\'smooth\',block:\'center\'})">Jump to me</button>' : '') + '</div>';
     return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s, [['#standings/all', 'All-time records']]) + '</div>' + champs + '<div class="d2-standpage"><div class="d2-stk">' + stakesPage(s, true) + '</div><div class="d2-tables">' +
       (!DB.races.some(r => r.season === s && r.round >= 1) ? card('Season ' + s, '<p class="muted">The championship starts with the first race' + (u => u ? ': ' + esc(u.event) + ', ' + shortUk(u.start) : '')(upcomingRaces.filter(u => u.season === s).sort((a, b) => a.round - b.round)[0]) + '.</p>') + preSeasonTables(s) : '') +
-      (!DB.races.some(r => r.season === s && r.round >= 1) ? '' : tools + '<div class="hub-grid wide">' + card('Drivers\' championship', standingsTable(s)) + card('Constructors\' championship', teamsTable(s)) + '</div><p class="muted small">+/− is places gained or lost since the round before.</p>' +
+      // the latest standings graphics, the same as Graphics and posts makes, drawn fresh each visit, every driver and team clickable
+      // (Mark, 31 Dec 2026); on a phone the tables stay under them, and they're the fallback if the pictures can't be drawn
+      (!DB.races.some(r => r.season === s && r.round >= 1) ? '' : (ONE_SITE ? (setTimeout(() => standingsImages(s), 0), '<div id="stImgD" class="d2-calimg"></div><div id="stImgT" class="d2-calimg"></div>') : '') +
+      '<div id="stList"' + (ONE_SITE ? ' class="d2-callist-wide-hide"' : '') + '>' + tools + '<div class="hub-grid wide">' + card('Drivers\' championship', standingsTable(s)) + card('Constructors\' championship', teamsTable(s)) + '</div><p class="muted small">+/− is places gained or lost since the round before.</p></div>' +
       (DB.races.some(r => r.season === s && r.provisional) ? '<p class="muted small">Includes provisional results, pending stewarding.</p>' : '') ) + '</div></div>'; // Points progression removed from Standings (Mark, 16 Dec 2026): a better championship progression feature comes separately
   }
   // Points progression lives on Standings now (Mark, 10 Dec)
@@ -790,6 +793,32 @@
       // on a phone the tiles stay under it, and they're the fallback if the picture can't be drawn
       (ONE_SITE ? (setTimeout(() => lineupImage(s, list, lastT, dRank, nameOf), 0), '<div id="luImg" class="d2-calimg" aria-busy="true"></div>') : '') +
       '<div id="luList"' + (ONE_SITE ? ' class="d2-callist-wide-hide"' : '') + '><div class="d2-tiles pairs">' + paired + '</div>' + (rest.length ? '<div class="d2-tiles pairs" style="margin-top:14px">' + rest.map(tile).join('') + '</div>' : '') + '</div>';
+  }
+  async function standingsImages(s) {
+    const bD = document.getElementById('stImgD'), bT = document.getElementById('stImgT'); if (!bD || !bT) return;
+    const fallback = () => { bD.remove(); bT.remove(); const l = document.getElementById('stList'); if (l) l.className = ''; };
+    try {
+      await loadGfx(); if (!window.PFRL_GRAPHICS?.driverStandings) return fallback();
+      const races = roundsOf(s).filter(r => r.round < 90), last = races[races.length - 1]; if (!last) return fallback();
+      const st = stable(s), before = races.length > 1 ? stable(s, races[races.length - 2].round) : null;
+      const res = DB.results.filter(r => r.season === s && r.round >= 1 && r.round < 90);
+      const cell = (n, rd) => { const y = res.find(z => z.round === rd && z.driver === n); if (!y || y.status === 'DNS') return ''; if (y.status === 'DNF' || y.status === 'DSQ') return y.status; return String(+y.points || 0); };
+      const posIn = (n, rd) => { const y = res.find(z => z.round === rd && z.driver === n); return y && fin(y) ? y.position : null; };
+      const D = st.drivers.filter(d => d.points > 0), top = D[0]?.points || 0;
+      const rowsD = D.map((d, i) => { const team = d.leftPfrl ? 'Left PFRL' : d.reserve ? 'Reserve' : normTeam(d.team), bi = before ? before.drivers.findIndex(x => x.name === d.name) : -1;
+        return { pos: String(i + 1), driver: dn(d.name), nat: reg[d.name]?.country || (typeof rosterCountry === 'function' ? rosterCountry(d.name) : '') || '', team, color: d.reserve || d.leftPfrl ? '#8a8a94' : colour(d.team), points: d.points,
+          byRound: races.map(r => cell(d.name, r.round)), byPos: races.map(r => posIn(d.name, r.round)), chg: before ? (bi < 0 ? null : bi - i) : undefined, gap: top - d.points, _href: driverUrl(d.name), _team: d.reserve || d.leftPfrl ? null : teamUrl(d.team, s) }; });
+      const rowsT = st.teams.map((t, i) => ({ pos: String(i + 1), team: normTeam(t.name), color: colour(t.name), points: t.points, _href: teamUrl(t.name, s),
+        split: [...t.drivers].map(n => [dn(n), res.filter(y => y.driver === n && normTeam(y.team) === normTeam(t.name) && y.constructorEligible !== false).reduce((a, y) => a + (+y.points || 0), 0)]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]) }));
+      const base = { season: s, round: last.round, event: last.event, title: (articleRaceNames?.[s + '-' + last.round] || last.event) + ' Grand Prix', final: !races.some(r => r.provisional) };
+      const draw = async (box, fn, d, rows, linkCols) => { const cv = document.createElement('canvas'); await fn(cv, d); const W = cv.width, H = cv.height, pc = (v, of) => (100 * v / of).toFixed(3) + '%';
+        const cols = cv._cols || [], hits = [];
+        (cv._rows || []).forEach((b, i) => { const r = rows[i]; if (!r) return; for (const [k, href, w0] of linkCols(r)) { const c = cols.find(x => x.k === k); if (!c || !href) continue; const w = c.w || w0;
+          hits.push('<a class="d2-calhit" href="' + href + '" style="left:' + pc(c.align === 'right' ? c.x - w : c.x, W) + ';top:' + pc(b.y, H) + ';width:' + pc(w, W) + ';height:' + pc(b.h, H) + '" aria-label="' + esc(k === 'team' ? r.team : (r.driver || r.team)) + '"></a>'); } });
+        box.innerHTML = '<img src="' + cv.toDataURL('image/png') + '" alt="">' + hits.join(''); };
+      await draw(bD, PFRL_GRAPHICS.driverStandings, { ...base, races: races.map(r => ({ round: r.round, event: r.event })), rows: rowsD }, rowsD, r => [['driver', r._href, 370], ['team', r._team, 230]]);
+      await draw(bT, PFRL_GRAPHICS.constructorStandings, { ...base, rows: rowsT }, rowsT, r => [['team', r._href, 440]]);
+    } catch (e) { fallback(); }
   }
   async function lineupImage(s, list, lastT, dRank, nameOf) {
     const box = document.getElementById('luImg'); if (!box) return;

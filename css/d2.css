@@ -1768,3 +1768,8 @@ body.d2 details.d2-ci-wait{display:block;margin-top:4px;font-size:12px;color:var
 
 /* Home: the next race map smaller, so the Latest result card beside it has no big gap (Mark, 31 Dec 2026) */
 body.d2 .d2-next .d2-map{max-height:230px;width:auto;max-width:100%;display:block;margin:6px auto 0}
+
+/* Home: Photo of the race full width, wide pictures fill it (Mark, 31 Dec 2026) */
+body.d2 .d2-photo-wide{margin-top:18px}
+body.d2 .d2-photo-wide .hub-card{width:100%;max-width:none;aspect-ratio:16/9;min-height:0;height:auto}
+body.d2 .d2-photo-wide img{object-fit:contain!important;width:100%;height:100%}

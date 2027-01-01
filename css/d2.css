@@ -1971,3 +1971,6 @@ body.d2 .d2-mb-id .d2-mb-page{float:none;order:9;margin-left:auto!important;alig
 body.d2 .d2-dash-t b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word}
 @media(max-width:760px){body.d2 .d2-yours{padding:8px 10px!important;gap:6px!important}body.d2 .d2-yours-r{flex-wrap:nowrap!important;gap:5px!important;width:100%}
  body.d2 .d2-yours-i{font-size:10.5px!important;padding:6px 8px 6px 6px!important;white-space:nowrap}body.d2 .d2-yours-n{font-size:10.5px!important;margin-left:auto!important;white-space:nowrap}}
+body.d2 .d2-mine .d2-mb-page{display:block;float:none;text-align:right;margin:8px 0 0!important;grid-column:1/-1}
+@media(max-width:760px){body.d2 .d2-next .d2-event{font-size:21px!important;line-height:1.1}body.d2 .d2-next .d2-in{grid-template-columns:minmax(0,1fr) 104px!important}body.d2 .d2-next .d2-map{max-width:104px!important}}
+body.d2 .d2-mine a.d2-mb-page{color:var(--lime)!important}

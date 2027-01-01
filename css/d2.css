@@ -2170,3 +2170,11 @@ html body.d2 main .d2-tile,html body.d2 main .d2-awards li,html body.d2 main .d2
 html body.d2 main .d2-next.hub-card{border-color:rgba(57,255,0,.45)!important}
 html body.d2.d2-home main .d2-mine.hub-card{border-color:rgba(255,95,0,.5)!important}
 @media(max-width:900px){html body.d2.d2-home main .d2-mine.hub-card{border-bottom:0!important}}
+/* Home cards join into one stack on phones: no gaps, borders meet (Mark, 1 Jan 2027: "make the borders go together") */
+@media(max-width:760px){
+ html body.d2.d2-home main .hub-card,html body.d2.d2-home main .d2-hero,html body.d2.d2-home main .d2-yours,html body.d2.d2-home main .d2-photo.hub-card{margin-top:0!important;margin-bottom:0!important}
+ html body.d2.d2-home main .d2-top,html body.d2.d2-home main .d2-wide,html body.d2.d2-home main section+section{gap:0!important}
+ html body.d2.d2-home main .d2-top>*+*,html body.d2.d2-home main .d2-wide,html body.d2.d2-home main #d2-week,html body.d2.d2-home main .d2-fold,html body.d2.d2-home main .d2-photo-wide{margin-top:-1px!important}
+ html body.d2.d2-home main .d2-top>#d2-yours .d2-yours{margin:0!important;border-top:0!important}
+ html body.d2.d2-home main .d2-next.hub-card{position:relative;z-index:1}
+}

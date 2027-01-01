@@ -2918,16 +2918,16 @@ window.pfrlPush=window.pfrlPush||(function(){
     const week = nx ? [
       // race day times from the league's Race-Day-Times-and-Info post (Mark, 13 Dec 2026)
       // check-in numbers and Waiting for sit in this row (Mark, 14 Dec 2026), filled from the Discord check-in
-      row('Before race day', 'Your interview', '<span id="d2WkIv">The PFRL Paddock questions</span>', '', '', ''),
+      row('Before', 'Your interview', '<span id="d2WkIv">The PFRL Paddock questions</span>', '', '', ''),
       row('Race day', 'Check in on Discord', '<span id="d2Checkin">Closes ' + hm(S - 4 * 36e5) + ', 4 hours before</span>', st(S - 3 * 864e5, S - 4 * 36e5), '', '', true),
-      row('12:00', 'Race lobby', 'Chat, see who is streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join'),
+      row('12:00', 'Race lobby', 'Chat and see who\'s streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join'),
       row('17:00', 'Helmet of the week', 'Vote until 17:00 the next day', st(S - 3.25 * 3600e3, S + 20.75 * 3600e3), STUDIO + '/gallery', 'Vote'),
       /* no standard practice session: practice is arranged on Discord as and when (Mark, 13 Dec 2026) */
-      row(hm(S - 15 * 60e3), 'Qualifying and race', 'In Race Day VC, lights out ' + hm(S), st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby'),
-      row('After the race', 'Cooldown room', 'Chat until the next morning', st(raceEnd, coolTo), '#lobby', 'Join'),
-      row('22:00', 'Incidents', 'Reports open 22:00, close Wed 22:00', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Open'),
-      row('Next day', 'Race photos', 'Add your photos from the race', '', '', ''),
-      row('Thursday 20:00', 'Race review', 'The full story, with your quotes', '', '', '')] : [];
+      row(hm(S - 15 * 60e3), 'Qualifying and race', 'Race Day VC · lights out ' + hm(S), st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby'),
+      row('After', 'Cooldown room', 'Chat until the morning', st(raceEnd, coolTo), '#lobby', 'Join'),
+      row('22:00', 'Incidents', 'Report until Wed 22:00', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Open'),
+      row('Wed', 'Race photos', 'Add yours from the race', '', '', ''),
+      row('Thu 20:00', 'Race review', 'The full story, with your quotes', '', '', '')] : [];
     box.innerHTML = fcard('Your race week',
       /* the season setup lives in the Make it yours strip at the top, so it isn't shown twice */
       (nx ? '<h3 class="d2-wk-h">' + esc(nx.event) + ' race week <small>Only check-in is required</small></h3><ol class="d2-wk-list">' + week.join('') + '</ol>' : ''));

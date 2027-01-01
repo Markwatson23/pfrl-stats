@@ -1908,3 +1908,19 @@ body.d2 .d2-mbpush{margin-top:8px;font-size:13px;color:#bbb}body.d2 .d2-mbpush b
 @media(max-width:760px){body.d2 .hub-top{gap:6px;flex-wrap:nowrap;overflow:hidden}body.d2 .hub-top .hub-logo img{height:34px;width:auto}
 body.d2 .hub-top .d2-helmets-phone,body.d2 .hub-top .pfb-btn,body.d2 .hub-top .d2-signout{font-size:11px!important;padding:6px 8px!important;margin:0!important;white-space:nowrap;flex:0 0 auto;height:auto!important;line-height:1.2!important;min-height:0!important}
 body.d2 .hub-top .d2-helmets-phone{margin-left:auto!important}}
+/* Your race week on phones (Mark, 1 Jan 2027: "improve this"): a slim timeline, one short row each, a line joining the steps */
+@media(max-width:760px){
+ body.d2 .d2-wk-list{display:flex!important;flex-direction:column;gap:0!important;position:relative}
+ body.d2 .d2-wk-list::before{content:'';position:absolute;left:61px;top:12px;bottom:12px;width:2px;background:#2a2a30}
+ body.d2 .d2-wk-r{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important;padding:7px 4px 7px 0!important;background:none!important;border:0!important;position:relative}
+ body.d2 .d2-wk-r::before{content:'';position:absolute;left:57px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#16161b;border:2px solid #3a3a42;box-sizing:border-box}
+ body.d2 .d2-wk-r.now::before{background:var(--lime);border-color:var(--lime);box-shadow:0 0 0 4px rgba(57,255,0,.18)}
+ body.d2 .d2-wk-r.past::before{background:#3a3a42}
+ body.d2 .d2-wk-when{flex:0 0 50px!important;flex-basis:50px!important;font-size:11px!important;line-height:1.15;text-align:right;white-space:normal!important;color:var(--d2-mut,#a9a9b3)!important}
+ body.d2 .d2-wk-t{padding-left:18px}
+ body.d2 .d2-wk-t b{font-size:14px!important;line-height:1.2}
+ body.d2 .d2-wk-t small{font-size:12px!important;line-height:1.25}
+ body.d2 .d2-wk-t em{display:inline!important;margin:0 0 0 6px!important}
+ body.d2 .d2-wk-r.now .d2-wk-t b{color:var(--lime)}
+ body.d2 .d2-wk-r .d2-wk-go,body.d2 .d2-wk-r .d2-wk-open{margin:0!important;padding:6px 12px 6px 9px;font-size:11px}
+}

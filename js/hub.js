@@ -397,7 +397,7 @@ window.pfrlPush=window.pfrlPush||(function(){
     const shufPhotos = slides.map(x => ({ src: x.src, caption: x.caption || '', credit: x.credit || '', kind: 'photo', i: x.i }));
     const photoCard = '<section class="hub-card d2-photo d2-shuffle" id="d2Shuffle" role="button" tabindex="0" data-key="' + esc(mkey) + '" data-count="' + mcount + '" aria-label="Race graphics and photos"' + (shufPhotos.length ? '' : ' hidden') + '>' +
       shufPhotos.map((x, k) => '<img' + (k ? ' class="d2-next" loading="lazy"' : ' class="on"') + ' src="' + esc(x.src) + '" alt="" data-kind="photo" data-i="' + x.i + '" data-caption="' + esc(x.caption) + '" data-credit="' + esc(x.credit) + '">').join('') +
-      '<a class="d2-addphoto" href="/photos" onclick="event.stopPropagation()">+ Add your photo</a>' +
+      (myDriver ? '<a class="d2-addphoto" href="/photos" onclick="event.stopPropagation()">+ Add your photo</a>' : '') +
       '<button type="button" class="d2-shuf-btn prev" aria-label="Previous picture">‹</button><button type="button" class="d2-shuf-btn next" aria-label="Next picture">›</button>' + /* flick through quicker (Mark, 31 Dec 2026) */
       '<div class="d2-cap"><span class="d2-tab gold">' + (shufPhotos.length ? 'Photo of the race' : 'Race graphics') + '</span><span class="d2-capt">' + esc(shufPhotos[0]?.caption || '') + '</span><small>' + (shufPhotos[0]?.credit ? 'Photo: ' + esc(shufPhotos[0].credit) : '') + '</small></div></section>';
     setTimeout(() => fillShuffle(last), 0);
@@ -419,8 +419,8 @@ window.pfrlPush=window.pfrlPush||(function(){
       // a signed-in driver's own numbers (Mark, 1 Jan 2027: "they care about themselves, remember"); visitors get the league tiles below
       if (myDriver) return ''; // a driver's own numbers are all in the My driver card (Mark, 1 Jan 2027: Home felt unorganised)
       const mineShown = !!myDriver; // My driver already shows the next race and when the season starts: no repeats
-      if (nx && !mineShown) out.push(T(circuitUrl(nx.event), 'Next race', cd(nx.start), tflag(nx.event) + esc(nx.event)));
-      if (!mineShown) out.push(T('#races/' + s, 'Season ' + s, doneRounds ? doneRounds + ' / ' + allRounds : (firstR ? new Date(firstR.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) : allRounds + ' rounds'), doneRounds ? 'rounds done' : 'season starts'));
+      /* Next race and Season tiles dropped: the Next race card right below says both (Mark, 1 Jan 2027) */
+      // (season tile removed)
       const lead = doneRounds ? stable(s).drivers[0] : null, prevC = !doneRounds ? (() => { try { return stable(s - 1).drivers[0]; } catch { return null; } })() : null;
       if (lead) out.push(T('#standings/' + s, 'Leader', flag(lead.name) + esc(dn(lead.name)), lead.points + ' pts'));
       else if (prevC) out.push(T('#standings/' + (s - 1), 'Reigning champion', flag(prevC.name) + esc(dn(prevC.name)), 'Season ' + (s - 1)));
@@ -428,8 +428,8 @@ window.pfrlPush=window.pfrlPush||(function(){
       if (w) out.push(T(raceUrl(last), last.round > 90 ? 'Pre-season winner' : 'Last winner', flag(w.driver) + esc(dn(w.driver)), tflag(last.event) + esc(last.event)));
       return '<div class="d2-dash">' + out.join('') + '</div>'; } catch { return ''; } })();
     setTimeout(() => fillWeek(nx), 0);
-    return /* the season line is in the My driver bar and Next race card now (Mark, 31 Dec 2026) */ '<div id="d2-yours"></div>' + '<section class="hub-card d2-mine">' + mine + '</section>' + /* race cards above Your race week (Mark, 14 Dec 2026) */
-      (setTimeout(() => preSeasonLatest(last), 0), '') + dash + '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2HomeStream">' + (window.pfrlLive && ONE_SITE && STREAM_CHANNEL ? streamCard('Live now: the PFRL stream') : '') + '</div>' + '<div id="d2-week"></div>' + (ONE_SITE ? (setTimeout(fillHotwHome, 0), '<div id="d2HotwHome" hidden></div>') : '') + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
+    return /* the season line is in the My driver bar and Next race card now (Mark, 31 Dec 2026) */ '<section class="hub-card d2-mine">' + mine + '</section>' + '<div id="d2-yours"></div>' /* under My driver: your own numbers first (Mark, 1 Jan 2027) */ + /* race cards above Your race week (Mark, 14 Dec 2026) */
+      (setTimeout(() => preSeasonLatest(last), 0), '') + dash + '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2HomeStream">' + (window.pfrlLive && ONE_SITE && STREAM_CHANNEL ? streamCard('Live now: the PFRL stream') : '') + '</div>' + '<div id="d2-week"></div>' + (ONE_SITE ? (setTimeout(fillHotwHome, 0), '<div id="d2HotwHome" hidden></div>') : '') + (myDriver ? involved('home') : '') /* drivers only: visitors can't add photos, vote or make graphics */ + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
       // Championship (top 5 drivers, top 3 teams) beside Latest articles and the photo of the race (Mark, 31 Dec 2026)
       '<div class="d2-wide">' + /* Championship and Latest articles each full width (Mark, 31 Dec 2026) */
       '' /* the Championship card is gone from Home: Standings has its own tab (Mark, 1 Jan 2027) */ +

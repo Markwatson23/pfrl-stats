@@ -1967,3 +1967,7 @@ body.d2 .d2-mb-id .d2-mb-page{float:none;order:9;margin-left:auto!important;alig
 @media(max-width:760px){body.d2 .d2-next,body.d2 .d2-next .d2-in{min-height:0!important}body.d2 .d2-next .d2-in{padding-bottom:14px!important}}
 @media(min-width:761px){body.d2 .d2-wk-next{display:none!important}}
 @media(max-width:760px){body.d2 .d2-fold:not(.open) .d2-gis,body.d2 .d2-fold:not(.open) .d2-artlist{display:none!important}}
+/* visitor tiles: two, full names (Mark, 1 Jan 2027) */
+body.d2 .d2-dash-t b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word}
+@media(max-width:760px){body.d2 .d2-yours{padding:8px 10px!important;gap:6px!important}body.d2 .d2-yours-r{flex-wrap:nowrap!important;gap:5px!important;width:100%}
+ body.d2 .d2-yours-i{font-size:10.5px!important;padding:6px 8px 6px 6px!important;white-space:nowrap}body.d2 .d2-yours-n{font-size:10.5px!important;margin-left:auto!important;white-space:nowrap}}

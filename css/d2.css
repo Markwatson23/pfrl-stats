@@ -2118,3 +2118,6 @@ html body.d2.d2-home main .d2-mine.hub-card{border:1px solid rgba(255,95,0,.45)!
 html body.d2.d2-home main .d2-next.hub-card{border:1px solid rgba(57,255,0,.4)!important}
 @media(max-width:900px){html body.d2.d2-home main .d2-mine.hub-card{border-bottom:0!important}}
 body.d2.d2-home .d2-mine .d2-mb-id{border-color:#26262b!important}
+/* Home final tweaks: Next race tighter, grey borders one step softer */
+@media(max-width:760px){html body.d2.d2-home main .d2-next .d2-in{padding-top:6px!important;padding-bottom:4px!important}html body.d2.d2-home main .d2-next{min-height:0!important}}
+html body.d2.d2-home main .hub-card:not(.d2-mine):not(.d2-next),html body.d2.d2-home main .d2-hero:not(.d2-next),html body.d2.d2-home main .d2-yours,html body.d2.d2-home main .d2-photo.hub-card{border-color:#1c1c21!important}

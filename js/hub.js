@@ -2400,6 +2400,7 @@ window.pfrlPush=window.pfrlPush||(function(){
     const j = await fetch('/p/checkin').then(r => r.ok ? r.json() : null).catch(() => null), el = document.getElementById('d2Checkin'), c = j?.checkin;
     if (!el || !c?.counts) return;
     const n = c.counts;
+    if (document.querySelector('.d2-wk2')) { el.textContent = c.closed ? 'Closed' : 'Required'; return; } /* the race week shows no league counts (Mark, 1 Jan 2027) */
     el.innerHTML = '<b class="d2-ci-n">' + n.racing + '</b> in · ' + n.seatsFree + ' free · ' + n.declined + ' out' + (c.closed ? ' · closed' : ' · closes ' + new Date(c.close * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })) + waitingFor(c);
   }
   let hotwCache = null;
@@ -2916,38 +2917,37 @@ window.pfrlPush=window.pfrlPush||(function(){
     const lobbyFrom = nx ? ukNoon(nx.start) : NaN, coolTo = S + 16 * 3600e3, raceEnd = S + 100 * 60e3;
     const set = (done, title, why, href, btn) => '<li class="d2-wk-i' + (done ? ' done' : '') + '"><span class="d2-wk-tick">' + (done ? '✓' : '') + '</span><span class="d2-wk-t"><b>' + title + '</b><small>' + why + '</small></span>' +
       (done ? '<a class="d2-wk-go ghost" href="' + href + '">Change</a>' : '<a class="d2-wk-go" href="' + href + '">' + btn + '</a>') + '</li>';
-    const row = (when, title, why, state, href, btn, must) => '<li class="d2-wk-r' + (state === 'now' ? ' now' : state === 'past' ? ' past' : '') + '"><span class="d2-wk-when">' + when + '</span><span class="d2-wk-t"><b>' + title + (must ? ' <em>Required</em>' : '') + '</b><small>' + why + '</small></span>' +
+    const row = (when, title, why, state, href, btn, must) => '<li class="d2-wk-r' + (state === 'now' ? ' now' : state === 'past' ? ' past' : state === 'todo' ? ' todo' : '') + '"><span class="d2-wk-when">' + when + '</span><span class="d2-wk-t"><b>' + title + (must ? ' <em>Required</em>' : '') + '</b><small>' + why + '</small></span>' +
       (state === 'now' && href ? '<a class="d2-wk-go" href="' + href + '">' + btn + '</a>' : state === 'now' ? '<span class="d2-wk-open">Open now</span>' : '') + '</li>';
     const st = (a, b) => now >= a && now < b ? 'now' : now >= b ? 'past' : '';
     const hm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     const nextUp = []; const row0 = row; const rowN = (when, title, why, state, ...r) => { if (state !== 'past') nextUp.push({ when, title, state }); return row0(when, title, why, state, ...r); };
+    // Your race week, rebuilt (Mark, 1 Jan 2027: "not all relevant … looks shit"): only what matters to this driver, one line each.
+    // Done steps drop off (interview sent, checked in); league counts are not shown here.
+    const dayT = t => new Date(t).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', '');
     const week = nx ? [
-      // race day times from the league's Race-Day-Times-and-Info post (Mark, 13 Dec 2026)
-      // check-in numbers and Waiting for sit in this row (Mark, 14 Dec 2026), filled from the Discord check-in
-      rowN('Before', 'Your interview', '<span id="d2WkIv">The PFRL Paddock questions</span>', '', '', ''),
-      rowN('Race day', 'Check in on Discord', '<span id="d2Checkin">Closes ' + hm(S - 4 * 36e5) + ', 4 hours before</span>', st(S - 3 * 864e5, S - 4 * 36e5), '', '', true),
-      rowN('12:00', 'Race lobby', 'Chat and see who\'s streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join'),
-      rowN('17:00', 'Helmet of the week', 'Vote until 17:00 the next day', st(S - 3.25 * 3600e3, S + 20.75 * 3600e3), STUDIO + '/gallery', 'Vote'),
-      /* no standard practice session: practice is arranged on Discord as and when (Mark, 13 Dec 2026) */
-      rowN(hm(S - 15 * 60e3), 'Qualifying and race', 'Race Day VC · lights out ' + hm(S), st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby'),
-      rowN('After', 'Cooldown room', 'Chat until the morning', st(raceEnd, coolTo), '#lobby', 'Join'),
-      rowN('22:00', 'Incidents', 'Report until Wed 22:00', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Open'),
-      rowN('Wed', 'Race photos', 'Add yours from the race', '', '', ''),
-      rowN('Thu 20:00', 'Race review', 'The full story, with your quotes', '', '', '')] : [];
+      rowN('Now', 'Your interview', '<span id="d2WkIv"></span>', 'todo', '/interview', 'Answer'),
+      rowN('By ' + hm(S - 4 * 36e5), 'Check in on Discord', '<span id="d2Checkin"></span>', 'todo', '', ''),
+      rowN(dayT(lobbyFrom), 'Race lobby opens', '', st(lobbyFrom, raceEnd), '#lobby', 'Join'),
+      rowN(dayT(S - 3.25 * 3600e3), 'Helmet of the week vote', '', st(S - 3.25 * 3600e3, S + 20.75 * 3600e3), STUDIO + '/gallery', 'Vote'),
+      rowN(dayT(S), 'Lights out', '', st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby'),
+      rowN(dayT(S + 105 * 60e3).replace(/\d\d:\d\d$/, '22:00'), 'Incident reports open', '', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Report'),
+      rowN(dayT(S + 2 * 864e5).replace(/\d\d:\d\d$/, '20:00'), 'Race review', '', '', '', '')] : [];
     // shut, it still says what's next; it opens by itself on race day (Mark, 1 Jan 2027)
     const whenTxt = w => /^\d/.test(w) ? new Date(S).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'Europe/London' }) + ' ' + w : w;
     const nu = nextUp.find(x => x.title !== 'Your interview' && !(window.pfrlIn && x.title === 'Check in on Discord')), raceDay = nx && new Date(S).toDateString() === new Date().toDateString();
     const teaser = nu ? '<p class="d2-wk-next d2-wknext">' + (nu.state === 'now' ? 'Now: ' : 'Next: ') + '<b>' + nu.title + '</b>' + (nu.title === 'Check in on Discord' ? ' by ' + new Date(S - 4 * 36e5).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : ' · ' + whenTxt(nu.when)) + '</p>' : '';
-    window.pfrlWkRedo = () => { if (!window.pfrlIn || window.pfrlWkDone) return; window.pfrlWkDone = 1; const li = document.getElementById('d2Checkin')?.closest('li'); li?.classList.add('past'); const t = document.querySelector('.d2-wknext'), n2 = nextUp.find(x => x.title !== 'Your interview' && x.title !== 'Check in on Discord'); if (t && n2) t.innerHTML = (n2.state === 'now' ? 'Now: ' : 'Next: ') + '<b>' + n2.title + '</b> · ' + whenTxt(n2.when); };
+    window.pfrlWkRedo = () => { if (!window.pfrlIn || window.pfrlWkDone) return; window.pfrlWkDone = 1; const li = document.getElementById('d2Checkin')?.closest('li'); li?.remove(); const t = document.querySelector('.d2-wknext'), n2 = nextUp.find(x => x.title !== 'Your interview' && x.title !== 'Check in on Discord'); if (t && n2) t.innerHTML = (n2.state === 'now' ? 'Now: ' : 'Next: ') + '<b>' + n2.title + '</b> · ' + whenTxt(n2.when); };
     setTimeout(() => window.pfrlWkRedo(), 0);
     box.innerHTML = (raceDay ? card : fcard)('Your race week', teaser +
       /* the season setup lives in the Make it yours strip at the top, so it isn't shown twice */
-      (nx ? '<h3 class="d2-wk-h">' + esc(nx.event) + ' race week <small>Only check-in is required</small></h3><ol class="d2-wk-list">' + week.join('') + '</ol>' : ''));
+      (nx ? '<ol class="d2-wk-list d2-wk2">' + week.join('') + '</ol>' : ''));
     if (nx && ONE_SITE) fillCheckin();
     // the interview in the race week list (Mark, 31 Dec 2026): open now with progress, or sent
     (window.pfrlIv ??= fetch('/api/interview').then(r => r.ok ? r.json() : null).catch(() => null)).then(d => { const el = document.getElementById('d2WkIv'), li = el?.closest('li'); if (!li) return;
       const x = (d?.items || []).find(y => y.open) || (d?.items || [])[0]; if (!x) { li.remove(); return; }
       const ans = (x.answers || []).filter(a => String(a || '').trim()).length, n = (x.questions || []).length;
+      if (x.sentAt || !x.open) { li.remove(); return; } /* done: drops off the race week */
       el.textContent = x.sentAt ? 'Sent ✓ Thanks! It goes in the preview' : x.open ? ans + ' of ' + n + ' answered' + (x.replyBy ? ', reply by ' + new Date(x.replyBy).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '') : 'Closed';
       if (x.open) { li.classList.add(x.sentAt ? 'past' : 'now'); if (!x.sentAt) li.insertAdjacentHTML('beforeend', '<a class="d2-wk-go" href="/interview">' + (ans ? 'Carry on' : 'Answer') + '</a>'); } else li.classList.add('past'); });
   }

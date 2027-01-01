@@ -2112,3 +2112,9 @@ body.d2 .d2-wk2 .d2-wk-r.todo .d2-wk-t small{color:#cfcfd6!important}
 html body.d2 .hub-top .pfb-btn{background:#F2F2F2!important;border:1px solid #F2F2F2!important;color:#050506!important}
 html body.d2 .hub-top .pfb-btn:hover,html body.d2 .hub-top .pfb-btn[aria-expanded=true]{background:#fff!important;color:#050506!important;border-color:#fff!important}
 html body.d2 .hub-top .pfb-btn:hover::before,html body.d2 .hub-top .pfb-btn[aria-expanded=true]::before{filter:none!important}
+/* borders throughout Home, all subtle (Mark, 1 Jan 2027: "if we're doing borders, we do them throughout … more subtle") */
+html body.d2.d2-home main .hub-card,html body.d2.d2-home main .d2-hero,html body.d2.d2-home main .d2-yours,html body.d2.d2-home main .d2-photo.hub-card{border:1px solid #232328!important}
+html body.d2.d2-home main .d2-mine.hub-card{border:1px solid rgba(255,95,0,.45)!important}
+html body.d2.d2-home main .d2-next.hub-card{border:1px solid rgba(57,255,0,.4)!important}
+@media(max-width:900px){html body.d2.d2-home main .d2-mine.hub-card{border-bottom:0!important}}
+body.d2.d2-home .d2-mine .d2-mb-id{border-color:#26262b!important}

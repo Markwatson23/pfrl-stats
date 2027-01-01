@@ -2089,3 +2089,10 @@ body.d2 .d2-wk2 .d2-wk-r.todo .d2-wk-t small{color:#cfcfd6!important}
 @media(max-width:820px){body.d2 .d2-mine .d2-mb-id{display:grid!important;grid-template-columns:auto 1fr 50%!important;align-items:center;column-gap:8px}
  body.d2 .d2-mine .d2-mb-id>.d2-mb-who{grid-column:3;padding-left:8px;min-width:0}
  body.d2 .d2-mine .d2-mb-id>.d2-helm-link{justify-self:center}}
+/* a little more colour on Home (Mark, 1 Jan 2027): Helmets in orange (important to drivers), and team colours on data */
+html body.d2 .hub-top .d2-helmets-phone,html body.d2 .hub-top nav a.d2-helmets{border-color:var(--orange)!important;color:var(--orange)!important;background:transparent!important}
+body.d2.d2-home .d2-mb-team a[style]{color:var(--tc)!important}
+body.d2.d2-home .d2-res-next .d2-tcname{color:var(--tc);font-weight:700}
+body.d2.d2-home .d2-res-next{border-left:3px solid var(--tc);padding-left:8px!important}
+body.d2.d2-home .d2-mine{box-shadow:inset 3px 0 0 var(--orange)}
+body.d2.d2-home .d2-next{box-shadow:inset 3px 0 0 var(--lime)}

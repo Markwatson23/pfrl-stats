@@ -80,6 +80,9 @@ window.pfrlPush=window.pfrlPush||(function(){
   const MIXED = r => ['mixed', 'quali-mixed'].includes(raceOf(r)?.wet); // a wet spell in a dry race (Mark, 22 Dec 2026)
   const WETS = r => WET(r, 'quali') || WET(r, 'race') || MIXED(r) ? '<span class="d2-wettag">' + (WET(r, 'quali') && WET(r, 'race') ? WET(r, 'race') + 'Wet qualifying and race' : WET(r, 'quali') && MIXED(r) ? WET(r, 'quali') + 'Wet qualifying, mixed conditions in the race' : WET(r, 'quali') ? WET(r, 'quali') + 'Wet qualifying' : MIXED(r) ? TYRE('race') + 'Mixed conditions in the race' : WET(r, 'race') + 'Wet race') + '</span>' : '';
   const card = (title, body, more) => '<section class="hub-card"><div class="hub-card-head"><h2>' + title + '</h2>' + (more || '') + '</div>' + body + '</section>';
+  // a card that folds shut on a phone, tap the heading to open it (Mark, 1 Jan 2027: driver pages far too long on a phone)
+  const fcard = (title, body, more) => card(title, body, more).replace('<section class="hub-card">', '<section class="hub-card d2-fold">');
+  document.addEventListener('click', e => { const h = e.target.closest('.d2-fold > .hub-card-head'); if (!h || e.target.closest('a,button')) return; h.parentElement.classList.toggle('open'); });
   const more = (href, label) => '<a class="hub-more" href="' + href + '">' + label + ' →</a>';
   const articles = r => raceArticles[r.season + '-' + r.round] || {};
   const articleLinks = (r, small) => {
@@ -399,9 +402,23 @@ window.pfrlPush=window.pfrlPush||(function(){
     const seasonLine = '<p class="d2-seasonline">' + (!doneRounds
       ? (nx && nx.round >= 90 ? 'Next: <b>pre-season ' + (nx.round - 90) + '</b> in ' + esc(nx.event) + ' on ' + longDay(nx.start) + '. ' : '') + (firstR ? '<b>Season ' + s + '</b> starts on ' + longDay(firstR.start) + ' in ' + esc(firstR.event) + ', ' + allRounds + ' rounds.' : '<b>Season ' + s + '</b>, ' + allRounds + ' rounds.')
       : '<b>Season ' + s + '</b>: ' + doneRounds + ' of ' + allRounds + ' rounds done.' + (nx ? ' ' + (nx.round === allRounds ? 'Final round' : 'Next') + ': ' + esc(nx.event) + ' on ' + longDay(nx.start) + '.' : '')) + '</p>';
+    // dashboard strip (Mark, 1 Jan 2027: "home page could be more dashboard style"): four numbers at a glance, each opens its page
+    const dash = (() => { try {
+      const T = (href, k, v, sub) => '<a class="d2-dash-t" href="' + href + '"><small>' + k + '</small><b>' + v + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</a>';
+      const cd = t => { const ms = Date.parse(t) - Date.now(); if (ms <= 0) return 'Racing now'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return d ? d + 'd ' + h + 'h' : h + 'h ' + Math.floor(ms % 36e5 / 6e4) + 'm'; };
+      const out = [];
+      const mineShown = !!myDriver; // My driver already shows the next race and when the season starts: no repeats
+      if (nx && !mineShown) out.push(T(circuitUrl(nx.event), 'Next race', cd(nx.start), tflag(nx.event) + esc(nx.event)));
+      if (!mineShown) out.push(T('#races/' + s, 'Season ' + s, doneRounds ? doneRounds + ' / ' + allRounds : (firstR ? new Date(firstR.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) : allRounds + ' rounds'), doneRounds ? 'rounds done' : 'season starts'));
+      const lead = doneRounds ? stable(s).drivers[0] : null, prevC = !doneRounds ? (() => { try { return stable(s - 1).drivers[0]; } catch { return null; } })() : null;
+      if (lead) out.push(T('#standings/' + s, 'Leader', flag(lead.name) + esc(dn(lead.name)), lead.points + ' pts'));
+      else if (prevC) out.push(T('#standings/' + (s - 1), 'Reigning champion', flag(prevC.name) + esc(dn(prevC.name)), 'Season ' + (s - 1)));
+      const w = last && raceRows(last).find(x => fin(x) && x.position === 1);
+      if (w) out.push(T(raceUrl(last), last.round > 90 ? 'Pre-season winner' : 'Last winner', flag(w.driver) + esc(dn(w.driver)), tflag(last.event) + esc(last.event)));
+      return '<div class="d2-dash">' + out.join('') + '</div>'; } catch { return ''; } })();
     setTimeout(() => fillWeek(nx), 0);
     return /* the season line is in the My driver bar and Next race card now (Mark, 31 Dec 2026) */ '<div id="d2-yours"></div>' + '<section class="hub-card d2-mine">' + mine + '</section>' + /* race cards above Your race week (Mark, 14 Dec 2026) */
-      (setTimeout(() => preSeasonLatest(last), 0), '') + '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2HomeStream">' + (window.pfrlLive && ONE_SITE && STREAM_CHANNEL ? streamCard('Live now: the PFRL stream') : '') + '</div>' + '<div id="d2-week"></div>' + (ONE_SITE ? (setTimeout(fillHotwHome, 0), '<div id="d2HotwHome" hidden></div>') : '') + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
+      (setTimeout(() => preSeasonLatest(last), 0), '') + dash + '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2HomeStream">' + (window.pfrlLive && ONE_SITE && STREAM_CHANNEL ? streamCard('Live now: the PFRL stream') : '') + '</div>' + '<div id="d2-week"></div>' + (ONE_SITE ? (setTimeout(fillHotwHome, 0), '<div id="d2HotwHome" hidden></div>') : '') + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
       // Championship (top 5 drivers, top 3 teams) beside Latest articles and the photo of the race (Mark, 31 Dec 2026)
       '<div class="d2-wide">' + /* Championship and Latest articles each full width (Mark, 31 Dec 2026) */
       // before Round 1, one small card, not the full tables (Mark, 31 Dec 2026: "messy")
@@ -789,7 +806,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       driverLinks(name) +
       '<div class="hub-statrow" data-pre>' + stat('Starts', m.starts) + stat('Wins', m.wins) + stat('Podiums', m.podiums) + stat('Poles', m.poles) + stat('Fastest laps', fls) + stat('DOTD', m.dotd) + stat('Best season', bestChamp ? 'P' + bestChamp : '-') + stat('Career points', fmt(m.points)) + '</div>' +
       '<div class="hub-grid wide"><div>' + card('Season ' + s + ' results', (mySeasons.length > 1 ? chips(mySeasons.map(y => [driverUrl(name) + '/' + y, 'Season ' + y]), 'Season ' + s) : '') + tbl('hub-dres', ['Rd', 'Grand Prix', 'Qual', 'Finish', '+/−', 'Pts'], res.concat(seasonRows.length ? (() => { const adj = seasonAdjustmentFor(name, DB.results.filter(r => r.season === s)), raw = seasonRows.reduce((n, r) => n + (r.points || 0), 0); /* the same total as the standings (FreshOJ, 14 Dec 2026) */ return (adj ? ['<tr class="d2-adj"><td></td><td>Official standings adjustment</td><td></td><td></td><td></td><td class="n">' + (adj > 0 ? '+' : '−') + Math.abs(adj) + '</td></tr>'] : []).concat(['<tr class="d2-total"><td></td><td>Season ' + s + ' total</td><td></td><td></td><td></td><td class="n b">' + (raw + adj) + '</td></tr>']); })() : []))) + '</div>' +
-      '<div>' + card('Career by season', tbl('hub-career', ['Season', 'Team', 'Starts', 'Wins', 'Podiums', 'Pts', 'Pos'], career)) + mateCard + '</div></div>' + careerExtras(name, s);
+      '<div>' + fcard('Career by season', tbl('hub-career', ['Season', 'Team', 'Starts', 'Wins', 'Podiums', 'Pts', 'Pos'], career)) + mateCard + '</div></div>' + careerExtras(name, s);
   }
 
   function standings(s, mode) {
@@ -805,8 +822,8 @@ window.pfrlPush=window.pfrlPush||(function(){
     return '<div class="hub-page-head"><h1>Standings</h1>' + seasonChips('standings', s, [['#standings/all', 'All-time records']]) + '</div>' + champs + '<div class="d2-standpage"><div class="d2-stk">' + stakesPage(s, true) + '</div><div class="d2-tables">' +
       (!DB.races.some(r => r.season === s && r.round >= 1) ? card('Season ' + s, '<p class="muted">The championship starts with the first race' + (u => u ? ': ' + esc(u.event) + ', ' + shortUk(u.start) : '')(upcomingRaces.filter(u => u.season === s).sort((a, b) => a.round - b.round)[0]) + '.</p>') +
         // before Round 1 the standings graphics too, everyone on 0, drawn from the tables below (Mark, 31 Dec 2026)
-        (ONE_SITE && preSeasonTables(s) ? (setTimeout(() => standingsImages(s, true), 0), '<div id="stImgD" class="d2-calimg"></div><div id="stImgT" class="d2-calimg"></div>') : '') +
-        '<div id="stList"' + (ONE_SITE ? ' class="d2-callist-wide-hide"' : '') + '>' + preSeasonTables(s) + '</div>' : '') +
+        '' /* no standings graphic before Round 1: every row is 0 and the text is tiny (Mark, 1 Jan 2027) */ +
+        '<div id="stList">' + preSeasonTables(s) + '</div>' : '') +
       // the latest standings graphics, the same as Graphics and posts makes, drawn fresh each visit, every driver and team clickable
       // (Mark, 31 Dec 2026); on a phone the tables stay under them, and they're the fallback if the pictures can't be drawn
       (!DB.races.some(r => r.season === s && r.round >= 1) ? '' : (ONE_SITE ? (setTimeout(() => standingsImages(s), 0), '<div id="stImgD" class="d2-calimg"></div><div id="stImgT" class="d2-calimg"></div>') : '') +
@@ -841,8 +858,9 @@ window.pfrlPush=window.pfrlPush||(function(){
     const rank = t => { const i = lastT.indexOf(t); return i < 0 ? 99 : i; };
     const dRank = r => { const n = nameOf(r), i = n ? lastD.indexOf(n) : -1; return i < 0 ? 99 : i; };
     const teams = Object.keys(by).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
-    const gap = '<div class="d2-tile d2-tile-gap" aria-hidden="true"></div>';
-    const paired = teams.map(t => { const ds = by[t].sort((a, b) => dRank(a) - dRank(b) || (a.number ?? 99) - (b.number ?? 99)).map(tile); while (ds.length % 2) ds.push(gap); return ds.join(''); }).join('');
+    // an empty seat says so (Mark, 1 Jan 2027: the empty box looked like something was missing)
+    const gap = t => '<div class="d2-tile d2-tile-gap" style="--c:' + colour(t) + '"><b>Free seat</b><span>' + esc(normTeam(t)) + '</span></div>';
+    const paired = teams.map(t => { const ds = by[t].sort((a, b) => dRank(a) - dRank(b) || (a.number ?? 99) - (b.number ?? 99)).map(tile); while (ds.length % 2) ds.push(gap(t)); return ds.join(''); }).join('');
     const rest = list.filter(r => !r.team);
     return '<div class="hub-page-head"><h1>Drivers</h1>' + seasonChips('drivers', s) + '<div class="hub-actions"><a class="hub-btn" href="#compare">Compare two drivers</a></div><p class="muted">Season ' + s + ' line-up' + (nx ? ' · starts ' + shortUk(nx.start) + ' in ' + esc(nx.event) : '') + '</p></div>' +
       // the season line-up graphic, made fresh from the roster each visit, with every team and driver clickable (Mark, 30 Dec 2026);
@@ -1140,7 +1158,7 @@ window.pfrlPush=window.pfrlPush||(function(){
     const dnfs = rows.map((r, i) => fin(r) ? '' : '<text x="' + x(i) + '" y="' + (T + ph + 15) + '" fill="#FF4D4D" font-size="11" font-weight="800" text-anchor="middle">' + esc(r.status || 'DNF') + '</text>').join('');
     const labels = rows.map((r, i) => '<a href="' + raceUrl(r) + '"><rect x="' + (x(i) - 16) + '" y="' + T + '" width="32" height="' + (H - T) + '" fill="transparent"/><text x="' + x(i) + '" y="' + (H - 24) + '" fill="#cfcfd6" font-size="11" font-weight="700" text-anchor="middle">R' + r.round + '</text><text x="' + x(i) + '" y="' + (H - 9) + '" fill="#8a8a94" font-size="9.5" text-anchor="middle">' + esc((r.event || '').slice(0, phone ? 3 : 6)) + '</text></a>').join('');
     const svg = '<svg class="d2-form" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Qualifying and race positions, Season ' + s + '">' + grid + line(q, '#FF5F00') + line(f, '#39FF00') + dnfs + labels + '</svg>';
-    return card('Qualifying and race form · Season ' + s, svg + '<div class="d2-form-key"><span><i style="background:#FF5F00"></i>Qualifying</span><span><i style="background:#39FF00"></i>Race finish</span><span class="muted">Higher is better. Tap a round to open it.</span></div>');
+    return fcard('Qualifying and race form · Season ' + s, svg + '<div class="d2-form-key"><span><i style="background:#FF5F00"></i>Qualifying</span><span><i style="background:#39FF00"></i>Race finish</span><span class="muted">Higher is better. Tap a round to open it.</span></div>');
   }
   function careerExtras(name, s) {
     const box = legacy('#driver/' + encodeURIComponent(name));
@@ -1176,7 +1194,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       rRow('Races', x => x.length) + rRow('Wins', x => x.filter(r => fin(r) && r.position === 1).length) + rRow('Podiums', x => x.filter(r => fin(r) && r.position <= 3).length) +
       rRow('Average finish', x => avg(fins(x).map(r => r.position))) + rRow('Average points', x => avg(x.map(r => r.points || 0))) +
       rRow('Average places gained', x => signed(avg(gains(x)))) + rRow('DNFs', x => x.filter(r => !fin(r)).length) + '</tbody></table>';
-    return card('Wet and dry', '<div class="d2-wd-pair"><div><h3 class="d2-wd-h">Qualifying</h3>' + qt + '</div><div><h3 class="d2-wd-h">Race</h3>' + rt + '</div></div>' +
+    return fcard('Wet and dry', '<div class="d2-wd-pair"><div><h3 class="d2-wd-h">Qualifying</h3>' + qt + '</div><div><h3 class="d2-wd-h">Race</h3>' + rt + '</div></div>' +
       '<p class="d2-note">Qualifying and race are counted separately: China (Season 12) was wet qualifying and a dry race. Miami (Season 12) was dry qualifying and a wet race; only the top ten qualifying places are recorded there. Round 0 is not counted.</p>');
   }
   function trackBests(name) {
@@ -1184,7 +1202,7 @@ window.pfrlPush=window.pfrlPush||(function(){
     for (const r of DB.results.filter(x => x.driver === name)) { const t = by[r.event] ||= { e: r.event, n: 0, best: null, pts: 0, race: null }; t.n++; t.pts += r.points || 0; if (!t.last || r.season > t.last.season || (r.season === t.last.season && r.round > t.last.round)) t.last = r; if (fin(r) && (t.best == null || r.position < t.best)) { t.best = r.position; t.race = r; } }
     const list = Object.values(by).sort((a, b) => (a.best ?? 99) - (b.best ?? 99) || b.pts - a.pts || a.n - b.n); // best finish first (Mark, 10 Dec); same points: fewer races first (Mark, 13 Dec)
     if (!list.length) return '';
-    return card('Best at each track', top10(list.length) + tbl('hub-tracks top10', ['Track', 'Races', 'Best', 'Pts'], list.map(t =>
+    return fcard('Best at each track', top10(list.length) + tbl('hub-tracks top10', ['Track', 'Races', 'Best', 'Pts'], list.map(t =>
       '<tr><td>' + tflag(t.e) + '<a href="' + circuitUrl(t.e) + '">' + esc(t.e) + '</a></td><td class="n">' + t.n + '</td><td class="n fin' + (t.best && t.best <= 3 ? ' p' + t.best : '') + '">' + (t.best ? WET(t.race, 'race') + '<a href="' + raceUrl(t.race) + '">P' + t.best + '</a>' : t.last ? '<a href="' + raceUrl(t.last) + '">' + esc(t.last.status || 'DNF') + '</a>' : '-') + '</td><td class="n b">' + t.pts + '</td></tr>')));
   }
   // title permutations for the Booth (Mark, 14 Dec 2026: "commentators will need to know permutations, particularly in the last races of a season"):
@@ -1305,7 +1323,7 @@ window.pfrlPush=window.pfrlPush||(function(){
     const L = 'style="text-align:left"', drow = (r, team) => '<tr><td class="pos" ' + L + '>–</td><td ' + L + '>' + flag(key(r.id)) + dLink(key(r.id)) + '</td><td class="d2-teamc" ' + L + '>' + (team ? tLink(team, s) : RES) + '</td><td class="num">0</td></tr>';
     const teams = [...new Set(ft.map(r => normTeam(r.team)))];
     // Home: compact, full-time drivers only, with a link to the full tables (Mark, 31 Dec 2026: "taking up far too much space")
-    return '<div class="hub-grid wide' + (compact ? ' d2-compact' : '') + '">' + card('Drivers\' championship', '<table class="hub-standings d2-pre" style="width:100%"><thead><tr><th ' + L + '>#</th><th ' + L + '>Driver</th><th ' + L + '>Team</th><th class="num">Pts</th></tr></thead><tbody>' + ft.map(r => drow(r, r.team)).join('') + (compact ? '' : res.map(r => drow(r, null)).join('')) + '</tbody></table>' + (compact ? more('#standings/' + s, 'Full standings') : '')) +
+    return '<div class="hub-grid wide' + (compact ? ' d2-compact' : '') + '">' + card('Drivers\' championship', '<table class="hub-standings d2-pre" style="width:100%"><thead><tr><th ' + L + '>#</th><th ' + L + '>Driver</th><th ' + L + '>Team</th><th class="num">Pts</th></tr></thead><tbody>' + ft.map(r => drow(r, r.team)).join('') + '</tbody></table>' + (compact || !res.length ? '' : '<details class="d2-resfold"><summary>Reserves (' + res.length + ')</summary><table class="hub-standings d2-pre" style="width:100%"><tbody>' + res.map(r => drow(r, null)).join('') + '</tbody></table></details>') /* reserves folded away before Round 1 (Mark, 1 Jan 2027: too long on a phone) */ + (compact ? more('#standings/' + s, 'Full standings') : '')) +
       card('Constructors\' championship', '<table class="hub-standings d2-pre" style="width:100%"><thead><tr><th ' + L + '>#</th><th ' + L + '>Team</th><th ' + L + '>Drivers</th><th class="num">Pts</th></tr></thead><tbody>' + teams.map(t => '<tr><td class="pos" ' + L + '>–</td><td class="d2-teamc" ' + L + '>' + tLink(t, s) + '</td><td style="text-align:left;font-size:12px;color:#a9a9b3;white-space:normal">' + ft.filter(r => normTeam(r.team) === t).map(r => esc(dn(key(r.id)))).join(' · ') + '</td><td class="num">0</td></tr>').join('') + '</tbody></table>') + '</div>';
   }
   // What's at stake (Mark, 10 Dec): rebuilt in the Home format. Facts only: the points table, the points still available,
@@ -1658,7 +1676,7 @@ window.pfrlPush=window.pfrlPush||(function(){
     const card = document.getElementById('d2Shuffle'); if (!card || card.dataset.filled) return; card.dataset.filled = '1';
     const j = await fetch('/p/race-graphics.json').then(r => r.ok ? r.json() : null).catch(() => null), items = j?.items || [];
     // graphics of the latest race that has any (usually the one just raced)
-    const pick = items.filter(x => last && x.season === last.season && x.round === last.round), use = pick.length ? pick : items.filter(x => items[0] && x.season === items[0].season && x.round === items[0].round);
+    const pick = items.filter(x => last && x.season === last.season && x.round === last.round), use = pick.length ? pick : items.filter(x => last && items[0] && x.season === last.season && x.season === items[0].season && x.round === items[0].round); // never an old season's graphics on Home (Mark, 1 Jan 2027)
     const imgs = [...card.querySelectorAll('img')];
     const phone = matchMedia('(max-width:760px)').matches && imgs.length; // graphics are too small on a phone: photos only there (Mark, 1 Jan 2027)
     for (const g of phone ? [] : use) { const im = document.createElement('img'); im.className = 'd2-next'; im.loading = 'lazy'; im.alt = ''; im.src = '/p/graphic/' + g.id; im.dataset.kind = 'graphic'; im.dataset.caption = g.caption + ' · S' + g.season + ' R' + g.round; imgs.push(im); }
@@ -2902,7 +2920,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       row('22:00', 'Incidents', 'Reports open 22:00, close Wed 22:00', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Open'),
       row('Next day', 'Race photos', 'Add your photos from the race', '', '', ''),
       row('Thursday 20:00', 'Race review', 'The full story, with your quotes', '', '', '')] : [];
-    box.innerHTML = card('Your race week',
+    box.innerHTML = fcard('Your race week',
       /* the season setup lives in the Make it yours strip at the top, so it isn't shown twice */
       (nx ? '<h3 class="d2-wk-h">' + esc(nx.event) + ' race week <small>Only check-in is required</small></h3><ol class="d2-wk-list">' + week.join('') + '</ol>' : ''));
     if (nx && ONE_SITE) fillCheckin();

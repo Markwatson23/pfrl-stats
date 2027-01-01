@@ -1868,3 +1868,28 @@ body.d2 #d2MoreStaff .hub-card h2{background:#FF5F00}body.d2 #d2MoreStaff .hub-c
 body.d2 .d2-ivprog{margin:8px 0 0;color:#ccc;font-size:14px}body.d2 .d2-ivprog:empty{display:none}
 /* the big page graphics (calendar, line-up, standings) are too small to read on a phone: phones get the lists and tables only (Mark, 1 Jan 2027); articles keep theirs */
 @media (max-width:760px){body.d2 .d2-calimg:not(.d2-story-img){display:none}}
+body.d2 .d2-tile-gap{display:flex;flex-direction:column;justify-content:center;padding:10px 14px;color:#888;font-size:14px}body.d2 .d2-tile-gap b{color:#aaa;font-style:italic}body.d2 .d2-tile-gap span{color:var(--c);opacity:.8;font-size:13px}
+body.d2 .d2-resfold{margin:8px 0 0}body.d2 .d2-resfold>summary{cursor:pointer;padding:8px 4px;color:#bbb;font-weight:700}
+@media (max-width:760px){body.d2 .d2-fold:not(.open)>:not(.hub-card-head){display:none}body.d2 .d2-fold>.hub-card-head{cursor:pointer;margin-bottom:0}body.d2 .d2-fold>.hub-card-head h2::after{content:' ▸';color:#888}body.d2 .d2-fold.open>.hub-card-head h2::after{content:' ▾'}body.d2 .d2-fold.open>.hub-card-head{margin-bottom:10px}}
+/* dashboard strip on Home (Mark, 1 Jan 2027) */
+body.d2 .d2-dash{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+body.d2 .d2-dash-t{display:flex;flex-direction:column;gap:2px;background:var(--d2-card,#121216);border-top:2px solid #39FF00;padding:10px 12px;text-decoration:none;color:inherit;min-width:0}
+body.d2 .d2-dash-t:nth-child(2){border-top-color:#FF5F00}body.d2 .d2-dash-t:nth-child(3){border-top-color:#FFD23F}body.d2 .d2-dash-t:nth-child(4){border-top-color:#7A3CFF}
+body.d2 .d2-dash-t small{font:700 11px 'Exo 2',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#9a9aa3}
+body.d2 .d2-dash-t b{font:italic 900 22px/1.1 'Exo 2',sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.d2 .d2-dash-t span{font-size:12px;color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.d2 .d2-dash-t:hover{background:#1a1a20}
+@media (max-width:760px){
+ body.d2 .d2-dash{grid-template-columns:1fr 1fr;gap:8px}
+ body.d2 .d2-dash-t b{font-size:19px}
+ /* the rest of Home more compact on a phone */
+ body.d2 .d2-next .d2-map{max-height:150px;width:auto;margin:6px auto 0;display:block}
+ body.d2 .d2-result .d2-rest{display:none}
+ body.d2 .d2-gis{grid-template-columns:1fr 1fr;gap:6px}
+ body.d2 .d2-gi{padding:9px 10px;min-height:0}
+ body.d2 .d2-gi span{display:none}
+ body.d2 .d2-gi b{font-size:14px}
+ body.d2 .hub-card .d2-note{display:none}
+}
+@media (min-width:761px){body.d2 .d2-photo.d2-shuffle{max-height:440px}body.d2 .d2-photo.d2-shuffle img{max-height:440px;object-fit:cover}}
+body.d2 .d2-dash:has(> :nth-child(2):last-child){grid-template-columns:1fr 1fr}

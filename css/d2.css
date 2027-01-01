@@ -1864,7 +1864,7 @@ body.d2 .d2-ivcard.last{border-left-color:#FF5F00;box-shadow:0 0 0 2px #FF5F00 i
 body.d2 .d2-push{margin-top:10px;font-size:14px;color:#ccc}body.d2 .d2-push button{background:#FF5F00;color:#000;border:0;padding:7px 11px;font:inherit;font-weight:700;cursor:pointer}body.d2 .d2-push button[data-push=off]{background:#2a2a30;color:#eee}body.d2 .pusherr{color:#ff7b7b}
 .d2-story-pic{max-width:100%;height:auto;display:block;margin:10px 0}
 .d2-story-gfx{margin:12px 0}.d2-story-gfx img{width:100%;height:auto;display:block;border-radius:4px}
-body.d2 #d2MoreStaff .hub-card h2{background:#FF5F00}body.d2 #d2MoreStaff .hub-card{border-top-color:#FF5F00}.d2-staff .d2-menu-item{border-left-color:#FF5F00}
+body.d2 #d2MoreStaff .hub-card h2{background:#FF5F00}body.d2 #d2MoreStaff .hub-card{border-top-color:#FF5F00}.d2-staffmenu .d2-menu-item{border-left-color:#FF5F00}
 body.d2 .d2-ivprog{margin:8px 0 0;color:#ccc;font-size:14px}body.d2 .d2-ivprog:empty{display:none}
 /* the big page graphics (calendar, line-up, standings) are too small to read on a phone: phones get the lists and tables only (Mark, 1 Jan 2027); articles keep theirs */
 @media (max-width:760px){body.d2 .d2-calimg:not(.d2-story-img){display:none}}
@@ -1894,3 +1894,4 @@ body.d2 .d2-dash-t:hover{background:#1a1a20}
 @media (min-width:761px){body.d2 .d2-photo.d2-shuffle{max-height:440px}body.d2 .d2-photo.d2-shuffle img{max-height:440px;object-fit:cover}}
 body.d2 .d2-dash:has(> :nth-child(2):last-child){grid-template-columns:1fr 1fr}
 body.d2 .d2-hello-ok{display:none}body.d2 .d2-wide:empty{display:none}@media (max-width:760px){body.d2 .d2-banner{display:none}}
+body.d2 .d2-morepush{margin-top:10px;font-size:14px;color:#ccc}body.d2 .d2-morepush button{background:#FF5F00;color:#000;border:0;padding:7px 11px;font:inherit;font-weight:700;cursor:pointer}body.d2 .d2-morepush button[data-push=off]{background:#2a2a30;color:#eee}

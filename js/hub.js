@@ -2968,11 +2968,20 @@ window.pfrlPush=window.pfrlPush||(function(){
       if (me.commentator || me.helmetAdmin) L.push(item('#booth', 'Comms box', 'Stories, battles, helmets and stats for the commentary'));
       if (me.steward || me.helmetAdmin) L.push(item(STUDIO + '/stewards', "Stewards' room", 'Incident reports and decisions'));
       if (me.helmetAdmin) L.push(item('/admin', 'Admin (League office)', 'Results, helmets, photos, ideas and messages'));
-      if (L.length) el.innerHTML = card('Staff', '<div class="d2-menu d2-staff">' + L.join('') + '</div>'); // staff in PFRL orange (Mark, 31 Dec 2026)
+      if (me.helmetAdmin) L.push(item('/interviews', 'Interviews', 'Questions, replies and the articles'), item('/factsheets', 'Fact sheets', 'Facts and replies for the Articles chat')); // used every week (Mark, 1 Jan 2027)
+      if (L.length) el.innerHTML = card('Staff', '<div class="d2-menu d2-staffmenu">' + L.join('') + '</div>'); // staff in PFRL orange (Mark, 31 Dec 2026)
     }), 0);
-    return '<div class="hub-page-head"><h1>More</h1></div><div id="d2MoreStaff"></div>' + involved('more') +
+    // for a driver: their own page first, and notifications on or off (Mark, 1 Jan 2027)
+    let me = ''; try { me = localStorage.getItem(myDriverKey) || ''; } catch { }
+    const youCard = n => card('You', '<div class="d2-menu">' + item(driverUrl(n), 'My driver page', 'Your results, form and records') + item('/my-graphics', 'Your graphics', 'Profile picture, helmet card and race cards') + '</div>' + (ONE_SITE ? '<div class="d2-push d2-morepush" id="d2MorePush"></div>' : ''));
+    const mine = '<div id="d2MoreYou">' + (me && me !== '__league' ? youCard(me) : '') + '</div>';
+    if (ONE_SITE) setTimeout(async () => { const box = document.getElementById('d2MoreYou'); if (!box) return;
+      if (!box.innerHTML) { const j = await (window.pfrlIv ??= fetch('/api/interview').then(r => r.ok ? r.json() : null).catch(() => null)); const R = typeof currentRoster !== 'undefined' ? currentRoster : [], e = j?.driver && R.find(x => x.id === j.driver);
+        if (e) { box.innerHTML = youCard(e.name); document.querySelectorAll('.d2-menu-item[href="#join"]').forEach(a => a.remove()); } }
+      window.pfrlPush?.mount(document.getElementById('d2MorePush')); }, 0);
+    return '<div class="hub-page-head"><h1>More</h1></div><div id="d2MoreStaff"></div>' + mine + involved('more') +
       card('Find it fast', '<div class="d2-menu">' + item('#races/all', 'Every circuit', 'In the Calendar: winners and records at every track') + item('#standings/all', 'All-time records', 'In Standings: career totals, positions gained and achievements') + item('#compare', 'Compare drivers', 'Up to five drivers side by side') + '</div>') +
-      card('PFRL', '<div class="d2-menu">' + item('#join', 'Join PFRL', 'How the league works, the trial and how to sign up') + item('#league', 'League guide', 'Racing rules, race day times, points, lobby settings, penalties and staff') + item('#rules', 'Site rules', 'Not official F1, results, uploads and credits') + item('#privacy', 'Privacy', 'What the site keeps and how to remove it') + item('#contact', 'Contact', 'Questions, corrections and removals') + '</div>') +
+      card('PFRL', '<div class="d2-menu">' + (me && me !== '__league' ? '' : item('#join', 'Join PFRL', 'How the league works, the trial and how to sign up')) + /* only for visitors (Mark, 1 Jan 2027) */ item('#league', 'League guide', 'Racing rules, race day times, points, lobby settings, penalties and staff') + item('#rules', 'Site rules', 'Not official F1, results, uploads and credits') + item('#privacy', 'Privacy', 'What the site keeps and how to remove it') + item('#contact', 'Contact', 'Questions, corrections and removals') + '</div>') +
       (DEMO ? card('Demo only', '<div class="d2-menu">' + item('admin.html', 'Admin (League office)', 'What admins see once the site is live') + item('results.html', 'Race results', 'Enter or import a race (Brad\'s template); admins only on the live site') + item('draw.html', 'Team draw', 'The draw room, with the Season 13 drivers (admins only on the live site)') + item('#booth', 'Comms box', 'For commentators and admins (on the live site only they see it)') + item('#practice', 'Practice tools', 'Log practice laps and share setups (not on the live site yet)') + '</div>') : '');
   }
   // Older pages: a small Provisional line instead of the big notice
@@ -3210,7 +3219,7 @@ window.pfrlPush=window.pfrlPush||(function(){
     // credit for Brad on every page (Mark, 10 Dec: "make sure Brad is credited everywhere")
     if (!section.querySelector('.d2-footer')) section.insertAdjacentHTML('beforeend', '<footer class="d2-footer"><p>PFRL is an independent fan league, not connected with Formula 1, the FIA, any Formula 1 team or EA Sports. Team names and logos belong to their owners.</p><p><a href="#join">Join PFRL</a> · <a href="#privacy">Privacy</a> · <a href="#rules">Site rules</a> · <a href="#contact">Contact and removals</a></p><p>Built by <b>PFRL Watson</b> and <b>PFRL-Lobster</b> · © PFRL</p></footer>');
     // a Back button on every page except Home (Mark, 10 Dec: "we need this throughout")
-    if (!/^#?(home)?$/.test(location.hash) && !section.querySelector('.d2-backbtn')) section.insertAdjacentHTML('afterbegin', '<button type="button" class="d2-backbtn" onclick="pfrlBack()">← Back</button>');
+    if (!/^#?(home|explore|races(\/\d+)?|standings(\/\d+)?|drivers(\/\d+)?)?$/.test(location.hash) && !section.querySelector('.d2-backbtn')) // no Back on the five main tabs (Mark, 1 Jan 2027) section.insertAdjacentHTML('afterbegin', '<button type="button" class="d2-backbtn" onclick="pfrlBack()">← Back</button>');
     if (/^#standings\/\d+\/(teams|drivers)$/.test(location.hash)) setTimeout(() => document.getElementById('progression')?.scrollIntoView(), 0);
     const pick = section.querySelector('#hubPick');
     pick?.addEventListener('submit', e => { e.preventDefault(); const v = pick.querySelector('select').value; if (!v) return; try { localStorage.setItem(myDriverKey, v); } catch { } render(); });

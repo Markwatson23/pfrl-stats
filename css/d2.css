@@ -1997,3 +1997,13 @@ body.d2 .d2-mine a.d2-mb-page{color:var(--lime)!important}
  body.d2 .d2-result .d2-tab{font-size:10px!important;padding:3px 10px 3px 7px!important}
  body.d2 .hub-card,body.d2 .d2-hero{margin-bottom:8px!important}
 }
+/* Latest result folds on phones like the other cards (Mark, 1 Jan 2027) */
+@media(max-width:760px){body.d2 .d2-rfold:not(.open) .d2-in>:not(.d2-line):not(.d2-res-next){display:none!important}
+ body.d2 .d2-rfold .d2-line{cursor:pointer}body.d2 .d2-rfold .d2-line .d2-tab::after{content:' ▸';color:rgba(0,0,0,.45)}
+ body.d2 .d2-rfold.open .d2-res-next{display:none!important}body.d2 .d2-rfold:not(.open) .d2-res-next{display:block!important}
+ body.d2 .d2-rfold:not(.open){min-height:0!important}body.d2 .d2-rfold:not(.open) .d2-bg,body.d2 .d2-rfold:not(.open) .d2-strip{display:none!important}}
+/* one colour rule on Home (Mark, 1 Jan 2027: "same colours for all?"): orange = you, purple = next race, green = everything else */
+body.d2 .d2-result .d2-tab.o{background:var(--lime)!important;color:#050506!important}
+body.d2 .d2-result{border-top-color:#2a2a30!important}
+@media(max-width:760px){body.d2 .d2-rfold:not(.open) .d2-in{padding-top:10px!important;padding-bottom:10px!important}}
+@media(max-width:760px){body.d2 .d2-rfold{padding:0!important}body.d2 .d2-rfold .d2-in{padding-top:10px!important}body.d2 .d2-rfold .d2-line{margin-top:0!important;padding-top:0!important}}

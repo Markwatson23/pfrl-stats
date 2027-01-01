@@ -82,6 +82,8 @@ window.pfrlPush=window.pfrlPush||(function(){
   const card = (title, body, more) => '<section class="hub-card"><div class="hub-card-head"><h2>' + title + '</h2>' + (more || '') + '</div>' + body + '</section>';
   // a card that folds shut on a phone, tap the heading to open it (Mark, 1 Jan 2027: driver pages far too long on a phone)
   // each folded card remembers open or shut on this phone (Mark, 1 Jan 2027)
+  const rOpen = () => { try { return localStorage.getItem('pfrl.fold.latest result') === '1'; } catch { return false; } };
+  document.addEventListener('click', e => { const h = e.target.closest('.d2-rfold .d2-line'); if (!h || e.target.closest('a,button')) return; const on = h.closest('.d2-rfold').classList.toggle('open'); try { localStorage.setItem('pfrl.fold.latest result', on ? '1' : '0'); } catch { } });
   const foldKey = t => 'pfrl.fold.' + String(t).replace(/<[^>]*>/g, '').trim().toLowerCase();
   const fcard = (title, body, more) => { let open = false; try { open = localStorage.getItem(foldKey(title)) === '1'; } catch { } return card(title, body, more).replace('<section class="hub-card">', '<section class="hub-card d2-fold' + (open ? ' open' : '') + '">'); };
   document.addEventListener('click', e => { const h = e.target.closest('.d2-fold > .hub-card-head'); if (!h || e.target.closest('a,button')) return; const on = h.parentElement.classList.toggle('open'); try { localStorage.setItem(foldKey(h.querySelector('h2')?.textContent || ''), on ? '1' : '0'); } catch { } });
@@ -293,8 +295,8 @@ window.pfrlPush=window.pfrlPush||(function(){
     if (last) {
       const ph = photos[last.season + '-' + last.round] || {};
       const podium = raceRows(last).filter(r => fin(r) && r.position <= 3);
-      lastCard = '<section class="hub-card d2-hero d2-result' + (ph.hero?.src ? ' has-photo' : '') + '">' + (ph.hero?.src ? stripHtml(ph) : '') + '<div class="d2-in">' +
-        '<div class="d2-line"><span class="d2-tab o">Latest result</span><a class="d2-event" href="' + raceUrl(last) + '">' + tflag(last.event) + evName(last) + '</a>' + (last.provisional ? '<span class="d2-prov">Provisional</span>' : '') + '</div>' +
+      lastCard = '<section class="hub-card d2-hero d2-result d2-rfold' + (rOpen() ? ' open' : '') + (ph.hero?.src ? ' has-photo' : '') + '">' + (ph.hero?.src ? stripHtml(ph) : '') + '<div class="d2-in">' +
+        '<div class="d2-line"><span class="d2-tab o">Latest result</span><a class="d2-event" href="' + raceUrl(last) + '">' + tflag(last.event) + evName(last) + '</a>' + (last.provisional ? '<span class="d2-prov">Provisional</span>' : '') + '</div>' + ((w1 => w1 ? '<p class="d2-wk-next d2-res-next">Winner: <b>' + esc(dn(w1.driver)) + '</b> · ' + esc(normTeam(w1.team)) + '</p>' : '')(podium.find(x => x.position === 1))) +
         '<ol class="d2-podium">' + podium.map(r => '<li style="--c:' + colour(r.team) + '"><b class="d2-p' + (r.position === 1 ? ' first' : '') + '">P' + r.position + '</b>' + flag(r.driver) + dLink(r.driver) + '<a class="d2-teamtxt" href="' + teamUrl(r.team, last.season) + '">' + esc(normTeam(r.team)) + '</a></li>').join('') + '</ol>' +
         (() => {
           const rows = raceRows(last), row = n => rows.find(x => x.driver === n);
@@ -542,8 +544,8 @@ window.pfrlPush=window.pfrlPush||(function(){
     const podium = rows.filter(y => y.status === 'Finished' && y.position <= 3).sort((a, b) => a.position - b.position);
     const poleRow = row(r.pole);
     const aw = [['Pole position', r.pole, poleRow && poleRow.qlap ? lapTime(poleRow.qlap) : ''], ['Driver of the Day', r.dotd || r.gameDotd], ['Cleanest driver', r.cleanest], ['Fastest lap', r.fastestLapDriver, r.fastestLap ? lapTime(r.fastestLap) : '']].filter(a => a[1] && row(a[1]));
-    const html = '<section class="hub-card d2-hero d2-result"><div class="d2-in">' +
-      '<div class="d2-line"><span class="d2-tab o">Latest result</span><a class="d2-event" href="#race/' + r.season + '/' + r.round + '">' + tflag(r.event) + esc(r.event) + '</a><span class="d2-prov">Pre-season ' + (r.round - 90) + ' · no points</span></div>' +
+    const html = '<section class="hub-card d2-hero d2-result d2-rfold' + (rOpen() ? ' open' : '') + '"><div class="d2-in">' +
+      '<div class="d2-line"><span class="d2-tab o">Latest result</span><a class="d2-event" href="#race/' + r.season + '/' + r.round + '">' + tflag(r.event) + esc(r.event) + '</a><span class="d2-prov">Pre-season ' + (r.round - 90) + ' · no points</span></div>' + ((w1 => w1 ? '<p class="d2-wk-next d2-res-next">Winner: <b>' + esc(dn(w1.driver)) + '</b> · ' + esc(normTeam(w1.team)) + '</p>' : '')(podium.find(x => x.position === 1))) +
       '<ol class="d2-podium">' + podium.map(y => '<li style="--c:' + colour(y.team) + '"><b class="d2-p' + (y.position === 1 ? ' first' : '') + '">P' + y.position + '</b>' + flag(y.driver) + dLink(y.driver) + '<span class="d2-teamtxt">' + esc(normTeam(y.team)) + '</span></li>').join('') + '</ol>' +
       (aw.length ? '<ul class="d2-awards">' + aw.map(([k, n, t]) => { const y = row(n); return '<li style="--c:' + colour(y.team) + '"><small>' + k + '</small><span>' + flag(n) + dLink(n) + (t ? '<b>' + t + '</b>' : '') + '</span></li>'; }).join('') + '</ul>' : '') +
       restOfResult(rows) + '<div class="hub-actions"><a class="hub-btn primary" href="#race/' + r.season + '/' + r.round + '">Full result</a></div></div></section>';

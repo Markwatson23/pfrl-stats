@@ -2038,3 +2038,7 @@ body.d2.d2-home .d2-mybar .d2-mb b{color:#F2F2F2!important}body.d2.d2-home .d2-m
  html body.d2 .d2-tabs a[aria-current] svg{color:#fff!important;stroke:#fff!important}
  html body.d2 .d2-tabs a[aria-current]::before{display:none!important}
 }
+/* half the gaps between Home cards on phones (Mark, 1 Jan 2027) */
+@media(max-width:760px){body.d2.d2-home main .hub-card,body.d2.d2-home main .d2-hero,body.d2.d2-home main .d2-yours{margin-top:0!important;margin-bottom:6px!important}
+ body.d2.d2-home main .d2-top,body.d2.d2-home main .d2-wide,body.d2.d2-home main section+section{gap:6px!important;margin-top:0!important}
+ body.d2.d2-home main>*>*+*{margin-top:0}}

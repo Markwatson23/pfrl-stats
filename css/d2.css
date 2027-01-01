@@ -1945,3 +1945,5 @@ body.d2 .d2-artlist li>span{display:flex!important;gap:14px!important}body.d2 .d
 @media(max-width:760px){body.d2 .d2-result .hub-actions{display:flex!important;flex-wrap:wrap;align-items:center;gap:16px!important}
  body.d2 .d2-result .hub-actions .hub-btn{background:none!important;border:0!important;clip-path:none!important;color:var(--lime)!important;padding:4px 0!important;min-height:0!important;font-size:13px!important;box-shadow:none!important;margin:0!important}
  body.d2 .d2-result .hub-actions .hub-btn::before{display:none!important}}
+@media(max-width:760px){body.d2 .d2-result,body.d2 .d2-result .d2-in{min-height:0!important;padding-bottom:12px!important}
+ body.d2 .d2-artlist li>span .hub-btn{font-size:12px!important}body.d2 .d2-artlist li>span .hub-btn+.hub-btn{margin-left:10px!important}}

@@ -245,8 +245,11 @@ window.pfrlPush=window.pfrlPush||(function(){
       box.insertAdjacentHTML('afterbegin', '<section id="d2Interview" class="hub-card d2-ivcard' + (last ? ' last' : '') + '"><div class="d2-ivfaces">' + cast.map(w => '<img src="/p/presenter?v=7&who=' + w + '" alt="" loading="lazy">').join('') + '</div><div class="d2-ivtxt"><span class="d2-tab o">PFRL Paddock interview</span><h2>' +
         (x.article ? 'Your words are in the article!' : sent ? 'Answers sent, thank you!' : last ? 'Last chance! Replies close at ' + esc(new Date(x.replyBy).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' })) : castNames + ' have ' + (n ? n + ' ' : '') + 'questions for you') + '</h2><p>' + esc(x.title) + (by ? ' · reply by ' + esc(by) : '') + '</p>' +
         (n ? '<p class="d2-ivprog"><span class="bar"><i style="width:' + Math.round(100 * ans / n) + '%"></i></span> ' + ans + ' of ' + n + ' answered' + (sent ? ' · you can still change them' : '') + '</p>' : '') +
-        (x.article ? '<a class="hub-btn" href="' + esc(x.article) + '">Read the article</a>' : '<a class="hub-btn" href="/interview">' + (sent ? 'See my answers' : ans ? 'Carry on answering' : 'Answer my questions') + '</a>') + '<div class="d2-push" id="d2Push"></div></div></section>');
+        (x.article ? '<a class="hub-btn" href="' + esc(x.article) + '">Read the article</a>' : '<a class="hub-btn" href="/interview">' + (sent ? 'See my answers' : ans ? 'Carry on answering' : 'Answer my questions') + '</a>') + '<p class="d2-ivprog" id="d2IvProg"></p><div class="d2-push" id="d2Push"></div></div></section>');
       window.pfrlPush?.mount(document.getElementById('d2Push'));
+      // how many have answered (counts only; Mark, 1 Jan 2027)
+      fetch('/p/interview-progress').then(r => r.ok ? r.json() : null).then(p => { const it = (p?.items || []).find(y => y.id === x.id), el = document.getElementById('d2IvProg');
+        if (!it || !el || !it.fullTime.total) return; el.textContent = '📊 ' + it.fullTime.done + ' of ' + it.fullTime.total + ' full-time drivers have answered so far' + (it.reserves.total ? ', and ' + it.reserves.done + ' of ' + it.reserves.total + ' reserves.' : '.'); }).catch(() => {});
     });
   }
   function home() {

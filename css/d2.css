@@ -1865,3 +1865,4 @@ body.d2 .d2-push{margin-top:10px;font-size:14px;color:#ccc}body.d2 .d2-push butt
 .d2-story-pic{max-width:100%;height:auto;display:block;margin:10px 0}
 .d2-story-gfx{margin:12px 0}.d2-story-gfx img{width:100%;height:auto;display:block;border-radius:4px}
 body.d2 #d2MoreStaff .hub-card h2{background:#FF5F00}body.d2 #d2MoreStaff .hub-card{border-top-color:#FF5F00}.d2-staff .d2-menu-item{border-left-color:#FF5F00}
+body.d2 .d2-ivprog{margin:8px 0 0;color:#ccc;font-size:14px}body.d2 .d2-ivprog:empty{display:none}

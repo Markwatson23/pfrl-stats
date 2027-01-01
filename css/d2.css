@@ -2114,3 +2114,6 @@ body.d2.d2-home .d2-mine{border-bottom:0!important;margin-bottom:0!important}
 body.d2.d2-home .d2-next{margin-top:0!important}
 body.d2 .d2-top>#d2-yours{grid-column:1/-1}body.d2 .d2-top>#d2-yours:empty{display:none}
 @media(max-width:900px){body.d2 .d2-top>#d2-yours{order:-1}body.d2.d2-home .d2-top{margin-top:0!important}body.d2.d2-home .d2-top>#d2-yours .d2-yours{margin:6px 0 0!important}}
+/* thinner, subtler borders (Mark, 1 Jan 2027) */
+body.d2.d2-home .d2-mine{border:1px solid rgba(255,95,0,.75)!important;border-bottom:0!important}
+body.d2.d2-home .d2-next{border:1px solid rgba(57,255,0,.7)!important}

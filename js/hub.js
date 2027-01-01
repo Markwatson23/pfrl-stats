@@ -368,7 +368,7 @@ window.pfrlPush=window.pfrlPush||(function(){
         // your check-in for the next race, from the Discord bot (Mark, 31 Dec 2026: "optimise this")
         (nxr ? (setTimeout(() => fillMyCi(myDriver), 0), '<a class="d2-mb d2-mb-ci" id="d2MbCi" href="' + circuitUrl(nxr.event) + '"><small>Check-in</small><b>…</b><em></em></a>') : '') +
         resNote(myDriver) +
-        (nxr ? box(circuitUrl(nxr.event), 'Next race', tflag(nxr.event) + esc(nxr.event), countdown(nxr.start), 'next') : '') +
+        '' /* Next race is in its own card right below (Mark, 1 Jan 2027: no repeats on Home) */ +
         '<span class="d2-mb-links"><a class="hub-more" href="' + driverUrl(myDriver) + '">My page →</a><button class="hub-link-btn" data-forget>Change</button></span></div>';
     })() : '<div class="hub-pick d2-welcome"><span class="d2-tab o">Welcome</span><div class="d2-welcome-txt"><b>PFRL, Pure F1 Racing League</b><span>An F1 sim racing league on Discord, racing on Tuesday evenings. Results, standings and every driver\'s story are here.</span></div>' + joinBtn('primary') + '<a class="hub-btn d2-discord" href="' + STUDIO + '/stats' + (ONE_SITE ? '' : '?site=gh') + '">Sign in</a>' +
       (DEMO ? '<details class="d2-demo"><summary>Preview as a driver</summary>' + '<form id="hubPick" class="d2-demo-pick"><label for="hubPickSel">Demo only: pick a driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '<option value="__league">League view</option></select><button class="hub-btn small primary">Save</button></form>' + '</details>' : '') + '</div>';
@@ -437,9 +437,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       (setTimeout(() => preSeasonLatest(last), 0), '') + dash + '<div class="d2-top">' + lastCard + nextCard + '</div>' + '<div id="d2HomeStream">' + (window.pfrlLive && ONE_SITE && STREAM_CHANNEL ? streamCard('Live now: the PFRL stream') : '') + '</div>' + '<div id="d2-week"></div>' + (ONE_SITE ? (setTimeout(fillHotwHome, 0), '<div id="d2HotwHome" hidden></div>') : '') + involved('home') + stakesPage(s, 'home') + /* Get involved high up, straight after the race cards (Mark, 12 Dec 2026) */
       // Championship (top 5 drivers, top 3 teams) beside Latest articles and the photo of the race (Mark, 31 Dec 2026)
       '<div class="d2-wide">' + /* Championship and Latest articles each full width (Mark, 31 Dec 2026) */
-      // before Round 1, one small card, not the full tables (Mark, 31 Dec 2026: "messy")
-      (!drows.length ? card('Championship · Season ' + s, '<p class="muted" style="margin:0">' + (firstR ? 'Starts on ' + longDay(firstR.start) + ' in ' + esc(firstR.event) + '. ' : '') + allRounds + ' rounds' + (typeof currentRoster !== 'undefined' ? ', ' + currentRoster.filter(r => r.role === 'full-time').length + ' full-time drivers' : '') + '.</p>', more('#standings/' + s, 'Line-up and standings')) : '') +
-      (drows.length ? card('Championship · Season ' + s, '<div class="d2-rows">' + drows.slice(0, 5).join('') + '</div>' + (trows.length ? '<h3 class="d2-champsub">Constructors</h3><div class="d2-rows">' + trows.slice(0, 3).join('') + '</div>' : ''), more('#standings/' + s, 'Full standings')) : '') +
+      '' /* the Championship card is gone from Home: Standings has its own tab (Mark, 1 Jan 2027) */ +
       '</div><div class="d2-wide">' + card('Latest articles', '<ul class="hub-list">' + (nx && nx.round < 90 && !raceArticles[nx.season + '-' + nx.round] ? '<li class="d2-art-soon"><a href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '<small>' + new Date(nx.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) + '</small></a><span class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + '</span></li>' : '') + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + (r.date ? '<small>' + new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</small>' : '') + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#races', 'Calendar')) + '</div>' + '</div>' + '<div class="d2-photo-wide">' + photoCard + '</div>'; /* the photo of the race full width: most are wide graphics (Mark, 31 Dec 2026) */
   }
 
@@ -448,11 +446,11 @@ window.pfrlPush=window.pfrlPush||(function(){
     const key = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const hit = id && id !== 'none' && driverNames.find(n => n === name || dn(n) === name || key(n) === key(id) || key(dn(n)) === key(id) || key(dn(n)) === key(name));
     history.replaceState(null, '', location.pathname + location.search + '#home');
-    if (hit) { try { localStorage.setItem(myDriverKey, hit); } catch { } return '<div class="notice d2-hello">Welcome, <b>' + esc(dn(hit)) + '</b>. Your season is now on the Home page on this device.</div>' + home(); }
+    if (hit) { try { localStorage.setItem(myDriverKey, hit); } catch { } return '<div class="notice d2-hello d2-hello-ok">Welcome, <b>' + esc(dn(hit)) + '</b>. Your season is now on the Home page on this device.</div>' + home(); }
     // Discord only (Mark, 10 Dec): not linked to a driver (owners, stewards, staff, new drivers) -> the league view
     // a new driver on the Season roster with no results yet gets their own Home too (Mark, 27 Dec 2026 overview: Krzyskrul saw the league view)
     const ro = id && id !== 'none' ? (rosterOf(name) || rosterOf(id)) : null;
-    if (ro) { try { localStorage.setItem(myDriverKey, ro.name); } catch { } return '<div class="notice d2-hello">Welcome, <b>' + esc(ro.name) + '</b>. Your season is now on the Home page on this device.</div>' + home(); }
+    if (ro) { try { localStorage.setItem(myDriverKey, ro.name); } catch { } return '<div class="notice d2-hello d2-hello-ok">Welcome, <b>' + esc(ro.name) + '</b>. Your season is now on the Home page on this device.</div>' + home(); }
     if (id && id !== 'none') { try { localStorage.setItem(myDriverKey, '__league'); } catch { } return '<div class="notice d2-hello">Signed in. Your driver has no PFRL results yet, so Home shows the league view for now.</div>' + home(); }
     try { localStorage.setItem(myDriverKey, '__league'); } catch { }
     return '<div class="notice d2-hello">Signed in. Your Discord name didn\'t match a PFRL driver, so Home shows the league view. If you race in PFRL, ask an admin to link your account.</div>' + home();

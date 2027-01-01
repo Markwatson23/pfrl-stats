@@ -1893,3 +1893,4 @@ body.d2 .d2-dash-t:hover{background:#1a1a20}
 }
 @media (min-width:761px){body.d2 .d2-photo.d2-shuffle{max-height:440px}body.d2 .d2-photo.d2-shuffle img{max-height:440px;object-fit:cover}}
 body.d2 .d2-dash:has(> :nth-child(2):last-child){grid-template-columns:1fr 1fr}
+body.d2 .d2-hello-ok{display:none}body.d2 .d2-wide:empty{display:none}@media (max-width:760px){body.d2 .d2-banner{display:none}}

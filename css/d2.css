@@ -2064,3 +2064,9 @@ body.d2.d2-home .d2-soon{color:var(--lime)!important}
 html body.d2 .hub-top .d2-helmets-phone,body.d2 .hub-top nav a.d2-helmets{border-color:#3a3a42!important;background:transparent!important}
 body.d2.d2-home .d2-tab:not(.o):not(.p):not(.gold){background:none!important;color:#9a9ca6!important}
 body.d2.d2-home .d2-tab.gold{background:linear-gradient(100deg,#F6D365 0%,#E2B23C 45%,#C9921E 100%)!important;color:#050506!important;padding:2px 12px 2px 8px!important;font-size:12px!important}
+/* Mark, 1 Jan 2027: My driver label and top line orange; bottom menu current page = green text and a thin green line, not a block */
+body.d2.d2-home .d2-mine .d2-tab.o{color:var(--orange)!important}
+body.d2.d2-home .d2-mine{border-top-color:var(--orange)!important}
+@media(max-width:760px){html body.d2 .d2-tabs a[aria-current]{background:none!important;color:var(--lime)!important}
+ html body.d2 .d2-tabs a[aria-current] svg{color:var(--lime)!important;stroke:var(--lime)!important}
+ html body.d2 .d2-tabs a[aria-current]::before{display:block!important;content:""!important;position:absolute;top:0;left:18%;right:18%;height:3px;background:var(--lime)!important}}

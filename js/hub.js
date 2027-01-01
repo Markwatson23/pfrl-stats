@@ -1660,7 +1660,8 @@ window.pfrlPush=window.pfrlPush||(function(){
     // graphics of the latest race that has any (usually the one just raced)
     const pick = items.filter(x => last && x.season === last.season && x.round === last.round), use = pick.length ? pick : items.filter(x => items[0] && x.season === items[0].season && x.round === items[0].round);
     const imgs = [...card.querySelectorAll('img')];
-    for (const g of use) { const im = document.createElement('img'); im.className = 'd2-next'; im.loading = 'lazy'; im.alt = ''; im.src = '/p/graphic/' + g.id; im.dataset.kind = 'graphic'; im.dataset.caption = g.caption + ' · S' + g.season + ' R' + g.round; imgs.push(im); }
+    const phone = matchMedia('(max-width:760px)').matches && imgs.length; // graphics are too small on a phone: photos only there (Mark, 1 Jan 2027)
+    for (const g of phone ? [] : use) { const im = document.createElement('img'); im.className = 'd2-next'; im.loading = 'lazy'; im.alt = ''; im.src = '/p/graphic/' + g.id; im.dataset.kind = 'graphic'; im.dataset.caption = g.caption + ' · S' + g.season + ' R' + g.round; imgs.push(im); }
     if (!imgs.length) { // nothing yet anywhere: the card still shows, inviting the first photo (never an empty space)
       const im = document.createElement('img'); im.src = 'assets/brand/banner.jpg'; im.alt = ''; im.dataset.kind = 'graphic'; im.dataset.empty = '1'; im.dataset.caption = 'Race graphics and photos show here after each race. Add yours.'; imgs.push(im); }
     for (let k = imgs.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [imgs[k], imgs[r]] = [imgs[r], imgs[k]]; } // shuffle

@@ -2162,3 +2162,11 @@ html body.d2 .d2-menu-item{border-left-color:#2a2a30!important}html body.d2 .d2-
 html body.d2 .hub-btn.primary:not(.d2-lb-go){background:var(--orange)!important;color:#050506!important;border-color:var(--orange)!important}
 html body.d2.d2-home .d2-result .hub-actions .hub-btn.primary{background:none!important}
 html body.d2 .d2-dash-t{border-top-color:#2a2a30!important;border-color:#1c1c21!important}
+/* one border system everywhere (Mark, 1 Jan 2027: "the borders … look at it"): every card and every tile inside it has the same thin grey
+   line all round; a team's colour shows only as the thin bar on the left of its own tile */
+html body.d2 main .hub-card,html body.d2 main .d2-hero,html body.d2 main .panel,html body.d2 main .d2-yours,
+html body.d2.d2-home main .hub-card:not(.d2-mine):not(.d2-next),html body.d2.d2-home main .d2-hero:not(.d2-next),html body.d2.d2-home main .d2-yours,html body.d2.d2-home main .d2-photo.hub-card{border:1px solid #2a2a30!important}
+html body.d2 main .d2-tile,html body.d2 main .d2-awards li,html body.d2 main .d2-podium li,html body.d2 main .d2-gi,html body.d2 main .d2-menu-item,html body.d2 main .d2-mb-id,html body.d2 main .d2-dash-t{border-top:1px solid #2a2a30!important;border-right:1px solid #2a2a30!important;border-bottom:1px solid #2a2a30!important}
+html body.d2 main .d2-next.hub-card{border-color:rgba(57,255,0,.45)!important}
+html body.d2.d2-home main .d2-mine.hub-card{border-color:rgba(255,95,0,.5)!important}
+@media(max-width:900px){html body.d2.d2-home main .d2-mine.hub-card{border-bottom:0!important}}

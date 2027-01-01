@@ -2919,6 +2919,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       it(STUDIO + '/photos', 'Race photos', 'Approved shots go on the race page', 1) +
       it(STUDIO + '/studio', 'Your helmet', 'Shows beside your name everywhere', 1) +
       it(STUDIO + '/gallery', 'Vote on helmets', 'Like the best in the gallery', 1) +
+      (ONE_SITE ? it('/p/profile-picture', 'Discord profile picture', 'Download your helmet card to use on Discord') : '') + // Mark, 1 Jan 2027
       (ONE_SITE ? it('/interview', 'Your interview', 'Answer the PFRL Paddock presenters for the articles') : '') +
       it('#lobby', 'Race night lobby', 'Chat before and after the race') +
       it('#links', 'Stream and socials', 'On your driver page and in the lobby') +

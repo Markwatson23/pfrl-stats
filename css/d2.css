@@ -1965,3 +1965,5 @@ body.d2 .d2-artlist li>span{display:flex!important;gap:14px!important}body.d2 .d
 }
 body.d2 .d2-mb-id .d2-mb-page{float:none;order:9;margin-left:auto!important;align-self:center;color:var(--lime)!important}
 @media(max-width:760px){body.d2 .d2-next,body.d2 .d2-next .d2-in{min-height:0!important}body.d2 .d2-next .d2-in{padding-bottom:14px!important}}
+@media(min-width:761px){body.d2 .d2-wk-next{display:none!important}}
+@media(max-width:760px){body.d2 .d2-fold:not(.open) .d2-gis,body.d2 .d2-fold:not(.open) .d2-artlist{display:none!important}}

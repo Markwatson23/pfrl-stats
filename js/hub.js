@@ -433,7 +433,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       // Championship (top 5 drivers, top 3 teams) beside Latest articles and the photo of the race (Mark, 31 Dec 2026)
       '<div class="d2-wide">' + /* Championship and Latest articles each full width (Mark, 31 Dec 2026) */
       '' /* the Championship card is gone from Home: Standings has its own tab (Mark, 1 Jan 2027) */ +
-      '</div><div class="d2-wide">' + card('Latest articles', '<ul class="hub-list d2-artlist">' + (nx && nx.round < 90 && !raceArticles[nx.season + '-' + nx.round] ? '<li class="d2-art-soon"><a href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '<small>' + new Date(nx.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) + '</small></a><span class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + '</span></li>' : '') + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + (r.date ? '<small>' + new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</small>' : '') + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#races', 'Calendar')) + '</div>' + '</div>' + '<div class="d2-photo-wide">' + photoCard + '</div>'; /* the photo of the race full width: most are wide graphics (Mark, 31 Dec 2026) */
+      '</div><div class="d2-wide">' + fcard('Latest articles', (latestArticles[0] ? '<p class="d2-wk-next">Newest: <b>' + esc(latestArticles[0].event) + '</b></p>' : '') + '<ul class="hub-list d2-artlist">' + (nx && nx.round < 90 && !raceArticles[nx.season + '-' + nx.round] ? '<li class="d2-art-soon"><a href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '<small>' + new Date(nx.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) + '</small></a><span class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + '</span></li>' : '') + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + (r.date ? '<small>' + new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</small>' : '') + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#races', 'Calendar')) + '</div>' + '</div>' + '<div class="d2-photo-wide">' + photoCard + '</div>'; /* the photo of the race full width: most are wide graphics (Mark, 31 Dec 2026) */
   }
 
   // Coming back from "Sign in with Discord" (Driver Studio /stats): #me/<studio id>/<name> or #me/none
@@ -2950,7 +2950,7 @@ window.pfrlPush=window.pfrlPush||(function(){
   }
   function involved(where) {
     const it = (href, title, text, ext) => '<a class="d2-gi" href="' + href + '"' + (ext && !ONE_SITE ? ' target="_blank" rel="noopener"' : '') + '><b>' + title + '</b><span>' + text + '</span></a>';
-    return card('Get involved', '<div class="d2-gis">' +
+    return fcard('Get involved', '<p class="d2-wk-next">Race photos, helmet vote, your graphics, watch the race</p><div class="d2-gis">' +
       it(STUDIO + '/photos', 'Race photos', 'Approved shots go on the race page', 1) +
       it(STUDIO + '/gallery', 'Vote on helmets', 'Like the best in the gallery', 1) +
       (ONE_SITE ? it('/my-graphics', 'Your graphics', 'Your Discord profile picture and helmet card') : '') + // Mark, 1 Jan 2027

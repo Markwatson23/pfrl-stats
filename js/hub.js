@@ -311,7 +311,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       '<a href="' + circuitUrl(nx.event) + '" class="d2-map-link" aria-label="' + esc(nx.event) + ' track history"><img class="d2-map" src="assets/tracks/' + esc(nx.event.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '.png" alt="' + esc(nx.event) + ' track map" onerror="this.remove()"></a>' +
       // sign-ups from the Discord check-in (Mark, 14 Dec 2026: "a number of drivers signed up currently")
       (lobbyOpen(nx) ? '<div class="hub-actions"><a class="hub-btn primary d2-lb-go" href="#lobby"><i></i>Join the race lobby</a></div>' : '') +
-      (articleLinks(nx) ? '<div class="hub-actions">' + articleLinks(nx) + '</div>' : nx.round > 90 ? '' /* no previews for pre-season races (Mark, 20 Dec 2026) */ : '<p class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + ' at 17:00</p>') + '</div></section>'
+      (articleLinks(nx) ? '<div class="hub-actions">' + articleLinks(nx) + '</div>' : nx.round > 90 ? '' /* no previews for pre-season races (Mark, 20 Dec 2026) */ : '' /* said once, in Latest articles (Mark, 1 Jan 2027) */) + '</div></section>'
       : champions() || '<section class="hub-card d2-hero d2-next">' + bg('assets/brand/streaks.jpg') + '<div class="d2-in"><div class="d2-line"><span class="d2-tab p">Next race</span></div><p class="muted">The next season\'s calendar is coming soon.</p></div></section>';
     // After the finale (Mark, 10 Dec): the champions, but only once every result of the season is official.
     // Level on points at the top: no champion is named here (the tie-break is the stewards' call).
@@ -357,6 +357,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       const box = (href, k, v, sub, cls) => '<a class="d2-mb' + (cls ? ' ' + cls : '') + '" href="' + href + '"><small>' + k + '</small><b>' + v + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</a>';
       return '<div class="hub-mine d2-mybar"' + (tc ? ' style="--tc:' + tc + ';--tct:' + (lum > 140 ? '#050506' : '#fff') + '"' : '') + '>' +
         '<div class="d2-mb-id"><span class="d2-tab o">My driver</span><a href="' + STUDIO + '/gallery?driver=' + encodeURIComponent(studioId(myDriver)) + '" target="_blank" rel="noopener" class="d2-helm-link" aria-label="' + esc(dn(myDriver)) + '\'s helmets"><img class="d2-myhelmet" src="' + STUDIO + '/p/helmet/' + encodeURIComponent(studioId(myDriver)) + '?top" alt="' + esc(dn(myDriver)) + '\'s latest helmet" onerror="this.parentNode.remove()"></a>' +
+        '<a class="d2-mb-page" href="' + driverUrl(myDriver) + '">My page ›</a>' /* instead of the big button (Mark, 1 Jan 2027) */ +
         '<span class="d2-mb-who"><strong>' + flag(myDriver) + dLink(myDriver) + '</strong><span class="d2-mb-team">' + (d ? '<a href="' + teamUrl(d.team, s) + '">' + logo(d.team) + esc(d.reserve ? 'Reserve' : normTeam(d.team)) + '</a>' : (rt => rt ? (rt.team ? '<a href="' + teamUrl(rt.team, s) + '">' + logo(rt.team) + esc(normTeam(rt.team)) + '</a>' : /reserve/.test(rt.role || '') ? 'Reserve' : 'Team after the draw') : '')(typeof currentRoster !== 'undefined' ? currentRoster.find(r => r.id.replace(/[^a-z0-9]/g, '') === String(myDriver).toLowerCase().replace(/[^a-z0-9]/g, '') || String(r.name).toLowerCase() === String(dn(myDriver)).toLowerCase()) : null)) + (num != null ? ' · #' + num : '') + '</span></span></div>' +
         (d ? box('#standings/' + s, 'Championship', 'P' + (i + 1), d.points + ' pts' + (ahead ? ' · ' + (ga ? ga + ' behind ' : 'level with ') + esc(dn(ahead.name)) : behind ? ' · ' + gb + ' ahead of ' + esc(dn(behind.name)) : ''), 'champ') : (() => { /* before Round 1: their own last-season finish, not the start date the Next race card shows (Mark, 1 Jan 2027) */ try { const D = stable(s - 1).drivers, nm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), k = D.findIndex(x => nm(x.name) === nm(myDriver) || nm(dn(x.name)) === nm(dn(myDriver)));
           return k >= 0 ? box('#standings/' + (s - 1), 'Season ' + (s - 1) + ' finish', 'P' + (k + 1), D[k].points + ' pts', 'champ') : box('#races/' + s, 'Season ' + s, 'First season', 'welcome!', 'champ'); } catch { return ''; } })()) + // a box of its own, so it can't run into the name (Mark, 30 Dec 2026)
@@ -377,7 +378,7 @@ window.pfrlPush=window.pfrlPush||(function(){
           return box('/my-graphics', 'Awards · Season ' + se, String(n), n ? 'see your cards' : 'none yet', '') + '<a class="d2-mb" id="d2MbIv" href="/interview"><small>Interview</small><b>…</b><em></em></a>'; })() +
         resNote(myDriver) +
         '' /* Next race is in its own card right below (Mark, 1 Jan 2027: no repeats on Home) */ +
-        '<span class="d2-mb-links"><a class="hub-btn primary d2-mypage" href="' + driverUrl(myDriver) + '">My driver page</a></span>' + '' /* notifications switch is on the More page (Mark, 1 Jan 2027) */ + '</div>';
+        '' + '' /* notifications switch is on the More page (Mark, 1 Jan 2027) */ + '</div>';
     })() : '<div class="hub-pick d2-welcome"><span class="d2-tab o">Welcome</span><div class="d2-welcome-txt"><b>PFRL, Pure F1 Racing League</b><span>An F1 sim racing league on Discord, racing on Tuesday evenings. Results, standings and every driver\'s story are here.</span></div>' + joinBtn('primary') + '<a class="hub-btn d2-discord" href="' + STUDIO + '/stats' + (ONE_SITE ? '' : '?site=gh') + '">Sign in</a>' +
       (DEMO ? '<details class="d2-demo"><summary>Preview as a driver</summary>' + '<form id="hubPick" class="d2-demo-pick"><label for="hubPickSel">Demo only: pick a driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '<option value="__league">League view</option></select><button class="hub-btn small primary">Save</button></form>' + '</details>' : '') + '</div>';
     const st = stable(s), scorers = st.drivers.filter(d => d.points > 0), lead = st.drivers[0]?.points || 0, tlead = st.teams[0]?.points || 0;
@@ -2367,6 +2368,7 @@ window.pfrlPush=window.pfrlPush||(function(){
     const e = R.find(r => sq(r.name) === sq(me) || sq(r.id) === sq(me) || sq(r.name) === sq(dn(me))), myNum = e?.number ?? num(me);
     const mine = l => { const m = /-\s*#?(\d{1,2})\s*$/.exec(l); return m ? myNum != null && +m[1] === +myNum : sq(l).startsWith(sq(dn(me))); };
     const t = c.teams.find(t => t.drivers.some(mine));
+    if (t || c.reserves.some(mine)) { window.pfrlIn = true; window.pfrlWkRedo?.(); }
     if (t) return set('In ✓', normTeam(t.name) + ' · ' + c.counts.racing + ' drivers in so far', 'ok');
     if (c.reserves.some(mine)) return set('In ✓', 'as a reserve', 'ok');
     if (c.declined.some(mine)) return set('Declined', c.counts.racing + ' drivers in so far');
@@ -2930,8 +2932,11 @@ window.pfrlPush=window.pfrlPush||(function(){
       rowN('Wed', 'Race photos', 'Add yours from the race', '', '', ''),
       rowN('Thu 20:00', 'Race review', 'The full story, with your quotes', '', '', '')] : [];
     // shut, it still says what's next; it opens by itself on race day (Mark, 1 Jan 2027)
-    const nu = nextUp.find(x => x.title !== 'Your interview'), raceDay = nx && new Date(S).toDateString() === new Date().toDateString();
-    const teaser = nu ? '<p class="d2-wk-next">' + (nu.state === 'now' ? 'Now: ' : 'Next: ') + '<b>' + nu.title + '</b>' + (nu.title === 'Check in on Discord' ? ' by ' + new Date(S - 4 * 36e5).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : ' · ' + nu.when) + '</p>' : '';
+    const whenTxt = w => /^\d/.test(w) ? new Date(S).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'Europe/London' }) + ' ' + w : w;
+    const nu = nextUp.find(x => x.title !== 'Your interview' && !(window.pfrlIn && x.title === 'Check in on Discord')), raceDay = nx && new Date(S).toDateString() === new Date().toDateString();
+    const teaser = nu ? '<p class="d2-wk-next">' + (nu.state === 'now' ? 'Now: ' : 'Next: ') + '<b>' + nu.title + '</b>' + (nu.title === 'Check in on Discord' ? ' by ' + new Date(S - 4 * 36e5).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : ' · ' + whenTxt(nu.when)) + '</p>' : '';
+    window.pfrlWkRedo = () => { if (!window.pfrlIn || window.pfrlWkDone) return; window.pfrlWkDone = 1; const li = document.getElementById('d2Checkin')?.closest('li'); li?.classList.add('past'); const t = document.querySelector('.d2-wk-next'), n2 = nextUp.find(x => x.title !== 'Your interview' && x.title !== 'Check in on Discord'); if (t && n2) t.innerHTML = (n2.state === 'now' ? 'Now: ' : 'Next: ') + '<b>' + n2.title + '</b> · ' + whenTxt(n2.when); };
+    setTimeout(() => window.pfrlWkRedo(), 0);
     box.innerHTML = (raceDay ? card : fcard)('Your race week', teaser +
       /* the season setup lives in the Make it yours strip at the top, so it isn't shown twice */
       (nx ? '<h3 class="d2-wk-h">' + esc(nx.event) + ' race week <small>Only check-in is required</small></h3><ol class="d2-wk-list">' + week.join('') + '</ol>' : ''));

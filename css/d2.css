@@ -1947,3 +1947,21 @@ body.d2 .d2-artlist li>span{display:flex!important;gap:14px!important}body.d2 .d
  body.d2 .d2-result .hub-actions .hub-btn::before{display:none!important}}
 @media(max-width:760px){body.d2 .d2-result,body.d2 .d2-result .d2-in{min-height:0!important;padding-bottom:12px!important}
  body.d2 .d2-artlist li>span .hub-btn{font-size:12px!important}body.d2 .d2-artlist li>span .hub-btn+.hub-btn{margin-left:10px!important}}
+/* Home round 3 (Mark, 1 Jan 2027) */
+.d2-mb-page{float:right;margin:2px 0 0 8px;color:var(--lime);font:italic 800 13px 'Exo 2',sans-serif;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+@media(max-width:760px){
+ body.d2 .d2-next .d2-in{display:grid!important;grid-template-columns:minmax(0,1fr) 118px;column-gap:10px;align-items:start}
+ body.d2 .d2-next .d2-in>*{grid-column:1}
+ body.d2 .d2-next .d2-in>.d2-map-link{grid-column:2;grid-row:1/span 3;align-self:center}
+ body.d2 .d2-next .d2-map{max-height:96px!important;max-width:118px!important;width:100%!important;margin:0!important}
+ body.d2 .d2-next .d2-line{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 10px}
+ body.d2 .d2-next .d2-event{font-size:24px!important}
+ body.d2 .d2-next .d2-count{flex-basis:100%;margin:2px 0 0!important;justify-content:flex-start!important;text-align:left!important;position:static!important}
+ body.d2 .d2-next .d2-sub{font-size:13px!important;margin-top:4px}
+ body.d2 .d2-next .d2-in>.hub-actions{grid-column:1/-1}
+ body.d2 .hub-top .d2-signout{border:0!important;background:none!important;padding:6px 2px!important;color:#cfcfd6!important}
+ body.d2 .hub-top .pfb-btn{font-size:0!important;width:32px!important;height:30px!important;padding:0!important;display:inline-grid!important;place-items:center}
+ body.d2 .hub-top .pfb-btn::before{content:'💬';font-size:15px}
+}
+body.d2 .d2-mb-id .d2-mb-page{float:none;order:9;margin-left:auto!important;align-self:center;color:var(--lime)!important}
+@media(max-width:760px){body.d2 .d2-next,body.d2 .d2-next .d2-in{min-height:0!important}body.d2 .d2-next .d2-in{padding-bottom:14px!important}}

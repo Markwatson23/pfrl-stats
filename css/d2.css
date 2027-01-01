@@ -1895,3 +1895,4 @@ body.d2 .d2-dash-t:hover{background:#1a1a20}
 body.d2 .d2-dash:has(> :nth-child(2):last-child){grid-template-columns:1fr 1fr}
 body.d2 .d2-hello-ok{display:none}body.d2 .d2-wide:empty{display:none}@media (max-width:760px){body.d2 .d2-banner{display:none}}
 body.d2 .d2-morepush{margin-top:10px;font-size:14px;color:#ccc}body.d2 .d2-morepush button{background:#FF5F00;color:#000;border:0;padding:7px 11px;font:inherit;font-weight:700;cursor:pointer}body.d2 .d2-morepush button[data-push=off]{background:#2a2a30;color:#eee}
+body.d2 .d2-mbpush{margin-top:8px;font-size:13px;color:#bbb}body.d2 .d2-mbpush button{background:#2a2a30;color:#fff;border:0;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer}body.d2 .d2-mbpush button[data-push=on]{background:#FF5F00;color:#000}body.d2 .d2-mbpush span{display:none}body.d2 .d2-mypage{min-height:36px;padding:0 16px}

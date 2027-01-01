@@ -2030,3 +2030,11 @@ body.d2.d2-home .d2-mybar .d2-mb b{color:#F2F2F2!important}body.d2.d2-home .d2-m
 @media(max-width:760px){body.d2 .d2-rfold:not(.open) .d2-prov{display:none!important}
  body.d2 .d2-rfold .d2-prov{color:#8A8A94!important;font-size:12px!important;flex-basis:100%;text-align:left!important;margin:0!important}
  body.d2 .d2-next .d2-in{padding-top:8px!important;padding-bottom:8px!important}body.d2 .d2-next .d2-line{margin-top:0!important}}
+/* bottom menu: the page you're on stands out (Mark, 1 Jan 2027: "should the bottom be more obvious") */
+@media(max-width:760px){
+ html body.d2 .d2-tabs{background:#0b0b0d!important;border-top:2px solid var(--purple)!important}
+ html body.d2 .d2-tabs a{color:#8d8f99!important}
+ html body.d2 .d2-tabs a[aria-current]{color:#fff!important;background:var(--purple)!important}
+ html body.d2 .d2-tabs a[aria-current] svg{color:#fff!important;stroke:#fff!important}
+ html body.d2 .d2-tabs a[aria-current]::before{display:none!important}
+}

@@ -2002,75 +2002,94 @@ body.d2 .d2-mine a.d2-mb-page{color:var(--lime)!important}
  body.d2 .d2-rfold .d2-line{cursor:pointer}body.d2 .d2-rfold .d2-line .d2-tab::after{content:' ▸';color:rgba(0,0,0,.45)}
  body.d2 .d2-rfold.open .d2-res-next{display:none!important}body.d2 .d2-rfold:not(.open) .d2-res-next{display:block!important}
  body.d2 .d2-rfold:not(.open){min-height:0!important}body.d2 .d2-rfold:not(.open) .d2-bg,body.d2 .d2-rfold:not(.open) .d2-strip{display:none!important}}
-/* one colour rule on Home (Mark, 1 Jan 2027: "same colours for all?"): orange = you, purple = next race, green = everything else */
-body.d2 .d2-result .d2-tab.o{background:var(--lime)!important;color:#050506!important}
-body.d2 .d2-result{border-top-color:#2a2a30!important}
-@media(max-width:760px){body.d2 .d2-rfold:not(.open) .d2-in{padding-top:10px!important;padding-bottom:10px!important}}
-@media(max-width:760px){body.d2 .d2-rfold{padding:0!important}body.d2 .d2-rfold .d2-in{padding-top:10px!important}body.d2 .d2-rfold .d2-line{margin-top:0!important;padding-top:0!important}}
-/* PFRL colour meanings, Home first (Mark, 1 Jan 2027: "switch purple and green and go ahead"):
-   orange = you and staff · green = what's coming up or happening now · purple = everything else (tabs, links, buttons) · red = problems · team colours = data */
-body.d2.d2-home .hub-card h2,body.d2.d2-home .d2-tab:not(.o):not(.p):not(.gold){background:var(--purple)!important;color:#fff!important}
-body.d2.d2-home .d2-tab.p{background:var(--lime)!important;color:#050506!important}
-body.d2.d2-home .d2-result .d2-tab.o{background:var(--purple)!important;color:#fff!important}
-body.d2.d2-home .d2-next{border-top-color:var(--lime)!important}
-body.d2.d2-home .d2-mine a.d2-mb-page,body.d2.d2-home .d2-result .hub-actions .hub-btn,body.d2.d2-home .d2-artlist li>span .hub-btn,body.d2.d2-home .hub-more,body.d2.d2-home .d2-res-next b,body.d2.d2-home .d2-fold:not(#x) .d2-wk-next b{color:#B99BFF!important}
-body.d2.d2-home .d2-fold:not(#x) .d2-wknext b,body.d2.d2-home .d2-wknext b{color:var(--lime)!important}
-body.d2.d2-home .d2-soon{color:var(--lime)!important}
-body.d2.d2-home .d2-yours{border-color:rgba(122,60,255,.6)!important;background:linear-gradient(90deg,rgba(122,60,255,.16),rgba(122,60,255,.06))!important}
-body.d2.d2-home .d2-yours-i:not(.ok){background:var(--purple)!important;color:#fff!important}
-body.d2.d2-home .d2-gi{border-left-color:var(--purple)!important}
-body.d2.d2-home .d2-addphoto{border-color:var(--purple)!important;color:#fff!important}
-body.d2.d2-home .d2-wk-go{background:var(--purple)!important;color:#fff!important}
-body.d2.d2-home .d2-photo{border-top-color:var(--purple)!important}
-/* bottom menu: the page you're on in purple (navigation is "everything else") */
-html body.d2 .d2-tabs a[aria-current]{color:#B99BFF!important}html body.d2 .d2-tabs a[aria-current]::before{background:var(--purple)!important}
-html body.d2 .d2-tabs a[aria-current] svg{color:#B99BFF!important;stroke:#B99BFF!important}
-/* colour rule: your own numbers in white, not green (green = coming up / now) */
-body.d2.d2-home .d2-mybar .d2-mb b{color:#F2F2F2!important}body.d2.d2-home .d2-mybar .d2-mb.ok b,body.d2.d2-home #d2MbCi.ok b{color:var(--lime)!important}
-@media(max-width:760px){body.d2 .d2-rfold:not(.open) .d2-prov{display:none!important}
- body.d2 .d2-rfold .d2-prov{color:#8A8A94!important;font-size:12px!important;flex-basis:100%;text-align:left!important;margin:0!important}
- body.d2 .d2-next .d2-in{padding-top:8px!important;padding-bottom:8px!important}body.d2 .d2-next .d2-line{margin-top:0!important}}
-/* bottom menu: the page you're on stands out (Mark, 1 Jan 2027: "should the bottom be more obvious") */
+/* ===== HOME DESIGN, 1 Jan 2027 (one clean set; replaces the evening's layered trial rules) =====
+   Colour rule (DECISIONS-1-JAN): mostly black, white and grey. Orange = what's important to the driver (My driver, things to do).
+   Green = coming up or happening now (Next race, "Next:", In ✓) and the page you're on. Purple = fastest only. Gold = podium. Team colours = data. */
+
+/* --- header (every page) --- */
+html body.d2 .hub-top .d2-helmets-phone,html body.d2 .hub-top nav a.d2-helmets{border:1px solid var(--orange)!important;color:var(--orange)!important;background:transparent!important}
+html body.d2 .hub-top .pfb-btn{border:1px solid var(--orange)!important}
+
+/* --- bottom menu (every page, phones): the page you're on = green text and icon with a thin green line --- */
 @media(max-width:760px){
- html body.d2 .d2-tabs{background:#0b0b0d!important;border-top:2px solid var(--purple)!important}
+ html body.d2 .d2-tabs{background:#0b0b0d!important;border-top:1px solid #26262d!important}
  html body.d2 .d2-tabs a{color:#8d8f99!important}
- html body.d2 .d2-tabs a[aria-current]{color:#fff!important;background:var(--purple)!important}
- html body.d2 .d2-tabs a[aria-current] svg{color:#fff!important;stroke:#fff!important}
- html body.d2 .d2-tabs a[aria-current]::before{display:none!important}
+ html body.d2 .d2-tabs a[aria-current]{background:none!important;color:var(--lime)!important}
+ html body.d2 .d2-tabs a[aria-current] svg{color:var(--lime)!important;stroke:var(--lime)!important}
+ html body.d2 .d2-tabs a[aria-current]::before{display:block!important;content:""!important;position:absolute;top:0;left:18%;right:18%;height:3px;background:var(--lime)!important}
 }
-/* half the gaps between Home cards on phones (Mark, 1 Jan 2027) */
-@media(max-width:760px){body.d2.d2-home main .hub-card,body.d2.d2-home main .d2-hero,body.d2.d2-home main .d2-yours{margin-top:0!important;margin-bottom:6px!important}
- body.d2.d2-home main .d2-top,body.d2.d2-home main .d2-wide,body.d2.d2-home main section+section{gap:6px!important;margin-top:0!important}
- body.d2.d2-home main>*>*+*{margin-top:0}}
-/* TRIAL (Mark, 1 Jan 2027: "let's try it so we can have a look"): mostly black, white and grey; colour only where it means something.
-   orange = the button we want pressed · green = coming up / now, plus the bottom menu · purple = fastest only · gold/silver/bronze = podium · team colours = data */
-body.d2.d2-home .hub-card h2,body.d2.d2-home .d2-tab,body.d2.d2-home .d2-tab.o,body.d2.d2-home .d2-tab.p,body.d2.d2-home .d2-result .d2-tab.o{background:none!important;color:#9a9ca6!important;clip-path:none!important;padding:0!important;font-size:11px!important;letter-spacing:.06em}
+
+/* --- Home: neutral section labels, white text, colour only where it means something --- */
+body.d2.d2-home .hub-card h2,body.d2.d2-home .d2-tab:not(.gold),body.d2.d2-home .d2-tab.o,body.d2.d2-home .d2-tab.p,body.d2.d2-home .d2-result .d2-tab.o{background:none!important;color:#9a9ca6!important;clip-path:none!important;padding:0!important;font-size:11px!important;letter-spacing:.06em}
+body.d2.d2-home .d2-tab.gold{background:linear-gradient(100deg,#F6D365 0%,#E2B23C 45%,#C9921E 100%)!important;color:#050506!important;padding:2px 12px 2px 8px!important;font-size:12px!important}
 body.d2.d2-home .d2-fold>.hub-card-head h2::after,body.d2.d2-home .d2-rfold .d2-line .d2-tab::after{color:#6a6c76!important}
-body.d2.d2-home .hub-card,body.d2.d2-home .d2-hero,body.d2.d2-home .d2-mine,body.d2.d2-home .d2-result,body.d2.d2-home .d2-photo{border-top-color:#2a2a30!important}
-body.d2.d2-home .d2-next{border-top-color:var(--lime)!important}
-body.d2.d2-home .d2-next .d2-tab.p{color:var(--lime)!important}
+body.d2.d2-home .hub-card,body.d2.d2-home .d2-hero,body.d2.d2-home .d2-result{border-top-color:#2a2a30!important}
+body.d2.d2-home .d2-photo,html body.d2.d2-home main .d2-photo.hub-card{border:1px solid #2a2a30!important}
 body.d2.d2-home .d2-mine a.d2-mb-page,body.d2.d2-home .d2-result .hub-actions .hub-btn,body.d2.d2-home .d2-artlist li>span .hub-btn,body.d2.d2-home .hub-more,body.d2.d2-home .d2-res-next b,body.d2.d2-home .d2-fold:not(#x) .d2-wk-next b{color:#F2F2F2!important}
-body.d2.d2-home .d2-fold:not(#x) .d2-wknext b{color:var(--lime)!important}
+body.d2.d2-home .d2-result .hub-actions .hub-btn.primary{background:#1c1c22!important;color:#F2F2F2!important}
+body.d2.d2-home .d2-mybar .d2-mb b{color:#F2F2F2!important}
+
+/* green: coming up / now */
+body.d2.d2-home .d2-next .d2-tab.p,body.d2.d2-home .d2-soon,body.d2.d2-home .d2-fold:not(#x) .d2-wknext b,body.d2.d2-home .d2-mybar .d2-mb.ok b,body.d2.d2-home #d2MbCi.ok b{color:var(--lime)!important}
+
+/* orange: what's important to the driver */
+body.d2.d2-home .d2-mine .d2-tab.o{color:var(--orange)!important}
 body.d2.d2-home .d2-yours{border-color:#2a2a30!important;background:#111113!important}
 body.d2.d2-home .d2-yours-i:not(.ok){background:var(--orange)!important;color:#050506!important}
 body.d2.d2-home .d2-gi{border-left-color:var(--orange)!important}
 body.d2.d2-home .d2-addphoto{border-color:var(--orange)!important;background:var(--orange)!important;color:#050506!important}
 body.d2.d2-home .d2-wk-go{background:var(--orange)!important;color:#050506!important}
 body.d2.d2-home #d2MbIv.no{border-color:var(--orange)!important}body.d2.d2-home #d2MbIv.no b{color:var(--orange)!important}
-body.d2.d2-home .d2-soon{color:var(--lime)!important}
-@media(max-width:760px){html body.d2 .d2-tabs{border-top:1px solid #26262d!important}
- html body.d2 .d2-tabs a[aria-current]{background:var(--lime)!important;color:#050506!important}
- html body.d2 .d2-tabs a[aria-current] svg{color:#050506!important;stroke:#050506!important}}
-html body.d2 .hub-top .d2-helmets-phone,body.d2 .hub-top nav a.d2-helmets{border-color:#3a3a42!important;background:transparent!important}
-body.d2.d2-home .d2-tab:not(.o):not(.p):not(.gold){background:none!important;color:#9a9ca6!important}
-body.d2.d2-home .d2-tab.gold{background:linear-gradient(100deg,#F6D365 0%,#E2B23C 45%,#C9921E 100%)!important;color:#050506!important;padding:2px 12px 2px 8px!important;font-size:12px!important}
-/* Mark, 1 Jan 2027: My driver label and top line orange; bottom menu current page = green text and a thin green line, not a block */
-body.d2.d2-home .d2-mine .d2-tab.o{color:var(--orange)!important}
-body.d2.d2-home .d2-mine{border-top-color:var(--orange)!important}
-@media(max-width:760px){html body.d2 .d2-tabs a[aria-current]{background:none!important;color:var(--lime)!important}
- html body.d2 .d2-tabs a[aria-current] svg{color:var(--lime)!important;stroke:var(--lime)!important}
- html body.d2 .d2-tabs a[aria-current]::before{display:block!important;content:""!important;position:absolute;top:0;left:18%;right:18%;height:3px;background:var(--lime)!important}}
-/* Your race week, rebuilt (Mark, 1 Jan 2027): one clean line per step, only what matters to this driver */
+
+/* team colours: data */
+body.d2.d2-home .d2-mb-team a[style]{color:var(--tc)!important}
+body.d2.d2-home .d2-res-next .d2-tcname{color:var(--tc);font-weight:700}
+body.d2.d2-home .d2-res-next{border-left:3px solid var(--tc);padding-left:8px!important}
+
+/* My driver (thin orange frame) and Next race (thin green frame); stacked on a phone they join into one block */
+html body.d2.d2-home main .d2-mine.hub-card{box-shadow:none!important;border:1px solid rgba(255,95,0,.75)!important}
+html body.d2.d2-home main .d2-next.hub-card{box-shadow:none!important;border:1px solid rgba(57,255,0,.7)!important}
+@media(max-width:900px){
+ html body.d2.d2-home main .d2-mine.hub-card{border-bottom:0!important;margin-bottom:0!important}
+ html body.d2.d2-home main .d2-top{margin-top:0!important}
+ html body.d2.d2-home main .d2-top>.d2-next.hub-card{margin-top:0!important}
+ body.d2 .d2-top>#d2-yours{order:-1}
+ body.d2.d2-home .d2-top>#d2-yours .d2-yours{margin:6px 0 0!important}
+}
+body.d2 .d2-top>#d2-yours{grid-column:1/-1}body.d2 .d2-top>#d2-yours:empty{display:none}
+
+/* My driver: name row is its own box (opens the driver page); each box opens its own page */
+body.d2.d2-home .d2-mine .d2-mb-id{border:1px solid #2f2f36;background:#141418;padding:8px 26px 8px 10px!important;margin-bottom:6px;position:relative}
+body.d2.d2-home .d2-mine .d2-mb-id::after{content:'›';position:absolute;right:10px;top:50%;transform:translateY(-52%);color:var(--orange);font:900 22px 'Exo 2',sans-serif}
+body.d2.d2-home .d2-mybar a.d2-mb{position:relative}
+body.d2.d2-home .d2-mybar a.d2-mb::after{content:'›';position:absolute;right:8px;top:6px;color:#5c5e68;font:900 16px 'Exo 2',sans-serif}
+body.d2 .d2-mybar .d2-mb[hidden]{display:none!important}
+@media(max-width:820px){
+ body.d2 .d2-mine .d2-mb-id{display:grid!important;grid-template-columns:auto 1fr 50%!important;align-items:center;column-gap:8px}
+ body.d2.d2-home .d2-mine .d2-mb-id{grid-template-columns:auto 1fr calc(50% - 8px)!important}
+ body.d2 .d2-mine .d2-mb-id>.d2-mb-who{grid-column:3;padding-left:8px;min-width:0}
+ body.d2 .d2-mine .d2-mb-id>.d2-helm-link{justify-self:center}
+}
+
+/* Latest result fold (phones) */
+@media(max-width:760px){
+ body.d2 .d2-rfold{padding:0!important}
+ body.d2 .d2-rfold .d2-in{padding-top:10px!important}
+ body.d2 .d2-rfold:not(.open) .d2-in{padding-bottom:10px!important}
+ body.d2 .d2-rfold .d2-line{margin-top:0!important;padding-top:0!important}
+ body.d2 .d2-rfold:not(.open) .d2-prov{display:none!important}
+ body.d2 .d2-rfold .d2-prov{color:#8A8A94!important;font-size:12px!important;flex-basis:100%;text-align:left!important;margin:0!important}
+ body.d2 .d2-next .d2-in{padding-top:8px!important;padding-bottom:8px!important}body.d2 .d2-next .d2-line{margin-top:0!important}
+}
+
+/* gaps between Home cards (phones) */
+@media(max-width:760px){
+ body.d2.d2-home main .hub-card,body.d2.d2-home main .d2-hero,body.d2.d2-home main .d2-yours{margin-top:0!important;margin-bottom:6px!important}
+ body.d2.d2-home main .d2-top,body.d2.d2-home main .d2-wide,body.d2.d2-home main section+section{gap:6px!important;margin-top:0!important}
+ body.d2.d2-home main>*>*+*{margin-top:0}
+}
+
+/* Your race week: one clean line per step, only what matters to this driver */
 body.d2 .d2-wk2 .d2-wk-t small:empty,body.d2 .d2-wk2 .d2-wk-t small:has(>span:empty){display:none!important}
 body.d2 .d2-wk2 .d2-wk-r.todo .d2-wk-t b{color:var(--orange)!important}
 body.d2 .d2-wk2 .d2-wk-r.todo .d2-wk-t small{color:#cfcfd6!important}
@@ -2085,35 +2104,6 @@ body.d2 .d2-wk2 .d2-wk-r.todo .d2-wk-t small{color:#cfcfd6!important}
  body.d2 .d2-wk2 .d2-wk-r.now .d2-wk-t b,body.d2 .d2-wk2 .d2-wk-r.now .d2-wk-when{color:var(--lime)!important}
  body.d2 .d2-wk2 .d2-wk-r.past{display:none!important}
 }
-/* My driver: the name sits in line with the right-hand column below (Mark, 1 Jan 2027) */
-@media(max-width:820px){body.d2 .d2-mine .d2-mb-id{display:grid!important;grid-template-columns:auto 1fr 50%!important;align-items:center;column-gap:8px}
- body.d2 .d2-mine .d2-mb-id>.d2-mb-who{grid-column:3;padding-left:8px;min-width:0}
- body.d2 .d2-mine .d2-mb-id>.d2-helm-link{justify-self:center}}
-/* a little more colour on Home (Mark, 1 Jan 2027): Helmets in orange (important to drivers), and team colours on data */
-html body.d2 .hub-top .d2-helmets-phone,html body.d2 .hub-top nav a.d2-helmets{border-color:var(--orange)!important;color:var(--orange)!important;background:transparent!important}
-body.d2.d2-home .d2-mb-team a[style]{color:var(--tc)!important}
-body.d2.d2-home .d2-res-next .d2-tcname{color:var(--tc);font-weight:700}
-body.d2.d2-home .d2-res-next{border-left:3px solid var(--tc);padding-left:8px!important}
-body.d2.d2-home .d2-mine{box-shadow:inset 3px 0 0 var(--orange)}
-body.d2.d2-home .d2-next{box-shadow:inset 3px 0 0 var(--lime)}
-/* My driver: the name row is its own box (opens your driver page); the four boxes below open their own pages (Mark, 1 Jan 2027) */
-body.d2.d2-home .d2-mine .d2-mb-id{border:1px solid #2f2f36;background:#141418;padding:8px 26px 8px 10px!important;margin-bottom:6px;position:relative}
-body.d2.d2-home .d2-mine .d2-mb-id::after{content:'›';position:absolute;right:10px;top:50%;transform:translateY(-52%);color:var(--orange);font:900 22px 'Exo 2',sans-serif}
-body.d2.d2-home .d2-mybar a.d2-mb{position:relative}
-body.d2.d2-home .d2-mybar a.d2-mb::after{content:'›';position:absolute;right:8px;top:6px;color:#5c5e68;font:900 16px 'Exo 2',sans-serif}
-body.d2 .d2-mybar .d2-mb[hidden]{display:none!important}
-@media(max-width:820px){body.d2.d2-home .d2-mine .d2-mb-id{grid-template-columns:auto 1fr calc(50% - 8px)!important}}
-/* full borders: My driver in orange, Next race in green (Mark, 1 Jan 2027) */
-body.d2.d2-home .d2-mine{box-shadow:none!important;border:2px solid var(--orange)!important}
-body.d2.d2-home .d2-next{box-shadow:none!important;border:2px solid var(--lime)!important}
-
-/* Feedback: orange border, white icon (Mark, 1 Jan 2027) */
-html body.d2 .hub-top .pfb-btn{border:1px solid var(--orange)!important}
-/* My driver runs straight into Next race: no bottom border on the orange, no gap (Mark, 1 Jan 2027) */
-body.d2.d2-home .d2-mine{border-bottom:0!important;margin-bottom:0!important}
-body.d2.d2-home .d2-next{margin-top:0!important}
-body.d2 .d2-top>#d2-yours{grid-column:1/-1}body.d2 .d2-top>#d2-yours:empty{display:none}
-@media(max-width:900px){body.d2 .d2-top>#d2-yours{order:-1}body.d2.d2-home .d2-top{margin-top:0!important}body.d2.d2-home .d2-top>#d2-yours .d2-yours{margin:6px 0 0!important}}
-/* thinner, subtler borders (Mark, 1 Jan 2027) */
-body.d2.d2-home .d2-mine{border:1px solid rgba(255,95,0,.75)!important;border-bottom:0!important}
-body.d2.d2-home .d2-next{border:1px solid rgba(57,255,0,.7)!important}
+/* new version bar */
+.d2-newver{position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9500;background:var(--orange);color:#050506;border:0;padding:12px 14px;font:italic 900 13px 'Exo 2',sans-serif;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+@media(min-width:761px){.d2-newver{left:auto;right:20px;bottom:20px;max-width:360px}}

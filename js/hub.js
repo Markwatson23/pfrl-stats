@@ -3248,3 +3248,23 @@ document.addEventListener('click', e => {
   th.parentNode.querySelectorAll('th').forEach(h => h.classList.toggle('sorted', h === th));
   th.dataset.dir = dir; th.setAttribute('aria-sort', dir === 'down' ? (num ? 'descending' : 'ascending') : (num ? 'ascending' : 'descending'));
 });
+
+// New version bar (Mark, 1 Jan 2027: drivers kept seeing old pages until they refreshed). Checks when the page comes back into view
+// and every 10 minutes; if the site has changed since this page loaded, a bar offers a one-tap refresh. Nothing else changes.
+(function () {
+  if (!/pfrl\.co\.uk$/.test(location.hostname) && location.hostname !== '127.0.0.1') return;
+  let first = null, shown = false;
+  const tag = () => fetch('/js/hub.js', { method: 'HEAD', cache: 'no-store' }).then(r => r.ok ? (r.headers.get('etag') || r.headers.get('last-modified')) : null).catch(() => null);
+  const check = async () => {
+    if (shown || document.hidden) return;
+    const t = await tag(); if (!t) return;
+    if (first === null) { first = t; return; }
+    if (t === first) return;
+    shown = true;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'd2-newver'; b.textContent = 'PFRL has been updated · Tap to refresh';
+    b.onclick = () => location.reload();
+    document.body.append(b);
+  };
+  check(); setInterval(check, 10 * 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();

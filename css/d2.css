@@ -2085,3 +2085,7 @@ body.d2 .d2-wk2 .d2-wk-r.todo .d2-wk-t small{color:#cfcfd6!important}
  body.d2 .d2-wk2 .d2-wk-r.now .d2-wk-t b,body.d2 .d2-wk2 .d2-wk-r.now .d2-wk-when{color:var(--lime)!important}
  body.d2 .d2-wk2 .d2-wk-r.past{display:none!important}
 }
+/* My driver: the name sits in line with the right-hand column below (Mark, 1 Jan 2027) */
+@media(max-width:820px){body.d2 .d2-mine .d2-mb-id{display:grid!important;grid-template-columns:auto 1fr 50%!important;align-items:center;column-gap:8px}
+ body.d2 .d2-mine .d2-mb-id>.d2-mb-who{grid-column:3;padding-left:8px;min-width:0}
+ body.d2 .d2-mine .d2-mb-id>.d2-helm-link{justify-self:center}}

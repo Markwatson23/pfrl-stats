@@ -81,8 +81,10 @@ window.pfrlPush=window.pfrlPush||(function(){
   const WETS = r => WET(r, 'quali') || WET(r, 'race') || MIXED(r) ? '<span class="d2-wettag">' + (WET(r, 'quali') && WET(r, 'race') ? WET(r, 'race') + 'Wet qualifying and race' : WET(r, 'quali') && MIXED(r) ? WET(r, 'quali') + 'Wet qualifying, mixed conditions in the race' : WET(r, 'quali') ? WET(r, 'quali') + 'Wet qualifying' : MIXED(r) ? TYRE('race') + 'Mixed conditions in the race' : WET(r, 'race') + 'Wet race') + '</span>' : '';
   const card = (title, body, more) => '<section class="hub-card"><div class="hub-card-head"><h2>' + title + '</h2>' + (more || '') + '</div>' + body + '</section>';
   // a card that folds shut on a phone, tap the heading to open it (Mark, 1 Jan 2027: driver pages far too long on a phone)
-  const fcard = (title, body, more) => card(title, body, more).replace('<section class="hub-card">', '<section class="hub-card d2-fold">');
-  document.addEventListener('click', e => { const h = e.target.closest('.d2-fold > .hub-card-head'); if (!h || e.target.closest('a,button')) return; h.parentElement.classList.toggle('open'); });
+  // each folded card remembers open or shut on this phone (Mark, 1 Jan 2027)
+  const foldKey = t => 'pfrl.fold.' + String(t).replace(/<[^>]*>/g, '').trim().toLowerCase();
+  const fcard = (title, body, more) => { let open = false; try { open = localStorage.getItem(foldKey(title)) === '1'; } catch { } return card(title, body, more).replace('<section class="hub-card">', '<section class="hub-card d2-fold' + (open ? ' open' : '') + '">'); };
+  document.addEventListener('click', e => { const h = e.target.closest('.d2-fold > .hub-card-head'); if (!h || e.target.closest('a,button')) return; const on = h.parentElement.classList.toggle('open'); try { localStorage.setItem(foldKey(h.querySelector('h2')?.textContent || ''), on ? '1' : '0'); } catch { } });
   const more = (href, label) => '<a class="hub-more" href="' + href + '">' + label + ' →</a>';
   const articles = r => raceArticles[r.season + '-' + r.round] || {};
   const articleLinks = (r, small) => {

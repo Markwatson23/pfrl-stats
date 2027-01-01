@@ -2178,3 +2178,21 @@ html body.d2.d2-home main .d2-mine.hub-card{border-color:rgba(255,95,0,.5)!impor
  html body.d2.d2-home main .d2-top>#d2-yours .d2-yours{margin:0!important;border-top:0!important}
  html body.d2.d2-home main .d2-next.hub-card{position:relative;z-index:1}
 }
+/* driver page (Mark, 1 Jan 2027) */
+html body.d2 .hub-driver-head .d2-lastline{font-size:13px!important;color:#8a8a94!important}html body.d2 .hub-driver-head .d2-lastline b{color:#8a8a94}
+/* 2: links in one row, small; Twitch etc. in the same style, brand colour only as a thin bar */
+html body.d2 .hub-driver-head .hub-actions,html body.d2 .d2-dlinks{display:flex!important;flex-wrap:wrap;gap:6px!important;margin:8px 0 0!important}
+html body.d2 .hub-driver-head .hub-actions .hub-btn,html body.d2 .d2-dlinks .hub-btn{background:#16161a!important;color:#F2F2F2!important;border:1px solid #2a2a30!important;clip-path:none!important;padding:6px 10px!important;min-height:0!important;font-size:11px!important}
+html body.d2 .d2-dlinks .hub-btn.twitch{border-left:3px solid #9146FF!important}html body.d2 .d2-dlinks .hub-btn.youtube{border-left:3px solid #FF0000!important}
+html body.d2 .d2-dlinks .hub-btn.kick{border-left:3px solid #53FC18!important}html body.d2 .d2-dlinks .hub-btn.tiktok{border-left:3px solid #25F4EE!important}
+/* 5: head-to-head: the better number purple, the other white */
+html body.d2 .d2-mate-row b{color:#F2F2F2!important}html body.d2 .d2-mate-row b.best{color:#B99BFF!important}
+/* 4: season results table fits on a phone */
+@media(max-width:760px){html body.d2 table.hub-dres{font-size:12.5px!important;table-layout:auto;width:100%!important}
+ html body.d2 table.hub-dres th,html body.d2 table.hub-dres td{padding-left:4px!important;padding-right:4px!important}
+ html body.d2 table.hub-dres td:nth-child(2){max-width:118px;overflow:hidden;text-overflow:ellipsis}
+ html body.d2 .hub-dres-wrap,html body.d2 .d2-dres-wrap{overflow-x:visible}}
+html body.d2 .hub-driver-head .hub-actions{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html body.d2 .hub-driver-head .hub-actions::-webkit-scrollbar{display:none}
+html body.d2 .hub-driver-head .hub-actions>*{flex:0 0 auto;white-space:nowrap}
+html body.d2 .hub-driver-head .d2-dlinks{display:contents!important}

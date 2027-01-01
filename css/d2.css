@@ -2121,3 +2121,44 @@ body.d2.d2-home .d2-mine .d2-mb-id{border-color:#26262b!important}
 /* Home final tweaks: Next race tighter, grey borders one step softer */
 @media(max-width:760px){html body.d2.d2-home main .d2-next .d2-in{padding-top:6px!important;padding-bottom:4px!important}html body.d2.d2-home main .d2-next{min-height:0!important}}
 html body.d2.d2-home main .hub-card:not(.d2-mine):not(.d2-next),html body.d2.d2-home main .d2-hero:not(.d2-next),html body.d2.d2-home main .d2-yours,html body.d2.d2-home main .d2-photo.hub-card{border-color:#1c1c21!important}
+
+/* ===== SITE-WIDE DESIGN (Mark, 1 Jan 2027: "make sure these themes are throughout every single page") =====
+   Same rule as Home: neutral labels and subtle borders; orange = important to the driver; green = coming up / now and the page you're on;
+   purple = fastest only (pole, fastest lap, best lap stay purple); gold = podium; team colours = data. */
+
+/* section labels: plain grey text (orange and green keep their meaning as text colour) */
+html body.d2 .hub-card h2,html body.d2 .d2-tab:not(.gold){background:none!important;color:#9a9ca6!important;clip-path:none!important;padding:0!important;font-size:11px!important;letter-spacing:.06em}
+html body.d2 .d2-tab.o{color:var(--orange)!important}
+html body.d2 .d2-tab.p{color:var(--lime)!important}
+html body.d2 .hub-mine[style] .d2-tab{background:none!important;color:var(--tc,#9a9ca6)!important}
+
+/* cards: one subtle border all round */
+html body.d2 main .hub-card,html body.d2 main .d2-hero{border:1px solid #1c1c21!important}
+html body.d2 main .d2-next.hub-card{border-color:rgba(57,255,0,.4)!important}
+
+/* coming up = green (was purple) */
+html body.d2 .d2-soon,html body.d2 .d2-race-up,html body.d2 .d2-nextline span:last-child,html body.d2 .d2-stakes-head span:last-child{color:var(--lime)!important}
+html body.d2 .d2-race.upcoming{border-left-color:#2a2a30!important}
+html body.d2 .d2-race.upcoming#next{border-left-color:var(--lime)!important}
+
+/* no purple where it doesn't mean fastest */
+html body.d2 .hub-prov{background:#2a2a30!important;color:#F2F2F2!important}
+html body.d2 .notice,html body.d2 .provisional-notice{border-left-color:#3a3a42!important;background:#141418!important}
+html body.d2 .d2-tag-td{background:none!important;border:1px solid #F2F2F2;color:#F2F2F2!important;clip-path:none!important}
+html body.d2 .bx-top{border-top-color:var(--lime)!important}
+html body.d2 .bt-head,html body.d2 .tk-race{border-left-color:#3a3a42!important;background:#141418!important}
+html body.d2 .bx-custom{border-color:#2a2a30!important}
+
+/* small links above page titles: grey, not green */
+html body.d2 .hub-crumbs,html body.d2 .hub-crumbs a{color:#8a8a94!important}
+
+/* the selected season chip = the page you're on: green stays */
+html body.d2 .d2-race-up{color:#8a8a94!important}html body.d2 .d2-race-up.now{color:var(--lime)!important}
+html body.d2 .panel>h2,html body.d2 .panel h2{background:none!important;color:#9a9ca6!important;clip-path:none!important;padding:0!important;border:0!important;font-size:11px!important;letter-spacing:.06em!important}
+html body.d2 .sectionlabel{color:#8a8a94!important}
+html body.d2 .panel{border:1px solid #1c1c21!important}
+html body.d2 .d2-menu-item{border-left-color:#2a2a30!important}html body.d2 .d2-staffmenu .d2-menu-item{border-left-color:var(--orange)!important}
+/* main buttons = things to do: orange (was green) */
+html body.d2 .hub-btn.primary:not(.d2-lb-go){background:var(--orange)!important;color:#050506!important;border-color:var(--orange)!important}
+html body.d2.d2-home .d2-result .hub-actions .hub-btn.primary{background:none!important}
+html body.d2 .d2-dash-t{border-top-color:#2a2a30!important;border-color:#1c1c21!important}

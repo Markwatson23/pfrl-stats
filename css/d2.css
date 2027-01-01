@@ -2025,3 +2025,8 @@ body.d2.d2-home .d2-photo{border-top-color:var(--purple)!important}
 /* bottom menu: the page you're on in purple (navigation is "everything else") */
 html body.d2 .d2-tabs a[aria-current]{color:#B99BFF!important}html body.d2 .d2-tabs a[aria-current]::before{background:var(--purple)!important}
 html body.d2 .d2-tabs a[aria-current] svg{color:#B99BFF!important;stroke:#B99BFF!important}
+/* colour rule: your own numbers in white, not green (green = coming up / now) */
+body.d2.d2-home .d2-mybar .d2-mb b{color:#F2F2F2!important}body.d2.d2-home .d2-mybar .d2-mb.ok b,body.d2.d2-home #d2MbCi.ok b{color:var(--lime)!important}
+@media(max-width:760px){body.d2 .d2-rfold:not(.open) .d2-prov{display:none!important}
+ body.d2 .d2-rfold .d2-prov{color:#8A8A94!important;font-size:12px!important;flex-basis:100%;text-align:left!important;margin:0!important}
+ body.d2 .d2-next .d2-in{padding-top:8px!important;padding-bottom:8px!important}body.d2 .d2-next .d2-line{margin-top:0!important}}

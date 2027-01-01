@@ -2102,3 +2102,4 @@ body.d2.d2-home .d2-mine .d2-mb-id::after{content:'›';position:absolute;right:
 body.d2.d2-home .d2-mybar a.d2-mb{position:relative}
 body.d2.d2-home .d2-mybar a.d2-mb::after{content:'›';position:absolute;right:8px;top:6px;color:#5c5e68;font:900 16px 'Exo 2',sans-serif}
 body.d2 .d2-mybar .d2-mb[hidden]{display:none!important}
+@media(max-width:820px){body.d2.d2-home .d2-mine .d2-mb-id{grid-template-columns:auto 1fr calc(50% - 8px)!important}}

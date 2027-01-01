@@ -2007,3 +2007,21 @@ body.d2 .d2-result .d2-tab.o{background:var(--lime)!important;color:#050506!impo
 body.d2 .d2-result{border-top-color:#2a2a30!important}
 @media(max-width:760px){body.d2 .d2-rfold:not(.open) .d2-in{padding-top:10px!important;padding-bottom:10px!important}}
 @media(max-width:760px){body.d2 .d2-rfold{padding:0!important}body.d2 .d2-rfold .d2-in{padding-top:10px!important}body.d2 .d2-rfold .d2-line{margin-top:0!important;padding-top:0!important}}
+/* PFRL colour meanings, Home first (Mark, 1 Jan 2027: "switch purple and green and go ahead"):
+   orange = you and staff · green = what's coming up or happening now · purple = everything else (tabs, links, buttons) · red = problems · team colours = data */
+body.d2.d2-home .hub-card h2,body.d2.d2-home .d2-tab:not(.o):not(.p):not(.gold){background:var(--purple)!important;color:#fff!important}
+body.d2.d2-home .d2-tab.p{background:var(--lime)!important;color:#050506!important}
+body.d2.d2-home .d2-result .d2-tab.o{background:var(--purple)!important;color:#fff!important}
+body.d2.d2-home .d2-next{border-top-color:var(--lime)!important}
+body.d2.d2-home .d2-mine a.d2-mb-page,body.d2.d2-home .d2-result .hub-actions .hub-btn,body.d2.d2-home .d2-artlist li>span .hub-btn,body.d2.d2-home .hub-more,body.d2.d2-home .d2-res-next b,body.d2.d2-home .d2-fold:not(#x) .d2-wk-next b{color:#B99BFF!important}
+body.d2.d2-home .d2-fold:not(#x) .d2-wknext b,body.d2.d2-home .d2-wknext b{color:var(--lime)!important}
+body.d2.d2-home .d2-soon{color:var(--lime)!important}
+body.d2.d2-home .d2-yours{border-color:rgba(122,60,255,.6)!important;background:linear-gradient(90deg,rgba(122,60,255,.16),rgba(122,60,255,.06))!important}
+body.d2.d2-home .d2-yours-i:not(.ok){background:var(--purple)!important;color:#fff!important}
+body.d2.d2-home .d2-gi{border-left-color:var(--purple)!important}
+body.d2.d2-home .d2-addphoto{border-color:var(--purple)!important;color:#fff!important}
+body.d2.d2-home .d2-wk-go{background:var(--purple)!important;color:#fff!important}
+body.d2.d2-home .d2-photo{border-top-color:var(--purple)!important}
+/* bottom menu: the page you're on in purple (navigation is "everything else") */
+html body.d2 .d2-tabs a[aria-current]{color:#B99BFF!important}html body.d2 .d2-tabs a[aria-current]::before{background:var(--purple)!important}
+html body.d2 .d2-tabs a[aria-current] svg{color:#B99BFF!important;stroke:#B99BFF!important}

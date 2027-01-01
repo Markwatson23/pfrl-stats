@@ -2096,3 +2096,9 @@ body.d2.d2-home .d2-res-next .d2-tcname{color:var(--tc);font-weight:700}
 body.d2.d2-home .d2-res-next{border-left:3px solid var(--tc);padding-left:8px!important}
 body.d2.d2-home .d2-mine{box-shadow:inset 3px 0 0 var(--orange)}
 body.d2.d2-home .d2-next{box-shadow:inset 3px 0 0 var(--lime)}
+/* My driver: the name row is its own box (opens your driver page); the four boxes below open their own pages (Mark, 1 Jan 2027) */
+body.d2.d2-home .d2-mine .d2-mb-id{border:1px solid #2f2f36;background:#141418;padding:8px 26px 8px 10px!important;margin-bottom:6px;position:relative}
+body.d2.d2-home .d2-mine .d2-mb-id::after{content:'›';position:absolute;right:10px;top:50%;transform:translateY(-52%);color:var(--orange);font:900 22px 'Exo 2',sans-serif}
+body.d2.d2-home .d2-mybar a.d2-mb{position:relative}
+body.d2.d2-home .d2-mybar a.d2-mb::after{content:'›';position:absolute;right:8px;top:6px;color:#5c5e68;font:900 16px 'Exo 2',sans-serif}
+body.d2 .d2-mybar .d2-mb[hidden]{display:none!important}

@@ -2042,3 +2042,25 @@ body.d2.d2-home .d2-mybar .d2-mb b{color:#F2F2F2!important}body.d2.d2-home .d2-m
 @media(max-width:760px){body.d2.d2-home main .hub-card,body.d2.d2-home main .d2-hero,body.d2.d2-home main .d2-yours{margin-top:0!important;margin-bottom:6px!important}
  body.d2.d2-home main .d2-top,body.d2.d2-home main .d2-wide,body.d2.d2-home main section+section{gap:6px!important;margin-top:0!important}
  body.d2.d2-home main>*>*+*{margin-top:0}}
+/* TRIAL (Mark, 1 Jan 2027: "let's try it so we can have a look"): mostly black, white and grey; colour only where it means something.
+   orange = the button we want pressed · green = coming up / now, plus the bottom menu · purple = fastest only · gold/silver/bronze = podium · team colours = data */
+body.d2.d2-home .hub-card h2,body.d2.d2-home .d2-tab,body.d2.d2-home .d2-tab.o,body.d2.d2-home .d2-tab.p,body.d2.d2-home .d2-result .d2-tab.o{background:none!important;color:#9a9ca6!important;clip-path:none!important;padding:0!important;font-size:11px!important;letter-spacing:.06em}
+body.d2.d2-home .d2-fold>.hub-card-head h2::after,body.d2.d2-home .d2-rfold .d2-line .d2-tab::after{color:#6a6c76!important}
+body.d2.d2-home .hub-card,body.d2.d2-home .d2-hero,body.d2.d2-home .d2-mine,body.d2.d2-home .d2-result,body.d2.d2-home .d2-photo{border-top-color:#2a2a30!important}
+body.d2.d2-home .d2-next{border-top-color:var(--lime)!important}
+body.d2.d2-home .d2-next .d2-tab.p{color:var(--lime)!important}
+body.d2.d2-home .d2-mine a.d2-mb-page,body.d2.d2-home .d2-result .hub-actions .hub-btn,body.d2.d2-home .d2-artlist li>span .hub-btn,body.d2.d2-home .hub-more,body.d2.d2-home .d2-res-next b,body.d2.d2-home .d2-fold:not(#x) .d2-wk-next b{color:#F2F2F2!important}
+body.d2.d2-home .d2-fold:not(#x) .d2-wknext b{color:var(--lime)!important}
+body.d2.d2-home .d2-yours{border-color:#2a2a30!important;background:#111113!important}
+body.d2.d2-home .d2-yours-i:not(.ok){background:var(--orange)!important;color:#050506!important}
+body.d2.d2-home .d2-gi{border-left-color:var(--orange)!important}
+body.d2.d2-home .d2-addphoto{border-color:var(--orange)!important;background:var(--orange)!important;color:#050506!important}
+body.d2.d2-home .d2-wk-go{background:var(--orange)!important;color:#050506!important}
+body.d2.d2-home #d2MbIv.no{border-color:var(--orange)!important}body.d2.d2-home #d2MbIv.no b{color:var(--orange)!important}
+body.d2.d2-home .d2-soon{color:var(--lime)!important}
+@media(max-width:760px){html body.d2 .d2-tabs{border-top:1px solid #26262d!important}
+ html body.d2 .d2-tabs a[aria-current]{background:var(--lime)!important;color:#050506!important}
+ html body.d2 .d2-tabs a[aria-current] svg{color:#050506!important;stroke:#050506!important}}
+html body.d2 .hub-top .d2-helmets-phone,body.d2 .hub-top nav a.d2-helmets{border-color:#3a3a42!important;background:transparent!important}
+body.d2.d2-home .d2-tab:not(.o):not(.p):not(.gold){background:none!important;color:#9a9ca6!important}
+body.d2.d2-home .d2-tab.gold{background:linear-gradient(100deg,#F6D365 0%,#E2B23C 45%,#C9921E 100%)!important;color:#050506!important;padding:2px 12px 2px 8px!important;font-size:12px!important}

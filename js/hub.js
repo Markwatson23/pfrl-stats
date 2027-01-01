@@ -407,6 +407,22 @@ window.pfrlPush=window.pfrlPush||(function(){
       const T = (href, k, v, sub) => '<a class="d2-dash-t" href="' + href + '"><small>' + k + '</small><b>' + v + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</a>';
       const cd = t => { const ms = Date.parse(t) - Date.now(); if (ms <= 0) return 'Racing now'; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return d ? d + 'd ' + h + 'h' : h + 'h ' + Math.floor(ms % 36e5 / 6e4) + 'm'; };
       const out = [];
+      // a signed-in driver's own numbers (Mark, 1 Jan 2027: "they care about themselves, remember"); visitors get the league tiles below
+      if (myDriver) {
+        const nm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), isMe = n => n && (nm(n) === nm(myDriver) || nm(dn(n)) === nm(dn(myDriver)));
+        const mine = [];
+        if (doneRounds) { const D = stable(s).drivers, i = D.findIndex(d => isMe(d.name)); mine.push(T('#standings/' + s, 'My position', i >= 0 ? 'P' + (i + 1) : '–', i >= 0 ? D[i].points + ' pts' : 'no points yet')); }
+        else { const D = (() => { try { return stable(s - 1).drivers; } catch { return []; } })(), i = D.findIndex(d => isMe(d.name)); mine.push(T('#standings/' + (s - 1), 'Season ' + (s - 1) + ' finish', i >= 0 ? 'P' + (i + 1) : 'New', i >= 0 ? D[i].points + ' pts' : 'first season')); }
+        const lr = DB.results.filter(x => isMe(x.driver) && x.round >= 1 && x.round < 90).sort((a, b) => b.season - a.season || b.round - a.round)[0], lrr = lr && DB.races.find(r => r.season === lr.season && r.round === lr.round);
+        mine.push(lr ? T('#race/' + lr.season + '/' + lr.round, 'My last race', fin(lr) ? 'P' + lr.position : esc(lr.status), (lrr ? tflag(lrr.event) + esc(lrr.event) : '')) : T('#races/' + s, 'My last race', '–', 'none yet'));
+        const aw = se => DB.races.filter(r => r.season === se && r.round >= 1 && r.round < 90).reduce((n, r) => n + [r.pole, r.dotd, r.gameDotd, r.cleanest, r.fastestLapDriver, r.mostOvertakes].filter(isMe).length + (raceRows(r).some(x => isMe(x.driver) && fin(x) && x.position === 1) ? 1 : 0), 0);
+        mine.push(doneRounds ? T('/my-graphics', 'My awards', String(aw(s)), 'Season ' + s) : T('/my-graphics', 'My awards', String(aw(s - 1)), 'Season ' + (s - 1)));
+        mine.push('<a class="d2-dash-t" id="d2DashIv" href="/interview"><small>My interview</small><b>–</b><span>checking…</span></a>');
+        setTimeout(() => (window.pfrlIv ??= fetch('/api/interview').then(r => r.ok ? r.json() : null).catch(() => null)).then(j => { const el = document.getElementById('d2DashIv'); if (!el) return; const open = (j?.items || []).filter(x => x.open), todo = open.filter(x => !x.sentAt);
+          el.querySelector('b').textContent = todo.length ? (todo[0].questions || []).length + ' questions' : open.length ? 'Sent ✓' : 'None open';
+          el.querySelector('span').textContent = todo.length ? 'waiting for you' : open.length ? 'thank you!' : 'nothing to answer'; }).catch(() => {}), 1500);
+        return '<div class="d2-dash">' + mine.join('') + '</div>';
+      }
       const mineShown = !!myDriver; // My driver already shows the next race and when the season starts: no repeats
       if (nx && !mineShown) out.push(T(circuitUrl(nx.event), 'Next race', cd(nx.start), tflag(nx.event) + esc(nx.event)));
       if (!mineShown) out.push(T('#races/' + s, 'Season ' + s, doneRounds ? doneRounds + ' / ' + allRounds : (firstR ? new Date(firstR.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) : allRounds + ' rounds'), doneRounds ? 'rounds done' : 'season starts'));

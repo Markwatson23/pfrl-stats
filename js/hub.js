@@ -370,14 +370,14 @@ window.pfrlPush=window.pfrlPush||(function(){
         (nxr ? (setTimeout(() => fillMyCi(myDriver), 0), '<a class="d2-mb d2-mb-ci" id="d2MbCi" href="' + circuitUrl(nxr.event) + '"><small>Check-in</small><b>…</b><em></em></a>') : '') +
         // your awards and your interview, in the same card (Mark, 1 Jan 2027: one place for everything about you)
         (() => { const nm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), isMe = n => n && (nm(n) === nm(myDriver) || nm(dn(n)) === nm(dn(myDriver)));
-          const se = DB.races.some(r => r.season === s && r.round >= 1 && r.round < 90) ? s : s - 1;
+          const se = s; /* this season only: Your graphics starts at Season 13 (Mark, 1 Jan 2027) */
           const n = DB.races.filter(r => r.season === se && r.round >= 1 && r.round < 90).reduce((k, r) => k + [r.pole, r.dotd, r.gameDotd, r.cleanest, r.fastestLapDriver, r.mostOvertakes].filter(isMe).length + (raceRows(r).some(x => isMe(x.driver) && fin(x) && x.position === 1) ? 1 : 0), 0);
           setTimeout(() => (window.pfrlIv ??= fetch('/api/interview').then(r => r.ok ? r.json() : null).catch(() => null)).then(j => { const el = document.getElementById('d2MbIv'); if (!el) return; const open = (j?.items || []).filter(x => x.open), todo = open.filter(x => !x.sentAt);
-            if (!open.length) return el.remove(); el.querySelector('b').textContent = todo.length ? (todo[0].questions || []).length + ' questions' : 'Sent ✓'; el.querySelector('em').textContent = todo.length ? 'waiting for you' : 'thank you!'; if (todo.length) el.classList.add('no'); else el.classList.add('ok'); }), 0);
-          return box('/my-graphics', 'Awards · Season ' + se, String(n), n ? 'see your cards' : 'your cards', '') + '<a class="d2-mb" id="d2MbIv" href="/interview"><small>Interview</small><b>…</b><em></em></a>'; })() +
+            if (!open.length || !todo.length) return el.remove(); /* hidden once sent (Mark, 1 Jan 2027) */ el.querySelector('b').textContent = todo.length ? (todo[0].questions || []).length + ' questions' : 'Sent ✓'; el.querySelector('em').textContent = todo.length ? 'waiting for you' : 'thank you!'; if (todo.length) el.classList.add('no'); else el.classList.add('ok'); }), 0);
+          return box('/my-graphics', 'Awards · Season ' + se, String(n), n ? 'see your cards' : 'none yet', '') + '<a class="d2-mb" id="d2MbIv" href="/interview"><small>Interview</small><b>…</b><em></em></a>'; })() +
         resNote(myDriver) +
         '' /* Next race is in its own card right below (Mark, 1 Jan 2027: no repeats on Home) */ +
-        '<span class="d2-mb-links"><a class="hub-btn primary d2-mypage" href="' + driverUrl(myDriver) + '">My driver page</a><button class="hub-link-btn" data-forget>Change</button></span>' + (ONE_SITE ? (setTimeout(() => { const el = document.getElementById('d2MbPush'); window.pfrlPush?.state().then(st => st === 'no' ? el?.remove() : window.pfrlPush.mount(el)); }, 0), '<div class="d2-push d2-mbpush" id="d2MbPush"></div>') : '') + '</div>';
+        '<span class="d2-mb-links"><a class="hub-btn primary d2-mypage" href="' + driverUrl(myDriver) + '">My driver page</a></span>' + '' /* notifications switch is on the More page (Mark, 1 Jan 2027) */ + '</div>';
     })() : '<div class="hub-pick d2-welcome"><span class="d2-tab o">Welcome</span><div class="d2-welcome-txt"><b>PFRL, Pure F1 Racing League</b><span>An F1 sim racing league on Discord, racing on Tuesday evenings. Results, standings and every driver\'s story are here.</span></div>' + joinBtn('primary') + '<a class="hub-btn d2-discord" href="' + STUDIO + '/stats' + (ONE_SITE ? '' : '?site=gh') + '">Sign in</a>' +
       (DEMO ? '<details class="d2-demo"><summary>Preview as a driver</summary>' + '<form id="hubPick" class="d2-demo-pick"><label for="hubPickSel">Demo only: pick a driver</label><select id="hubPickSel"><option value="">Choose…</option>' + pickable().map(n => '<option value="' + esc(n) + '">' + esc(dn(n)) + '</option>').join('') + '<option value="__league">League view</option></select><button class="hub-btn small primary">Save</button></form>' + '</details>' : '') + '</div>';
     const st = stable(s), scorers = st.drivers.filter(d => d.points > 0), lead = st.drivers[0]?.points || 0, tlead = st.teams[0]?.points || 0;
@@ -2354,7 +2354,7 @@ window.pfrlPush=window.pfrlPush||(function(){
     if (!x) return;
     const { q, y } = x, g = fin(y) && y.grid ? y.grid - y.position : null;
     el.href = '#race/' + q.race.season + '/' + q.race.round; el.hidden = false;
-    el.querySelector('small').textContent = 'Last race · ' + q.race.event + ' (pre-season)';
+    el.querySelector('small').textContent = 'Last race · ' + q.race.event + '';
     el.querySelector('b').textContent = fin(y) ? 'P' + y.position : y.status;
     el.querySelector('em').textContent = (y.grid ? 'from P' + y.grid : '') + (g ? (g > 0 ? ' ▲' + g : ' ▼' + (-g)) : '') + ' · no points';
   }
@@ -2367,9 +2367,9 @@ window.pfrlPush=window.pfrlPush||(function(){
     const e = R.find(r => sq(r.name) === sq(me) || sq(r.id) === sq(me) || sq(r.name) === sq(dn(me))), myNum = e?.number ?? num(me);
     const mine = l => { const m = /-\s*#?(\d{1,2})\s*$/.exec(l); return m ? myNum != null && +m[1] === +myNum : sq(l).startsWith(sq(dn(me))); };
     const t = c.teams.find(t => t.drivers.some(mine));
-    if (t) return set('In ✓', normTeam(t.name) + ' · ' + c.counts.racing + ' racing', 'ok');
+    if (t) return set('In ✓', normTeam(t.name) + ' · ' + c.counts.racing + ' drivers in so far', 'ok');
     if (c.reserves.some(mine)) return set('In ✓', 'as a reserve', 'ok');
-    if (c.declined.some(mine)) return set('Declined', c.counts.racing + ' racing');
+    if (c.declined.some(mine)) return set('Declined', c.counts.racing + ' drivers in so far');
     set(c.closed ? 'Closed' : 'Not yet', c.closed ? 'you didn\'t answer' : 'check in on Discord', 'no');
   }
   async function fillCiCircuit() {
@@ -2972,7 +2972,9 @@ window.pfrlPush=window.pfrlPush||(function(){
     if (ONE_SITE) setTimeout(() => (window.pfrlMe ??= fetch('/auth/me').then(r => r.ok ? r.json() : null).catch(() => null)).then(u => {
       if (u && (u.commentator || u.steward || u.helmetAdmin)) { const h = document.querySelector('.hub-page-head h1'); if (h && h.textContent === 'More') h.textContent = 'Admin'; }
       if (u) document.querySelectorAll('.d2-menu-item[href="#join"]').forEach(a => a.remove()); }), 0);
-    return '<div class="hub-page-head"><h1>More</h1></div><div id="d2MoreStaff"></div>' +
+    // notifications switch lives here, not on Home (Mark, 1 Jan 2027)
+    if (ONE_SITE) setTimeout(() => { const el = document.getElementById('d2MorePush'); if (!el) return; window.pfrlPush?.state().then(st => { if (st === 'no' || !window.pfrlPush) return; el.innerHTML = card('Notifications', '<div class="d2-push" id="d2MorePushIn"></div>'); window.pfrlPush.mount(document.getElementById('d2MorePushIn')); }); }, 0);
+    return '<div class="hub-page-head"><h1>More</h1></div><div id="d2MoreStaff"></div><div id="d2MorePush"></div>' +
       card('PFRL', '<div class="d2-menu">' + (me && me !== '__league' ? '' : item('#join', 'Join PFRL', 'How the league works, the trial and how to sign up')) + item('#league', 'League guide', 'Racing rules, race day times, points, lobby settings, penalties and staff') + item('#rules', 'Site rules', 'Not official F1, results, uploads and credits') + item('#privacy', 'Privacy', 'What the site keeps and how to remove it') + item('#contact', 'Contact', 'Questions, corrections and removals') + '</div>') +
       (DEMO ? card('Demo only', '<div class="d2-menu">' + item('admin.html', 'Admin (League office)', 'What admins see once the site is live') + '</div>') : '');
   }

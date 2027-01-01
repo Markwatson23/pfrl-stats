@@ -1904,3 +1904,7 @@ body.d2 .d2-mbpush{margin-top:8px;font-size:13px;color:#bbb}body.d2 .d2-mbpush b
  body.d2 .d2-wide .hub-list li:nth-child(n+4){display:none}
  body.d2 .d2-next .d2-map{max-height:120px}
 }
+/* phone header fits on one line: logo, Helmets, Feedback, Sign out (Mark, 1 Jan 2027: Sign out ran off the edge) */
+@media(max-width:760px){body.d2 .hub-top{gap:6px;flex-wrap:nowrap;overflow:hidden}body.d2 .hub-top .hub-logo img{height:34px;width:auto}
+body.d2 .hub-top .d2-helmets-phone,body.d2 .hub-top .pfb-btn,body.d2 .hub-top .d2-signout{font-size:11px!important;padding:6px 8px!important;margin:0!important;white-space:nowrap;flex:0 0 auto;height:auto!important;line-height:1.2!important;min-height:0!important}
+body.d2 .hub-top .d2-helmets-phone{margin-left:auto!important}}

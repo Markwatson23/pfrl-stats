@@ -1924,3 +1924,24 @@ body.d2 .hub-top .d2-helmets-phone{margin-left:auto!important}}
  body.d2 .d2-wk-r.now .d2-wk-t b{color:var(--lime)}
  body.d2 .d2-wk-r .d2-wk-go,body.d2 .d2-wk-r .d2-wk-open{margin:0!important;padding:6px 12px 6px 9px;font-size:11px}
 }
+/* Home tidy on phones, round 2 (Mark, 1 Jan 2027: "do all") */
+.d2-wk-next{margin:6px 0 0;color:#cfcfd6;font-size:14px}.d2-wk-next b{color:var(--lime)}
+body.d2 .d2-fold.open .d2-wk-next{display:none}
+@media(max-width:760px){body.d2 .d2-fold:not(.open)>.d2-wk-next{display:block!important}
+ body.d2 .d2-next .d2-map{max-height:110px!important}
+ body.d2 .d2-result .hub-actions .hub-btn.primary{background:none!important;clip-path:none!important;color:var(--lime)!important;padding:4px 0!important;min-height:0!important;font-size:14px!important;box-shadow:none!important}
+ body.d2 .d2-result .hub-actions .hub-btn.primary::after{content:' →'}
+ body.d2 .d2-result .hub-actions{margin-top:8px!important}
+ body.d2 .d2-gis{gap:6px!important}body.d2 .d2-gi{padding:10px 12px!important;min-height:0!important}body.d2 .d2-gi b{font-size:15px!important}
+ body.d2 .hub-top .d2-helmets-phone{background:transparent!important;box-shadow:none!important;outline:0!important;animation:none!important}
+}
+/* Latest articles: Preview and Review as plain links on the race's own line */
+body.d2 .d2-artlist li{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+body.d2 .d2-artlist li>span{background:none!important;clip-path:none!important;padding:0!important;display:flex;gap:14px;margin:0!important;width:auto!important}
+body.d2 .d2-artlist li>span .hub-btn{background:none!important;border:0!important;clip-path:none!important;padding:0!important;min-height:0!important;color:var(--lime)!important;font-size:13px!important;box-shadow:none!important}
+body.d2 .d2-artlist li>span .hub-btn::before,body.d2 .d2-artlist li>span .hub-btn::after{display:none!important}
+body.d2 .d2-fold:not(.open) .d2-wk-list,body.d2 .d2-fold:not(.open) .d2-wk-h{display:none!important}
+body.d2 .d2-artlist li>span{display:flex!important;gap:14px!important}body.d2 .d2-artlist li>span .hub-btn+.hub-btn{margin-left:14px!important}
+@media(max-width:760px){body.d2 .d2-result .hub-actions{display:flex!important;flex-wrap:wrap;align-items:center;gap:16px!important}
+ body.d2 .d2-result .hub-actions .hub-btn{background:none!important;border:0!important;clip-path:none!important;color:var(--lime)!important;padding:4px 0!important;min-height:0!important;font-size:13px!important;box-shadow:none!important;margin:0!important}
+ body.d2 .d2-result .hub-actions .hub-btn::before{display:none!important}}

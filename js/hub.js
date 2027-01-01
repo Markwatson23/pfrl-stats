@@ -432,7 +432,7 @@ window.pfrlPush=window.pfrlPush||(function(){
       // Championship (top 5 drivers, top 3 teams) beside Latest articles and the photo of the race (Mark, 31 Dec 2026)
       '<div class="d2-wide">' + /* Championship and Latest articles each full width (Mark, 31 Dec 2026) */
       '' /* the Championship card is gone from Home: Standings has its own tab (Mark, 1 Jan 2027) */ +
-      '</div><div class="d2-wide">' + card('Latest articles', '<ul class="hub-list">' + (nx && nx.round < 90 && !raceArticles[nx.season + '-' + nx.round] ? '<li class="d2-art-soon"><a href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '<small>' + new Date(nx.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) + '</small></a><span class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + '</span></li>' : '') + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + (r.date ? '<small>' + new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</small>' : '') + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#races', 'Calendar')) + '</div>' + '</div>' + '<div class="d2-photo-wide">' + photoCard + '</div>'; /* the photo of the race full width: most are wide graphics (Mark, 31 Dec 2026) */
+      '</div><div class="d2-wide">' + card('Latest articles', '<ul class="hub-list d2-artlist">' + (nx && nx.round < 90 && !raceArticles[nx.season + '-' + nx.round] ? '<li class="d2-art-soon"><a href="' + circuitUrl(nx.event) + '">' + tflag(nx.event) + esc(nx.event) + '<small>' + new Date(nx.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) + '</small></a><span class="d2-soon">Preview coming ' + new Date(nx.start).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' }) + '</span></li>' : '') + latestArticles.map(r => '<li><a href="' + raceUrl(r) + '">' + tflag(r.event) + evName(r) + (r.date ? '<small>' + new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</small>' : '') + '</a><span>' + articleLinks(r, true) + '</span></li>').join('') + '</ul>', more('#races', 'Calendar')) + '</div>' + '</div>' + '<div class="d2-photo-wide">' + photoCard + '</div>'; /* the photo of the race full width: most are wide graphics (Mark, 31 Dec 2026) */
   }
 
   // Coming back from "Sign in with Discord" (Driver Studio /stats): #me/<studio id>/<name> or #me/none
@@ -2915,20 +2915,24 @@ window.pfrlPush=window.pfrlPush||(function(){
       (state === 'now' && href ? '<a class="d2-wk-go" href="' + href + '">' + btn + '</a>' : state === 'now' ? '<span class="d2-wk-open">Open now</span>' : '') + '</li>';
     const st = (a, b) => now >= a && now < b ? 'now' : now >= b ? 'past' : '';
     const hm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const nextUp = []; const row0 = row; const rowN = (when, title, why, state, ...r) => { if (state !== 'past') nextUp.push({ when, title, state }); return row0(when, title, why, state, ...r); };
     const week = nx ? [
       // race day times from the league's Race-Day-Times-and-Info post (Mark, 13 Dec 2026)
       // check-in numbers and Waiting for sit in this row (Mark, 14 Dec 2026), filled from the Discord check-in
-      row('Before', 'Your interview', '<span id="d2WkIv">The PFRL Paddock questions</span>', '', '', ''),
-      row('Race day', 'Check in on Discord', '<span id="d2Checkin">Closes ' + hm(S - 4 * 36e5) + ', 4 hours before</span>', st(S - 3 * 864e5, S - 4 * 36e5), '', '', true),
-      row('12:00', 'Race lobby', 'Chat and see who\'s streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join'),
-      row('17:00', 'Helmet of the week', 'Vote until 17:00 the next day', st(S - 3.25 * 3600e3, S + 20.75 * 3600e3), STUDIO + '/gallery', 'Vote'),
+      rowN('Before', 'Your interview', '<span id="d2WkIv">The PFRL Paddock questions</span>', '', '', ''),
+      rowN('Race day', 'Check in on Discord', '<span id="d2Checkin">Closes ' + hm(S - 4 * 36e5) + ', 4 hours before</span>', st(S - 3 * 864e5, S - 4 * 36e5), '', '', true),
+      rowN('12:00', 'Race lobby', 'Chat and see who\'s streaming', st(lobbyFrom, raceEnd), '#lobby', 'Join'),
+      rowN('17:00', 'Helmet of the week', 'Vote until 17:00 the next day', st(S - 3.25 * 3600e3, S + 20.75 * 3600e3), STUDIO + '/gallery', 'Vote'),
       /* no standard practice session: practice is arranged on Discord as and when (Mark, 13 Dec 2026) */
-      row(hm(S - 15 * 60e3), 'Qualifying and race', 'Race Day VC · lights out ' + hm(S), st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby'),
-      row('After', 'Cooldown room', 'Chat until the morning', st(raceEnd, coolTo), '#lobby', 'Join'),
-      row('22:00', 'Incidents', 'Report until Wed 22:00', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Open'),
-      row('Wed', 'Race photos', 'Add yours from the race', '', '', ''),
-      row('Thu 20:00', 'Race review', 'The full story, with your quotes', '', '', '')] : [];
-    box.innerHTML = fcard('Your race week',
+      rowN(hm(S - 15 * 60e3), 'Qualifying and race', 'Race Day VC · lights out ' + hm(S), st(S - 30 * 60e3, raceEnd), '#lobby', 'Lobby'),
+      rowN('After', 'Cooldown room', 'Chat until the morning', st(raceEnd, coolTo), '#lobby', 'Join'),
+      rowN('22:00', 'Incidents', 'Report until Wed 22:00', st(S - 30 * 60e3, S + 4 * 864e5), STUDIO + '/incidents', 'Open'),
+      rowN('Wed', 'Race photos', 'Add yours from the race', '', '', ''),
+      rowN('Thu 20:00', 'Race review', 'The full story, with your quotes', '', '', '')] : [];
+    // shut, it still says what's next; it opens by itself on race day (Mark, 1 Jan 2027)
+    const nu = nextUp.find(x => x.title !== 'Your interview'), raceDay = nx && new Date(S).toDateString() === new Date().toDateString();
+    const teaser = nu ? '<p class="d2-wk-next">' + (nu.state === 'now' ? 'Now: ' : 'Next: ') + '<b>' + nu.title + '</b>' + (nu.title === 'Check in on Discord' ? ' by ' + new Date(S - 4 * 36e5).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : ' · ' + nu.when) + '</p>' : '';
+    box.innerHTML = (raceDay ? card : fcard)('Your race week', teaser +
       /* the season setup lives in the Make it yours strip at the top, so it isn't shown twice */
       (nx ? '<h3 class="d2-wk-h">' + esc(nx.event) + ' race week <small>Only check-in is required</small></h3><ol class="d2-wk-list">' + week.join('') + '</ol>' : ''));
     if (nx && ONE_SITE) fillCheckin();
@@ -2943,15 +2947,10 @@ window.pfrlPush=window.pfrlPush||(function(){
     const it = (href, title, text, ext) => '<a class="d2-gi" href="' + href + '"' + (ext && !ONE_SITE ? ' target="_blank" rel="noopener"' : '') + '><b>' + title + '</b><span>' + text + '</span></a>';
     return card('Get involved', '<div class="d2-gis">' +
       it(STUDIO + '/photos', 'Race photos', 'Approved shots go on the race page', 1) +
-      it(STUDIO + '/studio', 'Your helmet', 'Shows beside your name everywhere', 1) +
       it(STUDIO + '/gallery', 'Vote on helmets', 'Like the best in the gallery', 1) +
       (ONE_SITE ? it('/my-graphics', 'Your graphics', 'Your Discord profile picture and helmet card') : '') + // Mark, 1 Jan 2027
-      (ONE_SITE ? it('/interview', 'Your interview', 'Answer the PFRL Paddock presenters for the articles') : '') +
-      it('#lobby', 'Race night lobby', 'Chat before and after the race') +
-      it('#links', 'Stream and socials', 'On your driver page and in the lobby') +
       (ONE_SITE ? it('/watch', 'Watch the race', 'Every driver\'s onboard on one screen') : '') + // Watch (Mark, 17 Dec 2026)
-      it('#contact', 'Spotted a mistake?', 'Tell us and we will check it') + '</div>' +
-      '<p class="d2-note">Interviews are on the website: when you have one, it shows at the top of your Home page. Answer it and you could be in the article.</p>');
+      '</div>'); // four only (Mark, 1 Jan 2027): helmet, interview, lobby, socials and feedback are already on Home, in the race week and in the header
   }
   function morePage() {
     const s = current, item = (href, title, text) => '<a class="d2-menu-item" href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';

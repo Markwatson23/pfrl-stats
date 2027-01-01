@@ -1961,7 +1961,7 @@ body.d2 .d2-artlist li>span{display:flex!important;gap:14px!important}body.d2 .d
  body.d2 .d2-next .d2-in>.hub-actions{grid-column:1/-1}
  body.d2 .hub-top .d2-signout{border:0!important;background:none!important;padding:6px 2px!important;color:#cfcfd6!important}
  body.d2 .hub-top .pfb-btn{font-size:0!important;width:32px!important;height:30px!important;padding:0!important;display:inline-grid!important;place-items:center}
- body.d2 .hub-top .pfb-btn::before{content:'';width:17px;height:17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H10l-5 4v-4H4z'/%3E%3Cpath d='M8 9.5h8M8 12.5h5' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+ body.d2 .hub-top .pfb-btn::before{content:'';width:17px;height:17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23050506' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H10l-5 4v-4H4z'/%3E%3Cpath d='M8 9.5h8M8 12.5h5' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
  body.d2 .hub-top .pfb-btn:hover::before,body.d2 .hub-top .pfb-btn[aria-expanded=true]::before{filter:brightness(0) saturate(100%) invert(72%) sepia(94%) saturate(2000%) hue-rotate(60deg)}
 }
 body.d2 .d2-mb-id .d2-mb-page{float:none;order:9;margin-left:auto!important;align-self:center;color:var(--lime)!important}
@@ -2107,3 +2107,8 @@ body.d2 .d2-wk2 .d2-wk-r.todo .d2-wk-t small{color:#cfcfd6!important}
 /* new version bar */
 .d2-newver{position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9500;background:var(--orange);color:#050506;border:0;padding:12px 14px;font:italic 900 13px 'Exo 2',sans-serif;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.6)}
 @media(min-width:761px){.d2-newver{left:auto;right:20px;bottom:20px;max-width:360px}}
+
+/* Ideas button (was Feedback): solid white so it stands out, black icon (Mark, 1 Jan 2027: "important that people feel they can contribute") */
+html body.d2 .hub-top .pfb-btn{background:#F2F2F2!important;border:1px solid #F2F2F2!important;color:#050506!important}
+html body.d2 .hub-top .pfb-btn:hover,html body.d2 .hub-top .pfb-btn[aria-expanded=true]{background:#fff!important;color:#050506!important;border-color:#fff!important}
+html body.d2 .hub-top .pfb-btn:hover::before,html body.d2 .hub-top .pfb-btn[aria-expanded=true]::before{filter:none!important}

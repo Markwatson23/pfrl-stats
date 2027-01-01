@@ -2109,3 +2109,8 @@ body.d2.d2-home .d2-next{box-shadow:none!important;border:2px solid var(--lime)!
 
 /* Feedback: orange border, white icon (Mark, 1 Jan 2027) */
 html body.d2 .hub-top .pfb-btn{border:1px solid var(--orange)!important}
+/* My driver runs straight into Next race: no bottom border on the orange, no gap (Mark, 1 Jan 2027) */
+body.d2.d2-home .d2-mine{border-bottom:0!important;margin-bottom:0!important}
+body.d2.d2-home .d2-next{margin-top:0!important}
+body.d2 .d2-top>#d2-yours{grid-column:1/-1}body.d2 .d2-top>#d2-yours:empty{display:none}
+@media(max-width:900px){body.d2 .d2-top>#d2-yours{order:-1}body.d2.d2-home .d2-top{margin-top:0!important}body.d2.d2-home .d2-top>#d2-yours .d2-yours{margin:6px 0 0!important}}

@@ -3177,6 +3177,16 @@ window.pfrlPush=window.pfrlPush||(function(){
     const h = location.hash;
     document.querySelectorAll('#hubTop nav a, .d2-tabs a').forEach(a => { const m = MENU.find(x => x[0] === a.getAttribute('href')); if (m && m[2].test(h)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.body.classList.toggle('d2-home', /^(#|#home|#mypaddock)?$/.test(h));
+    // a title and description for every page (Mark, 2 Jan 2027: "keyword optimised"): the page's own heading first, then PFRL,
+    // so tabs, bookmarks and shared links say what the page is
+    setTimeout(() => { const h1 = ([...document.querySelectorAll('main h1')].find(x => x.offsetParent) || document.querySelector('main .archive-hero h2'))?.innerText.replace(/\s+/g, ' ').trim();
+      const home = /^(#|#home|#mypaddock)?$/.test(h), base = 'PFRL | Pure F1 Racing League';
+      document.title = home || !h1 ? base + ' · F1 sim racing league' : h1 + ' · ' + base;
+      const D = { races: 'PFRL race calendar: every round, date and UK start time, with results and race reports.', standings: 'PFRL drivers\' and constructors\' championship standings, all-time records and points.', drivers: 'Every PFRL driver: teams, numbers, results, career stats and helmets.', driver: 'PFRL driver profile: results, career stats, team-mate battle and helmet.', race: 'PFRL race result: qualifying, race classification, awards and race report.', team: 'PFRL team: drivers, points and results.', circuit: 'PFRL circuit: race week, check-in, results and records at this track.' };
+      const k = (h.match(/^#([a-z]+)/) || [])[1]; const m = document.querySelector('meta[name=description]');
+      // an empty card never shows on its own: say so plainly (Mark, 2 Jan 2027: every page shows what you want to see)
+      document.querySelectorAll('main .hub-card').forEach(c => { const head = c.querySelector('.hub-card-head, h2'); if (!head || c.dataset.emptyDone) return; const rest = c.innerText.replace(head.innerText, '').trim(); if (!rest && !c.querySelector('img,canvas,svg,table,input,select,iframe')) { c.dataset.emptyDone = 1; c.insertAdjacentHTML('beforeend', '<p class="muted">Nothing here yet this season.</p>'); } });
+      if (m) m.content = D[k] || 'PFRL (Pure F1 Racing League): an F1 sim racing league on Discord, racing on Tuesday evenings. Results, standings, drivers and race reports.'; }, 60);
   }
   const coreRender = render;
   render = function () {

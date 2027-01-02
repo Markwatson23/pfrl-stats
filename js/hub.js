@@ -1412,6 +1412,13 @@ window.pfrlPush=window.pfrlPush||(function(){
   function teamHub(team, s) {
     team = normTeam(team); s = Number(s) || current;
     const st = stable(s), t = st.teams.find(x => x.name === team);
+    // before this season's first race: the team's line-up for this season, not last season's page (Mark, 2 Jan 2027: see what you want to see)
+    if (!t && s === current && typeof currentRoster !== 'undefined') { const line = currentRoster.filter(r => r.team && normTeam(r.team) === team && /full-time|race/.test(r.role || 'full-time')); if (line.length) {
+      const first = upcomingRaces.find(u => u.season === current && u.round >= 1 && u.round < 90), prev = seasons.filter(y => y < current && stable(y).teams.some(x => x.name === team)).sort((a, b) => b - a)[0];
+      return '<div class="hub-page-head"><div class="hub-crumbs"><a href="#standings">Standings</a></div><h1>' + logo(team) + esc(team) + '</h1><p class="muted">Season ' + current + (first ? ' · starts ' + new Date(first.start).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' }) + ' in ' + esc(first.event) : '') + '</p>' +
+        '<div class="hub-actions">' + (prev ? '<a class="hub-btn" href="#team/' + encodeURIComponent(team) + '/' + prev + '">Season ' + prev + '</a>' : '') + '<a class="hub-btn" href="#standings">Standings</a></div></div>' +
+        card('Season ' + current + ' line-up', '<div class="d2-lineup13" style="--c:' + colour(team) + '">' + line.map(r => '<a href="' + driverUrl(r.name) + '">' + (r.country ? '<img class="flag" src="assets/flags/' + esc(r.country) + '.png" alt="" width="22" height="15">' : '') + '<b>' + esc(r.name) + '</b><span>#' + (r.number ?? '') + '</span></a>').join('') + '</div>');
+    } }
     if (!t) return null;
     const pos = st.teams.indexOf(t) + 1, ahead = st.teams[pos - 2], behind = st.teams[pos];
     const rows = DB.results.filter(r => r.season === s && r.round >= 1 && normTeam(r.team) === team && r.constructorEligible !== false);

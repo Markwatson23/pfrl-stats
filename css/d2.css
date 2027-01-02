@@ -2196,3 +2196,16 @@ html body.d2 .hub-driver-head .hub-actions{flex-wrap:nowrap!important;overflow-x
 html body.d2 .hub-driver-head .hub-actions::-webkit-scrollbar{display:none}
 html body.d2 .hub-driver-head .hub-actions>*{flex:0 0 auto;white-space:nowrap}
 html body.d2 .hub-driver-head .d2-dlinks{display:contents!important}
+/* main tabs tidy on phones (Mark, 2 Jan 2027: "I thought all the main tabs were sorted") */
+@media(max-width:760px){
+ html body.d2 .hub-page-head h1{font-size:30px!important;margin:4px 0 8px!important}
+ /* season chips and page links: one small row you can swipe, like the driver page */
+ html body.d2 .hub-chips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important;scrollbar-width:none;margin:0 0 8px!important}
+ html body.d2 .hub-chips::-webkit-scrollbar{display:none}
+ html body.d2 .hub-chips a{flex:0 0 auto;min-height:0!important;padding:6px 10px!important;font-size:11px!important;clip-path:none!important;background:#16161a!important;border:1px solid #2a2a30!important;color:#F2F2F2!important;white-space:nowrap}
+ html body.d2 .hub-chips a[aria-current]{background:transparent!important;border-color:var(--lime)!important;color:var(--lime)!important}
+ /* calendar rows: compact */
+ html body.d2 .d2-race{padding:7px 10px!important;margin:0!important}
+ html body.d2 .d2-race-up:empty{display:none!important}
+ html body.d2 .d2-race-top{gap:8px!important}
+}
